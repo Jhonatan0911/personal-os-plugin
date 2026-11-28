@@ -1230,7 +1230,12 @@ const PROPIAS = {
   // propuestas existentes y decisiones de una lista cerrada (corteza-aprender.js lo valida todo antes de escribir).
   'aprendizaje-decidir': async (b) => {
     const r = require('./corteza-aprender.js').decidir(b.decisiones);
-    if (r.resultados && r.resultados.some((x) => x.ok)) { const c = await PROPIAS['consola-build'](); if (!c.ok) r.mensaje += ' · la consola no se pudo reconstruir'; }
+    if (r.resultados && r.resultados.some((x) => x.ok)) {
+      // Sin regenerar las reglas de la corteza, lo aprobado no llega a las sesiones de Claude.
+      const k = await correr([NODE, path.join(C.SCRIPTS_DIR, 'conocimiento-build.js')], true);
+      r.mensaje += k.ok ? ' · reglas de la corteza regeneradas' : ' · OJO: no se pudieron regenerar las reglas de la corteza (corre conocimiento-build.js)';
+      const c = await PROPIAS['consola-build'](); if (!c.ok) r.mensaje += ' · la consola no se pudo reconstruir';
+    }
     return r;
   },
 };

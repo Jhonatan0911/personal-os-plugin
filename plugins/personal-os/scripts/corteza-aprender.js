@@ -77,6 +77,40 @@ function leer(ruta) {
   };
 }
 
+// Una propuesta de ajuste puede venir de dos formas: la nota completa ya curada (reemplaza a la vigente) o solo
+// el agregado («Se suma a CO-0xx: …», como las deja el sueño). El agregado se SUMA a la nota vigente: conserva su
+// título y su regla, y añade el párrafo nuevo a la regla y los casos nuevos al caso de origen.
+const ES_AGREGADO = /^\s*Se suma a CO-\d+/i;
+function seccionCruda(cuerpo, nombre) {
+  const re = new RegExp(`(\\*\\*${nombre}\\.\\*\\*)([\\s\\S]*?)(?=\\n\\s*\\*\\*[A-ZÁÉÍÓÚ][^*]{2,40}\\.\\*\\*|$)`);
+  const m = cuerpo.match(re); return m ? { todo: m[0], titulo: m[1], texto: m[2] } : null;
+}
+function fusionar(v, p, decision, fecha) {
+  const regla = seccionCruda(p.cuerpo, 'Regla'), caso = seccionCruda(p.cuerpo, 'Caso de origen');
+  let agregado = regla ? regla.texto.trim().replace(/^Se suma a CO-\d+(?:\s*\([^)]*\))?(?:,\s*[^:]*)?:\s*/i, '') : '';
+  agregado = agregado.charAt(0).toUpperCase() + agregado.slice(1);
+  // Elegir «criterio» para un agregado no baja de nivel la nota entera: si la vigente es dura, solo el párrafo
+  // nuevo queda marcado como criterio.
+  const nivelV = campo(v.fm, 'nivel') || 'duro';
+  if (agregado && decision === 'criterio' && nivelV !== 'criterio') agregado = '_(criterio)_ ' + agregado;
+  let cuerpo = v.cuerpo;
+  const rv = seccionCruda(cuerpo, 'Regla');
+  if (agregado && rv) cuerpo = cuerpo.replace(rv.todo, rv.todo.replace(/\s+$/, '') + '\n\n' + agregado);
+  else if (agregado) cuerpo = `**Regla.** ${agregado}\n\n` + cuerpo;
+  const cv = seccionCruda(cuerpo, 'Caso de origen');
+  const casosNuevos = caso ? caso.texto.replace(/^\s*\(abstraído\)\s*/i, '').trim() : '';
+  if (casosNuevos && cv) cuerpo = cuerpo.replace(cv.todo, cv.todo.replace(/\s+$/, '') + '\n' + casosNuevos);
+  let fm = quitar([...v.fm], 'propone', 'ajusta', 'aprobada');
+  const fuentes = [];
+  for (const x of [...lista(campo(v.fm, 'fuentes')), ...lista(campo(p.fm, 'fuentes'))]) if (!fuentes.includes(x)) fuentes.push(x);
+  fm = poner(fm, 'fuentes', comoLista(fuentes));
+  fm = poner(fm, 'casos', String(Math.max(Number(campo(v.fm, 'casos')) || 0, Number(campo(p.fm, 'casos')) || 0)));
+  if (decision !== 'criterio' && /sube a duro/i.test(campo(p.fm, 'propone') || '')) fm = poner(fm, 'nivel', 'duro');
+  fm = poner(fm, 'estado', 'vigente');
+  fm = poner(fm, 'aprobada', fecha, 'estado');
+  return '---\n' + fm.join('\n') + '\n---\n' + cuerpoLimpio(cuerpo);
+}
+
 function revisiones(dirP) {
   const decididas = {}; let ultima = null;
   for (const n of (() => { try { return fs.readdirSync(dirP); } catch (_) { return []; } })()) {
@@ -147,6 +181,17 @@ function decidir(decisiones, opts = {}) {
         const obj = p.ajusta || (p.propone.match(/CO-\d+/) || [])[0];
         const v = obj && vigentes[obj];
         if (!v) throw new Error(`la nota ${obj || '?'} no está vigente`);
+        if (ES_AGREGADO.test(seccionCruda(p.cuerpo, 'Regla') ? seccionCruda(p.cuerpo, 'Regla').texto : '')) {
+          const texto = fusionar(v, p, d, fecha);
+          const hist = libre(path.join(HIST, `${path.basename(v.ruta, '.md')}.${fecha}.md`));
+          if (!simular) {
+            fs.mkdirSync(HIST, { recursive: true }); fs.copyFileSync(v.ruta, hist);
+            fs.writeFileSync(v.ruta, texto, 'utf8');
+            fs.mkdirSync(ORIG, { recursive: true }); fs.renameSync(p.ruta, libre(path.join(ORIG, path.basename(p.ruta))));
+          }
+          resultados.push({ id, decision: d, ok: true, que: `se suma a ${obj}`, nota: obj });
+          continue;
+        }
         const fuentes = [];
         for (const x of [...lista(campo(v.fm, 'fuentes')), ...lista(campo(p.fm, 'fuentes'))]) if (!fuentes.includes(x)) fuentes.push(x);
         nuevo = poner(nuevo, 'id', obj);
@@ -192,7 +237,7 @@ function decidir(decisiones, opts = {}) {
   };
 }
 
-module.exports = { listar, decidir, dirCorteza };
+module.exports = { listar, decidir, dirCorteza, fusionar, leer };
 
 if (require.main === module) {
   const dir = C.arg('--dir', null);

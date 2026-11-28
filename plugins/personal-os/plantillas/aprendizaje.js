@@ -50,7 +50,7 @@
 .apr-btns{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:18px;align-items:center;z-index:2}
 .apr-rb{width:58px;height:58px;border-radius:50%;border:2px solid var(--line-strong);background:var(--panel);font-size:23px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 #050810}
 .apr-rb.n{color:var(--r3)}.apr-rb.y{color:var(--ok,#3ee08f);width:66px;height:66px}.apr-rb.c{color:var(--r1);width:48px;height:48px;font-size:18px}
-.apr-rb.u{width:40px;height:40px;font-size:16px;color:var(--muted-2)}
+.apr-rb.u,.apr-rb.s{width:40px;height:40px;font-size:16px;color:var(--muted-2)}
 .apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{opacity:.35;cursor:default}
 .apr-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;z-index:2;pointer-events:none}
 .apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
@@ -99,12 +99,13 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
     <div class="it"><span class="ic" style="color:var(--ok,#3ee08f);border-color:var(--ok,#3ee08f)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--r1);border-color:var(--r1)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--r3);border-color:var(--r3)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>` });
-  const hint = el("div", { className: "apr-hint", textContent: "desliza la tarjeta o usa las flechas · nada se guarda hasta Finalizar lección" });
+    <div class="it"><span class="ic" style="color:var(--r3);border-color:var(--r3)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--muted-2);border-color:var(--line-strong)">↷</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
+  const hint = el("div", { className: "apr-hint", textContent: "desliza la tarjeta o usa las flechas · se aplica al tocar Finalizar lección, aunque no hayas terminado" });
   const deck = el("div", { className: "apr-deck" });
   const rb = (cls, txt, tit) => el("button", { type: "button", className: "apr-rb " + cls, textContent: txt, title: tit, ariaLabel: tit });
-  const bU = rb("u", "↶", "Deshacer la última"), bN = rb("n", "✕", "Descartar"), bC = rb("c", "★", "Como criterio"), bY = rb("y", "✓", "Aprender");
-  const btns = el("div", { className: "apr-btns" }, bU, bN, bC, bY);
+  const bS = rb("s", "↷", "Omitir: dejarla pendiente"), bU = rb("u", "↶", "Deshacer la última"), bN = rb("n", "✕", "Descartar"), bC = rb("c", "★", "Como criterio"), bY = rb("y", "✓", "Aprender");
+  const btns = el("div", { className: "apr-btns" }, bU, bN, bC, bY, bS);
   const vacio = el("div", { className: "apr-vacio" });
   const fin = el("div", { className: "apr-fin", hidden: true });
   const fcv = el("canvas", { className: "apr-cv" }), fTop = el("div", { className: "apr-fin-top", textContent: "sinapsis nuevas" });
@@ -127,7 +128,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   }
 
   // ------------------------------------------------------------ estado
-  const S = { datos: null, cola: [], idx: 0, dec: {}, hist: [], born: [], titulos: {}, mood: "talk", moodT: 0, cargando: false, enviando: false };
+  const S = { datos: null, cola: [], idx: 0, dec: {}, omit: {}, hist: [], born: [], titulos: {}, mood: "talk", moodT: 0, cargando: false, enviando: false };
   const linea = (t, tono) => { const l = document.getElementById("osm-linea"); if (l) { l.textContent = t ? "· " + t : ""; l.className = tono || ""; } };
   const corto = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + "…" : s || "");
   const setMood = (m, ms) => { S.mood = m; S.moodT = ms ? performance.now() + ms : 0; };
@@ -139,6 +140,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     try {
       const r = await fetch("/api/aprendizaje"); const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
+      const b0 = leerBorrador(); if (b0 && typeof b0.espera === "boolean") chkEsp.checked = b0.espera;
       S.datos = j; S.titulos = Object.fromEntries(j.corteza.map((n) => [n.id, n.titulo]));
       armarCola(); colocar(); pintar();
     } catch (e) { S.datos = null; vacio.innerHTML = `<h2>No pude leer las propuestas</h2><p>${esc(e.message)}</p>`; vacio.hidden = false; deck.hidden = btns.hidden = true; }
@@ -149,10 +151,29 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const n = p.filter((x) => x.enEspera).length;
     lblEsp.hidden = !n; lblEsp.lastChild.textContent = `Incluir ${n} en espera`;
     S.cola = p.filter((x) => chkEsp.checked || !x.enEspera);
-    S.idx = 0; S.dec = {}; S.hist = []; S.born = [];
+    S.idx = 0; S.dec = {}; S.omit = {}; S.hist = []; S.born = [];
+    restaurar();
+  }
+  // Borrador local: las respuestas sin aplicar sobreviven a una recarga de la página (solo en este navegador).
+  const CLAVE = "os-aprendizaje-borrador";
+  function guardarBorrador() { try { if (!S.hist.length) localStorage.removeItem(CLAVE); else localStorage.setItem(CLAVE, JSON.stringify({ dec: S.dec, omit: S.omit, orden: S.hist, espera: chkEsp.checked })); } catch (_) { /* sin almacenamiento: vale para esta visita */ } }
+  function borrarBorrador() { try { localStorage.removeItem(CLAVE); } catch (_) { /* nada */ } }
+  function leerBorrador() { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (_) { return null; } }
+  function restaurar() {
+    const b = leerBorrador(); if (!b || !Array.isArray(b.orden)) return;
+    const hay = new Set(S.cola.map((p) => p.id)), orden = b.orden.filter((id) => hay.has(id) && ((b.dec || {})[id] || (b.omit || {})[id]));
+    if (!orden.length) return;
+    const pos = Object.fromEntries(orden.map((id, i) => [id, i]));
+    S.cola.sort((x, y) => (x.id in pos ? pos[x.id] : 1e6) - (y.id in pos ? pos[y.id] : 1e6));
+    for (const id of orden) { if ((b.dec || {})[id]) S.dec[id] = b.dec[id]; else S.omit[id] = 1; }
+    S.hist = orden; S.idx = orden.length;
+    const viejo = performance.now() - 5000;
+    S.born = S.cola.filter((p) => S.dec[p.id] && S.dec[p.id] !== "descartar").map((p) => ({ p, k: S.dec[p.id], t: viejo }));
+    linea(`recuperé ${orden.length} respuesta(s) sin aplicar de esta lección`, "ok");
   }
   chkEsp.addEventListener("change", async () => {
     if (pendientes() && !(await confirmar("Respuestas sin aplicar", `Tienes ${pendientes()} respuesta(s) sin aplicar. Si cambias la lista se pierden. ¿Sigues?`, "Sí, cambiar"))) { chkEsp.checked = !chkEsp.checked; return; }
+    borrarBorrador();
     armarCola(); colocar(); pintar();
   });
 
@@ -160,19 +181,19 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   function pintar() {
     deck.innerHTML = "";
     const total = S.cola.length, quedan = S.cola.slice(S.idx);
-    cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") : "";
+    cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") + (Object.keys(S.omit).length ? ` · ${Object.keys(S.omit).length} omitida(s)` : "") : "";
     bFin.disabled = !pendientes() || S.enviando; bSalir.hidden = !pendientes(); bU.disabled = !S.hist.length;
     const sinNada = !total;
     vacio.hidden = !(sinNada || !quedan.length);
     deck.hidden = btns.hidden = sinNada; hint.hidden = sinNada || !quedan.length;
-    [bN, bC, bY].forEach((b) => { b.disabled = !quedan.length; });
+    [bN, bC, bY, bS].forEach((b) => { b.disabled = !quedan.length; });
     if (sinNada) {
       const u = S.datos && S.datos.ultimaRevision;
       vacio.innerHTML = `<h2>No hay lecciones nuevas</h2><p>El sueño revisa la semana y propone lo que aprendió; cuando deje propuestas aparecerán aquí.${u ? ` Última revisión a mano: ${esc(u)}.` : ""}</p>`;
       return;
     }
     if (!quedan.length) {
-      vacio.innerHTML = `<h2>Respondiste todas</h2><p>Revisa si quieres deshacer alguna y toca <b>Finalizar lección</b> para aplicarlas a la corteza.</p>`;
+      vacio.innerHTML = `<h2>Llegaste al final</h2><p>Revisa si quieres deshacer alguna y toca <b>Finalizar lección</b> para aplicar tus respuestas a la corteza.${Object.keys(S.omit).length ? " Las omitidas siguen pendientes para la próxima lección." : ""}</p>`;
       return;
     }
     quedan.slice(0, 3).reverse().forEach((p, j, a) => {
@@ -190,14 +211,16 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     if (S.enviando) return;
     const p = S.cola[S.idx]; if (!p) return;
     const c = deck.querySelector(".apr-card:last-child");
-    if (c) { c.style.transform = k === "descartar" ? "translate(-140%,40px) rotate(-25deg)" : k === "criterio" ? "translateY(-140%)" : "translate(140%,40px) rotate(25deg)"; c.style.opacity = 0; }
-    S.dec[p.id] = k; S.hist.push(p.id);
+    if (c) { c.style.transform = k === "descartar" ? "translate(-140%,40px) rotate(-25deg)" : k === "criterio" ? "translateY(-140%)" : k === "omitir" ? "translateY(140%)" : "translate(140%,40px) rotate(25deg)"; c.style.opacity = 0; }
+    S.hist.push(p.id);
+    if (k === "omitir") { S.omit[p.id] = 1; setMood("talk"); S.idx++; guardarBorrador(); setTimeout(pintar, 300); return; }
+    S.dec[p.id] = k;
     if (k !== "descartar") { const b = { p, k, t: performance.now() }; S.born.push(b); bornPos(b); setMood(k === "criterio" ? "crit" : "yes", 1400); } else setMood("no", 1400);
-    S.idx++; setTimeout(pintar, 300);
+    S.idx++; guardarBorrador(); setTimeout(pintar, 300);
   }
   function deshacer() {
     const id = S.hist.pop(); if (!id) return;
-    delete S.dec[id]; S.born = S.born.filter((b) => b.p.id !== id);
+    delete S.dec[id]; delete S.omit[id]; S.born = S.born.filter((b) => b.p.id !== id); guardarBorrador();
     S.idx = Math.max(0, S.cola.findIndex((x) => x.id === id)); setMood("talk"); pintar();
   }
   function arrastre(c) {
@@ -206,31 +229,33 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     c.onpointermove = (e) => { if (!on) return; dx = e.clientX - sx; dy = e.clientY - sy; c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 18}deg)`;
       st[0].style.opacity = Math.max(0, dx / 110); st[1].style.opacity = Math.max(0, -dx / 110); st[2].style.opacity = Math.max(0, -dy / 110 - Math.abs(dx) / 200); };
     c.onpointerup = () => { on = false; c.style.transition = "";
-      if (dx > 110) responder("aprender"); else if (dx < -110) responder("descartar"); else if (dy < -110) responder("criterio");
+      if (dx > 110) responder("aprender"); else if (dx < -110) responder("descartar"); else if (dy < -110) responder("criterio"); else if (dy > 110) responder("omitir");
       else { c.style.transform = ""; st.forEach((s) => { s.style.opacity = 0; }); } dx = dy = 0; };
   }
-  bY.onclick = () => responder("aprender"); bN.onclick = () => responder("descartar"); bC.onclick = () => responder("criterio"); bU.onclick = deshacer;
+  bY.onclick = () => responder("aprender"); bN.onclick = () => responder("descartar"); bC.onclick = () => responder("criterio"); bU.onclick = deshacer; bS.onclick = () => responder("omitir");
   addEventListener("keydown", (e) => {
     if (!vista.classList.contains("active") || dlg.open || !fin.hidden || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
     if (e.key === "ArrowRight") { e.preventDefault(); responder("aprender"); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); responder("descartar"); }
     else if (e.key === "ArrowUp") { e.preventDefault(); responder("criterio"); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); responder("omitir"); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
   });
-  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se pierden las ${pendientes()} respuesta(s) de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { armarCola(); colocar(); pintar(); } };
+  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se pierden las ${pendientes()} respuesta(s) de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { borrarBorrador(); armarCola(); colocar(); pintar(); } };
   addEventListener("beforeunload", (e) => { if (pendientes() && !S.enviando) { e.preventDefault(); e.returnValue = ""; } });
 
   // ------------------------------------------------------------ aplicar
   bFin.onclick = async () => {
     const d = S.dec, n = Object.values(d), a = n.filter((x) => x === "aprender").length, c = n.filter((x) => x === "criterio").length, x = n.length - a - c;
     if (!n.length) return;
-    if (!(await confirmar("Finalizar lección", `Vas a aplicar ${n.length} respuesta(s): ${a} a aprender, ${c} como criterio y ${x} a descartar. Lo que entra a la corteza aplica desde la próxima sesión de Claude; la versión anterior de cada nota queda en el historial y nada se borra.`))) return;
+    if (!(await confirmar("Finalizar lección", `Vas a aplicar ${n.length} respuesta(s): ${a} a aprender, ${c} como criterio y ${x} a descartar. Lo que entra a la corteza aplica desde la próxima sesión de Claude; la versión anterior de cada nota queda en el historial y nada se borra. Lo que no respondiste u omitiste sigue pendiente para la próxima lección.`))) return;
     S.enviando = true; pintar(); linea("aplicando la lección…", "trab");
     try {
       const r = await fetch("/api/accion/aprendizaje-decidir", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ decisiones: d }) });
       const j = await r.json();
       const bien = (j.resultados || []).filter((y) => y.ok);
       linea(j.mensaje || (j.ok ? "lección aplicada" : "no se pudo aplicar"), j.ok ? "ok" : "error");
+      if (bien.length) borrarBorrador();
       if (!bien.length) { S.enviando = false; pintar(); return; }
       final(bien, (j.resultados || []).filter((y) => !y.ok));
     } catch (e) { linea("no se pudo aplicar: " + e.message, "error"); S.enviando = false; pintar(); }
