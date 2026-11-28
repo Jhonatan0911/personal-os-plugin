@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Personal OS — Plugin para Claude Code</title>
-<meta name="description" content="Personal OS: 24 skills para Claude Code enfocadas en productividad, trabajo y rendimiento, con memoria persistente que aprende contigo. Brief diario, compromisos, sprints, PRs, horas trazables y un cerebro que sueña. Versión 3.17.0.">
+<meta name="description" content="Personal OS: 24 skills para Claude Code enfocadas en productividad, trabajo y rendimiento, con memoria persistente que aprende contigo. Brief diario, compromisos, sprints, PRs, horas trazables y un cerebro que sueña. Versión 4.7.0.">
 <script>try{var t=localStorage.getItem("pos-tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <style>
   :root{
@@ -522,7 +522,7 @@
       <div class="spot"></div>
     </div>
     <div class="brandmark" aria-hidden="true">🧭</div>
-    <div class="eyebrow h-seq" style="animation-delay:0.05s">Plugin para Claude Code <span class="ver">v4.5.0</span> <a class="new-pill" href="#novedades">Nuevo: tus marcas en documentos y en la terminal →</a></div>
+    <div class="eyebrow h-seq" style="animation-delay:0.05s">Plugin para Claude Code <span class="ver">v4.7.0</span> <a class="new-pill" href="#novedades">Nuevo: aprende por lecciones y mide tu uso de IA →</a></div>
     <h1 class="h-seq" style="animation-delay:0.17s">Personal&nbsp;OS</h1>
     <p class="lede h-seq" style="animation-delay:0.29s">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams; arma tu timesheet y revisa tus PR. Y <b>aprende de tus errores</b> para acompañarte en todos tus proyectos. <b>24 skills para Claude Code.</b></p>
 
@@ -534,7 +534,7 @@
     <div class="quick h-seq" style="animation-delay:0.65s" aria-label="Instalación en dos comandos">
       <div class="cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin" aria-label="Copiar el comando que registra el marketplace">Copiar</button></div>
       <div class="cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button type="button" data-copy="/plugin install personal-os@everest-personal-os" aria-label="Copiar el comando que instala el plugin">Copiar</button></div>
-      <ol class="quick-steps"><li>Escribe los dos comandos <b>dentro de Claude Code</b> (no en la terminal).</li><li><b>Reinicia Claude Code</b>: <code>/plugin</code> debe listar <b>personal-os 4.5.0</b>.</li><li>Corre <code>/os-setup</code> una vez. Después, cada mañana: <code>/brief</code>.</li></ol>
+      <ol class="quick-steps"><li>Escribe los dos comandos <b>dentro de Claude Code</b> (no en la terminal).</li><li><b>Reinicia Claude Code</b>: <code>/plugin</code> debe listar <b>personal-os 4.7.0</b>.</li><li>Corre <code>/os-setup</code> una vez. Después, cada mañana: <code>/brief</code>.</li></ol>
     </div>
   </header>
   <div class="marquee" role="region" aria-label="Las 24 skills">
@@ -625,8 +625,9 @@
       <div class="cap"><div class="k">Equipo</div><p>Quién sabe de qué, quién está libre, status con Gantt y planeación de sprint con revisor adversarial.</p></div>
       <div class="cap"><div class="k">Retomar</div><p>Deja cada tramo listo para volver mañana, por proyecto o por <b>frente</b> (cada tema abierto), sin que dos pestañas se pisen.</p></div>
     </div>
-    <details class="grp"><summary>Más funciones <span>6</span></summary>
+    <details class="grp"><summary>Más funciones <span>7</span></summary>
     <div class="caps">
+      <div class="cap"><div class="k">Uso de IA</div><p>Tus tokens por semana y por día, repartidos en laboral, personal y mixto; las sesiones que más gastaron, el costo equivalente por API y cuánto pesa el propio Personal OS. Con <code>uso-limites.js</code> en tu línea de estado, también el límite semanal de tu plan.</p></div>
       <div class="cap"><div class="k">Hitos</div><p>En cada prompt te recuerda lo que vence hoy, mañana o ya venció con el cliente.</p></div>
       <div class="cap"><div class="k">Búsqueda</div><p>Antes de decir «no existe», barre todas las fuentes. Un hook lo exige.</p></div>
       <div class="cap"><div class="k">Notas-objeto</div><p>Tu estado son <b>notas-objeto</b>: una nota de texto por riesgo, compromiso, decisión, alcance o persona, con un ID estable.</p></div>
@@ -658,6 +659,7 @@
       <div class="cap"><div class="k">Corteza · saber común</div><p>La <b>corteza</b> es tu banco de lecciones técnicas, una nota atómica cada una: el <b>título es la regla</b>, con su porqué, el caso donde nació y cuándo no aplica. Entran a Claude Code <b>por tipo de archivo</b>, en cualquier proyecto, de la empresa o tuyo.</p></div>
       <div class="cap"><div class="k">Control por ámbito</div><p>El <b>ámbito</b> (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal callan el vigía de correo, el de reglas y el <b>núcleo de la empresa</b> (sus reglas obligatorias). El guardia de producción no se apaga nunca.</p></div>
       <div class="cap"><div class="k">El sueño semanal</div><p>Cada viernes un proceso de solo lectura repasa la semana de bitácora, la resume y <b>propone</b> lecciones nuevas o ajustes. Nada entra sin tu aprobación, y una lección pasa a regla dura cuando ya tiene 3 casos.</p></div>
+      <div class="cap"><div class="k">Aprendizaje · tu lección</div><p>Las propuestas del sueño se responden en la pestaña <b>Aprendizaje</b>, una tarjeta a la vez: <b>aprender</b>, <b>como criterio</b>, <b>descartar</b> u <b>omitir</b>. Nada se escribe hasta «Finalizar lección», nada se borra, y al final ves las conexiones nuevas en tu corteza.</p></div>
     </div>
     <details class="grp"><summary>Cómo cuida lo que sabe <span>3</span></summary>
     <div class="caps">
@@ -1022,14 +1024,14 @@
 
   <section aria-labelledby="cmds">
     <h2 id="cmds">Qué se instala</h2>
-    <p class="sec-sub">Todo lo que trae la 4.5: 13 comandos, 24 skills, 6 agentes y 8 scripts en 10 hooks. Toda escritura externa se confirma antes.</p>
+    <p class="sec-sub">Todo lo que trae la 4.7: 13 comandos, 24 skills, 6 agentes y 8 scripts en 10 hooks. Toda escritura externa se confirma antes.</p>
 
     <h3 class="sub">Comandos</h3>
     <div class="ref">
       <div class="row"><code>/brief</code><span>Brief operativo del día (también escribiendo «brief»)</span></div>
       <div class="row"><code>/vigia</code><span>Cruza los alcances punto por punto</span></div>
       <div class="row"><code>/buscar</code><span>Busca en todas las fuentes antes de negar</span></div>
-      <div class="row"><code>/consola</code><span>Consola neuronal: mapa, corteza y bitácora</span></div>
+      <div class="row"><code>/consola</code><span>Consola neuronal: mapa, corteza, bitácora, aprendizaje y uso de IA</span></div>
       <div class="row"><code>/tablero</code><span>Tablero visual del día en HTML</span></div>
       <div class="row"><code>/timesheet</code><span>Arma el día desde la bitácora; nunca envía</span></div>
       <div class="row"><code>/quien</code><span>Quién sabe de qué y quién está libre</span></div>
@@ -1113,6 +1115,16 @@
   <section aria-labelledby="novedades">
     <h2 id="novedades">Novedades</h2>
     <p class="sec-sub">Lo último de cada versión.</p>
+    <div class="chlog">
+      <h3>4.6 – 4.7 <span class="ver">aprende y mide</span></h3>
+      <ul>
+        <li><b>Pestaña Aprendizaje</b>: el sueño semanal te propone lecciones y las respondes como una lección, deslizando, con botones o con las flechas: aprender, como criterio, descartar u omitir (Ctrl+Z deshace). Una aureola animada reacciona a cada respuesta. <a href="#cerebro">Ver cómo funciona</a>.</li>
+        <li><b>Nada se escribe hasta «Finalizar lección»</b>: las respuestas quedan como borrador que sobrevive a una recarga; al confirmar se aplican de una vez, nada se borra y una animación muestra las lecciones nuevas enlazadas a las que ya tenías.</li>
+        <li><b>Un ajuste que solo agrega, se suma</b>: la lección vigente conserva su título y su regla y recibe el párrafo nuevo; la versión anterior queda en el historial.</li>
+        <li><b>Pestaña Uso de IA</b>: tokens por semana y por día, reparto laboral, personal y mixto, las 15 sesiones más pesadas, el costo equivalente por API y el costo estimado del propio Personal OS.</li>
+        <li><b>El límite semanal de tu plan, a la vista</b>: <code>uso-limites.js</code> envuelve tu línea de estado, guarda el uso del plan y de la ventana de 5 horas y deja tu línea igual que antes.</li>
+      </ul>
+    </div>
     <div class="chlog">
       <h3>4.4 – 4.5 <span class="ver">tus marcas y tu terminal</span></h3>
       <ul>
@@ -1233,7 +1245,7 @@
 </main>
 
   <footer class="foot">
-    <div class="repo">📦 <a href="https://github.com/Jhonatan0911/personal-os-plugin">github.com/Jhonatan0911/personal-os-plugin</a> · v4.5.0 · MIT</div>
+    <div class="repo">📦 <a href="https://github.com/Jhonatan0911/personal-os-plugin">github.com/Jhonatan0911/personal-os-plugin</a> · v4.7.0 · MIT</div>
     <div class="priv"><span>🔒</span><div><b>Tu estado es tuyo.</b> El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y agentes) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios. Tu carpeta de estado —notas, bitácora, timesheet y las vistas que genera, tablero y consola— es privada y local: nunca se comparte ni se sube.</div></div>
   </footer>
 

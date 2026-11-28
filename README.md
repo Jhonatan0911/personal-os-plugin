@@ -13,7 +13,7 @@ No es un chat: es una red de seguridad operativa que corre sola al abrir sesión
 > brief
 ```
 
-**Versión 3.0.0** · [Novedades](CHANGELOG.md)
+**Versión 4.7.0** · [Novedades](CHANGELOG.md)
 
 ---
 
@@ -30,6 +30,8 @@ No es un chat: es una red de seguridad operativa que corre sola al abrir sesión
 | **Equipo y planeación** | Quién sabe de qué y quién está libre, status de la célula con Gantt y planeación de sprint con revisor adversarial. |
 | **Memoria por proyecto** | `checkpoint` y `retomar` con `HANDOFF.md`, también en raíces con varios frentes a la vez. |
 | **Dial de exigencia** | De `fácil` a `cuartel`: cada nivel cambia números verificables del vigía y el tono. |
+| **Aprendizaje** | Las lecciones que propone el sueño semanal se responden en la consola como una lección (aprender, criterio, descartar u omitir). Nada se escribe hasta «Finalizar lección» y nada se borra. |
+| **Uso de IA** | Tokens por semana y por día, reparto laboral, personal y mixto, sesiones más pesadas, costo equivalente, costo estimado del propio OS y el límite semanal del plan. |
 
 ---
 
@@ -131,7 +133,7 @@ timesheet, la planeación de sprint y los recordatorios de Windows.
 | `/vigia` | Corre el vigía y cruza los alcances punto por punto |
 | `/buscar <término>` | Busca en todas las fuentes antes de afirmar una ausencia |
 | `/tablero` | Regenera el tablero visual HTML del día |
-| `/consola` | Regenera la consola neuronal (vista HTML local del estado) |
+| `/consola` | Regenera la consola neuronal (vista HTML local del estado), con las pestañas Aprendizaje y Uso de IA |
 | `/quien` | Quién sabe de qué, quién está libre, qué hacía cada quien |
 | `/status-celula` | Tablero del equipo con cronograma de ocupación (Gantt) |
 | `/timesheet` | Arma el timesheet desde las líneas `TS` y lo exporta; con un perfil de organización, en el libro semanal de la plantilla corporativa y con horas extra por corte (nunca lo envía) |
