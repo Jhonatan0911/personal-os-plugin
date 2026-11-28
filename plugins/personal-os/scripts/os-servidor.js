@@ -1258,7 +1258,8 @@ function consolaConApp(html) {
   const inyeccion = `<script>window.OS_TOKEN=${JSON.stringify(TOKEN)};window.OS_VERSION=${JSON.stringify(VERSION)};</script>`
     + '<script src="/plantillas/identidad-agente.js" charset="utf-8"></script>'
     + '<script src="/plantillas/consola-app.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/uso.js" charset="utf-8"></script>';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1305,6 +1306,15 @@ const servidor = http.createServer((req, res) => {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
       const m = memoriaDe(n); return json(m.error ? 400 : 200, m);
+    }
+    if (ruta === '/api/uso') {
+      // La primera lectura del historial tarda minutos: corre en segundo plano y la pestaña sondea el avance.
+      const U = require('./uso-ia.js'), semana = url.searchParams.get('semana');
+      if (semana && !/^\d{4}-\d{2}-\d{2}$/.test(semana)) return json(400, { ok: false, mensaje: 'semana inválida' });
+      const est = U.estadoIndexado();
+      if (est.indexando || !est.indexado) { if (!est.indexando) U.actualizar().catch((e) => anotarLog(`uso: ${e && e.message}`)); return json(200, { ok: true, indexando: true, progreso: U.estadoIndexado().progreso }); }
+      U.obtener(semana).then((r) => json(200, r), (e) => json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }));
+      return;
     }
     if (ruta === '/api/aprendizaje') {
       try { return json(200, require('./corteza-aprender.js').listar()); } catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }

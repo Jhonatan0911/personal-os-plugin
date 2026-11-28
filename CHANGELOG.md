@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.7.0 · Pestaña Uso de IA: tokens por semana, por ámbito y lo que cuesta el Personal OS
+
+- **Pestaña Uso de IA en la consola** (`plantillas/uso.js`). Límite semanal del plan con su reinicio y la ventana de 5 horas; tokens de la semana (cuánto es contexto re-leído y cuánto salida); costo equivalente por API; barras por día repartidas en laboral, personal y mixto (con leyenda, detalle al pasar el mouse y vista de tabla); reparto por ámbito; las 15 sesiones que más gastaron; y el costo estimado del Personal OS. Selector de semana (lunes a domingo, en la zona del usuario).
+- **`scripts/uso-ia.js`** lee los registros de Claude Code (`~/.claude/projects/**/*.jsonl`): la primera vez los indexa en `<os-home>/_uso/indice.json` (en segundo plano; la pestaña muestra el avance) y después solo lee lo que se agregó, en menos de un segundo. El ámbito de cada sesión sale de `config.json → ambitos.carpetas`; las de la carpeta central se clasifican por tema con `config.json → uso.temas.{laboral,personal}` (título y primeros prompts) y lo que no tiene tema claro queda como mixto. El costo del OS suma lo fijo de cada petición (`uso.fijos`: instrucciones globales, reglas sin `paths`, núcleo) y lo que inyectan los hooks y se vuelve a leer; se presenta como estimado.
+- **`scripts/uso-limites.js`**: Claude Code solo entrega el uso del plan (`rate_limits.five_hour` y `seven_day`) a la línea de estado. Este script se pone como línea de estado envolviendo la que ya exista (`node uso-limites.js -- <tu línea de estado>`), guarda el dato en `<os-home>/_uso/limites.json` y le pasa el mismo JSON a la original. Si algo falla, la línea de estado sigue igual.
+- Servidor: `GET /api/uso[?semana=AAAA-MM-DD]`.
 ## 4.6.0 · Pestaña Aprendizaje: las lecciones del sueño se responden como una lección
 
 - **Pestaña Aprendizaje en la consola** (`plantillas/aprendizaje.js`, la inyecta `os-servidor.js`). La aureola (un átomo con cara que reacciona a cada respuesta) en el centro, la corteza repartida por toda la pantalla y una tarjeta por cada propuesta del sueño: → aprender, ↑ como criterio, ← descartar (deslizando, con los botones o con las flechas; Ctrl+Z deshace). Mientras se responde, solo llevan nombre las notas con las que se conectaría la lección actual y las que se acaban de enlazar; la leyenda de las tres respuestas va arriba a la izquierda.
