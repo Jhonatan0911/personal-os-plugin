@@ -26,6 +26,7 @@ let entrada = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (d) => { entrada += d; });
 process.stdin.on('end', () => {
+  entrada = entrada.replace(/^﻿/, '');   // CO-076: sin BOM, también para la línea de estado original
   try {
     const j = JSON.parse(entrada || '{}');
     if (j.rate_limits && (j.rate_limits.seven_day || j.rate_limits.five_hour)) {
