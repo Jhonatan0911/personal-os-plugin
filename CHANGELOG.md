@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.6.0 · Pestaña Aprendizaje: las lecciones del sueño se responden como una lección
+
+- **Pestaña Aprendizaje en la consola** (`plantillas/aprendizaje.js`, la inyecta `os-servidor.js`). La aureola (un átomo con cara que reacciona a cada respuesta) en el centro, la corteza repartida por toda la pantalla y una tarjeta por cada propuesta del sueño: → aprender, ↑ como criterio, ← descartar (deslizando, con los botones o con las flechas; Ctrl+Z deshace). Mientras se responde, solo llevan nombre las notas con las que se conectaría la lección actual y las que se acaban de enlazar; la leyenda de las tres respuestas va arriba a la izquierda.
+- **Nada se escribe hasta «Finalizar lección»** (CO-045): las respuestas son un borrador visible («N sin aplicar») que se puede deshacer o descartar, y al confirmar se aplican de una vez. Al final, una animación muestra las lecciones nuevas en elipse, enlazadas a las notas que ya existían, con el resumen de aprendidas, criterios, conexiones y archivadas.
+- **`scripts/corteza-aprender.js`** lee las propuestas pendientes y aplica las decisiones con el procedimiento de la curaduría: un ajuste guarda la nota anterior en `_historial/` y la reescribe; una nueva pasa a la corteza con `estado: vigente` y `aprobada`; criterio fija `nivel: criterio`; descartar la mueve a `_propuestas/_descartadas/`. Nada se borra; cada decisión se aísla (si una falla, las demás siguen y se informa cuál) y todo se valida antes de tocar un archivo. Queda registro en `_propuestas/_decisiones-<fecha>.json`. Las propuestas que una revisión a mano dejó esperando más casos salen como «en espera» y solo se incluyen si se marca la casilla.
+- Servidor: `GET /api/aprendizaje` y la acción `aprendizaje-decidir` (token y origen, como todas); después de aplicar reconstruye la consola.
 ## 4.5.0 · Tema de la terminal según la marca activa
 
 - **La terminal se viste con la marca, desde la configuración.** `<stateDir>/config/marca/terminal.json` guarda una o varias marcas (colores, logo para marca de agua, ícono) y cuál está activa. `scripts/marca-terminal.js` lo aplica todo: sin `--aplicar` muestra el plan; `--iniciar` crea el archivo desde la plantilla; `--marca <id>` aplica otra. Comando `/marca-terminal`.

@@ -1226,6 +1226,13 @@ const PROPIAS = {
   'agente-conocimiento-borrar': (b) => borrarConocimiento(b),
   'consola-build': () => correr([NODE, path.join(C.SCRIPTS_DIR, 'build-consola.js'),
     ...((C.config().servidor || {}).consola_args || [])], true),
+  // Pestaña Aprendizaje: aplica a la corteza lo que el usuario decidió sobre las propuestas del sueño. Solo ids de
+  // propuestas existentes y decisiones de una lista cerrada (corteza-aprender.js lo valida todo antes de escribir).
+  'aprendizaje-decidir': async (b) => {
+    const r = require('./corteza-aprender.js').decidir(b.decisiones);
+    if (r.resultados && r.resultados.some((x) => x.ok)) { const c = await PROPIAS['consola-build'](); if (!c.ok) r.mensaje += ' · la consola no se pudo reconstruir'; }
+    return r;
+  },
 };
 
 async function ejecutar(id, cuerpo) {
@@ -1245,7 +1252,8 @@ async function ejecutar(id, cuerpo) {
 function consolaConApp(html) {
   const inyeccion = `<script>window.OS_TOKEN=${JSON.stringify(TOKEN)};window.OS_VERSION=${JSON.stringify(VERSION)};</script>`
     + '<script src="/plantillas/identidad-agente.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/consola-app.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/consola-app.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1292,6 +1300,9 @@ const servidor = http.createServer((req, res) => {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
       const m = memoriaDe(n); return json(m.error ? 400 : 200, m);
+    }
+    if (ruta === '/api/aprendizaje') {
+      try { return json(200, require('./corteza-aprender.js').listar()); } catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
     }
     if (ruta === '/api/config/actividad') {
       try { return json(200, actividad()); } catch (e) { return json(500, { error: String(e && e.message) }); }

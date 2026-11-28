@@ -1,0 +1,417 @@
+/*
+ * aprendizaje.js — pestaña APRENDIZAJE de la consola (la inyecta os-servidor.js después de consola-app.js).
+ *
+ * El sueño semanal propone lecciones para la corteza; aquí el usuario las responde como en una lección: la aureola
+ * en el centro, la corteza repartida por la pantalla y una tarjeta por propuesta (→ aprender, ↑ criterio,
+ * ← descartar). Nada se escribe hasta «Finalizar lección» (CO-045): las respuestas son un borrador que se puede
+ * deshacer, y al confirmar se aplican con corteza-aprender.js y se muestra la animación de las conexiones nuevas.
+ * Clases con prefijo apr- (CO-099); colores y fuentes, los de la consola.
+ */
+(function () {
+  "use strict";
+  if (!window.OS_TOKEN) return;
+  const TOKEN = window.OS_TOKEN;
+  const tabs = document.querySelector(".seg.tabs"), main = document.querySelector("main");
+  if (!tabs || !main) return;
+  const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  document.head.append(el("style", { textContent: `
+#view-aprendizaje{overflow:hidden}
+#view-aprendizaje [hidden]{display:none!important}
+.apr-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+.apr-hud{position:absolute;top:12px;left:16px;right:16px;display:flex;align-items:center;gap:12px;pointer-events:none;z-index:3}
+.apr-hud>*{pointer-events:auto}
+.apr-cnt{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
+.apr-cnt b{color:var(--r1);font-weight:600}
+.apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.apr-btn{appearance:none;font:600 12.5px var(--sans);background:rgba(15,22,34,.85);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
+.apr-btn:hover{border-color:var(--synapse)}.apr-btn.prim{background:var(--synapse);border-color:var(--synapse);color:#04201d}
+.apr-btn:disabled{opacity:.45;cursor:default}
+.apr-btn:focus-visible,.apr-rb:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+.apr-chk{font-size:12px;color:var(--muted-2);display:flex;gap:6px;align-items:center;background:rgba(15,22,34,.85);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.apr-leg{position:absolute;top:50px;left:16px;width:262px;background:rgba(15,22,34,.9);backdrop-filter:blur(6px);border:1px solid var(--line-strong);border-radius:16px;padding:12px 14px;z-index:3}
+.apr-leg h3{margin:0 0 8px;font:700 11px var(--sans);letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.apr-leg .it{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.apr-leg .it+.it{border-top:1px solid var(--line)}
+.apr-leg .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:2px solid;background:var(--panel)}
+.apr-leg b{display:block;font-size:13px}.apr-leg .d{display:block;font-size:11.5px;color:var(--muted-2);line-height:1.35;margin-top:1px}
+.apr-leg kbd{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-left:4px}
+.apr-deck{position:absolute;left:50%;bottom:88px;width:min(450px,calc(100% - 32px));height:215px;transform:translateX(-50%);z-index:2}
+.apr-card{position:absolute;inset:0;background:rgba(15,22,34,.94);backdrop-filter:blur(8px);border:1px solid var(--line-strong);border-radius:22px;padding:16px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5);touch-action:none;user-select:none;cursor:grab;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),opacity .3s;overflow:hidden}
+.apr-card h2{font:600 18px/1.25 var(--sans);margin:0 0 6px}
+.apr-card p{font-size:13px;color:#b9c5d8;margin:0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.apr-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.apr-chip{font:11px var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line-strong);color:var(--muted-2)}
+.apr-chip.c{color:var(--synapse);border-color:rgba(53,224,208,.4)}.apr-chip.p{color:var(--personal);border-color:rgba(169,123,255,.4)}.apr-chip.w{color:var(--r1);border-color:rgba(246,199,96,.4)}
+.apr-stamp{position:absolute;top:14px;font:800 17px var(--sans);letter-spacing:1px;padding:4px 10px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}
+.apr-stamp.y{right:16px;color:var(--ok,#3ee08f);border-color:var(--ok,#3ee08f);transform:rotate(-12deg)}
+.apr-stamp.n{left:16px;color:var(--r3);border-color:var(--r3);transform:rotate(12deg)}
+.apr-stamp.c{left:50%;margin-left:-55px;color:var(--r1);border-color:var(--r1)}
+.apr-btns{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:18px;align-items:center;z-index:2}
+.apr-rb{width:58px;height:58px;border-radius:50%;border:2px solid var(--line-strong);background:var(--panel);font-size:23px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 #050810}
+.apr-rb.n{color:var(--r3)}.apr-rb.y{color:var(--ok,#3ee08f);width:66px;height:66px}.apr-rb.c{color:var(--r1);width:48px;height:48px;font-size:18px}
+.apr-rb.u{width:40px;height:40px;font-size:16px;color:var(--muted-2)}
+.apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{opacity:.35;cursor:default}
+.apr-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;z-index:2;pointer-events:none}
+.apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
+.apr-vacio h2{font:600 20px var(--sans);margin:0 0 8px}.apr-vacio p{color:var(--muted-2);font-size:14px;line-height:1.5;margin:0 0 14px}
+.apr-fin{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at center,#0b1424 0%,var(--ground) 70%)}
+.apr-fin-ui{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transition:opacity .8s;pointer-events:none}
+.apr-fin-ui.on{opacity:1;pointer-events:auto}
+.apr-fin-ui h2{margin:0;font:700 26px var(--sans);background:linear-gradient(90deg,var(--synapse),var(--personal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.apr-fin-ui .sub{color:#b9c5d8;font-size:14px;text-align:center;max-width:640px}
+.apr-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.apr-stat{min-width:116px;border:2px solid;border-radius:16px;overflow:hidden;text-align:center;background:var(--panel)}
+.apr-stat .h{font:800 11px var(--sans);letter-spacing:.8px;text-transform:uppercase;padding:5px 8px;color:#05231f}
+.apr-stat .v{font:800 24px var(--mono);padding:8px 10px}
+.apr-fin-top{position:absolute;top:16px;left:0;right:0;text-align:center;font-size:13px;color:var(--muted);pointer-events:none}
+dialog.apr-dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-radius:16px;padding:20px;max-width:460px}
+dialog.apr-dlg::backdrop{background:rgba(3,6,12,.72)}dialog.apr-dlg h2{margin:0 0 8px;font:600 17px var(--sans)}
+dialog.apr-dlg p{margin:0 0 16px;color:var(--muted-2);font-size:14px;line-height:1.5}
+dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:760px){.apr-leg{display:none}.apr-hint{display:none}}
+` }));
+
+  // ------------------------------------------------------------ pestaña y vista
+  const svgAtomo = '<svg class="osm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>';
+  const boton = el("button", { type: "button", innerHTML: svgAtomo + "Aprendizaje" });
+  boton.dataset.view = "aprendizaje"; boton.setAttribute("aria-pressed", "false");
+  tabs.insertBefore(boton, tabs.querySelector('button[data-view="oficina"]') || null);
+  const vista = el("section", { className: "view", id: "view-aprendizaje", ariaLabel: "Aprendizaje: lecciones propuestas para la corteza" });
+  main.append(vista);
+  tabs.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-view]"); if (!b || b.dataset.view !== "aprendizaje") return;
+    setTimeout(() => {
+      if (!vista.classList.contains("active")) {
+        tabs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        document.querySelectorAll(".view").forEach((x) => x.classList.toggle("active", x === vista));
+      }
+    }, 0);
+  });
+
+  const cv = el("canvas", { className: "apr-cv" });
+  const cnt = el("span", { className: "apr-cnt" });
+  const chkEsp = el("input", { type: "checkbox" });
+  const lblEsp = el("label", { className: "apr-chk" }, chkEsp, el("span"));
+  const bFin = el("button", { type: "button", className: "apr-btn prim", textContent: "Finalizar lección" });
+  const bSalir = el("button", { type: "button", className: "apr-btn", textContent: "Descartar respuestas" });
+  const hud = el("div", { className: "apr-hud" }, cnt, el("div", { className: "apr-esp" }, lblEsp, bSalir, bFin));
+  const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
+    <div class="it"><span class="ic" style="color:var(--ok,#3ee08f);border-color:var(--ok,#3ee08f)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--r1);border-color:var(--r1)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--r3);border-color:var(--r3)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>` });
+  const hint = el("div", { className: "apr-hint", textContent: "desliza la tarjeta o usa las flechas · nada se guarda hasta Finalizar lección" });
+  const deck = el("div", { className: "apr-deck" });
+  const rb = (cls, txt, tit) => el("button", { type: "button", className: "apr-rb " + cls, textContent: txt, title: tit, ariaLabel: tit });
+  const bU = rb("u", "↶", "Deshacer la última"), bN = rb("n", "✕", "Descartar"), bC = rb("c", "★", "Como criterio"), bY = rb("y", "✓", "Aprender");
+  const btns = el("div", { className: "apr-btns" }, bU, bN, bC, bY);
+  const vacio = el("div", { className: "apr-vacio" });
+  const fin = el("div", { className: "apr-fin", hidden: true });
+  const fcv = el("canvas", { className: "apr-cv" }), fTop = el("div", { className: "apr-fin-top", textContent: "sinapsis nuevas" });
+  const fUi = el("div", { className: "apr-fin-ui" });
+  fin.append(fcv, fTop, fUi);
+  vista.append(cv, hud, leg, hint, deck, btns, vacio, fin);
+
+  const dlg = el("dialog", { className: "apr-dlg" }, el("h2"), el("p"), el("div", { className: "pie" },
+    el("button", { type: "button", className: "apr-btn", textContent: "Cancelar" }), el("button", { type: "button", className: "apr-btn prim", textContent: "Sí, aplicar" })));
+  document.body.append(dlg);
+  function confirmar(titulo, texto, si) {
+    dlg.querySelector("h2").textContent = titulo; dlg.querySelector("p").textContent = texto;
+    const [bNo, bSi] = dlg.querySelectorAll("button"); bSi.textContent = si || "Sí, aplicar";
+    return new Promise((ok) => {
+      const cerrar = (v) => { dlg.close(); bSi.onclick = bNo.onclick = null; ok(v); };
+      bSi.onclick = () => cerrar(true); bNo.onclick = () => cerrar(false);
+      dlg.addEventListener("cancel", () => cerrar(false), { once: true });
+      dlg.showModal(); bNo.focus();
+    });
+  }
+
+  // ------------------------------------------------------------ estado
+  const S = { datos: null, cola: [], idx: 0, dec: {}, hist: [], born: [], titulos: {}, mood: "talk", moodT: 0, cargando: false, enviando: false };
+  const linea = (t, tono) => { const l = document.getElementById("osm-linea"); if (l) { l.textContent = t ? "· " + t : ""; l.className = tono || ""; } };
+  const corto = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + "…" : s || "");
+  const setMood = (m, ms) => { S.mood = m; S.moodT = ms ? performance.now() + ms : 0; };
+  const mood = () => { if (S.moodT && performance.now() > S.moodT) { S.moodT = 0; S.mood = "talk"; } return S.mood; };
+  const pendientes = () => Object.keys(S.dec).length;
+
+  async function cargar() {
+    if (S.cargando) return; S.cargando = true;
+    try {
+      const r = await fetch("/api/aprendizaje"); const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
+      S.datos = j; S.titulos = Object.fromEntries(j.corteza.map((n) => [n.id, n.titulo]));
+      armarCola(); colocar(); pintar();
+    } catch (e) { S.datos = null; vacio.innerHTML = `<h2>No pude leer las propuestas</h2><p>${esc(e.message)}</p>`; vacio.hidden = false; deck.hidden = btns.hidden = true; }
+    S.cargando = false;
+  }
+  function armarCola() {
+    const p = (S.datos && S.datos.propuestas) || [];
+    const n = p.filter((x) => x.enEspera).length;
+    lblEsp.hidden = !n; lblEsp.lastChild.textContent = `Incluir ${n} en espera`;
+    S.cola = p.filter((x) => chkEsp.checked || !x.enEspera);
+    S.idx = 0; S.dec = {}; S.hist = []; S.born = [];
+  }
+  chkEsp.addEventListener("change", async () => {
+    if (pendientes() && !(await confirmar("Respuestas sin aplicar", `Tienes ${pendientes()} respuesta(s) sin aplicar. Si cambias la lista se pierden. ¿Sigues?`, "Sí, cambiar"))) { chkEsp.checked = !chkEsp.checked; return; }
+    armarCola(); colocar(); pintar();
+  });
+
+  // ------------------------------------------------------------ tarjetas
+  function pintar() {
+    deck.innerHTML = "";
+    const total = S.cola.length, quedan = S.cola.slice(S.idx);
+    cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") : "";
+    bFin.disabled = !pendientes() || S.enviando; bSalir.hidden = !pendientes(); bU.disabled = !S.hist.length;
+    const sinNada = !total;
+    vacio.hidden = !(sinNada || !quedan.length);
+    deck.hidden = btns.hidden = sinNada; hint.hidden = sinNada || !quedan.length;
+    [bN, bC, bY].forEach((b) => { b.disabled = !quedan.length; });
+    if (sinNada) {
+      const u = S.datos && S.datos.ultimaRevision;
+      vacio.innerHTML = `<h2>No hay lecciones nuevas</h2><p>El sueño revisa la semana y propone lo que aprendió; cuando deje propuestas aparecerán aquí.${u ? ` Última revisión a mano: ${esc(u)}.` : ""}</p>`;
+      return;
+    }
+    if (!quedan.length) {
+      vacio.innerHTML = `<h2>Respondiste todas</h2><p>Revisa si quieres deshacer alguna y toca <b>Finalizar lección</b> para aplicarlas a la corteza.</p>`;
+      return;
+    }
+    quedan.slice(0, 3).reverse().forEach((p, j, a) => {
+      const prof = a.length - 1 - j, c = el("div", { className: "apr-card" });
+      c.style.transform = `translateY(${-prof * 12}px) scale(${1 - prof * 0.05})`; c.style.opacity = prof > 1 ? 0.5 : 1;
+      const tipo = p.ajusta ? `amplía ${p.ajusta}` : "nueva";
+      c.innerHTML = `<div class="apr-chips"><span class="apr-chip c">${esc(p.id)}</span><span class="apr-chip">${esc(p.tema)}</span><span class="apr-chip p">${esc(tipo)}</span><span class="apr-chip">${p.casos} caso${p.casos === 1 ? "" : "s"}</span>${p.nivel === "criterio" ? '<span class="apr-chip">criterio</span>' : ""}${p.enEspera ? '<span class="apr-chip w">en espera</span>' : ""}</div>
+        <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p>
+        <div class="apr-stamp y">APRENDER</div><div class="apr-stamp n">DESCARTAR</div><div class="apr-stamp c">CRITERIO</div>`;
+      if (p.ajusta && S.titulos[p.ajusta]) c.title = `Amplía ${p.ajusta}: ${S.titulos[p.ajusta]}`;
+      deck.append(c); if (prof === 0) arrastre(c);
+    });
+  }
+  function responder(k) {
+    if (S.enviando) return;
+    const p = S.cola[S.idx]; if (!p) return;
+    const c = deck.querySelector(".apr-card:last-child");
+    if (c) { c.style.transform = k === "descartar" ? "translate(-140%,40px) rotate(-25deg)" : k === "criterio" ? "translateY(-140%)" : "translate(140%,40px) rotate(25deg)"; c.style.opacity = 0; }
+    S.dec[p.id] = k; S.hist.push(p.id);
+    if (k !== "descartar") { const b = { p, k, t: performance.now() }; S.born.push(b); bornPos(b); setMood(k === "criterio" ? "crit" : "yes", 1400); } else setMood("no", 1400);
+    S.idx++; setTimeout(pintar, 300);
+  }
+  function deshacer() {
+    const id = S.hist.pop(); if (!id) return;
+    delete S.dec[id]; S.born = S.born.filter((b) => b.p.id !== id);
+    S.idx = Math.max(0, S.cola.findIndex((x) => x.id === id)); setMood("talk"); pintar();
+  }
+  function arrastre(c) {
+    let sx = 0, sy = 0, dx = 0, dy = 0, on = false; const st = c.querySelectorAll(".apr-stamp");
+    c.onpointerdown = (e) => { on = true; sx = e.clientX; sy = e.clientY; c.setPointerCapture(e.pointerId); c.style.transition = "none"; };
+    c.onpointermove = (e) => { if (!on) return; dx = e.clientX - sx; dy = e.clientY - sy; c.style.transform = `translate(${dx}px,${dy}px) rotate(${dx / 18}deg)`;
+      st[0].style.opacity = Math.max(0, dx / 110); st[1].style.opacity = Math.max(0, -dx / 110); st[2].style.opacity = Math.max(0, -dy / 110 - Math.abs(dx) / 200); };
+    c.onpointerup = () => { on = false; c.style.transition = "";
+      if (dx > 110) responder("aprender"); else if (dx < -110) responder("descartar"); else if (dy < -110) responder("criterio");
+      else { c.style.transform = ""; st.forEach((s) => { s.style.opacity = 0; }); } dx = dy = 0; };
+  }
+  bY.onclick = () => responder("aprender"); bN.onclick = () => responder("descartar"); bC.onclick = () => responder("criterio"); bU.onclick = deshacer;
+  addEventListener("keydown", (e) => {
+    if (!vista.classList.contains("active") || dlg.open || !fin.hidden || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); responder("aprender"); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); responder("descartar"); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); responder("criterio"); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
+  });
+  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se pierden las ${pendientes()} respuesta(s) de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { armarCola(); colocar(); pintar(); } };
+  addEventListener("beforeunload", (e) => { if (pendientes() && !S.enviando) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ------------------------------------------------------------ aplicar
+  bFin.onclick = async () => {
+    const d = S.dec, n = Object.values(d), a = n.filter((x) => x === "aprender").length, c = n.filter((x) => x === "criterio").length, x = n.length - a - c;
+    if (!n.length) return;
+    if (!(await confirmar("Finalizar lección", `Vas a aplicar ${n.length} respuesta(s): ${a} a aprender, ${c} como criterio y ${x} a descartar. Lo que entra a la corteza aplica desde la próxima sesión de Claude; la versión anterior de cada nota queda en el historial y nada se borra.`))) return;
+    S.enviando = true; pintar(); linea("aplicando la lección…", "trab");
+    try {
+      const r = await fetch("/api/accion/aprendizaje-decidir", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ decisiones: d }) });
+      const j = await r.json();
+      const bien = (j.resultados || []).filter((y) => y.ok);
+      linea(j.mensaje || (j.ok ? "lección aplicada" : "no se pudo aplicar"), j.ok ? "ok" : "error");
+      if (!bien.length) { S.enviando = false; pintar(); return; }
+      final(bien, (j.resultados || []).filter((y) => !y.ok));
+    } catch (e) { linea("no se pudo aplicar: " + e.message, "error"); S.enviando = false; pintar(); }
+  };
+
+  // ------------------------------------------------------------ dibujo
+  let W = 0, H = 0, ctx = null, LIVE = {}, LEDGES = [], HC = { x: 0, y: 0 }, DECK = { l: 0, r: 0, t: 0 };
+  function medir(c) { const d = devicePixelRatio || 1, r = vista.getBoundingClientRect(); c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d); const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); return { g, w: r.width, h: r.height }; }
+  function rng(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function colocar() {
+    const m = medir(cv); ctx = m.g; W = m.w; H = m.h; if (!W || !H) return;
+    const dTop = H - 88 - 215 - 16, dw = Math.min(225, (W - 32) / 2) + 14;
+    HC = { x: W / 2, y: Math.max(140, (56 + dTop) / 2) }; DECK = { l: W / 2 - dw, r: W / 2 + dw, t: dTop };
+    const legW = W > 760 ? 300 : 0, legH = 345;
+    const ids = [...new Set([...((S.datos && S.datos.corteza) || []).map((n) => n.id), ...S.cola.flatMap((p) => p.enlaces.concat(p.ajusta ? [p.ajusta] : []))])].sort();
+    const r = rng(7), md = Math.max(40, Math.sqrt(((W - 80) * (H - 150)) / Math.max(1, ids.length)) * 0.62), pts = [], prev = LIVE; LIVE = {};
+    for (const id of ids) {
+      let best = null, bd = -1;
+      for (let k = 0; k < 80; k++) {
+        const x = 40 + r() * (W - 80), y = 64 + r() * (H - 104);
+        if (x > DECK.l && x < DECK.r && y > DECK.t - 12) continue;
+        if (Math.hypot(x - HC.x, y - HC.y) < 125) continue;
+        if (x < legW && y < legH) continue;
+        const dd = pts.length ? Math.min(...pts.map((p) => Math.hypot(p.x - x, p.y - y))) : 1e9;
+        if (dd > bd) { bd = dd; best = { x, y }; } if (dd > md) break;
+      }
+      if (!best) best = { x: 40 + r() * (W - 80), y: 64 + r() * Math.max(40, DECK.t - 90) };
+      pts.push(best); const o = prev[id];
+      LIVE[id] = { id, label: S.titulos[id] || "", x: best.x, y: best.y, f: o ? o.f : 0, hot: o ? o.hot : 0 };
+    }
+    LEDGES = []; const s = new Set();
+    for (const a of ids) ids.filter((b) => b !== a).map((b) => [b, Math.hypot(LIVE[a].x - LIVE[b].x, LIVE[a].y - LIVE[b].y)]).sort((p, q) => p[1] - q[1]).slice(0, 2)
+      .forEach(([b]) => { const k = [a, b].sort().join(); if (!s.has(k)) { s.add(k); LEDGES.push([LIVE[a], LIVE[b]]); } });
+    S.born.forEach(bornPos);
+  }
+  const destinos = (p) => [...new Set(p.enlaces.concat(p.ajusta ? [p.ajusta] : []))];
+  function bornPos(b) {
+    const L = destinos(b.p).map((v) => LIVE[v]).filter(Boolean); let x = HC.x, y = HC.y;
+    if (L.length) { x = 0; y = 0; L.forEach((n) => { x += n.x; y += n.y; }); x = (x / L.length) * 0.6 + HC.x * 0.4; y = (y / L.length) * 0.6 + HC.y * 0.4; }
+    for (let it = 0; it < 40; it++) {
+      let mv = false;
+      [...S.born.filter((o) => o !== b && o.x != null), ...Object.values(LIVE)].forEach((o) => { const d = Math.hypot(o.x - x, o.y - y); if (d < 48 && d > 0) { x += ((x - o.x) / d) * 4; y += ((y - o.y) / d) * 4; mv = true; } });
+      const dh = Math.hypot(x - HC.x, y - HC.y) || 1; if (dh < 100) { x += ((x - HC.x) / dh) * 5; y += ((y - HC.y) / dh) * 5; mv = true; }
+      if (!mv) break;
+    }
+    if (y > DECK.t - 24 && x > DECK.l && x < DECK.r) y = DECK.t - 28;
+    if (W > 760 && x < 312 && y < 345) x = 312;
+    b.x = x; b.y = y;
+  }
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  function pill(g, x, y, txt, col) {
+    g.font = "600 11.5px system-ui"; const w = g.measureText(txt).width + 14; y = Math.max(y, 62);
+    // Si la etiqueta caería debajo de la tarjeta, se corre hacia el lado libre de la nota.
+    if (y > DECK.t - 14 && x + w / 2 > DECK.l && x - w / 2 < DECK.r) x = x < W / 2 ? DECK.l - w / 2 - 6 : DECK.r + w / 2 + 6;
+    x = Math.min(Math.max(x, w / 2 + 6), W - w / 2 - 6);
+    g.fillStyle = "rgba(7,11,18,.88)"; g.strokeStyle = "rgba(120,150,200,.25)"; g.lineWidth = 1; g.beginPath();
+    if (g.roundRect) g.roundRect(x - w / 2, y - 10, w, 20, 10); else g.rect(x - w / 2, y - 10, w, 20);
+    g.fill(); g.stroke(); g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, x, y + 0.5); g.textBaseline = "alphabetic";
+  }
+  function curva(g, x, y, n, col, e, b, j, t, a2, k) {
+    const mx = (x + n.x) / 2 + (n.y - y) * k, my = (y + n.y) / 2 - (n.x - x) * k;
+    const B = (q) => [(1 - q) ** 2 * x + 2 * (1 - q) * q * mx + q * q * n.x, (1 - q) ** 2 * y + 2 * (1 - q) * q * my + q * q * n.y];
+    g.strokeStyle = `rgba(${col},.55)`; g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, y);
+    for (let s = 1; s <= 24 * e; s++) { const p = B(s / 24); g.lineTo(p[0], p[1]); } g.stroke();
+    if (e >= 1) { if (!b["f" + j]) { b["f" + j] = 1; n.f = 1; n.hot = t; } const p = B((a2 * 0.6 + j * 0.3) % 1); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(p[0], p[1], 2.3, 0, 7); g.fill(); }
+  }
+  function dibujar(t) {
+    if (!ctx || !W) return; const g = ctx; g.clearRect(0, 0, W, H);
+    const cur = S.cola[S.idx], prev = new Set(cur ? destinos(cur) : []), pulso = (Math.sin(t / 260) + 1) / 2;
+    g.lineWidth = 1; g.strokeStyle = "rgba(120,150,200,.07)"; LEDGES.forEach(([a, b]) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
+    if (cur) { g.setLineDash([3, 7]); g.strokeStyle = "rgba(169,123,255,.35)"; prev.forEach((id) => { const n = LIVE[id]; if (!n) return; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(n.x, n.y); g.stroke(); }); g.setLineDash([]); }
+    const etiquetas = [];
+    Object.values(LIVE).forEach((n) => {
+      const f = n.f || 0; n.f = f * 0.965; const pv = prev.has(n.id), hot = n.hot && t - n.hot < 3500;
+      if (pv) { g.strokeStyle = `rgba(169,123,255,${0.3 + pulso * 0.5})`; g.lineWidth = 2; g.beginPath(); g.arc(n.x, n.y, 9 + pulso * 4, 0, 7); g.stroke(); }
+      if (f > 0.05) { g.save(); g.shadowColor = "#35e0d0"; g.shadowBlur = 16 * f; }
+      g.fillStyle = f > 0.05 ? `rgba(53,224,208,${0.5 + f * 0.5})` : pv ? "#c7b2ff" : hot ? "rgba(53,224,208,.85)" : "rgba(118,136,164,.45)";
+      g.beginPath(); g.arc(n.x, n.y, pv ? 5 : 3.2 + f * 3, 0, 7); g.fill(); if (f > 0.05) g.restore();
+      if (pv || hot) etiquetas.push([n.x, n.y - 18, n.id + (n.label ? " · " + corto(n.label, 40) : ""), pv ? "#d9ccff" : "#bff5ef"]);
+    });
+    S.born.forEach((b) => {
+      const a2 = (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? "246,199,96" : "53,224,208";
+      if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(x, y); g.stroke(); }
+      else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = LIVE[v]; if (n) curva(g, x, y, n, col, e, b, j, t, a2, 0.18); }); }
+      g.save(); g.shadowColor = `rgb(${col})`; g.shadowBlur = 18; g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
+      g.fillStyle = "rgba(230,236,247,.9)"; g.font = "600 11px system-ui"; g.textAlign = "center"; g.fillText(b.p.id, x, y - 12);
+    });
+    etiquetas.forEach((l) => pill(g, ...l));
+    halo(g, HC.x, HC.y, 52, t / 1000, mood());
+  }
+
+  // La aureola: mascota del aprendizaje (núcleo con cara, órbitas con electrones y aureola).
+  function halo(g, x, y, R, t, m) {
+    const pulse = m === "talk" ? Math.abs(Math.sin(t * 9)) * 0.06 : Math.sin(t * 2) * 0.03;
+    const col = m === "yes" ? "88,224,122" : m === "crit" ? "246,199,96" : m === "no" ? "120,136,164" : "53,224,208";
+    let gr = g.createRadialGradient(x, y, R * 0.1, x, y, R * 1.7); gr.addColorStop(0, `rgba(${col},.35)`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * 1.7, 0, 7); g.fill();
+    g.save(); g.shadowColor = `rgba(${col},.9)`; g.shadowBlur = R * 0.35;
+    const lg = g.createLinearGradient(x - R, y - R, x + R, y + R); lg.addColorStop(0, `rgb(${col})`); lg.addColorStop(1, "#a97bff");
+    g.strokeStyle = lg; g.lineWidth = R * 0.06; g.beginPath(); g.arc(x, y, R * (1.12 + pulse), 0, 7); g.stroke();
+    g.globalAlpha = 0.35; g.lineWidth = R * 0.02; g.beginPath(); g.arc(x, y, R * (1.28 + Math.sin(t * 1.3) * 0.04), 0, 7); g.stroke(); g.restore();
+    const ec = m === "yes" ? ["#58e07a", "#58e07a", "#a97bff"] : m === "no" ? ["#5d6f8c", "#5d6f8c", "#5d6f8c"] : ["#35e0d0", "#a97bff", "#f6c760"];
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI) / 3 + t * 0.25, rx = R * 0.92, ry = R * 0.34;
+      g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = m === "no" ? "rgba(120,136,164,.25)" : "rgba(230,236,247,.28)"; g.lineWidth = Math.max(1, R * 0.018);
+      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
+      const e = t * (m === "no" ? 0.6 : m === "party" ? 4 : 1.6) * (1 + i * 0.3) + i * 2;
+      g.shadowColor = ec[i]; g.shadowBlur = R * 0.25; g.fillStyle = ec[i]; g.beginPath(); g.arc(Math.cos(e) * rx, Math.sin(e) * ry, R * 0.065, 0, 7); g.fill(); g.restore();
+    }
+    const cr = R * 0.34 * (1 + pulse); gr = g.createRadialGradient(x - cr * 0.3, y - cr * 0.3, cr * 0.1, x, y, cr);
+    gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.35, m === "no" ? "#8a9ab3" : `rgb(${col})`); gr.addColorStop(1, "#6b4fd1");
+    g.save(); g.shadowColor = `rgba(${col},.8)`; g.shadowBlur = R * 0.3; g.fillStyle = gr; g.beginPath(); g.arc(x, y, cr, 0, 7); g.fill(); g.restore();
+    const parpadeo = t % 4 < 0.12, ex = cr * 0.36, ey = y - cr * 0.05;
+    g.fillStyle = "#0a1222"; g.strokeStyle = "#0a1222"; g.lineWidth = Math.max(1.5, cr * 0.11); g.lineCap = "round";
+    [-1, 1].forEach((s) => { g.beginPath();
+      if (m === "yes" || m === "party") { g.arc(x + s * ex, ey + cr * 0.08, cr * 0.15, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+      else if (m === "no" || parpadeo) { g.moveTo(x + s * ex - cr * 0.12, ey); g.lineTo(x + s * ex + cr * 0.12, ey); g.stroke(); }
+      else { g.arc(x + s * ex, ey, cr * 0.11, 0, 7); g.fill(); } });
+    g.beginPath();
+    if (m === "no") { g.moveTo(x - cr * 0.15, y + cr * 0.38); g.lineTo(x + cr * 0.15, y + cr * 0.38); }
+    else if (m === "talk") { g.ellipse(x, y + cr * 0.36, cr * 0.12, cr * (0.05 + pulse * 1.2), 0, 0, 7); g.fill(); }
+    else { g.arc(x, y + cr * 0.22, cr * 0.2, 0.2 * Math.PI, 0.8 * Math.PI); }
+    g.stroke();
+  }
+
+  // ------------------------------------------------------------ final: las conexiones nuevas en elipse
+  let F = null;
+  function final(bien, mal) {
+    const entran = bien.filter((r) => r.decision !== "descartar"), porId = Object.fromEntries(S.cola.map((p) => [p.id, p]));
+    const t0 = performance.now(), m = medir(fcv);
+    const inner = entran.map((r, i) => ({ p: porId[r.id], k: r.decision, t: t0 + 1300 + i * 650, a: (i / Math.max(1, entran.length)) * Math.PI * 2 - Math.PI / 2, j: i % 2 ? 0.72 : 1 })).filter((b) => b.p);
+    const outer = {}; inner.forEach((b) => destinos(b.p).forEach((v) => { (outer[v] = outer[v] || []).push(b.a); }));
+    const media = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+    const ring = Object.keys(outer).sort((x, y) => media(outer[x]) - media(outer[y])).map((id, i, a) => ({ id, label: S.titulos[id] || "", a: (i / a.length) * Math.PI * 2 - Math.PI / 2 + 0.2, f: 0, j: i % 2 ? 0.84 : 1 }));
+    const conex = inner.reduce((s, b) => s + destinos(b.p).length, 0);
+    F = { g: m.g, w: m.w, h: m.h, t0, inner, ring, sp: [] };
+    fin.hidden = false; fUi.classList.remove("on");
+    const n = (k) => bien.filter((r) => r.decision === k).length;
+    const stats = [["Aprendidas", n("aprender"), "#35e0d0"], ["Criterios", n("criterio"), "#f6c760"], ["Conexiones", conex, "#a97bff"], ["Archivadas", n("descartar"), "#7688a4"]];
+    fUi.innerHTML = `<h2>${entran.length ? "¡Lección terminada!" : "Lección terminada"}</h2>
+      <div class="sub">${entran.length ? `Tu corteza creció: ${entran.length} lección(es) y ${conex} conexión(es) con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span style="color:var(--r3)">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
+      <div class="apr-stats">${stats.map((s) => `<div class="apr-stat" style="border-color:${s[2]}"><div class="h" style="background:${s[2]}">${s[0]}</div><div class="v" style="color:${s[2]}" data-v="${s[1]}">0</div></div>`).join("")}</div>`;
+    const seguir = el("button", { type: "button", className: "apr-btn prim", textContent: "Continuar" });
+    seguir.onclick = () => { fin.hidden = true; F = null; S.enviando = false; cargar(); };
+    fUi.append(seguir);
+    setTimeout(() => { fUi.classList.add("on"); fUi.querySelectorAll(".v").forEach((v) => { let i = 0; const e = +v.dataset.v, it = setInterval(() => { v.textContent = i; if (i++ >= e) clearInterval(it); }, 70); }); seguir.focus(); }, 1300 + inner.length * 650 + 1400);
+  }
+  function dibujarFinal(t) {
+    const { g, w, h, t0, inner, ring } = F, age = (t - t0) / 1000; g.clearRect(0, 0, w, h);
+    const cx = w / 2, ry = Math.max(90, (h - 275 - 80) / 2), rx = Math.max(ry, w / 2 - 120), cy = 80 + ry, ax = rx / ry, R1 = ry * 0.52, R2 = ry;
+    g.globalAlpha = Math.min(1, age / 0.8);
+    ring.forEach((n) => {
+      const x = cx + Math.cos(n.a) * R2 * n.j * ax, y = cy + Math.sin(n.a) * R2 * n.j; n.x = x; n.y = y; const f = n.f; n.f = f * 0.96;
+      if (f > 0.05) { g.save(); g.shadowColor = "#35e0d0"; g.shadowBlur = 16 * f; }
+      g.fillStyle = f > 0.05 ? `rgba(53,224,208,${0.5 + f * 0.5})` : "rgba(53,224,208,.7)"; g.beginPath(); g.arc(x, y, 4 + f * 3, 0, 7); g.fill(); if (f > 0.05) g.restore();
+      g.fillStyle = "rgba(200,212,230,.88)"; g.font = "10.5px system-ui"; g.textAlign = "center"; g.fillText(n.id + (n.label ? " · " + corto(n.label, 34) : ""), x, y + (Math.sin(n.a) > 0 ? 18 : -10));
+    });
+    inner.forEach((b) => {
+      const a2 = (t - b.t) / 1000; if (a2 < 0) return;
+      const k = ease(a2 / 0.8) * b.j, x = cx + Math.cos(b.a) * R1 * ax * k, y = cy + Math.sin(b.a) * R1 * k, col = b.k === "criterio" ? "246,199,96" : "53,224,208";
+      if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
+      else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = ring.find((r) => r.id === v); if (n && n.x != null) curva(g, x, y, n, col, e, b, j, t, a2, 0.15); }); }
+      g.save(); g.shadowColor = `rgb(${col})`; g.shadowBlur = 20; g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.restore();
+      g.fillStyle = "#e6ecf7"; g.font = "600 11px system-ui"; g.textAlign = "center"; g.fillText(b.p.id, x, y - 13);
+    });
+    g.globalAlpha = 1;
+    if (F.sp.length < 60 && age < 6) for (let i = 0; i < 2; i++) { const a = Math.random() * 7; F.sp.push({ x: cx, y: cy, vx: Math.cos(a) * (1 + Math.random() * 2.5), vy: Math.sin(a) * (1 + Math.random() * 2.5), l: 1, c: Math.random() < 0.5 ? "53,224,208" : "169,123,255" }); }
+    F.sp = F.sp.filter((s) => (s.l -= 0.012) > 0); F.sp.forEach((s) => { s.x += s.vx; s.y += s.vy; g.fillStyle = `rgba(${s.c},${s.l})`; g.beginPath(); g.arc(s.x, s.y, 1.8, 0, 7); g.fill(); });
+    halo(g, cx, cy, Math.min(64, ry * 0.3) * (1 + Math.max(0, 0.3 - age * 0.1)), t / 1000, "party");
+  }
+
+  // ------------------------------------------------------------ ciclo: solo dibuja con la pestaña a la vista
+  let raf = 0;
+  function ciclo() { const t = performance.now(); if (F) dibujarFinal(t); else dibujar(t); raf = requestAnimationFrame(ciclo); }
+  function sync() {
+    const on = vista.classList.contains("active") && !document.hidden;
+    if (on && !raf) { if (!S.datos && !S.cargando) cargar(); else colocar(); raf = requestAnimationFrame(ciclo); }
+    if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  new MutationObserver(sync).observe(vista, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("visibilitychange", sync);
+  new ResizeObserver(() => { if (vista.classList.contains("active")) { colocar(); if (F) { const m = medir(fcv); Object.assign(F, { g: m.g, w: m.w, h: m.h }); } } }).observe(vista);
+  sync();
+})();
