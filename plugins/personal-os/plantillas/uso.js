@@ -28,6 +28,8 @@
 .uso-top h2{margin:0;font:600 18px var(--sans);flex:1}
 .uso-top select,.uso-btn{appearance:none;font:600 12.5px var(--sans);background:var(--panel-2);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
 .uso-btn:hover,.uso-top select:hover{border-color:var(--synapse)}
+.uso-btn:disabled{opacity:.55;cursor:progress}
+.uso-sello{font-size:12px;color:var(--muted-2)}.uso-sello.error{color:var(--r3)}
 .uso-btn:focus-visible,.uso-top select:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-tile{background:linear-gradient(180deg,rgba(17,26,41,.75),rgba(15,22,34,.75));border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -78,7 +80,8 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
 
   const col = el("div", { className: "uso-col" });
   const selSem = el("select", { ariaLabel: "Semana" }), bRef = el("button", { type: "button", className: "uso-btn", textContent: "Actualizar" });
-  const top = el("div", { className: "uso-top" }, el("h2", { textContent: "Uso de IA" }), selSem, bRef);
+  const sello = el("span", { className: "uso-sello", ariaLive: "polite" });
+  const top = el("div", { className: "uso-top" }, el("h2", { textContent: "Uso de IA" }), sello, selSem, bRef);
   const cuerpo = el("div", { className: "uso-col", style: "padding:0;width:100%" });
   col.append(top, cuerpo); vista.append(col);
   const tip = el("div", { className: "uso-tip", hidden: true }); document.body.append(tip);
@@ -86,6 +89,7 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
   let datos = null, semana = null, sondeo = null;
   async function cargar() {
     clearTimeout(sondeo);
+    bRef.disabled = true; bRef.textContent = "Actualizando…"; sello.className = "uso-sello"; sello.textContent = "leyendo lo nuevo de tus sesiones…";
     try {
       const r = await fetch("/api/uso" + (semana ? "?semana=" + semana : "")); const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.mensaje || "respuesta " + r.status);
@@ -94,8 +98,12 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
         cuerpo.innerHTML = `<div class="uso-cargando">Leyendo tu historial de Claude Code por primera vez… ${p.total ? `${p.hechos} de ${p.total} registros` : ""}<br><small>Solo pasa una vez; después cada lectura procesa solo lo nuevo.</small></div>`;
         sondeo = setTimeout(cargar, 3000); return;
       }
+      const antes = datos ? datos.totales.peticiones : null;
       datos = j; pintar();
-    } catch (e) { cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso: ${esc(e.message)}</div>`; }
+      const nuevas = antes != null && j.semana.inicio === (semana || j.semana.inicio) ? j.totales.peticiones - antes : 0;
+      sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}` + (nuevas > 0 ? ` · ${nuevas} respuesta(s) nuevas` : antes != null ? " · sin cambios desde la última lectura" : "");
+    } catch (e) { cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso: ${esc(e.message)}</div>`; sello.className = "uso-sello error"; sello.textContent = "no se pudo actualizar"; }
+    finally { bRef.disabled = false; bRef.textContent = "Actualizar"; }
   }
   selSem.addEventListener("change", () => { semana = selSem.value; cargar(); });
   bRef.addEventListener("click", cargar);
