@@ -29,6 +29,14 @@ process.stdin.on('end', () => {
   entrada = entrada.replace(/^﻿/, '');   // CO-076: sin BOM, también para la línea de estado original
   try {
     const j = JSON.parse(entrada || '{}');
+    // Testigo (CO-070): cuándo corrió por última vez y si Claude Code trajo el dato, para que la consola diga por qué falta.
+    const testigo = path.join(path.dirname(DESTINO), 'linea-estado.json');
+    let viejo = null; try { viejo = JSON.parse(fs.readFileSync(testigo, 'utf8')); } catch (_) { /* primera vez */ }
+    const trae = Boolean(j.rate_limits && (j.rate_limits.seven_day || j.rate_limits.five_hour));
+    if (!viejo || viejo.trae !== trae || Date.now() - viejo.ultima > 60 * 1000) {
+      fs.mkdirSync(path.dirname(testigo), { recursive: true });
+      fs.writeFileSync(testigo, JSON.stringify({ ultima: Date.now(), trae, version: j.version || null }, null, 2));
+    }
     if (j.rate_limits && (j.rate_limits.seven_day || j.rate_limits.five_hour)) {
       const nuevo = JSON.stringify({ rate_limits: { five_hour: j.rate_limits.five_hour || null, seven_day: j.rate_limits.seven_day || null } });
       let previo = ''; try { previo = JSON.stringify({ rate_limits: JSON.parse(fs.readFileSync(DESTINO, 'utf8')).rate_limits }); } catch (_) { /* primera vez */ }

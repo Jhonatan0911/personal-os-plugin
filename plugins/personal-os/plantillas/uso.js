@@ -115,7 +115,7 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
     const nivel = lim ? (lim.pct >= 90 ? "critico" : lim.pct >= 70 ? "alto" : "") : "";
     const reinicio = lim && lim.reinicia ? new Date(lim.reinicia).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
     const tiles = el("div", { className: "uso-tiles", innerHTML: `
-      <div class="uso-tile"><div class="k">Límite semanal del plan</div>${lim ? `<div class="v">${nf.format(lim.pct)} %</div><div class="uso-meter" role="img" aria-label="${nf.format(lim.pct)} % usado"><i class="${nivel}" style="width:${Math.min(100, lim.pct)}%"></i></div><div class="s">Reinicia ${esc(reinicio)}${d.limite.cincoHoras ? ` · ventana de 5 h: ${nf.format(d.limite.cincoHoras.pct)} %` : ""}</div>` : `<div class="v">—</div><div class="s">Sin lectura todavía. Claude Code solo lo entrega a la línea de estado: con <code>uso-limites.js</code> envolviendo la tuya, aparece aquí tras la próxima respuesta.</div>`}</div>
+      <div class="uso-tile"><div class="k">Límite semanal del plan</div>${lim ? `<div class="v">${nf.format(lim.pct)} %</div><div class="uso-meter" role="img" aria-label="${nf.format(lim.pct)} % usado"><i class="${nivel}" style="width:${Math.min(100, lim.pct)}%"></i></div><div class="s">Reinicia ${esc(reinicio)}${d.limite.cincoHoras ? ` · ventana de 5 h: ${nf.format(d.limite.cincoHoras.pct)} %` : ""}</div>` : `<div class="v">—</div><div class="s">${porQueSinLimite(d.limite)}</div>`}</div>
       <div class="uso-tile"><div class="k">Tokens de la semana</div><div class="v">${M(t.total)}</div><div class="s">${d.sesiones} sesiones · ${M(t.peticiones)} respuestas<br>re-leído ${M(t.releido)} (${nf.format(100 * t.releido / tot)} %) · salida ${M(t.salida)}</div></div>
       <div class="uso-tile"><div class="k">Costo equivalente</div><div class="v">${d.costo ? USD(d.costo) : "—"}</div><div class="s">Lo que costaría por API, según Claude Code. Con un plan no se paga aparte: sirve para comparar.</div></div>
       <div class="uso-tile"><div class="k">Costo del Personal OS</div><div class="v">~${nf.format(d.os.pct)} %</div><div class="s">de lo re-leído · ~${M(d.os.tokens)} tokens (estimado)<br>${d.os.conOS} sesiones con el OS, ${d.os.sinOS} sin</div></div>` });
@@ -150,6 +150,15 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
       el("div", { className: "uso-os", innerHTML: `<div><b>~${M(d.os.tokens)}</b>tokens atribuibles al OS</div><div><b>~${M(d.os.fijoPorPeticion)}</b>fijos por petición</div><div><b>~${M(d.os.hooks)}</b>de hooks re-leídos</div><div><b>~${nf.format(d.os.pct)} %</b>de lo re-leído en la semana</div>` }));
 
     cuerpo.replaceChildren(tiles, el("div", { className: "uso-dos" }, pDias, pAmb), pTop, pOS);
+  }
+
+  // Por qué no hay porcentaje, según el testigo que deja uso-limites.js cada vez que corre la línea de estado.
+  function porQueSinLimite(l) {
+    const t = l && l.testigo;
+    if (!t) return "La línea de estado todavía no ha pasado por <code>uso-limites.js</code>. Se activa en la próxima sesión de Claude Code que abras (las que ya estaban abiertas siguen con la línea anterior).";
+    const hace = Math.round((Date.now() - t.ultima) / 60000), cuando = hace < 1 ? "hace menos de un minuto" : hace < 120 ? `hace ${hace} min` : `hace ${Math.round(hace / 60)} h`;
+    if (!t.trae) return `La línea de estado sí corre (${cuando}), pero Claude Code no le está mandando el límite del plan. Solo lo manda en planes Pro, Max y Ultra y después de la primera respuesta de la sesión; con otra clase de cuenta este dato no existe.`;
+    return `La línea de estado corre (${cuando}) y trae el dato, pero la ventana semanal ya se reinició o no vino: aparecerá con la próxima respuesta.`;
   }
 
   function barras(dias) {

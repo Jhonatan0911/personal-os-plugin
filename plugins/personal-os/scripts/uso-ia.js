@@ -144,9 +144,11 @@ function bytesFijos() {
   return b;
 }
 function limites() {
-  const l = C.leerJson(LIMITES, null); if (!l || !l.rate_limits) return null;
+  const t = C.leerJson(path.join(DIR, 'linea-estado.json'), null);
+  const testigo = t ? { ultima: t.ultima, trae: Boolean(t.trae), version: t.version || null } : null;
+  const l = C.leerJson(LIMITES, null); if (!l || !l.rate_limits) return testigo ? { semanal: null, cincoHoras: null, leido: null, testigo } : null;
   const ahora = Date.now() / 1000, v = (w) => (w && typeof w.used_percentage === 'number' && (!w.resets_at || w.resets_at > ahora)) ? { pct: w.used_percentage, reinicia: w.resets_at ? w.resets_at * 1000 : null } : null;
-  return { semanal: v(l.rate_limits.seven_day), cincoHoras: v(l.rate_limits.five_hour), leido: l.leido || null };
+  return { semanal: v(l.rate_limits.seven_day), cincoHoras: v(l.rate_limits.five_hour), leido: l.leido || null, testigo };
 }
 
 /** Resumen de una semana (lunes a domingo, en la zona del usuario). */
