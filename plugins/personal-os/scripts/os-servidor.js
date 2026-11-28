@@ -1192,6 +1192,26 @@ function correr(cmd, esperar) {
   });
 }
 
+// Borrador de timesheet en Mandos (config.json → servidor.timesheet.{borrador,aceptar}: comandos del usuario).
+// El comando responde una línea JSON en stdout; `entrada` va por stdin. Nunca recibe argumentos libres: solo la fecha validada.
+function correrJson(cmd, extra, entrada) {
+  return new Promise((resolve) => {
+    const [exe, ...args] = cmd.map(sustituir);
+    const p = spawn(exe, [...args, ...extra], { cwd: STATE || C.OS_HOME, windowsHide: true });
+    let out = '', err = '';
+    const reloj = setTimeout(() => p.kill(), 3 * 60 * 1000);
+    p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { err += d; });
+    p.on('error', (e) => { clearTimeout(reloj); resolve({ ok: false, mensaje: e.message }); });
+    p.on('close', () => {
+      clearTimeout(reloj);
+      const ultima = out.trim().split(/\r?\n/).pop() || '';
+      try { resolve(JSON.parse(ultima)); } catch (_) { resolve({ ok: false, mensaje: (ultima || err.trim().split(/\r?\n/).pop() || 'sin respuesta').slice(0, 300) }); }
+    });
+    if (entrada != null) p.stdin.end(JSON.stringify(entrada)); else p.stdin.end();
+  });
+}
+const cfgTimesheet = () => (C.config().servidor || {}).timesheet || null;
+
 function abrirEnSistema(ruta) {
   if (!fs.existsSync(ruta)) return { ok: false, mensaje: `no existe: ${path.basename(ruta)}` };
   const [exe, args] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', ruta]]
@@ -1259,7 +1279,8 @@ function consolaConApp(html) {
     + '<script src="/plantillas/identidad-agente.js" charset="utf-8"></script>'
     + '<script src="/plantillas/consola-app.js" charset="utf-8"></script>'
     + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/uso.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/uso.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/timesheet-mandos.js" charset="utf-8"></script>';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1306,6 +1327,13 @@ const servidor = http.createServer((req, res) => {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
       const m = memoriaDe(n); return json(m.error ? 400 : 200, m);
+    }
+    if (ruta === '/api/timesheet/borrador') {
+      const ts = cfgTimesheet(), fecha = url.searchParams.get('fecha') || '';
+      if (!ts || !Array.isArray(ts.borrador)) return json(404, { ok: false, mensaje: 'sin borrador de timesheet configurado' });
+      if (fecha && !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return json(400, { ok: false, mensaje: 'fecha inválida' });
+      correrJson(ts.borrador, fecha ? [fecha] : [], null).then((r) => json(r.ok === false ? 500 : 200, r));
+      return;
     }
     if (ruta === '/api/uso') {
       // La primera lectura del historial tarda minutos: corre en segundo plano y la pestaña sondea el avance.
@@ -1408,6 +1436,14 @@ const servidor = http.createServer((req, res) => {
     if (ruta === '/api/config/paso-produccion') {
       try { const r = guardarPasoProduccion(cuerpo); return json(r.ok ? 200 : 400, r); }
       catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
+    if (ruta === '/api/timesheet/aceptar') {
+      const ts = cfgTimesheet();
+      if (!ts || !Array.isArray(ts.aceptar)) return json(404, { ok: false, mensaje: 'sin borrador de timesheet configurado' });
+      if (!cuerpo || !/^\d{4}-\d{2}-\d{2}$/.test(String(cuerpo.fecha || '')) || !Array.isArray(cuerpo.filas)) return json(400, { ok: false, mensaje: 'faltan la fecha o los tramos' });
+      const filas = cuerpo.filas.slice(0, 40).map((f) => ({ desde: String(f.desde || ''), hasta: String(f.hasta || ''), jira: String(f.jira || ''), categoria: String(f.categoria || ''), cliente: String(f.cliente || ''), tarea: String(f.tarea || '').slice(0, 300) }));
+      const r = await correrJson(ts.aceptar, [], { fecha: cuerpo.fecha, filas });
+      return json(r.ok ? 200 : 400, r);
     }
     const m = ruta.match(/^\/api\/accion\/([a-z0-9-]{2,40})$/);
     if (!m) return json(404, { ok: false, mensaje: 'ruta desconocida' });
