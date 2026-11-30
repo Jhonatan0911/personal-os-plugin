@@ -343,17 +343,39 @@ class CodeReview(unittest.TestCase):
         g("clone", "-q", str(cls.tmp / "reportes-api.git"), str(cls.tmp / "clon"))
         g("clone", "-q", str(cls.tmp / "reportes-api.git"), str(cls.tmp / "otro"))
         g("remote", "set-url", "origin", "https://dev.azure.com/demo/Demo/_git/otro-repo", cwd=cls.tmp / "otro")
+        cls.mesa = cls.tmp / "mesa"
+        (cls.mesa / "docs").mkdir(parents=True)
+        comun.escribir_json(cls.mesa / "MESA.json", {"mesa": "demo", "repos": [
+            {"carpeta": "Reportes", "repo": "reportes-api"}, {"carpeta": "Agenda", "repo": "agenda-api"}]})
+        g("clone", "-q", str(cls.tmp / "reportes-api.git"), str(cls.mesa / "repos" / "Reportes"))
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
-    def correr_cr(self, code_review, rama="feature/PROY-42+exportar", repo="reportes-api", *extra):
-        comun.escribir_json(self.tmp / "pr.json", {"id": 1, "repo": repo, "rama": f"refs/heads/{rama}", "destino": "develop"})
-        comun.escribir_json(self.tmp / "f.json", {"revision_pr": {"code_review": code_review}})
+    def correr_cr(self, code_review, rama="feature/PROY-42+exportar", repo="reportes-api", *extra, cwd=None):
+        comun.escribir_json(self.tmp / "pr.json", {"id": 1, "repo": repo, "proyecto": "Demo",
+                                                   "rama": f"refs/heads/{rama}", "destino": "develop"})
+        comun.escribir_json(self.tmp / "f.json", {"revision_pr": {"azure_devops": {"organizacion": "demo"},
+                                                                  "code_review": code_review}})
         r = subprocess.run([sys.executable, "-I", str(SCRIPTS / "code_review.py"), "--pr", str(self.tmp / "pr.json"),
-                            "--config", str(self.tmp / "f.json"), *extra], capture_output=True, text=True, encoding="utf-8")
+                            "--config", str(self.tmp / "f.json"), *extra], capture_output=True, text=True,
+                           encoding="utf-8", cwd=cwd or self.tmp)
         return r.returncode, json.loads(r.stdout)
+
+    def test_mesa_control_positivo_desde_una_subcarpeta(self):
+        cod, r = self.correr_cr({}, cwd=self.mesa / "docs")  # sin clones en la config: sale de la mesa
+        self.assertEqual(cod, 0, r)
+        self.assertEqual(Path(r["clon"]), self.mesa / "repos" / "Reportes")
+        self.assertEqual(r["objetivo"], "origin/develop...origin/feature/PROY-42+exportar")
+
+    def test_mesa_sin_el_repo_pide_agregarlo(self):
+        for repo in ("agenda-api", "pagos-api"):  # declarado sin clonar / no declarado
+            cod, r = self.correr_cr({}, "feature/PROY-42+exportar", repo, "--sin-fetch", cwd=self.mesa)
+            self.assertEqual(cod, 4, r)
+            self.assertEqual((r["agregar_a_mesa"]["repo"], r["agregar_a_mesa"]["org"], r["agregar_a_mesa"]["proyecto"]),
+                             (repo, "demo", "Demo"))
+            self.assertIn("mesa-clonar.ps1", r["motivo"])
 
     def test_control_positivo_fetch_real(self):
         cod, r = self.correr_cr({"clones": {"Reportes-API": str(self.tmp / "clon")}})
@@ -366,7 +388,7 @@ class CodeReview(unittest.TestCase):
 
     def test_controles_negativos(self):
         casos = [({"activo": False, "clones": {"reportes-api": str(self.tmp / "clon")}}, "apagado"),
-                 ({"clones": {}}, "no tiene clon"),
+                 ({"clones": {}}, "No hay mesa"),
                  ({"clones": {"reportes-api": str(self.tmp / "no-existe")}}, "no es un clon"),
                  ({"clones": {"reportes-api": str(self.tmp / "otro")}}, "apunta a «otro-repo»")]
         for cfg, motivo in casos:

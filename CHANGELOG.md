@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.8.1 · /code-review de revisar-pr usa los repos de la mesa
+
+- **El clon sale de la mesa de trabajo**: `code_review.py` busca el `MESA.json` de la carpeta actual o hacia arriba (o `--mesa`) y usa `repos/<carpeta>` del repo del PR. `code_review.clones` queda solo para revisar fuera de una mesa.
+- **Si a la mesa le falta el repo** sale con código 4 y deja en `agregar_a_mesa` la entrada para `MESA.json`; el líder lo baja con `mesa-clonar.ps1 -Fase clonar` (salta lo que ya existe y el PAT no pasa por el chat).
+- Los nombres de repo con espacios codificados en la URL (`%20`) se comparan decodificados. 28 pruebas en verde.
+
 ## 4.8.0 · revisar-pr suma la pasada de /code-review de Claude Code
 
 - **Paso 3b de `revisar-pr`: `/code-review` sobre la rama del PR, en las tres variantes** (completa, IA + humana y regla mínima). Corre en el clon local del líder sobre `<remoto>/<destino>...<remoto>/<rama>`, el mismo diff que el PR contra la base común. Solo `git fetch`: nunca checkout, `--fix` ni `--comment` (publicar en Azure DevOps no está documentado).

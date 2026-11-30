@@ -63,10 +63,15 @@ BD con rollback) sube a «alta»: es lo único que separa el PR de producción.
 3. **Capa 0 (máquina).**
    `capa0.py --diff <T>/diff_completo.diff --pr <T>/pr.json --jira <T>/jira.json [--expediente <ruta>] --config <fuentes.yaml> --verificar-registro --salida <T>/capa0.json --diff-ia <T>/diff_para_ia.diff`
    Si `config_de_agente_tocada` no está vacío, avisa al líder: el PR cambia instrucciones de agentes.
-3b. **`/code-review` (bugs), en todas las variantes.** `code_review.py --pr <T>/pr.json --config <fuentes.yaml> --salida <T>/code_review.json`.
-   - Código 3: no aplica (desactivado, el repo sin clon en `code_review.clones` —van en `revision_pr_local`
-     si `revision_pr` es generada—, remoto que no coincide o fetch
-     fallido). Anota el `motivo` para `--code-review` del paso 5, dilo al presentar y sigue.
+3b. **`/code-review` (bugs), en todas las variantes.** Desde la mesa de trabajo (o con `--mesa <carpeta>`):
+   `code_review.py --pr <T>/pr.json --config <fuentes.yaml> --salida <T>/code_review.json`. El clon sale de
+   `<mesa>/repos/<carpeta>` según `MESA.json`; fuera de una mesa, de `code_review.clones` (en `revision_pr_local`
+   si `revision_pr` es generada).
+   - Código 4: la mesa no tiene el repo. Agrega `agregar_a_mesa` a `repos` de `MESA.json` (con Edit; nunca el
+     PAT), pide al líder `! .\scripts\mesa-clonar.ps1 -Fase clonar` (baja solo lo nuevo) y repite el comando.
+     Si prefiere no clonarlo, trátalo como código 3.
+   - Código 3: no aplica (desactivado, sin mesa ni clon, remoto que no coincide o fetch fallido). Anota el
+     `motivo` para `--code-review` del paso 5, dilo al presentar y sigue.
    - Código 0: guarda el directorio actual, `Set-Location` al `clon`, invoca la skill `code-review` con
      `<nivel> <objetivo>` (sin `--fix` ni `--comment`) y vuelve al directorio guardado. Puede correr mientras
      trabajan los subagentes del paso 4.
