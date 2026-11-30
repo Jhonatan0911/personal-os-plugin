@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.8.0 · revisar-pr suma la pasada de /code-review de Claude Code
+
+- **Paso 3b de `revisar-pr`: `/code-review` sobre la rama del PR, en las tres variantes** (completa, IA + humana y regla mínima). Corre en el clon local del líder sobre `<remoto>/<destino>...<remoto>/<rama>`, el mismo diff que el PR contra la base común. Solo `git fetch`: nunca checkout, `--fix` ni `--comment` (publicar en Azure DevOps no está documentado).
+- **`scripts/code_review.py`** resuelve el clon en `revision_pr.code_review.clones` (repo → ruta), comprueba que el remoto del clon sea ese repo, valida los nombres de rama (nada que git lea como opción) y hace el fetch. Si no aplica (apagado, sin clon, remoto distinto, fetch fallido) sale con código 3 y el motivo; la revisión sigue sin esa pasada y el informe lo dice.
+- **Sus hallazgos pasan el mismo filtro que los demás**: se anclan en la vista numerada tachada (grupo `code-review`), pasan por `verificar_hallazgos.py` y, en la variante completa, por el refutador; se marcan «(/code-review)» en el informe y en el expediente. En la regla mínima piden «revisa esto», nunca devuelven el PR solos, y los CA siguen siendo del líder.
+- **Excepción de seguridad declarada**: `/code-review` lee la rama sin tachar (los subagentes revisores siguen viendo solo el diff tachado). Se apaga con `code_review.activo: false`. La `cita` de cada hallazgo se copia de la vista tachada, nunca de la salida de `/code-review`.
+- **Sección hermana `revision_pr_local`** en `fuentes.yaml`: lo propio del usuario (los clones) se suma encima de `revision_pr` cuando esa sección la genera otra herramienta (`reglas-organizacion`), sin que la regeneración lo borre.
+- `revision_ia.py unir --code-review "<una línea>"` deja en el informe si corrió y cuántos hallazgos trajo, o por qué se saltó.
+- Pruebas: control positivo con fetch real contra un repo local, y controles negativos (apagado, sin clon, ruta que no es git, remoto de otro repo, rama que empieza por «-»). 25 en verde.
+
 ## 4.7.0 · Pestaña Uso de IA: tokens por semana, por ámbito y lo que cuesta el Personal OS
 
 - **Pestaña Uso de IA en la consola** (`plantillas/uso.js`). Límite semanal del plan con su reinicio y la ventana de 5 horas; tokens de la semana (cuánto es contexto re-leído y cuánto salida); costo equivalente por API; barras por día repartidas en laboral, personal y mixto (con leyenda, detalle al pasar el mouse y vista de tabla); reparto por ámbito; las 15 sesiones que más gastaron; y el costo estimado del Personal OS. Selector de semana (lunes a domingo, en la zona del usuario).

@@ -15,7 +15,8 @@ Según la variante de p4 que resolvió la capa 0 (`capa0.json → nivel.variante
   completo       lo de arriba; todo hallazgo IA debe venir verificado (segunda pasada)
   ia_y_humana    sin segunda pasada: los hallazgos IA (salvo los que el ancla descartó) y los CA «no» no devuelven
                  el PR por sí solos, piden «revisa esto» y el líder los confirma en su revisión humana
-  regla_minima   solo capa 0: --revision es opcional y los CA no se juzgan (los revisa el líder)
+  regla_minima   capa 0 + /code-review: --revision es opcional (solo trae el grupo de /code-review), los CA no se
+                 juzgan (los revisa el líder) y lo que señale /code-review pide «revisa esto», nunca devuelve solo
 El nivel y la variante usados quedan en la entrada de `revisiones_pr`.
 """
 import argparse, datetime, shutil, sys
@@ -34,7 +35,7 @@ def estado_ca(v):
 
 VARIANTE = {"completo": "completa (capa 0 + IA + segunda pasada + humana)",
             "ia_y_humana": "capa 0 con regla mínima + IA + humana, sin segunda pasada",
-            "regla_minima": "solo capa 0 (regla mínima)"}
+            "regla_minima": "capa 0 (regla mínima) + /code-review"}
 
 
 def variante_de(c0):
@@ -49,7 +50,11 @@ def veredicto(c0, rev):
             razones["devolver"].append(f"Capa 0: {h['mensaje']}" + (f" ({h['archivo']}:{h['linea']})" if h["archivo"] else ""))
         elif h["severidad"] == "media":
             razones["revisa_esto"].append(f"Capa 0: {h['mensaje']}" + (f" ({h['archivo']})" if h["archivo"] else ""))
-    if variante == "regla_minima":  # en este nivel la IA no corre: los CA los revisa el líder
+    if variante == "regla_minima":  # los CA los revisa el líder; solo cuenta lo que trajo /code-review, sin devolver
+        for h in hallazgos_ia(rev, variante):
+            if h.get("severidad") in ("alta", "media"):
+                razones["revisa_esto"].append(f"{h.get('titulo')} ({h.get('archivo')}:{h.get('linea')})"
+                                              " (sin segunda pasada: confírmalo en tu revisión)")
         return _cerrar(razones)
     # Sin segunda pasada, lo que dice la IA no basta para devolver el PR: pide revisión humana.
     grave = "devolver" if variante == "completo" else "revisa_esto"
@@ -144,13 +149,16 @@ def informe(c0, rev, ver, razones, fecha):
     if variante == "completo":
         L += ["", "## Revisión IA (verificada)", "",
               f"{len(conf)} hallazgos confirmados · {len(desc)} descartados en la segunda pasada", ""]
-    elif variante == "ia_y_humana":
+    elif variante == "ia_y_humana" or rev.get("hallazgos"):
         L += ["", "## Revisión IA (sin segunda pasada: confírmala en tu revisión)", "",
               f"{len(conf)} hallazgos · {len(desc)} descartados por el ancla (fuera del diff)", ""]
     else:
         L += ["", "## Revisión IA", "", "No corre en este nivel.", ""]
+    if rev.get("code_review"):
+        L += [f"/code-review: {rev['code_review']}", ""]
     for h in conf:
-        L.append(f"- **{h.get('severidad')}** [{h.get('punto_checklist') or '—'}] `{h.get('archivo') or 'general'}:{h.get('linea') or ''}` "
+        origen = " (/code-review)" if h.get("grupo") == "code-review" else ""
+        L.append(f"- **{h.get('severidad')}**{origen} [{h.get('punto_checklist') or '—'}] `{h.get('archivo') or 'general'}:{h.get('linea') or ''}` "
                  f"{h.get('titulo')}: {h.get('explicacion', '')}")
     if rev.get("fuera_de_alcance"):
         L += ["", "**Fuera de alcance:** " + "; ".join(rev["fuera_de_alcance"])]
@@ -179,7 +187,7 @@ def guardar_expediente(ruta, c0, rev, ver, informe_ruta, fecha):
         "nivel": niv.get("nivel"), "variante_p4": variante, "variante_forzada": bool(niv.get("forzado")),
         "veredicto_por_ca": {ca: estado_ca(v) for ca, v in (rev.get("veredicto_por_ca") or {}).items()},
         "hallazgos": [{"id": h.get("id"), "severidad": h.get("severidad"), "archivo": h.get("archivo"), "linea": h.get("linea"),
-                       "titulo": h.get("titulo"), "punto_checklist": h.get("punto_checklist"),
+                       "titulo": h.get("titulo"), "punto_checklist": h.get("punto_checklist"), "grupo": h.get("grupo"),
                        **({} if variante == "completo" else {"verificacion": "sin_segunda_pasada"})} for h in ia]
         + [{"id": h["id"], "severidad": h["severidad"], "archivo": h["archivo"], "linea": h["linea"], "titulo": h["mensaje"],
             "capa": 0} for h in c0["hallazgos"] if h["severidad"] in ("alta", "media")],

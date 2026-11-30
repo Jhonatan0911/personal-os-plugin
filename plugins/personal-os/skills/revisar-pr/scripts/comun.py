@@ -33,6 +33,8 @@ DEFECTO = {
     # Lo que todo PR cumple aunque su nivel no corra la revisión completa (variantes ia_y_humana y regla_minima):
     # si falla, la capa 0 lo sube a «alta» y el PR se devuelve.
     "regla_minima": {"rama_con_clave": True, "bd_con_rollback": True},
+    # Pasada de /code-review de Claude Code sobre la rama, en el clon local del líder (ver code_review.py).
+    "code_review": {"activo": True, "nivel": "high", "remoto": "origin", "clones": {}},
 }
 
 
@@ -70,7 +72,8 @@ def cargar_config(ruta=None, seccion="revision_pr"):
     sec = datos.get(seccion)
     if sec is None and any(k in datos for k in DEFECTO):  # un JSON que ya es la sección
         sec = datos
-    cfg = _mezclar(DEFECTO, sec or {})
+    # `<seccion>_local`: lo propio del usuario (p. ej. sus clones), encima de una sección que genera otra herramienta.
+    cfg = _mezclar(_mezclar(DEFECTO, sec or {}), datos.get(f"{seccion}_local") or {})
     for k in ("excluir_de_ia", "no_tocar_de_la_rama"):  # estas listas se suman: el usuario no puede quitar las de fábrica
         cfg[k] = DEFECTO[k] + [p for p in cfg[k] if p not in DEFECTO[k]]
     return cfg

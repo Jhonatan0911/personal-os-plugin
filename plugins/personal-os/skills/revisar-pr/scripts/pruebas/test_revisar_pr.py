@@ -323,5 +323,83 @@ class RevisionPorNivel(unittest.TestCase):
         self.assertEqual((n["variante"], n["aplica"], n["forzado"]), ("completo", True, True))
 
 
+class CodeReview(unittest.TestCase):
+    """code_review.py: clon resuelto, remoto verificado y fetch real contra un repo local (sin red)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp())
+        g = lambda *a, cwd=None: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)  # noqa: E731
+        origen = cls.tmp / "trabajo"
+        origen.mkdir()
+        g("init", "-q", "-b", "develop", cwd=origen)
+        (origen / "a.txt").write_text("uno\n", encoding="utf-8")
+        g("-c", "user.name=t", "-c", "user.email=t@t", "add", ".", cwd=origen)
+        g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "base", cwd=origen)
+        g("checkout", "-qb", "feature/PROY-42+exportar", cwd=origen)
+        (origen / "a.txt").write_text("dos\n", encoding="utf-8")
+        g("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "cambio", cwd=origen)
+        g("clone", "-q", "--bare", str(origen), str(cls.tmp / "reportes-api.git"))
+        g("clone", "-q", str(cls.tmp / "reportes-api.git"), str(cls.tmp / "clon"))
+        g("clone", "-q", str(cls.tmp / "reportes-api.git"), str(cls.tmp / "otro"))
+        g("remote", "set-url", "origin", "https://dev.azure.com/demo/Demo/_git/otro-repo", cwd=cls.tmp / "otro")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def correr_cr(self, code_review, rama="feature/PROY-42+exportar", repo="reportes-api", *extra):
+        comun.escribir_json(self.tmp / "pr.json", {"id": 1, "repo": repo, "rama": f"refs/heads/{rama}", "destino": "develop"})
+        comun.escribir_json(self.tmp / "f.json", {"revision_pr": {"code_review": code_review}})
+        r = subprocess.run([sys.executable, "-I", str(SCRIPTS / "code_review.py"), "--pr", str(self.tmp / "pr.json"),
+                            "--config", str(self.tmp / "f.json"), *extra], capture_output=True, text=True, encoding="utf-8")
+        return r.returncode, json.loads(r.stdout)
+
+    def test_control_positivo_fetch_real(self):
+        cod, r = self.correr_cr({"clones": {"Reportes-API": str(self.tmp / "clon")}})
+        self.assertEqual(cod, 0, r)
+        self.assertEqual(r["objetivo"], "origin/develop...origin/feature/PROY-42+exportar")
+        self.assertEqual(r["comando"], "/code-review high origin/develop...origin/feature/PROY-42+exportar")
+        log = subprocess.run(["git", "-C", str(self.tmp / "clon"), "log", "--oneline", r["objetivo"]],
+                             capture_output=True, text=True)
+        self.assertEqual(len(log.stdout.strip().splitlines()), 1)  # solo el commit del PR, contra la base común
+
+    def test_controles_negativos(self):
+        casos = [({"activo": False, "clones": {"reportes-api": str(self.tmp / "clon")}}, "apagado"),
+                 ({"clones": {}}, "no tiene clon"),
+                 ({"clones": {"reportes-api": str(self.tmp / "no-existe")}}, "no es un clon"),
+                 ({"clones": {"reportes-api": str(self.tmp / "otro")}}, "apunta a «otro-repo»")]
+        for cfg, motivo in casos:
+            cod, r = self.correr_cr(cfg, "feature/PROY-42+exportar", "reportes-api", "--sin-fetch")
+            self.assertEqual((cod, r["aplica"]), (3, False), motivo)
+            self.assertIn(motivo, r["motivo"])
+        cod, r = self.correr_cr({"clones": {"reportes-api": str(self.tmp / "clon")}}, "--upload-pack=x")
+        self.assertEqual(cod, 3)
+        self.assertIn("no válido", r["motivo"])
+
+    def test_seccion_local_se_suma_a_la_generada(self):
+        comun.escribir_json(self.tmp / "f2.json", {"revision_pr": {"azure_devops": {"organizacion": "org"}},
+                                                   "revision_pr_local": {"code_review": {"clones": {"r": "C:/c"}}}})
+        cfg = comun.cargar_config(self.tmp / "f2.json")
+        self.assertEqual((cfg["azure_devops"]["organizacion"], cfg["code_review"]["clones"], cfg["code_review"]["nivel"]),
+                         ("org", {"r": "C:/c"}, "high"))
+
+    def test_nombre_repo_de_url(self):
+        import code_review
+        for url in ("https://dev.azure.com/org/Proy/_git/Repo-X", "ssh://ssh.dev.azure.com:22/v3/org/Proy/Repo-X",
+                    "C:/tmp/repo-x.git", "C:\\tmp\\Repo-X.git\\"):
+            self.assertEqual(code_review.nombre_repo_de_url(url), "repo-x")
+
+    def test_regla_minima_con_code_review_pide_revisar_no_devuelve(self):
+        c0 = {"nivel": {"variante": "regla_minima"}, "hallazgos": []}
+        rev = {"hallazgos": [{"id": "CR-1", "grupo": "code-review", "severidad": "alta", "titulo": "Nulo sin validar",
+                              "archivo": "src/A.cs", "linea": 3}]}
+        ver, razones = guardar_revision.veredicto(c0, rev)
+        self.assertEqual(ver, "revisa_esto")
+        self.assertTrue(any("Nulo sin validar" in r for r in razones))
+        rev["hallazgos"][0]["verificacion"] = "descartado"  # el ancla lo sacó: no cuenta
+        self.assertEqual(guardar_revision.veredicto(c0, rev)[0], "listo_para_aprobar")
+
+
 if __name__ == "__main__":
     unittest.main()

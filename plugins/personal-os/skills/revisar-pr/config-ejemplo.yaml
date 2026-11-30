@@ -1,5 +1,7 @@
 # Sección `revision_pr` para <stateDir>/config/fuentes.yaml (o un JSON con la misma forma).
 # Todo es opcional: lo que falte usa el valor por defecto de scripts/comun.py.
+# Si `revision_pr` la genera otra herramienta (p. ej. reglas-organizacion), lo tuyo va en una sección hermana
+# `revision_pr_local` con la misma forma: se suma encima y la regeneración no la toca (típico: code_review.clones).
 revision_pr:
   azure_devops:
     organizacion: "<tu-organizacion>"          # https://dev.azure.com/<organizacion>
@@ -25,6 +27,12 @@ revision_pr:
     guia_backend: null                   # ruta al documento de arquitectura backend
     guia_frontend: null
   carpeta_trabajo: null                  # por defecto <temp>/revisar-pr/pr-<id>
+  code_review:                           # pasada de /code-review (Claude Code) sobre la rama, en tu clon local
+    activo: true                         # lee la rama SIN tachar: apágalo si no quieres que el modelo la vea así
+    nivel: high                          # low | medium | high | xhigh (max solo si lo pides expresamente)
+    remoto: origin
+    clones:                              # repo del PR → ruta de tu clon; sin clon, la pasada se salta y se dice
+      "<repo-a>": "C:/ruta/a/tu/clon/repo-a"
   regla_minima:                          # lo que bloquea aunque el nivel del caso no corra la revisión completa
     rama_con_clave: true                 # rama sin clave de Jira → «alta» en las variantes ia_y_humana y regla_minima
     bd_con_rollback: true                # scripts de BD sin su rollback → «alta» en esas variantes

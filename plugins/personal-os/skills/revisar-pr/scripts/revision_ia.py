@@ -1,6 +1,7 @@
 """Une las respuestas de los revisores por grupo y aplica la refutación de la segunda pasada.
 
-  python -I revision_ia.py unir --salida revision_ia.json --pr 123 --criterios-fuente expediente|jira grupo-a.json grupo-b.json …
+  python -I revision_ia.py unir --salida revision_ia.json --pr 123 --criterios-fuente expediente|jira
+                               [--code-review "<una línea>"] grupo-a.json grupo-b.json [code-review.json] …
   python -I revision_ia.py aplicar --revision revision_ia.json --refutacion refutacion.json
 
 unir: un solo veredicto por CA (gana el más severo: no > parcial > cumple; `no_aplica_a_este_grupo` no cuenta;
@@ -54,6 +55,8 @@ def unir(a):
                  for ca, v in sorted(cas.items(), key=lambda x: (len(x[0]), x[0]))}
     out = {"pr": a.pr, "criterios_fuente": a.criterios_fuente, "veredicto_por_ca": veredicto,
            "hallazgos": hallazgos, "fuera_de_alcance": fuera}
+    if a.code_review:
+        out["code_review"] = a.code_review
     comun.escribir_json(a.salida, out)
     print(f"{len(veredicto)} CA · {len(hallazgos)} hallazgos de {len(a.grupos)} grupos → {a.salida}")
 
@@ -85,6 +88,8 @@ def main():
     u.add_argument("--salida", required=True)
     u.add_argument("--pr", default="")
     u.add_argument("--criterios-fuente", default=None)
+    u.add_argument("--code-review", default=None,
+                   help="una línea: si corrió /code-review y cuántos hallazgos trajo, o por qué se saltó")
     p = sub.add_parser("aplicar")
     p.add_argument("--revision", required=True)
     p.add_argument("--refutacion", required=True)
