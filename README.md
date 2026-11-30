@@ -222,4 +222,11 @@ personal-os-plugin/
     └── CORE.md / preamble.md         ← comportamiento
 ```
 
-Licencia MIT · Autor: Jhonatan Piña
+## Contribuir
+
+Los pull requests son bienvenidos. `main` está protegida: se trabaja con fork, rama `feat/…` o `fix/…` y PR,
+con las pruebas en verde y la aprobación del mantenedor. Lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de
+empezar, y el [código de conducta](CODE_OF_CONDUCT.md). Las vulnerabilidades se reportan en privado
+([SECURITY.md](SECURITY.md)).
+
+[Licencia MIT](LICENSE) · Autor: Jhonatan Piña

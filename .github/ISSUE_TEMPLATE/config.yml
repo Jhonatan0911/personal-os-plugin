@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad (privado)
+    url: https://github.com/Jhonatan0911/personal-os-plugin/security/advisories/new
+    about: Las fallas de seguridad no van en un issue público.
+  - name: Documentación y landing
+    url: https://jhonatan0911.github.io/personal-os-plugin/
+    about: Qué hace cada skill y cómo instalarlo.

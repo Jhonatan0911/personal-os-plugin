@@ -1,0 +1,54 @@
+name: Reportar un error
+description: Algo del plugin no funciona como dice la documentación.
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportarlo. **No pegues datos reales de personas, clientes ni secretos** (tokens, contraseñas, cadenas de conexión).
+        Si es una vulnerabilidad, no uses este formulario: mira SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: Versión del plugin
+      placeholder: "4.8.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: componente
+    attributes:
+      label: Componente
+      options:
+        - Hooks (arranque, prompt, cierre)
+        - Consola / servidor local
+        - Skill o comando
+        - Guardia de bases de datos
+        - Instalación (/os-setup)
+        - Otro
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Cómo reproducirlo
+      placeholder: |
+        1. Corro …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas y qué pasó
+    validations:
+      required: true
+  - type: input
+    id: entorno
+    attributes:
+      label: Entorno
+      placeholder: "Windows 11 · Node 22 · Python 3.12 · Claude Code 2.x"
+  - type: textarea
+    id: salida
+    attributes:
+      label: Salida o error (sin datos sensibles)
+      render: text

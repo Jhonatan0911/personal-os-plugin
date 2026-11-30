@@ -1,0 +1,58 @@
+name: Pruebas
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas del plugin
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: plugins/personal-os/scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalación limpia
+        run: node pruebas/instalacion-limpia.prueba.js
+
+      - name: Lectura de impacto SQL
+        run: node pruebas/bd-impacto.prueba.js
+
+      - name: Guardia de bases de datos
+        run: node pruebas/guardia.prueba.js
+
+      - name: Lectores de BD de las mesas
+        run: node pruebas/wrappers-bd.prueba.js
+
+      - name: Almacén de credenciales
+        run: python pruebas/credenciales.prueba.py
+
+      - name: Servidor de la consola
+        run: |
+          $base = Join-Path $env:RUNNER_TEMP 'pos-ci'
+          $env:PERSONAL_OS_HOME = Join-Path $base 'home'
+          node os-setup.js --estado (Join-Path $base 'estado') --owner 'Persona de Prueba' --zona America/Bogota
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node build-consola.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node pruebas/os-servidor.prueba.js

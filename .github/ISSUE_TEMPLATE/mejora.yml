@@ -1,0 +1,28 @@
+name: Proponer una mejora
+description: Una skill, un comando, un hook o un cambio de comportamiento.
+labels: ["mejora"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+      description: Describe la situación de trabajo, no la solución todavía.
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas o herramientas que ya existen
+      description: ¿Algo de Claude Code o del plugin ya lo resuelve en parte?
+  - type: checkboxes
+    id: aporte
+    attributes:
+      label: Aporte
+      options:
+        - label: Quiero hacer el pull request yo
