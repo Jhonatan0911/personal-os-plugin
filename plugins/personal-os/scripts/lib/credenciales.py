@@ -174,7 +174,17 @@ def _limpiar_copias(archivo, os_home, aplicar):
     return hechas
 
 
+def _decir(texto):
+    """print que no revienta en consolas sin UTF-8 (cp1252 de Windows): lo que no cabe sale como «?»."""
+    try:
+        print(texto)
+    except UnicodeEncodeError:
+        enc = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(texto.encode(enc, "replace").decode(enc))
+
+
 def migrar(os_home, aplicar):
+    print = _decir  # noqa: A001 — migrar() también se llama como librería, sin la reconfiguración de main()
     reg_ruta = os.path.join(os_home, "conexiones-bd.json")
     reg, _, _ = _leer_json(reg_ruta)
     total = 0
