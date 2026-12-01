@@ -11,6 +11,7 @@
  *   · el estado del usuario (stateDir), recursivo;
  *   · el núcleo y las skills del plugin;
  *   · ~/.claude/personal-os (config, notas sueltas) y sus skills/;
+ *   · la corteza de conocimiento (config.json → conocimiento.dir), si vive fuera del estado;
  *   · las instrucciones globales (~/.claude/*.md) y la memoria persistente (~/.claude/projects/<x>/memory);
  *   · las carpetas extra declaradas en config.json → busqueda.fuentes (texto) y busqueda.binarios
  *     (PDF/Office: solo se compara el NOMBRE del archivo).
@@ -41,6 +42,12 @@ if (path.resolve(C.PLUGIN_ROOT) !== path.resolve(C.OS_HOME)) {
 }
 TEXTO.push(['núcleo y configuración del OS', C.OS_HOME, false, ['.md', '.json']]);
 TEXTO.push(['skills del OS', path.join(C.OS_HOME, 'skills'), true, ['.md']]);
+// La corteza (lecciones CO-###, config.json → conocimiento.dir). No se barría si vivía fuera del estado: la
+// prueba de recuperación del 01/12/2026 no encontraba ninguna lección (4.12.0).
+const corteza = (C.config().conocimiento || {}).dir;
+if (corteza && !(estado && path.resolve(corteza).toLowerCase().startsWith(path.resolve(estado).toLowerCase() + path.sep))) {
+  TEXTO.push(['corteza (conocimiento común)', corteza, true, ['.md']]);
+}
 TEXTO.push(['instrucciones globales', CLAUDE, false, ['.md']]);
 try {
   for (const p of fs.readdirSync(path.join(CLAUDE, 'projects'))) {

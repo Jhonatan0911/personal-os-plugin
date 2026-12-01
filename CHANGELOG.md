@@ -8,6 +8,7 @@ Claude Code corta en 10.000 caracteres cada salida de hook (no se puede subir): 
 - `session-init.js`: ya no inyecta el núcleo de reglas de la organización. Ahora lo entrega `reglas-scan.js`, con su propio tope (cada hook se mide por separado). El vigía va primero y, si algo se recorta, es la cola del núcleo. `--sin-nucleo` da solo el vigía.
 - `alcances-scan.js`: si el informe no cabe, el hook entrega un **vigía compacto**: una línea por alcance con sus dos primeros hallazgos y cuántos más hay, los críticos primero. El detalle y la acción de cada hallazgo quedan en `_hooks/vigia.md`. `--completo` da el informe entero a mano.
 - Hitos de cada prompt **ordenados por urgencia**: hoy, mañana, antes del próximo día hábil, avisos y al final lo vencido (lo más reciente primero). Antes salían en el orden de las notas y lo de mañana podía quedar fuera de la vista previa.
+- `os-buscar.js` barre también la **corteza** (`config.json → conocimiento.dir`) cuando vive fuera del estado. Antes ninguna lección CO-### aparecía en la búsqueda; lo destapó la prueba de recuperación del plan 5.0.
 - Prueba de instalación limpia: controles de `salidaHook` (lo que cabe sale intacto, lo largo queda bajo el tope con su aviso y su archivo, vacío no produce nada) y que la salida de cada hook de arranque y de cada prompt quede por debajo de 10.000 caracteres.
 
 ## 4.11.1 · La hora de los hitos se ve en el vigía
