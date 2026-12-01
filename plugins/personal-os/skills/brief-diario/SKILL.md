@@ -248,6 +248,14 @@ día entero. Si el usuario no lidera equipo, el bloque 1 se omite.
     por la #1. Un nombre de rama fuera de la convención se menciona como dato útil, no como alerta.
 
 ### 7. Cierra el loop
+**Antes de armar las opciones, mira en qué está trabajando el usuario** (01/12/2026: el brief propuso
+cuatro #1 y ninguna era el frente que llevaba todo el día en otra sesión, con presentación al día
+siguiente a primera hora). Lee las líneas `OS:` de la bitácora de hoy y de ayer y el índice de frentes
+del handoff si existe. **El frente con más trabajo registrado hoy entra siempre como opción**, aunque Jira
+no lo marque vencido. Y lo que se entrega o presenta **mañana a primera hora cuenta como de hoy**: si
+existe, ese frente es la recomendada salvo que haya un hito con el cliente que venza hoy. Si ves una
+entrega o presentación sin nota de alcance ni hito, dilo en el brief y propón registrarla.
+
 Pregunta con `AskUserQuestion` (2-4 opciones, la recomendada primero) qué prioriza hoy. Registra su
 elección; si elige otra #1 distinta de la recomendada, deja una nota en `decisiones/`.
 

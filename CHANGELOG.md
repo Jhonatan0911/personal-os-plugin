@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.11.0 · El brief y la prioridad #1 desde la consola
+
+- **Barra del brief arriba de la pestaña HOY, con el botón «Generar brief»** (`plantillas/brief-consola.js`; solo en HOY, en las otras pestañas no aporta): dice de cuándo es el último brief, lanza la acción `brief` de `config.json → servidor.acciones` en segundo plano, muestra el avance con barra animada y reloj, y recarga la consola al terminar. Un brief a la vez: un segundo clic devuelve el que ya corre. Si no hay acción `brief` configurada, el botón no aparece.
+- **La consola pregunta la prioridad #1 del día**, como hacía el brief en la sesión: en HOY, con las 2-4 opciones que el brief deja en `estado/_datos/prioridad-propuesta.json` (la recomendada primero) más «Otra». Nada se guarda hasta «Guardar»; «Ahora no» la calla hasta la próxima propuesta. Debajo de la prioridad, «Fijar / Cambiar la prioridad de hoy» la abre cuando se quiera.
+- `os-servidor.js`: acciones propias `brief-consola` y `prioridad-fijar` y `GET /api/brief/estado`. Al terminar el brief reconstruye la consola. La prioridad elegida se escribe en `_datos/prioridad.json` (conserva los otros ámbitos si son de hoy), la propuesta queda marcada como resuelta y la elección va a la bitácora, y dice si fue distinta de la recomendada.
+- `build-consola.js`: el aviso de «prioridad sin fijar» manda al botón «Generar brief». Y un ámbito sin #1 propia muestra la del día que sí esté fijada: con el filtro en «Ambas» y la #1 fijada en «Laboral», la consola decía «sin fijar».
+- **`brief-diario` mira en qué está trabajando el usuario antes de proponer la #1**: lee las líneas `OS:` de la bitácora de hoy y de ayer y el índice de frentes del handoff. El frente con más trabajo del día entra siempre como opción, y lo que se entrega o presenta mañana a primera hora cuenta como de hoy. Nació de un brief que propuso cuatro #1 sin la que llevaba todo el día en otra sesión.
+- `consola.html`: la caja amarilla de avisos ya no se pinta vacía en HOY cuando no hay avisos (`display:grid` le ganaba al atributo `hidden`).
+- `alcances-scan.js`: un hito con hora (`2026-12-02 07:30 | …`) ya no se descarta en silencio; la hora va delante del texto del hito.
+- **Para usarlo**, el comando de la acción `brief` debe correr Claude en headless y escribir la propuesta en `prioridad-propuesta.json` (`{fecha, generado, opciones:[{ambito, v, note, recomendada}]}`) en lugar de preguntar.
+### Barrido automático de correo y Teams
+
+- **El servidor de la consola barre el correo y Teams solo**, cada `correo.barrido_auto.cada_min` minutos (por defecto 60) en días hábiles y dentro de `correo.jornada`, contados desde el último barrido registrado: si se barrió a mano, el reloj se corre. Corre la acción `barrido` de `servidor.acciones` con `-Modelo <correo.barrido_auto.modelo>` (un modelo ligero gasta menos del límite), nunca mientras corre el brief y sin reintentar en bucle si falla. `GET /api/barrido/estado` y la acción propia `barrido-ahora` para lanzarlo a mano.
+- **Lo nuevo sale en cualquier chat, una vez por chat**: `correo-scan.js` lee `correo/novedades.json` (lo urgente y de prioridad del día que deja el barrido) y el hook de cada prompt lo muestra en la primera respuesta de cada sesión; lo ya mostrado se apunta por `session_id` en `correo/vistos.json` (se poda a 2 días). `prompt-hook.js` le pasa el evento.
+- **Se acabó el «no has revisado el correo hace X horas»** con el barrido automático encendido: solo avisa si el automático se atrasa más de 2,5 intervalos (servidor caído o barrido fallando) o si el buzón leído no es el del dueño.
+- `os-servidor.js`: brief y barrido comparten un solo administrador de trabajos en segundo plano (uno de cada tipo a la vez, estado consultable, reconstruye la consola al terminar).
 ## 4.10.0 · Mapa y flujo de lo esperado dentro del cronograma del planning
 
 - **`planear-sprint` pone siempre, dentro del cronograma, lo que se espera del desarrollo**: botón «🗺 Mapa y flujo esperados» con dos pestañas. El dev ve ahí dónde va cada cosa y qué flujo se espera, sin archivos sueltos. Se marca «propuesta» y cada pieza sale del código leído en la Fase 1.

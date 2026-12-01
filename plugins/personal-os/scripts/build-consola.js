@@ -401,7 +401,7 @@ if (textoBitacora === null) {
 
 // La #1 es juicio, no dato derivable: la escribe el brief en _datos/prioridad.json. Si no existe,
 // la consola lo dice en vez de mostrar una prioridad inventada.
-const sinFijar = { v: 'sin fijar', note: `Ninguna sesión ha fijado la prioridad de ${HOY}. Corre /brief y elígela; la consola no la inventa.` };
+const sinFijar = { v: 'sin fijar', note: `Ninguna sesión ha fijado la prioridad de ${HOY}. Pulsa «Generar brief» arriba en Hoy (o corre /brief) y elígela; la consola no la inventa.` };
 const prioLeida = comun.leerJson(path.join(STATE, '_datos', 'prioridad.json'), null);
 if (!prioLeida) aviso('no existe _datos/prioridad.json (o no es JSON válido): la consola dirá que no hay prioridad fijada');
 // La fecha de la #1: la del campo `fecha` del archivo, o la de su última modificación.
@@ -415,9 +415,17 @@ for (const ambito of ['laboral', 'ambas', 'personal']) {
   if (!(p && txt(p.v))) { PRIO[ambito] = sinFijar; continue; }
   PRIO[ambito] = fechaPrio === HOY
     ? { v: txt(p.v), note: txt(p.note), fecha: fechaPrio }
-    : { v: 'sin fijar hoy', note: `La última #1 es del ${fechaPrio || 'día desconocido'}: «${recortar(txt(p.v), 90)}». Corre /brief para fijar la de hoy.`, fecha: fechaPrio, vieja: true };
+    : { v: 'sin fijar hoy', note: `La última #1 es del ${fechaPrio || 'día desconocido'}: «${recortar(txt(p.v), 90)}». Pulsa «Generar brief» o «Fijar la prioridad de hoy».`, fecha: fechaPrio, vieja: true };
 }
-if (fechaPrio && fechaPrio !== HOY) aviso(`la prioridad #1 es del ${fechaPrio}, no de hoy: corre /brief para fijarla`);
+// Un ámbito sin #1 propia muestra la del día que sí esté fijada (01/12/2026: se fijó en «laboral» y con el filtro en
+// «Ambas» la consola seguía diciendo «sin fijar»). Ambas toma la laboral o la personal; cada una, la de Ambas.
+{
+  const fija = (k) => PRIO[k] && PRIO[k] !== sinFijar && !PRIO[k].vieja;
+  const prestar = (k, de) => Object.assign({}, PRIO[de], { prestada_de: de });
+  if (!fija('ambas')) { const de = ['laboral', 'personal'].find(fija); if (de) PRIO.ambas = prestar('ambas', de); }
+  for (const k of ['laboral', 'personal']) if (!fija(k) && fija('ambas') && !PRIO.ambas.prestada_de) PRIO[k] = prestar(k, 'ambas');
+}
+if (fechaPrio && fechaPrio !== HOY) aviso(`la prioridad #1 es del ${fechaPrio}, no de hoy: pulsa «Generar brief» para fijarla`);
 
 // ---------------------------------------------------------------- 5. HITO (opcional)
 

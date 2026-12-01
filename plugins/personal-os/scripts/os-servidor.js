@@ -1174,7 +1174,7 @@ const sustituir = (s) => String(s)
   .replace(/\$\{STATE\}/g, STATE || '').replace(/\$\{OS_HOME\}/g, C.OS_HOME)
   .replace(/\$\{SCRIPTS\}/g, C.SCRIPTS_DIR).replace(/\$\{NODE\}/g, NODE);
 
-function correr(cmd, esperar) {
+function correr(cmd, esperar, tope) {
   return new Promise((resolve) => {
     const [exe, ...args] = cmd.map(sustituir);
     if (!esperar) {
@@ -1183,7 +1183,7 @@ function correr(cmd, esperar) {
       p.unref();
       return setTimeout(() => resolve({ ok: true, mensaje: 'lanzado' }), 300);
     }
-    execFile(exe, args, { cwd: STATE || C.OS_HOME, windowsHide: true, timeout: 15 * 60 * 1000, maxBuffer: 4 * 1024 * 1024 },
+    execFile(exe, args, { cwd: STATE || C.OS_HOME, windowsHide: true, timeout: tope || 15 * 60 * 1000, maxBuffer: 4 * 1024 * 1024 },
       (e, out, err) => {
         const lineas = `${out || ''}${err || ''}`.trim().split(/\r?\n/).filter(Boolean);
         // El resultado se dice, no se supone: última línea de la salida y el código real.
@@ -1220,7 +1220,101 @@ function abrirEnSistema(ruta) {
   return { ok: true, mensaje: `abierto: ${path.basename(ruta)}` };
 }
 
+// ------------------------------------------------------------------ brief desde la consola (botón de la cabecera)
+// Corre la acción `brief` de config.json → servidor.acciones en segundo plano y sigue su avance. Un solo brief a la
+// vez (CO-104): un segundo clic devuelve el que ya corre. Al terminar bien reconstruye la consola, que así muestra el
+// tablero nuevo y la propuesta de prioridad (`_datos/prioridad-propuesta.json`) que el brief dejó para preguntar.
+// Trabajos largos en segundo plano (brief y barrido de correo): uno de cada tipo a la vez (CO-104), con su estado
+// consultable. Al terminar bien se reconstruye la consola.
+const TRABAJOS = {};
+const trabajo = (id) => TRABAJOS[id] || (TRABAJOS[id] = { en_curso: false, desde: null, termino: null, ok: null, mensaje: '' });
+function lanzarTrabajo(id, o) {
+  const def = accionesConfig()[id];
+  if (!def) return { ok: false, mensaje: `no hay acción «${id}» en config.json → servidor.acciones` };
+  const T = trabajo(id);
+  // El estado va primero y el resultado encima: T.ok es el del trabajo ANTERIOR (null o false) y no debe pisar este ok.
+  if (T.en_curso) return Object.assign({}, T, { ok: true, mensaje: `${o.nombre} ya está corriendo` });
+  Object.assign(T, { en_curso: true, desde: new Date().toISOString(), termino: null, ok: null, mensaje: o.trabajando });
+  anotarLog(`${id}: lanzado (${o.origen || 'consola'})`);
+  (async () => {
+    let r;
+    try { r = await correr(def.cmd.concat(o.extra || []), true, o.tope); } catch (e) { r = { ok: false, mensaje: String(e && e.message) }; }
+    if (r.ok) {
+      const c = await PROPIAS['consola-build']();
+      if (!c.ok) r = { ok: false, mensaje: `${o.nombre} terminó, pero la consola no se reconstruyó: ${c.mensaje}` };
+    }
+    Object.assign(T, { en_curso: false, termino: new Date().toISOString(), ok: r.ok, mensaje: r.mensaje });
+    anotarLog(`${id}: ${r.ok ? 'terminado' : 'falló'} · ${r.mensaje}`);
+  })();
+  return Object.assign({}, T, { ok: true, mensaje: `${o.nombre} lanzado` });
+}
+
+const briefDisponible = () => !!accionesConfig().brief;
+function briefEstado() { return Object.assign({ disponible: briefDisponible() }, trabajo('brief')); }
+// el brief cruza Jira, Outlook y Teams: tarda
+const briefLanzar = () => Object.assign({ disponible: true }, lanzarTrabajo('brief', { nombre: 'el brief', trabajando: 'leyendo el estado y cruzando las fuentes…', tope: 40 * 60 * 1000 }));
+
+// ------------------------------------------------------------------ barrido automático de correo y Teams
+// config.json → correo.barrido_auto = { activo, cada_min, modelo }. El servidor corre la acción `barrido` cada `cada_min`
+// minutos en días hábiles y dentro de `correo.jornada`, contados desde el último barrido registrado (correo/barrido.json):
+// si el usuario barrió a mano, el reloj se corre solo. No corre mientras corre el brief (que también barre).
+const cfgBarrido = () => { const c = C.config().correo || {}; return Object.assign({ activo: false, cada_min: 60, jornada: c.jornada || ['07:00', '19:00'] }, c.barrido_auto || {}); };
+const aMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + (m || 0); };
+function barridoEstado() {
+  const cfg = cfgBarrido(), reg = STATE ? C.leerJson(path.join(STATE, 'correo', 'barrido.json'), null) : null;
+  const ultimo = reg && reg.ultimo_iso ? reg.ultimo_iso : null;
+  const cada = Math.max(15, Number(cfg.cada_min) || 60);
+  return Object.assign({ disponible: !!accionesConfig().barrido, activo: !!cfg.activo, cada_min: cada, ultimo_barrido: ultimo,
+    proximo: ultimo ? new Date(Date.parse(ultimo) + cada * 60000).toISOString() : null }, trabajo('barrido'));
+}
+function barridoLanzar(origen) {
+  const cfg = cfgBarrido();
+  return lanzarTrabajo('barrido', { nombre: 'el barrido de correo y Teams', trabajando: 'leyendo Outlook y Teams…', tope: 15 * 60 * 1000,
+    origen, extra: cfg.modelo ? ['-Modelo', String(cfg.modelo).replace(/[^a-z0-9.-]/gi, '')] : [] });
+}
+function barridoReloj() {
+  try {
+    const cfg = cfgBarrido();
+    if (!cfg.activo || !STATE || !accionesConfig().barrido || !C.activo()) return;
+    const a = C.ahora();
+    if (!C.esHabil(a.ymd) || aMin(a.hm) < aMin(cfg.jornada[0]) || aMin(a.hm) > aMin(cfg.jornada[1])) return;
+    if (trabajo('brief').en_curso || trabajo('barrido').en_curso) return;
+    const e = barridoEstado(), cada = e.cada_min * 60000, T = trabajo('barrido');
+    if (e.ultimo_barrido && Date.now() - Date.parse(e.ultimo_barrido) < cada) return;
+    // Un barrido que falló no se reintenta en bucle: espera otro intervalo desde el intento.
+    if (T.desde && Date.now() - Date.parse(T.desde) < cada) return;
+    barridoLanzar('reloj');
+  } catch (e) { anotarLog(`barrido: reloj falló · ${e && e.message}`); }
+}
+
+// La prioridad #1 que el usuario elige en la consola. Escribe `_datos/prioridad.json` (solo el ámbito elegido; los
+// otros se conservan si son de hoy), marca la propuesta como resuelta y deja la línea en la bitácora.
+function prioridadFijar(b) {
+  const ambito = String(b.ambito || '');
+  if (!['laboral', 'personal', 'ambas'].includes(ambito)) return { ok: false, mensaje: 'ámbito inválido' };
+  const v = String(b.v || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!v) return { ok: false, mensaje: 'falta la prioridad' };
+  const note = String(b.note || '').replace(/\s+/g, ' ').trim().slice(0, 1200);
+  const hoy = C.hoyISO(), dir = path.join(STATE, '_datos'), ruta = path.join(dir, 'prioridad.json');
+  let p = {}; try { p = JSON.parse(fs.readFileSync(ruta, 'utf8').replace(/^﻿/, '')); } catch (_) { /* sin archivo: se crea */ }
+  const nuevo = { _comentario: p._comentario, fecha: hoy };
+  for (const k of ['laboral', 'ambas', 'personal']) nuevo[k] = p.fecha === hoy && p[k] ? p[k] : { v: '', note: 'Sin fijar hoy.' };
+  const otra = b.recomendada === false && b.recomendada_v ? ` Distinta de la recomendada («${String(b.recomendada_v).slice(0, 200)}»).` : '';
+  nuevo[ambito] = { v, note: `${note}${otra} Fijada por el usuario en la consola el ${hoy}.`.trim() };
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(ruta, JSON.stringify(nuevo, null, 2) + '\n', 'utf8');
+  const rp = path.join(dir, 'prioridad-propuesta.json');
+  try { const pr = JSON.parse(fs.readFileSync(rp, 'utf8').replace(/^﻿/, '')); pr.resuelta = { ambito, v, en: new Date().toISOString() }; fs.writeFileSync(rp, JSON.stringify(pr, null, 2) + '\n', 'utf8'); } catch (_) { /* sin propuesta: se fijó a mano */ }
+  try {
+    execFile(NODE, [path.join(C.SCRIPTS_DIR, 'bitacora-append.js'), `Prioridad #1 (${ambito}) fijada en la consola: ${v}.${otra}`], { windowsHide: true }, () => {});
+  } catch (_) { /* la bitácora no frena la prioridad */ }
+  return PROPIAS['consola-build']().then((c) => ({ ok: true, mensaje: `prioridad #1 fijada${c.ok ? '' : ' · OJO: la consola no se reconstruyó'}` }));
+}
+
 const PROPIAS = {
+  'brief-consola': () => briefLanzar(),
+  'barrido-ahora': () => barridoLanzar('consola'),
+  'prioridad-fijar': (b) => prioridadFijar(b),
   'os-flag': (b) => {
     if (typeof b.activo !== 'boolean') return { ok: false, mensaje: 'falta activo: true|false' };
     fs.writeFileSync(path.join(C.OS_HOME, 'state.flag'), b.activo ? 'active' : 'paused', 'utf8');
@@ -1280,7 +1374,8 @@ function consolaConApp(html) {
     + '<script src="/plantillas/consola-app.js" charset="utf-8"></script>'
     + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>'
     + '<script src="/plantillas/uso.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/timesheet-mandos.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/timesheet-mandos.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/brief-consola.js" charset="utf-8"></script>';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1323,6 +1418,8 @@ const servidor = http.createServer((req, res) => {
     if (ruta === '/api/estado') {
       try { return json(200, estado()); } catch (e) { return json(500, { error: String(e && e.message) }); }
     }
+    if (ruta === '/api/brief/estado') return json(200, briefEstado());
+    if (ruta === '/api/barrido/estado') { try { return json(200, barridoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/config/memoria') {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
@@ -1476,6 +1573,8 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   try { fs.writeFileSync(MARCA, JSON.stringify({ pid: process.pid, puerto: PUERTO, desde: INICIO, version: VERSION }, null, 2)); } catch (_) { /* el testigo lo dirá */ }
   const url = `http://127.0.0.1:${PUERTO}/`;
   anotarLog(`arrancado ${VERSION} en ${url} desde ${__filename}`);
+  // Reloj del barrido automático de correo y Teams: revisa cada minuto si toca (config.json → correo.barrido_auto).
+  setTimeout(barridoReloj, 20000); setInterval(barridoReloj, 60000).unref();
   console.log(`Personal OS ${VERSION} en ${url} · solo 127.0.0.1 · estado: ${STATE || '(sin configurar)'}`);
   if (process.argv.includes('--abrir') && process.platform === 'win32') execFile('cmd', ['/c', 'start', '', url], { windowsHide: true }, () => {});
 });

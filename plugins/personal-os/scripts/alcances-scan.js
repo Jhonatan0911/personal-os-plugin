@@ -262,8 +262,10 @@ function analizar(base, hoy) {
     const nombre = txt(fm.nombre) || id;
     const etiqueta = `${id} · ${cliente} · ${nombre} (traspasado a ${txt(fm.traspasado_a) || '¿?'})`;
     for (const h of (Array.isArray(fm.hitos) ? fm.hitos : [])) {
-      const [f, que, est] = String(h).split('|').map((s) => (s || '').trim());
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(f || '')) continue;
+      let [f, que, est] = String(h).split('|').map((s) => (s || '').trim());
+      const fh = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?$/.exec(f || '');   // la fecha puede traer hora
+      if (!fh) continue;
+      f = fh[1]; if (fh[2]) que = ` · ${que || ''}`;
       if (/^(hecho|cumplido|cancelado|reemplazado)/i.test(est || '')) continue;
       if (!reYo.test(que || '')) continue;
       const cuando = cuandoVence(hoy, f);
@@ -395,8 +397,11 @@ function analizar(base, hoy) {
     // Un alcance incumplido sigue teniendo hitos: la entrega vencida no apaga las publicaciones pendientes.
     const hitos = Array.isArray(fm.hitos) ? fm.hitos : [];
     for (const h of hitos) {
-      const [f, que, est] = String(h).split('|').map((s) => (s || '').trim());
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(f || '')) continue;
+      let [f, que, est] = String(h).split('|').map((s) => (s || '').trim());
+      // La fecha puede traer hora («2026-12-02 07:30»): antes se descartaba el hito entero y nadie lo veía (01/12/2026).
+      const fh = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?$/.exec(f || '');
+      if (!fh) continue;
+      f = fh[1]; if (fh[2]) que = ` · ${que || ''}`;
       if (/^(hecho|cumplido|cancelado)/i.test(est || '')) continue;
       const cuando = cuandoVence(hoy, f);
       if (!cuando) continue;
@@ -499,7 +504,7 @@ function vigilarExpedientes(base, hoy, notas, hallazgos) {
   const hitosNotas = [];
   for (const a of notas) {
     for (const h of (Array.isArray(a.fm.hitos) ? a.fm.hitos : [])) {
-      const f = String(h).split('|')[0].trim();
+      const f = String(h).split('|')[0].trim().slice(0, 10);   // la fecha puede traer hora
       if (/^\d{4}-\d{2}-\d{2}$/.test(f)) hitosNotas.push({ fecha: f, texto: String(h).toUpperCase() });
     }
   }

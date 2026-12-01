@@ -49,7 +49,7 @@ try {
   const C = require('./lib/comun.js');
   const evento = C.eventoHook();   // se lee UNA vez; los módulos usan la misma copia en caché
   paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
-  paso('correo', true, () => require('./correo-scan.js').avisoPrompt());
+  paso('correo', true, () => require('./correo-scan.js').avisoPrompt(evento));
   paso('reunión', true, () => require('./reunion-detector.js').aviso(evento));
   paso('hitos', true, () => require('./alcances-scan.js').hitosTexto());
 } catch (e) {

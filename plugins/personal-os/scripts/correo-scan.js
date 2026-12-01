@@ -44,24 +44,60 @@ function evaluar(base) {
     if (buzon && est.identidad && est.identidad !== buzon) {
       problemas.push({ nivel: 'critico', texto: `El último barrido leyó el buzón de ${est.identidad}, no el de ${buzon}: el correo del dueño está SIN VIGILAR. Reconectar el conector de correo con su cuenta.` });
     }
-    if (enJornada && horasSin > cfg.horasMaxSinBarrer) {
-      problemas.push({ nivel: horasSin > 24 ? 'critico' : 'alerta', texto: `Correo sin barrer hace ${horasSin < 48 ? Math.round(horasSin) + ' h' : Math.round(horasSin / 24) + ' días'} (máximo ${cfg.horasMaxSinBarrer} h en jornada).` });
+    // Con el barrido automático encendido (correo.barrido_auto, lo corre el servidor de la consola) no se le pide al
+    // usuario que barra: solo se avisa si el automático se atrasó (2,5 intervalos), que es lo que de verdad está roto.
+    const auto = cfg.barrido_auto && cfg.barrido_auto.activo ? Math.max(15, Number(cfg.barrido_auto.cada_min) || 60) : 0;
+    const maxH = auto ? Math.max(cfg.horasMaxSinBarrer, (auto * 2.5) / 60) : cfg.horasMaxSinBarrer;
+    if (enJornada && horasSin > maxH) {
+      const hace = horasSin < 48 ? Math.round(horasSin) + ' h' : Math.round(horasSin / 24) + ' días';
+      problemas.push({ nivel: horasSin > 24 ? 'critico' : 'alerta', texto: auto
+        ? `El barrido automático de correo y Teams no corre hace ${hace} (debería cada ${auto} min): revisa que el servidor de la consola esté arriba o lánzalo desde Mandos («Barrido de correo y Teams»); el log está en automation/last_barrido_correo.log.`
+        : `Correo sin barrer hace ${hace} (máximo ${cfg.horasMaxSinBarrer} h en jornada).` });
     }
   }
   const abiertos = ((est && est.urgentes) || []).filter((u) => u && u.estado !== 'atendido');
   return { cfg, buzon, ARCH, est, horasSin, enJornada, problemas, abiertos };
 }
 
-/** La línea del hook de cada prompt ('' si no hay nada roto). La usa prompt-hook.js en proceso. */
-function avisoPrompt() {
+/**
+ * Lo nuevo urgente o de prioridad que dejó el barrido (correo/novedades.json, acumulado del día), UNA vez por chat:
+ * lo ya mostrado en una sesión se apunta en correo/vistos.json por session_id. Devuelve '' si no hay nada nuevo.
+ */
+function novedadesPrompt(base, sesion) {
+  const nov = C.leerJson(path.join(base, 'correo', 'novedades.json'), null);
+  if (!nov || nov.fecha !== C.hoyISO() || !Array.isArray(nov.items)) return '';
+  const items = nov.items.filter((i) => i && i.id && (i.nivel === 'urgente' || i.nivel === 'prioridad'));
+  if (!items.length || !sesion) return '';
+  const ARCH = path.join(base, 'correo', 'vistos.json');
+  const vistos = C.leerJson(ARCH, {}) || {};
+  const mias = new Set((vistos[sesion] && vistos[sesion].ids) || []);
+  const nuevos = items.filter((i) => !mias.has(String(i.id)));
+  if (!nuevos.length) return '';
+  // Se poda lo de sesiones viejas (más de 2 días) para que el archivo no crezca sin fin.
+  const limite = Date.now() - 2 * 86400000;
+  for (const k of Object.keys(vistos)) if (!vistos[k] || Date.parse(vistos[k].ts || 0) < limite) delete vistos[k];
+  vistos[sesion] = { ts: new Date().toISOString(), ids: [...mias, ...nuevos.map((i) => String(i.id))] };
+  try { fs.mkdirSync(path.dirname(ARCH), { recursive: true }); fs.writeFileSync(ARCH, JSON.stringify(vistos, null, 2), 'utf8'); } catch (_) { /* si no se apunta, se repite: mejor que callarlo */ }
+  const orden = (i) => (i.nivel === 'urgente' ? 0 : 1);
+  const lineas = nuevos.sort((a, b) => orden(a) - orden(b)).slice(0, 6).map((i) =>
+    `  · ${i.nivel === 'urgente' ? '🔴 URGENTE' : '🟠 prioridad'} · ${i.fuente === 'teams' ? 'Teams' : 'correo'} · de ${i.de || '?'} · ${i.asunto || '(sin asunto)'} · ${i.recibido || ''}${i.accion ? ' → ' + i.accion : ''}`);
+  const mas = nuevos.length > 6 ? `\n  · …y ${nuevos.length - 6} más (estado/correo/novedades.json)` : '';
+  const hora = nov.generado ? new Date(nov.generado).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Bogota' }) : '?';
+  return `📬 NUEVO EN CORREO/TEAMS (barrido de las ${hora}, primera vez en este chat): díselo a ${C.nombreCorto()} en la PRIMERA línea de tu respuesta, antes de lo que pidió, en una o dos líneas.\n${lineas.join('\n')}${mas}\n`;
+}
+
+/** Lo del hook de cada prompt ('' si no hay nada). La usa prompt-hook.js en proceso con el evento del prompt. */
+function avisoPrompt(evento) {
   const base = C.stateDir();
   if (!base || !fs.existsSync(base) || !C.activo() || C.sesionPersonal()) return '';
   const { problemas } = evaluar(base);
-  if (!problemas.length) return '';   // los urgentes abiertos ya salen al arrancar; aquí solo lo que está roto
-  return `📭 CORREO SIN VIGILAR: ${problemas.map((p) => p.texto).join(' ')} Antes de seguir con lo demás, haz el barrido de urgentes (brief-diario, paso «Barrido de urgentes») o díselo a ${C.nombreCorto()} en la primera línea.\n`;
+  let t = '';
+  if (problemas.length) t += `📭 CORREO SIN VIGILAR: ${problemas.map((p) => p.texto).join(' ')} Díselo a ${C.nombreCorto()} en la primera línea.\n`;
+  try { t += novedadesPrompt(base, evento && evento.session_id ? String(evento.session_id) : ''); } catch (_) { /* nunca romper el prompt */ }
+  return t;
 }
 
-module.exports = { evaluar, avisoPrompt };
+module.exports = { evaluar, avisoPrompt, novedadesPrompt };
 
 if (require.main === module) {
   const PROMPT = process.argv.includes('--prompt');
