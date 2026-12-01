@@ -14,6 +14,7 @@ paso_produccion:
   aprobador: "<rol o persona a quien se pide la aprobación final>"
   carpeta: null                       # por defecto <carpeta del expediente>/paso-produccion/ (en una mesa, <mesa>/final/)
   omitir: []                          # p. ej. ["video", "guia-datos"]
+  # flujograma: el diagrama de carriles va en todo paquete; se genera con scripts/carriles.py en dos versiones.
   marca: { logo: "<ruta al logo en blanco (PNG)>", color: "#1F2B53", subtitulo: "<Organización> · paso a producción" }
   marcadores_borrador: ["[Captura", "por definir", "TODO", "PARCIAL", "POR CONFIRMAR", "pendiente:"]
   # video: lo que no se muestra de cada captura (menú lateral a la izquierda, cabecera arriba) y videos anteriores de referencia
@@ -33,6 +34,7 @@ paso_produccion:
     - { id: manual-usuario,      nombre: "Manual de usuario final con la marca: qué hay nuevo y cómo se usa", corto: "Manual de usuario", archivos: ["manual-usuario.*"], responsable: "líder técnico", requiere: { pdf: true, imagenes: 3 } }
     - { id: guia-soporte,        nombre: "Guía para soporte: qué hacer ante cada falla posible del desarrollo nuevo", corto: "Guía para soporte", archivos: ["guia-soporte.*"], responsable: "líder técnico", requiere: { pdf: true } }
     - { id: guia-datos,          nombre: "Documentación para el equipo de datos: tablas, campos y estados nuevos o cambiados", corto: "Guía para el equipo de datos", archivos: ["guia-datos.*"], responsable: "líder técnico", requiere: { pdf: true } }
+    - { id: flujograma,          nombre: "Diagrama de carriles del flujo completo, en versión interna y versión cliente (sin nada técnico)", corto: "Flujograma de carriles", archivos: ["flujograma-cliente.*"], responsable: "líder técnico", requiere: { pdf: true } }
     - { id: comunicado,          nombre: "Comunicado de una página con diseño que anuncia la novedad", corto: "Comunicado de una página", archivos: ["comunicado.*"], responsable: "líder técnico", requiere: { pdf: true, imagenes: 1 } }
     - { id: video,               nombre: "Video tutorial con motion graphics (HyperFrames) que acompaña al comunicado", corto: "Video tutorial", con: comunicado, archivos: ["video-tutorial*.mp4"], responsable: "líder técnico", requiere: { video: { min_s: 20, max_s: 90, ancho: 1920, alto: 1080, audio: true } } }
   aprobaciones:

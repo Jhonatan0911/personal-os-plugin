@@ -1,6 +1,6 @@
 ---
 name: paso-a-produccion
-description: Arma y verifica el paquete que exige la organización antes de desplegar un requerimiento a producción — cruza la lista de entregables y aprobaciones configurada (especificaciones, análisis de impacto, diagramas, evidencias de pruebas, plan de despliegue, manual, guías, comunicado con video tutorial, certificación de QA, aprobación del cliente y de Arquitectura) contra el expediente y la carpeta del paquete, dice qué falta y quién lo debe, produce los faltantes desde el código y la pantalla real y deja en borrador el correo de solicitud de aprobación. Úsala cuando digan "paso a producción", "vamos a publicar X en producción", "arma el paquete para Arquitectura", "¿qué falta para desplegar X?", "pide la aprobación de despliegue", "haz el comunicado y el video de X" o se planee una publicación nocturna. No es para certificar las pruebas funcionales (certificar-funcional) ni para revisar el PR (revisar-pr), y nunca despliega ni envía nada.
+description: Arma y verifica el paquete que exige la organización antes de desplegar un requerimiento a producción — cruza la lista de entregables y aprobaciones configurada (especificaciones, análisis de impacto, diagramas, flujograma de carriles, evidencias de pruebas, plan de despliegue, manual, guías, comunicado con video tutorial, certificación de QA, aprobación del cliente y de Arquitectura) contra el expediente y la carpeta del paquete, dice qué falta y quién lo debe, produce los faltantes desde el código y la pantalla real y deja en borrador el correo de solicitud de aprobación. Úsala cuando digan "paso a producción", "vamos a publicar X en producción", "arma el paquete para Arquitectura", "¿qué falta para desplegar X?", "pide la aprobación de despliegue", "haz el comunicado y el video de X", "haz el flujograma de X" o se planee una publicación nocturna. No es para certificar las pruebas funcionales (certificar-funcional) ni para revisar el PR (revisar-pr), y nunca despliega ni envía nada.
 argument-hint: "<slug del requerimiento o CLAVE-JIRA> [verificar|armar|correo]"
 ---
 
@@ -59,6 +59,28 @@ Para los entregables técnicos, prodúcelos desde la fuente real, nunca inventad
 | Especificación técnica | `adr`, `hallazgos_codigo`, `documentacion.tecnica` del expediente más el diff |
 | Evidencia de pruebas unitarias | Salida de las pruebas del repo con cobertura (la corre el dev o el líder; Claude solo lee el resultado) |
 | Matrices funcionales | `certificar-funcional` (no se duplica aquí) |
+| Flujograma de carriles | El código y la documentación del flujo: quién inicia, qué sistema guarda qué, qué llama a quién, qué falla y cómo se recupera (ver abajo) |
+
+### El flujograma de carriles va en todo paquete, en dos versiones
+
+Es un **diagrama de carriles** (*swimlane*, flujograma interfuncional, BPMN simplificado): una franja por
+actor (persona, aplicación, base, servicio, tercero) y el flujo de punta a punta con pasos numerados,
+decisiones, lo que termina bien, lo que falla y lo parametrizable. Se escribe `<P>/flujograma.json` (formato
+en el docstring de `scripts/carriles.py`) y se corre
+`python -I "${CLAUDE_SKILL_DIR}/scripts/carriles.py" --spec <P>/flujograma.json --carpeta <P> --config <fuentes.yaml>`.
+Sale `flujograma-interno` y `flujograma-cliente`, cada uno en HTML animado y PDF A3.
+
+- **Un solo spec, dos textos.** Lo técnico lleva variante `{"interno": …, "cliente": …}`. La versión cliente
+  no nombra **nada técnico**: ni tablas, servidores, bases, archivos, parámetros, nombres de servicios ni
+  códigos de estado. Se dice qué hace cada cosa en lenguaje de negocio («cola de envío», «servicio de
+  envío», «Agotado»). El script no escribe la versión cliente mientras quede algo técnico y dice qué texto
+  corregir; no se esquiva con `cliente_permitidos` salvo una sigla del negocio que el cliente usa.
+- **Cada paso sale del código**, no de lo que se recuerda del requerimiento: horarios, frecuencias, reintentos
+  y estados se leen de la configuración y del código antes de dibujarlos. Si lo que cuenta el líder no
+  coincide con el código, dibuja el código y díselo.
+- Típicamente: una hoja por flujo (p. ej. el camino principal y el de autorizaciones) y una de bloques con la
+  línea de tiempo del día, los estados y lo que se ajusta. **Mira cada vista** en `<P>/carriles-vista/`
+  (textos que se salen, flechas que atraviesan bloques) y corrige el spec antes de entregar.
 
 ### Lo que leen personas va en PDF, corto y con capturas reales
 
@@ -135,7 +157,8 @@ muéstralo completo y cierra con el modal: ¿ajusto algo? · lo dejo listo para 
 
 | Archivo | Cuándo |
 |---|---|
-| `config-ejemplo.yaml` | Para crear la sección `paso_produccion` completa (16 entregables, aprobaciones, marca, omitir, video) |
+| `config-ejemplo.yaml` | Para crear la sección `paso_produccion` completa (17 entregables, aprobaciones, marca, omitir, video) |
+| `scripts/carriles.py` | Diagrama de carriles interno y cliente (HTML animado y PDF A3) desde un spec JSON; formato en su docstring. Lo usa también `informe-desarrollo` |
 | `scripts/paquete.py` | Se ejecuta. Pruebas: `python -I -m unittest discover -s "${CLAUDE_SKILL_DIR}/scripts/pruebas"` |
 | `scripts/capturas.py` | Capturas reales desde un guion JSON (Playwright). Formato de pasos en su docstring |
 | `scripts/pdf.py` | PDF con marca de los entregables que leen personas (Mermaid incluido) |

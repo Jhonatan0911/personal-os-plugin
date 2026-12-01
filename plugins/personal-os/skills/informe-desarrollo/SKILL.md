@@ -1,6 +1,6 @@
 ---
 name: informe-desarrollo
-description: Produce el informe general de un desarrollo, módulo, proceso o sistema ya construido, entendible por quien no sabe nada del tema y verificable línea por línea por un dev — qué es, para quién, actores, repos y por dónde entrar a cada uno, objetos de base de datos, flujo de punta a punta y cómo levantarlo. Por defecto es de orientación (sin avance, pendientes ni deuda); el diagnóstico, solo si lo piden. Úsala cuando digan "informe del desarrollo", "informe de flujo y procesos", "documenta este módulo para presentarlo", "arma el informe de este sistema", "informe gerencial" o pidan algo "como el informe de otro proyecto". No es para el estado del equipo (status-celula), ni para planear un requerimiento (planear-sprint), ni para un manual de usuario.
+description: Produce el informe general de un desarrollo, módulo, proceso o sistema ya construido, entendible por quien no sabe nada del tema y verificable línea por línea por un dev — qué es, para quién, actores, repos y por dónde entrar a cada uno, objetos de base de datos, flujo de punta a punta y cómo levantarlo, con el flujograma de carriles interno y para el cliente como anexo. Por defecto es de orientación (sin avance, pendientes ni deuda); el diagnóstico, solo si lo piden. Úsala cuando digan "informe del desarrollo", "informe de flujo y procesos", "documenta este módulo para presentarlo", "arma el informe de este sistema", "informe gerencial" o pidan algo "como el informe de otro proyecto". No es para el estado del equipo (status-celula), ni para planear un requerimiento (planear-sprint), ni para un manual de usuario.
 argument-hint: "[módulo o sistema] [orientación|diagnóstico]"
 ---
 
@@ -263,6 +263,12 @@ diagramas son **SVG escrito a mano**, no imágenes, y solo existen si hay algo r
 
 Un diagrama que repite lo que dice la tabla de al lado sobra. Bórralo.
 
+**Anexo obligatorio: flujograma de carriles** (*swimlane*, BPMN simplificado) en versión interna y versión
+cliente sin nada técnico. Escribe `flujograma.json` junto al informe con lo levantado en la Fase 3 (cada nodo
+cumple la regla 1; formato en el docstring) y corre
+`python -I "${CLAUDE_SKILL_DIR}/../paso-a-produccion/scripts/carriles.py" --spec <carpeta>/flujograma.json --carpeta <carpeta> --config <stateDir>/config/fuentes.yaml`.
+Mira cada hoja en `<carpeta>/carriles-vista/` antes de entregar.
+
 ### Fase 5 — Verificación por un dev sin contexto (obligatoria)
 
 Primero **autoauditas** el informe terminado como auditor hostil, con las 8 preguntas de
@@ -301,7 +307,7 @@ tiene por qué enterarse de cómo se hizo la salchicha: se escribe el hecho dere
 
 ### Fase 6 — Entrega
 
-Entrega el HTML, el PDF (y el PPTX si se pidió), el resumen de verificación con lo corregido y lo
+Entrega el HTML, el PDF (y el PPTX si se pidió), el anexo del flujograma de carriles (interno y cliente), el resumen de verificación con lo corregido y lo
 descartado, y las preguntas del verificador que siguen abiertas. Si recortaste el barrido — repos que
 no se leyeron, capas sin cubrir — **dilo**: un informe que calla lo que no miró se lee como si lo
 hubiera cubierto todo. Los vacíos son el insumo de la siguiente conversación, no un defecto.
@@ -316,8 +322,6 @@ Antes de proponer un documento nuevo con ese material —un escalamiento, un pla
 **mira si ya existe en el tracker**. Ya pasó que el usuario tuviera 20 hallazgos cargados en Jira con
 estado y comentarios: proponerle un documento paralelo habría abierto una segunda vía de seguimiento
 para lo mismo. Se comprueba por nombre de issue, no de memoria.
-
----
 
 ---
 
@@ -348,3 +352,4 @@ informe le diga a qué repo, archivo y procedimiento ir.
 | `referencias/maquetacion.md` | Fase 4: tokens, componentes, diagramas y PDF |
 | `plantillas/encargo-subagente.md` · `parcial-repo.md` · `verificacion.md` | Fases 1c y 5: encargos cerrados |
 | `plantillas/base.html` | Fase 4: esqueleto del HTML |
+| `../paso-a-produccion/scripts/carriles.py` | Fase 4: se ejecuta para el anexo del flujograma de carriles; formato del spec en su docstring |
