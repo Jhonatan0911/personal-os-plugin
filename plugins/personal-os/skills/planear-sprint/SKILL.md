@@ -247,6 +247,19 @@ Con lo que devuelvan (`references/paso0.md`):
    publican con `files`: `references/cronograma.md`, «Mockups dentro del cronograma».
    El generador avisa si el expediente v2 no tiene el chequeo del paso 0 o la refutación: **no exportes
    sin ellos**.
+
+   **Siempre, el mapa y el flujo de lo esperado van dentro del cronograma** (campo `diagramas` del plan,
+   botón «🗺 Mapa y flujo esperados», publicados con `files` como los mockups). Es lo que el dev abre para
+   saber dónde va cada cosa y qué flujo se espera; se marcan «propuesta» y cada pieza sale del código leído en
+   la Fase 1 (repo, clase, tabla, SP, servicio externo), nunca de memoria. En `<carpeta_trabajo>/diagramas/`:
+   - **Mapa** (componentes, con el fork de Archify): `mapa.json` con el esquema de arquitectura (formato en el
+     docstring del script; lo nuevo con `tag` «NUEVO» o «CAMBIA», tarjetas «Qué cambia», «Qué revisar» y
+     «Dónde tocar»), y
+     `python -I "${CLAUDE_SKILL_DIR}/scripts/mapa_esperado.py" --spec diagramas/mapa.json --salida diagramas/mapa.html`.
+   - **Flujo** (carriles, motor de `paso-a-produccion`): `flujo.json` y
+     `python -I "${CLAUDE_SKILL_DIR}/../paso-a-produccion/scripts/carriles.py" --spec diagramas/flujo.json --carpeta diagramas --nombre flujo --versiones interno --config <stateDir>/config/fuentes.yaml`.
+   El mismo `flujo.json` pasa a `paso-a-produccion` al final y se actualiza con lo construido. Mira las dos
+   vistas antes de publicar (`diagramas/carriles-vista/` y una captura del mapa).
 2. **Resumen en el chat:** chequeo del paso 0 y qué porción entra, reglas de `reglas_empresa.por_skill.planear-sprint`
    que no se cumplen (con su `id`), refutaciones con su alternativa (cada
    una en una línea), horas propuestas frente a la capacidad del sprint, fin de desarrollo según el plan
@@ -336,3 +349,5 @@ de los mineros, página del catálogo y Monte Carlo: `references/calibracion.md`
 | `plan-ejemplo.json` | Ejemplo ficticio del plan |
 | `plan-multisprint-ejemplo.json` | Ejemplo ficticio del modo requerimiento multi-sprint (sprints, meta, escenarios) |
 | `expediente-ejemplo.json` | Ejemplo ficticio del expediente v2 (lo valida el generador) |
+| `scripts/mapa_esperado.py` | Se **ejecuta** en la Fase 4: mapa de lo esperado con Archify (valida el spec, sin red) |
+| `vendor/archify/` | Fork de Archify que usa `mapa_esperado.py`; no se lee ni se invoca directo. Origen y cambios en su `ORIGEN.md` |

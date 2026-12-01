@@ -54,6 +54,8 @@ plan.json (campos):
   "marca": "marca.json",                                  # opcional: perfil de marca (ruta relativa al plan u objeto)
   "mockups": {"archivo": "mockups/mockups.html",          # opcional: página de mockups (relativa al plan) que se
               "titulo": "Mockups · Dashboard"},           #   abre desde el botón «🖼» en un panel; se publica con files
+  "diagramas": [{"archivo": "diagramas/mapa.html", "titulo": "Mapa de lo esperado"},        # opcional: botón «🗺»
+                {"archivo": "diagramas/flujo-interno.html", "titulo": "Flujo esperado"}],   #   con pestañas; files igual
   "historias": [
     {"key": "PROY-142", "t": "Título corto", "nota": "Qué hay hoy", "esc": [["Pieza","ok|dif|nueva"]],
      "coment": "Comentario opcional para Jira", "ficticia": false,
@@ -778,6 +780,60 @@ def inyectar_mockups(t, src, titulo):
     return t[:i] + bloque + "\n" + t[i:] if i >= 0 else t + "\n" + bloque
 
 
+DIAGRAMAS_INI, DIAGRAMAS_FIN = "<!-- DIAGRAMAS:INI -->", "<!-- DIAGRAMAS:FIN -->"
+DIAGRAMAS_BLOQUE = """<style>
+#dg-btn{position:fixed;right:16px;bottom:__DG_ABAJO__px;z-index:9998;border:0;border-radius:999px;padding:10px 16px;
+ background:var(--brand,#0A1A4F);color:#fff;font:600 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+#dg-btn:focus-visible,#dg-barra button:focus-visible{outline:3px solid #7FA2E8;outline-offset:2px}
+#dg-capa{position:fixed;inset:0;z-index:9999;display:none;background:rgba(10,26,79,.55);padding:12px}
+#dg-capa.on{display:flex;flex-direction:column}
+#dg-capa:fullscreen{padding:0}
+#dg-barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--brand,#0A1A4F);color:#fff;padding:8px 12px;
+ border-radius:10px 10px 0 0;font:500 13px system-ui,sans-serif}
+#dg-barra .dg-tit{flex:1;min-width:160px}
+#dg-barra button{background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
+#dg-barra button[aria-selected="true"]{background:#fff;color:var(--brand,#0A1A4F)}
+#dg-capa iframe{flex:1;width:100%;border:0;background:#fff;border-radius:0 0 10px 10px}
+</style>
+<button id="dg-btn" type="button" aria-haspopup="dialog">🗺 Mapa y flujo esperados</button>
+<div id="dg-capa" role="dialog" aria-modal="true" aria-label="Mapa y flujo esperados">
+ <div id="dg-barra"><span class="dg-tit">Lo esperado · propuesta para el desarrollo</span>
+  <span role="tablist" aria-label="Diagramas">__DG_TABS__</span>
+  <button type="button" id="dg-full">⛶ Pantalla completa</button>
+  <button type="button" id="dg-cerrar">Cerrar ✕</button></div>
+ <iframe title="Mapa y flujo esperados" loading="lazy"></iframe>
+</div>
+<script>
+(function(){
+ var b=document.getElementById("dg-btn"),c=document.getElementById("dg-capa"),f=c.querySelector("iframe"),
+     tabs=[].slice.call(c.querySelectorAll("[data-dg-src]"));
+ function ver(t){tabs.forEach(function(x){x.setAttribute("aria-selected",x===t?"true":"false");});
+  if(f.getAttribute("src")!==t.dataset.dgSrc)f.src=t.dataset.dgSrc;f.title=t.textContent;}
+ function abrir(){if(!f.getAttribute("src")&&tabs[0])ver(tabs[0]);c.classList.add("on");document.getElementById("dg-cerrar").focus();}
+ function cerrar(){if(document.fullscreenElement)document.exitFullscreen().catch(function(){});c.classList.remove("on");b.focus();}
+ tabs.forEach(function(t){t.addEventListener("click",function(){ver(t);});});
+ b.addEventListener("click",abrir);document.getElementById("dg-cerrar").addEventListener("click",cerrar);
+ c.addEventListener("click",function(e){if(e.target===c)cerrar();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&c.classList.contains("on")&&!document.fullscreenElement)cerrar();});
+ document.getElementById("dg-full").addEventListener("click",function(){
+  if(document.fullscreenElement){document.exitFullscreen().catch(function(){});return;}
+  if(c.requestFullscreen)c.requestFullscreen().catch(function(){});
+ });
+})();
+</script>"""
+
+
+def inyectar_diagramas(t, items, con_mockups):
+    """Botón y panel con pestañas para el mapa y el flujo esperados (idempotente por marcadores)."""
+    t = re.sub(re.escape(DIAGRAMAS_INI) + r".*?" + re.escape(DIAGRAMAS_FIN), "", t, flags=re.S)
+    tabs = "".join(f'<button type="button" role="tab" aria-selected="false" data-dg-src="{html.escape(src)}">'
+                   f'{html.escape(tit)}</button>' for src, tit in items)
+    bloque = (DIAGRAMAS_INI + "\n" + DIAGRAMAS_BLOQUE.replace("__DG_TABS__", tabs)
+              .replace("__DG_ABAJO__", "64" if con_mockups else "16") + "\n" + DIAGRAMAS_FIN)
+    i = t.lower().rfind("</body>")
+    return t[:i] + bloque + "\n" + t[i:] if i >= 0 else t + "\n" + bloque
+
+
 def main(argv):
     for flujo in (sys.stdout, sys.stderr):  # consolas en cp1252 (con -I no vale PYTHONIOENCODING)
         try:
@@ -989,6 +1045,19 @@ def main(argv):
         t = inyectar_mockups(t, rel, mk.get("titulo") or "Mockups")
         linea_mockups = (f"\nmockups: publica con files {{\"{rel}\": \"<copia de {abs_mk} bajo el cwd o el scratchpad>\"}}"
                          " (Artifact no publica rutas fuera de ellos)")
+    dgs = plan.get("diagramas") or []
+    if dgs:
+        items = []
+        for d in dgs:
+            rel = (d.get("archivo") or "").replace("\\", "/").lstrip("./")
+            if not rel or rel.startswith("/") or ".." in rel.split("/") or not rel.lower().endswith(".html"):
+                falla("«diagramas[].archivo» debe ser una ruta .html relativa al plan, sin «..» (p. ej. diagramas/mapa.html)")
+            abs_d = os.path.join(base_plan, rel)
+            if not os.path.isfile(abs_d):
+                avisos.append(f"diagramas: no existe {abs_d}; su pestaña saldrá vacía")
+            items.append((rel, d.get("titulo") or os.path.basename(rel)))
+            linea_mockups += f"\ndiagramas: publica con files {{\"{rel}\": \"<copia de {abs_d} bajo el cwd o el scratchpad>\"}}"
+        t = inyectar_diagramas(t, items, bool(mk))
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(t)
 

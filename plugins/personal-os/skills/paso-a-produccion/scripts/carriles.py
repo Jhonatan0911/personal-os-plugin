@@ -1,6 +1,7 @@
 """Diagrama de carriles (swimlane, flujograma interfuncional, BPMN simplificado) en dos versiones.
 
   python -I carriles.py --spec <flujo.json> --carpeta <P> [--config <fuentes.yaml>] [--nombre flujograma]
+                        [--versiones interno,cliente | interno]
 
 Escribe en <P>: <nombre>-interno.{html,pdf} y <nombre>-cliente.{html,pdf} (A3 horizontal, una hoja por
 página del spec; el HTML anima las flechas en pantalla) y una vista PNG por hoja en <P>/carriles-vista/ para
@@ -394,7 +395,8 @@ table {{ width: 100%; border-collapse: collapse; font-size: 12.8px; }} th {{ tex
 td {{ padding: 6.5px 8px; border-bottom: 1px solid #EEF2F6; vertical-align: top; }}
 .nota {{ font-size: 12.8px; background: #F8FAFC; border-left: 4px solid #134095; padding: 8px 12px; border-radius: 6px; margin: 6px 0 0; }}
 .cfgedge {{ stroke-dasharray: 5 4; }}
-@media screen {{ .flujo {{ stroke-dasharray: 8 6; animation: corre 1.1s linear infinite; }} .nodo {{ animation: entra .5s ease-out both; }}
+@media screen {{ .page {{ width: min(420mm, 100%); height: auto; aspect-ratio: 420 / 297; }}
+  .flujo {{ stroke-dasharray: 8 6; animation: corre 1.1s linear infinite; }} .nodo {{ animation: entra .5s ease-out both; }}
   .tick {{ animation: late 1.2s ease-in-out infinite alternate; }} }}
 @keyframes corre {{ to {{ stroke-dashoffset: -28; }} }} @keyframes entra {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: none; }} }}
 @keyframes late {{ from {{ stroke-opacity: .25; }} to {{ stroke-opacity: .85; }} }}'''
@@ -415,7 +417,7 @@ def documento(spec, modo, logo, color, org):
         etq = T(spec.get("etiqueta"))
         hojas.append(f'''<section class="page"><header>{img}<div><h1>{esc(T(p["titulo"]))}</h1><p>{esc(T(p.get("subtitulo", "")) or "")}</p></div>
 {f'<span class="tag">{esc(etq)}</span>' if etq else ""}</header><main>{cuerpo}</main>
-<footer><span>{esc(" · ".join(x for x in [org, "Flujograma de carriles", "versión " + modo, spec.get("fecha", "")] if x))}</span><span>Página {i} de {len(paginas)}</span></footer></section>''')
+<footer><span>{esc(" · ".join(x for x in [org, "Flujograma de carriles", "versión " + {"interno": "interna"}.get(modo, modo), spec.get("fecha", "")] if x))}</span><span>Página {i} de {len(paginas)}</span></footer></section>''')
     titulo = T(spec.get("titulo")) or "Flujograma"
     return (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{esc(titulo)}</title><style>{css(color)}</style></head><body>{"".join(hojas)}</body></html>'), len(paginas)
@@ -458,7 +460,10 @@ def main():
     ap.add_argument("--carpeta", required=True)
     ap.add_argument("--config")
     ap.add_argument("--nombre", default="flujograma")
+    ap.add_argument("--versiones", default="interno,cliente",
+                    help="interno,cliente (paquete e informe) o interno (planeación: insumo para el dev)")
     a = ap.parse_args()
+    modos = [m for m in MODOS if m in a.versiones.split(",")]
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
@@ -466,14 +471,15 @@ def main():
     try:
         spec = json.loads(Path(a.spec).read_text(encoding="utf-8-sig"))
         logo, color, org = marca(a.config)
-        docs = {m: documento(spec, m, logo, color, org) for m in MODOS}
+        docs = {m: documento(spec, m, logo, color, org) for m in modos}
     except (ValueError, KeyError, json.JSONDecodeError) as e:
         print(f"spec inválido: {e}")
         return 2
     P = Path(a.carpeta); P.mkdir(parents=True, exist_ok=True)
-    hall = tecnicos(texto_visible(docs["cliente"][0]), spec.get("cliente_permitidos", []), spec.get("cliente_prohibidos", []))
+    hall = tecnicos(texto_visible(docs["cliente"][0]), spec.get("cliente_permitidos", []),
+                    spec.get("cliente_prohibidos", [])) if "cliente" in docs else []
     fallos = 0
-    for modo in MODOS:
+    for modo in modos:
         if modo == "cliente" and hall:
             print("cliente · NO se escribe: nombra algo técnico. Dale variante \"cliente\" a estos textos:")
             for frag, motivo in hall:

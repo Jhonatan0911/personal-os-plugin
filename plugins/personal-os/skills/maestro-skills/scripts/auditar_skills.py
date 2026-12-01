@@ -46,7 +46,8 @@ CAMPOS_PORTABLES = {"name", "description", "license", "compatibility", "metadata
 PATRONES_PERSONALES = [
     (re.compile(r"[A-Za-z]:\\Users\\[^\\\s]+", re.I), "ruta absoluta de un usuario de Windows"),
     (re.compile(r"/(?:home|Users)/[a-z0-9_.-]+/", re.I), "ruta absoluta de un usuario"),
-    (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.]+\b"), "correo electrónico"),
+    # El dominio termina en letras: «paquete@3.15.0» (versión de npm) no es un correo.
+    (re.compile(r"\b[\w.+-]+@[A-Za-z0-9-]*[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"), "correo electrónico"),
     # Número suelto de 8-10 dígitos; no cuenta si va pegado a un nombre de archivo, ruta, id o fecha.
     (re.compile(r"(?<![\w./\\:#-])\d{8,10}(?![\w./\\:-])"), "número largo (¿cédula, teléfono o id?)"),
     (re.compile(r"OneDrive\s-\s", re.I), "carpeta de OneDrive de una organización"),
@@ -64,6 +65,11 @@ def leer(path: Path) -> str:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return path.read_text(encoding="latin-1")
+
+
+def ajeno(path: Path, skill_dir: Path) -> bool:
+    """Código de terceros incorporado (vendor/, node_modules/): no es texto de la skill ni se le exige su forma."""
+    return bool({"vendor", "node_modules"} & set(path.relative_to(skill_dir).parts))
 
 
 def frontmatter(texto: str):
@@ -169,7 +175,7 @@ def auditar(skill_dir: Path, personales: list) -> dict:
     if re.search(r"(?<![\\])\b(scripts|references|assets)\\[\w.-]+", cuerpo):
         h("baja", "rutas", "rutas internas con barra invertida: usar '/'")
     for ref in skill_dir.rglob("*.md"):
-        if ref.name == "SKILL.md":
+        if ref.name == "SKILL.md" or ajeno(ref, skill_dir):
             continue
         n = leer(ref).count("\n") + 1
         if n > REF_LINEAS_INDICE and not re.search(r"(?im)^#+\s*(índice|indice|contenido|contents)", leer(ref)):
@@ -184,7 +190,7 @@ def auditar(skill_dir: Path, personales: list) -> dict:
 
     # --- datos personales (generalización)
     personal = []
-    todo = texto + "\n" + "\n".join(leer(p) for p in skill_dir.rglob("*") if p.is_file() and p.suffix in {".md", ".py", ".js", ".json", ".ps1", ".sh"} and p != skill_md)
+    todo = texto + "\n" + "\n".join(leer(p) for p in skill_dir.rglob("*") if p.is_file() and p.suffix in {".md", ".py", ".js", ".json", ".ps1", ".sh"} and p != skill_md and not ajeno(p, skill_dir))
     for pat, que in PATRONES_PERSONALES:
         for m in set(pat.findall(todo)):
             if MARCADOR.search(m):  # ejemplos de documentación, no datos reales
