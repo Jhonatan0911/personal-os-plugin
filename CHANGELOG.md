@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.9.0 · Flujograma de carriles interno y para el cliente en todo paquete
+
+- **Nuevo entregable obligatorio `flujograma` en `paso-a-produccion`** y **anexo obligatorio en `informe-desarrollo`**: un diagrama de carriles (swimlane, flujograma interfuncional, BPMN simplificado) del flujo de punta a punta, con una franja por actor, pasos numerados, decisiones, lo que termina bien, lo que falla y lo parametrizable.
+- **Dos versiones desde un solo archivo**: `flujograma-interno` (con tablas, servidores y bases) y `flujograma-cliente` (sin nada técnico: ni tablas, servidores, bases, archivos, parámetros, nombres de servicios ni códigos de estado). Cada texto técnico lleva su variante `{"interno": …, "cliente": …}`.
+- **`scripts/carriles.py`** genera HTML animado y PDF A3 con la marca de `paso_produccion.marca`, una imagen por hoja en `carriles-vista/` para revisarla, y **no escribe la versión cliente mientras quede algo técnico** (dice qué texto corregir). Formato del spec en su docstring: hojas de carriles y hojas de bloques (línea de tiempo del día, estados, tablas, notas).
+- Para recibirlo en un paquete existente, agrega a `paso_produccion.entregables` la línea `flujograma` de `config-ejemplo.yaml`. 7 pruebas nuevas, con controles positivos y negativos del verificador.
+
 ## 4.8.1 · /code-review de revisar-pr usa los repos de la mesa
 
 - **El clon sale de la mesa de trabajo**: `code_review.py` busca el `MESA.json` de la carpeta actual o hacia arriba (o `--mesa`) y usa `repos/<carpeta>` del repo del PR. `code_review.clones` queda solo para revisar fuera de una mesa.
