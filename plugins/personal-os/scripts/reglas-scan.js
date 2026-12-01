@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // reglas-scan.js — vigía de las reglas de la organización (skill reglas-organizacion).
-// Corre en el hook SessionStart. Imprime SOLO si hay hallazgos (no gasta tokens cuando todo está bien):
+// Corre en el hook SessionStart. Desde la 4.12.0 entrega también el núcleo de reglas siempre presente
+// (<os-home>/nucleo-empresa.md, antes en session-init) y pasa todo por el tope de los hooks (C.salidaHook).
+// El vigía imprime SOLO si hay hallazgos (no gasta tokens cuando todo está bien):
 //   1. Despliegues a producción con fecha (hitos de los alcances y expedientes) sin paquete completo (paso-a-produccion).
 //   2. Documentos fuente de una normativa que cambiaron, o versiones nuevas en las carpetas vigiladas.
 //   3. Registro de reglas editado sin regenerar (build.py).
@@ -20,6 +22,7 @@ const CONF = path.join(C.OS_HOME, 'reglas-vigia.json');
 const ESTADO = path.join(C.OS_HOME, 'reglas-vigia-estado.json');
 const JSON_OUT = process.argv.includes('--json');
 const ACEPTAR = process.argv.includes('--aceptar');
+const SIN_NUCLEO = process.argv.includes('--sin-nucleo');   // solo el vigía (pruebas o consultas a mano)
 
 const hoy = () => C.hoyISO();
 const leer = (p, d = null) => { try { return JSON.parse(fs.readFileSync(p, 'utf8').replace(/^﻿/, '')); } catch (_) { return d; } };
@@ -116,11 +119,16 @@ function registro(cfg) {
 
 // ── principal ────────────────────────────────────────────────────────────────────────────────
 function main() {
-  const cfg = leer(CONF);
-  if (!cfg) return; // sin configuración generada no hay vigía (build.py no ha corrido)
   // Las reglas de la organización vigilan el trabajo de la empresa: en una sesión personal callan
   // (config → ambitos).
   if (!ACEPTAR && !JSON_OUT && C.sesionPersonal()) return;
+  const cfg = leer(CONF);
+  if (!cfg) {
+    // Sin configuración del vigía (build.py no ha corrido) no hay hallazgos, pero el núcleo, si existe, sí va.
+    const nucleo = !ACEPTAR && !JSON_OUT && !SIN_NUCLEO && C.leerTexto(path.join(C.OS_HOME, 'nucleo-empresa.md'), null);
+    if (nucleo && nucleo.trim()) console.log(C.salidaHook(nucleo.replace(/^<!--[\s\S]*?-->\s*/, '').trim(), 'reglas'));
+    return;
+  }
   const estado = leer(ESTADO, {});
 
   if (ACEPTAR) {
@@ -140,12 +148,21 @@ function main() {
   try { fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2)); } catch (_) { /* sin estado se vuelve a sembrar */ }
 
   if (JSON_OUT) { console.log(JSON.stringify({ hallazgos }, null, 2)); return; }
-  if (!hallazgos.length) return;
-  const icono = { critico: '🔴', alerta: '🟠', aviso: '⚪' };
-  const lineas = ['## ⚖️ REGLAS DE LA ORGANIZACIÓN — vigía', ''];
-  for (const h of hallazgos) lineas.push(`- ${icono[h.nivel] || '-'} ${h.texto}`);
-  lineas.push('', `Fuente: ${(cfg.registro || [])[0] || 'reglas-empresa/registro.yaml'} · normativas en <estado>/normativas/ · skill reglas-organizacion.`);
-  console.log(lineas.join('\n'));
+  const bloques = [];
+  // Núcleo de reglas siempre presente (lo generaba session-init; desde la 4.12.0 va aquí, con su propio tope).
+  if (!SIN_NUCLEO) {
+    const nucleo = C.leerTexto(path.join(C.OS_HOME, 'nucleo-empresa.md'), null);
+    if (nucleo && nucleo.trim()) bloques.push(nucleo.replace(/^<!--[\s\S]*?-->\s*/, '').trim());
+  }
+  if (hallazgos.length) {
+    const icono = { critico: '🔴', alerta: '🟠', aviso: '⚪' };
+    const lineas = ['## ⚖️ REGLAS DE LA ORGANIZACIÓN — vigía', ''];
+    for (const h of hallazgos) lineas.push(`- ${icono[h.nivel] || '-'} ${h.texto}`);
+    lineas.push('', `Fuente: ${(cfg.registro || [])[0] || 'reglas-empresa/registro.yaml'} · normativas en <estado>/normativas/ · skill reglas-organizacion.`);
+    // El vigía va primero: si algo se recorta, que sea la cola del núcleo (que vive completo en su archivo).
+    bloques.unshift(lineas.join('\n'));
+  }
+  if (bloques.length) console.log(C.salidaHook(bloques.join('\n\n'), 'reglas'));
 }
 
 try { main(); } catch (e) { /* el vigía nunca tumba la sesión */ }

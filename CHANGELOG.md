@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.12.0 · Lo que inyectan los hooks llega entero
+
+Claude Code corta en 10.000 caracteres cada salida de hook (no se puede subir): lo que pasa de ahí lo guarda en un archivo y al modelo solo le llega la ruta con una vista previa de 2.000 caracteres, sin pedirle que lo lea. En una instalación con uso real se perdían así, en silencio, la mitad del preámbulo y el núcleo de la empresa (unos 15.000 caracteres en el arranque), casi todo el vigía de compromisos (más de 60.000) y los hitos de cada prompt (unos 15.000).
+
+- `lib/comun.js`: `salidaHook(texto, nombre)` y `topeHook(nombre)`. Cada salida de hook pasa por un tope (9.000 caracteres, 4.000 los hitos; se ajusta en `config.json → hooks.topes`, nunca por encima de 9.500). El texto completo queda siempre en `<os-home>/_hooks/<nombre>.md`. Si no cabe, se corta en un salto de línea y se agrega un testigo con lo omitido y la ruta para leerlo.
+- `session-init.js`: ya no inyecta el núcleo de reglas de la organización. Ahora lo entrega `reglas-scan.js`, con su propio tope (cada hook se mide por separado). El vigía va primero y, si algo se recorta, es la cola del núcleo. `--sin-nucleo` da solo el vigía.
+- `alcances-scan.js`: si el informe no cabe, el hook entrega un **vigía compacto**: una línea por alcance con sus dos primeros hallazgos y cuántos más hay, los críticos primero. El detalle y la acción de cada hallazgo quedan en `_hooks/vigia.md`. `--completo` da el informe entero a mano.
+- Hitos de cada prompt **ordenados por urgencia**: hoy, mañana, antes del próximo día hábil, avisos y al final lo vencido (lo más reciente primero). Antes salían en el orden de las notas y lo de mañana podía quedar fuera de la vista previa.
+- Prueba de instalación limpia: controles de `salidaHook` (lo que cabe sale intacto, lo largo queda bajo el tope con su aviso y su archivo, vacío no produce nada) y que la salida de cada hook de arranque y de cada prompt quede por debajo de 10.000 caracteres.
+
 ## 4.11.1 · La hora de los hitos se ve en el vigía
 
 - `alcances-scan.js`: en la 4.11.0 un hito con hora (`2026-12-02 07:30 | …`) se reconocía pero perdía la hora en el texto del aviso. Ya la muestra delante.

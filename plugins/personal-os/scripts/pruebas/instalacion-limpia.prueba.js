@@ -53,6 +53,25 @@ const pedir = (ruta) => new Promise((res) => {
     v('el prompt quedó en la bitácora', hoy.some((f) => fs.readFileSync(path.join(bit, f), 'utf8').includes('prueba de instalación')));
     v('prompt-hook sin errores internos', !/ERROR/.test(ph.stderr), ph.stderr);
 
+    // 2-bis. Tope de los hooks (4.12.0): Claude Code esconde tras una vista previa de 2.000 caracteres toda salida
+    // de hook de más de 10.000. Pasó en una instalación real con el preámbulo, el núcleo, el vigía y los hitos.
+    process.env.PERSONAL_OS_HOME = HOME;
+    const Cm = require(path.join(SCRIPTS, 'lib', 'comun.js'));
+    const corto = 'línea corta\n'.repeat(10);
+    const largo = Array.from({ length: 3000 }, (_, i) => `- renglón ${i} con algo de texto`).join('\n');
+    const sCorto = Cm.salidaHook(corto, 'prueba-corta');
+    const sLargo = Cm.salidaHook(largo, 'prueba-larga');
+    v('control: lo que cabe sale intacto', sCorto === corto, sCorto.length);
+    v('control: lo que no cabe queda por debajo del tope de Claude Code', sLargo.length < Cm.LIMITE_CLAUDE_CODE && sLargo.length <= Cm.topeHook('prueba-larga'), sLargo.length);
+    v('control: el recorte avisa y el completo queda en su archivo', /RECORTADO/.test(sLargo) &&
+      fs.readFileSync(path.join(HOME, '_hooks', 'prueba-larga.md'), 'utf8') === largo, sLargo.slice(-200));
+    v('control: vacío no produce salida', Cm.salidaHook('  \n', 'prueba-vacia') === '');
+    for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
+      ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
+      ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {
+      v(`${nombre}: salida dentro del tope de los hooks (${salida.length} caracteres)`, salida.length < Cm.LIMITE_CLAUDE_CODE, salida.length);
+    }
+
     // 3. La consola
     const b = correr('build-consola.js', []);
     v('build-consola termina bien', b.status === 0, b.stderr);

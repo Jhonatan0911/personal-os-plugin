@@ -43,6 +43,7 @@
  *   node alcances-scan.js --hitos         # modo corto para el hook de cada prompt
  *   node alcances-scan.js --estado <ruta> # para pruebas
  *   node alcances-scan.js --json          # salida estructurada
+ *   node alcances-scan.js --completo      # informe entero aunque pase del tope del hook (a mano)
  *   node alcances-scan.js --hoy 2026-09-03  # congela la fecha (pruebas)
  */
 'use strict';
@@ -60,6 +61,7 @@ const FLAG_JSON = process.argv.includes('--json');
 // del arranque, y en toda la jornada no entró en ninguna recomendación.
 const FLAG_HITOS = process.argv.includes('--hitos');
 const FLAG_EXIT = process.argv.includes('--exit-code');
+const FLAG_COMPLETO = process.argv.includes('--completo');   // informe entero sin tope (a mano, no en el hook)
 
 const hoyISO = C.hoyISO;
 const diasEntre = C.diasEntre;
@@ -763,20 +765,90 @@ function render(r, hoy, base) {
   return { texto: L.join('\n'), criticos: criticos.length };
 }
 
+/**
+ * Versión compacta para el hook (4.12.0): el informe completo de un estado real pasaba de 60.000
+ * caracteres y Claude Code solo mostraba 2.000. Aquí va una línea por alcance con los títulos de sus
+ * hallazgos (sin detalle ni acción, que quedan en el archivo completo), los críticos primero.
+ */
+function renderCompacto(r, hoy, rutaCompleto) {
+  const porAlcance = (sev) => {
+    const m = new Map();
+    for (const h of r.hallazgos.filter((x) => x.sev === sev)) {
+      if (!m.has(h.alcance)) m.set(h.alcance, []);
+      m.get(h.alcance).push(h.titulo);
+    }
+    return [...m.entries()];
+  };
+  const criticos = porAlcance('CRITICO');
+  const alertas = porAlcance('ALERTA');
+  // Dos títulos por alcance, cortos; el resto se cuenta (los hitos ya llegan en cada prompt).
+  const corto = (s) => (s.length > 90 ? s.slice(0, 89).replace(/\s+\S*$/, '') + '…' : s);
+  const resumen = (t) => `${t.length} · ` + t.slice(0, 2).map(corto).join(' · ') + (t.length > 2 ? ` · +${t.length - 2} más` : '');
+  const nCrit = r.hallazgos.filter((h) => h.sev === 'CRITICO').length;
+  const nAlert = r.hallazgos.filter((h) => h.sev === 'ALERTA').length;
+  const L = ['## ⚠️ VIGÍA DE COMPROMISOS — ' + hoy + ' (compacto)', ''];
+  L.push(`Alcances vigilados: **${r.activos} activos** de ${r.totalAlcances}. Críticos: **${nCrit}** en ${criticos.length} alcance(s) · ` +
+         `Alertas: ${nAlert}. Exigencia: **${EXIGENCIA.etiqueta}**. Detalle y acción de cada hallazgo: \`${rutaCompleto}\` ` +
+         '(léelo antes de cruzar o atender un alcance).');
+  L.push('');
+  if (criticos.length) {
+    L.push('### 🔴 CRÍTICO');
+    for (const [a, t] of criticos) L.push(`- **${corto(a)}** — ${resumen(t)}`);
+    L.push('');
+  }
+  if (alertas.length) {
+    L.push('### 🟡 Alerta');
+    for (const [a, t] of alertas) L.push(`- **${corto(a)}** — ${resumen(t)}`);
+    L.push('');
+  }
+  if (r.vencidos.length) {
+    const tope = EXIGENCIA.max_compromisos_vencidos;
+    L.push(`### ⏳ Compromisos vencidos y abiertos (${r.vencidos.length})`);
+    for (const v of r.vencidos.slice(0, tope)) L.push(`- **${v.id}** — ${v.titulo} · hace ${v.dias} días${v.con ? ` · con ${v.con}` : ''}`);
+    if (r.vencidos.length > tope) L.push(`- …y ${r.vencidos.length - tope} más.`);
+    L.push('');
+  }
+  if (r.sospechas.length) {
+    L.push(`### 👁 Posibles compromisos SIN DECLARAR (${r.sospechas.length}) — crear su nota en \`estado/alcances/\``);
+    for (const s of r.sospechas.slice(0, 5)) L.push(`- \`${s.fecha}\` — ${s.texto}`);
+    if (r.sospechas.length > 5) L.push(`- …y ${r.sospechas.length - 5} más.`);
+    L.push('');
+  }
+  L.push('---');
+  L.push('Cada CRÍTICO se atiende o se declara por escrito por qué no. Cruzar un alcance = punto por punto contra Jira, ' +
+         'por clave, y escribir el resultado en su nota (`verificado_el` y contadores).');
+  return L.join('\n');
+}
+
 // ───────────────────────────────────────────────────────────── hitos (hook de cada prompt)
 
-/** Bloque «⏰ HITOS CON FECHA» para el hook de cada prompt ('' si no hay). Lo usa prompt-hook.js en proceso. */
+/** Orden de urgencia: hoy, mañana, antes del próximo hábil, avisos y, al final, lo vencido (lo más reciente primero). */
+function urgencia(cuando) {
+  const c = String(cuando || '');
+  if (c === 'HOY') return 0;
+  if (c === 'MAÑANA') return 1;
+  if (c.startsWith('ANTES')) return 2;
+  const m = c.match(/VENCIDO hace (\d+)/);
+  return m ? 10 + Number(m[1]) : 5;
+}
+
+/**
+ * Bloque «⏰ HITOS CON FECHA» para el hook de cada prompt ('' si no hay). Lo usa prompt-hook.js en proceso.
+ * Va en CADA prompt, así que tiene tope propio (hooks.topes.hitos, 4.000 por defecto): lo urgente primero y
+ * lo que no cabe queda en el archivo completo (C.salidaHook).
+ */
 function hitosTexto() {
   const base = stateDir();
   if (!base || !fs.existsSync(base) || !C.activo()) return '';
   const r = analizar(base, hoyISO());
   if (!r.hitos.length) return '';
-  const L = ['⏰ HITOS CON FECHA (vigía, cada prompt): lo de hoy va en «Mi recomendación para hoy» por encima de lo interno, salvo que ya esté hecho con evidencia.'];
-  for (const h of r.hitos) {
+  const hitos = r.hitos.map((h, i) => ({ h, i })).sort((a, b) => urgencia(a.h.cuando) - urgencia(b.h.cuando) || a.i - b.i);
+  const L = ['⏰ HITOS CON FECHA (vigía, cada prompt; lo urgente primero): lo de hoy va en «Mi recomendación para hoy» por encima de lo interno, salvo que ya esté hecho con evidencia.'];
+  for (const { h } of hitos) {
     const extra = h.compromiso ? ' (compromiso)' : h.extra ? ` (${h.extra})` : '';
     L.push(`- ${h.cuando} · ${h.id} · ${h.que}${extra}`);
   }
-  return L.join('\n') + '\n';
+  return C.salidaHook(L.join('\n'), 'hitos') + '\n';
 }
 
 module.exports = { analizar, hitosTexto };
@@ -800,7 +872,15 @@ if (require.main === module) try {
     process.exit(0);
   }
   const { texto, criticos } = render(r, hoy, base);
-  if (texto) process.stdout.write(texto + '\n');
+  if (texto) {
+    // Completo si cabe en el tope del hook; si no, el completo queda en _hooks/vigia.md y se entrega el compacto.
+    let salida = C.salidaHook(texto, 'vigia');
+    if (salida !== texto && !FLAG_COMPLETO) {
+      const ruta = path.join(C.OS_HOME, '_hooks', 'vigia.md').replace(/\\/g, '/');
+      salida = C.salidaHook(renderCompacto(r, hoy, ruta), 'vigia-compacto', C.topeHook('vigia'));
+    } else if (FLAG_COMPLETO) salida = texto;
+    process.stdout.write(salida + '\n');
+  }
   // En SessionStart solo se inyecta el stdout de un exit 0; el código 2 queda para --exit-code.
   process.exit(FLAG_EXIT && criticos > 0 ? 2 : 0);
 } catch (e) {

@@ -69,6 +69,45 @@ function config() {
   return _cfg;
 }
 
+/*
+ * Tope de la salida de un hook (4.12.0). Claude Code corta en 10.000 caracteres cada salida de hook
+ * (stdout plano o additionalContext; no se puede subir): lo que pase de ahí lo guarda en un archivo y al
+ * modelo solo le llega la ruta con una vista previa de 2.000 caracteres, sin pedirle que lo lea. Así se
+ * perdían en silencio la mitad del preámbulo, el núcleo de empresa, casi todo el vigía y los hitos.
+ * Documentación: https://code.claude.com/docs/en/hooks (límite de salida de los hooks).
+ */
+const LIMITE_CLAUDE_CODE = 10000;
+const TOPES_HOOK = { arranque: 9000, vigia: 9000, reglas: 9000, hitos: 4000 };
+
+/** Tope en caracteres para la salida `nombre` (config.json → hooks.topes.<nombre>), nunca por encima de 9.500. */
+function topeHook(nombre) {
+  const v = Number((((config().hooks || {}).topes) || {})[nombre]);
+  const base = Number.isFinite(v) && v > 500 ? v : (TOPES_HOOK[nombre] || 9000);
+  return Math.min(base, LIMITE_CLAUDE_CODE - 500);
+}
+
+/**
+ * Deja una salida de hook dentro de su tope. El texto completo se guarda siempre en
+ * <OS_HOME>/_hooks/<nombre>.md (para consultarlo); si cabe, se devuelve tal cual. Si no cabe, se corta en
+ * el último salto de línea que quepa y se agrega un testigo (CO-070) con cuánto se omitió y dónde leerlo.
+ */
+function salidaHook(texto, nombre, tope = topeHook(nombre)) {
+  const t = String(texto || '');
+  if (!t.trim()) return '';
+  const ruta = path.join(OS_HOME, '_hooks', `${nombre}.md`);
+  let guardado = true;
+  try { fs.mkdirSync(path.dirname(ruta), { recursive: true }); fs.writeFileSync(ruta, t, 'utf8'); } catch (e) { guardado = false; }
+  if (t.length <= tope) return t;
+  const rutaTxt = ruta.replace(/\\/g, '/');
+  const pie = (omitidos) => `\n\n⚠️ RECORTADO por el Personal OS (tope de los hooks de Claude Code): faltan ${omitidos} de ${t.length} caracteres. ` +
+    (guardado ? `El texto completo está en \`${rutaTxt}\`: léelo antes de responder sobre este tema.` : 'No se pudo guardar el texto completo.');
+  const espacio = tope - pie(t.length).length;
+  let corte = t.lastIndexOf('\n', espacio);
+  if (corte < espacio * 0.5) corte = espacio;
+  const cuerpo = t.slice(0, corte).replace(/\s+$/, '');
+  return cuerpo + pie(t.length - cuerpo.length);
+}
+
 /** Bandera del toggle /os-on · /os-off. Instalación nueva (sin bandera) = activo. */
 function flag() {
   const t = leerTexto(path.join(OS_HOME, 'state.flag'), null);
@@ -228,4 +267,5 @@ module.exports = {
   OS_HOME, PLUGIN_ROOT, SCRIPTS_DIR, leerTexto, leerJson, arg, config, flag, activo, stateDir, zona,
   ahora, hoyISO, diasEntre, diasHabiles, esHabil, festivos, sinTildes, comandoScript, pad,
   leerStdin, nombreCorto, eventoHook, ambitoDeCarpeta, ambitoSesion, sesionPersonal, alcancePersonal,
+  LIMITE_CLAUDE_CODE, topeHook, salidaHook,
 };

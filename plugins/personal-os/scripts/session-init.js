@@ -96,13 +96,10 @@ try {
     }
   } catch (e) { /* sin servidor declarado: nada */ }
 
-  // Núcleo de reglas de la organización (reglas-organizacion/build.py con salida.nucleo apuntando a
-  // <os-home>/nucleo-empresa.md): solo en sesiones de la empresa. El hook guardia sigue en todas.
-  try {
-    const nucleo = C.leerTexto(path.join(C.OS_HOME, 'nucleo-empresa.md'), null);
-    if (nucleo && !C.sesionPersonal()) out += `\n\n${nucleo.replace(/^<!--[\s\S]*?-->\s*/, '').trim()}\n`;
-  } catch (e) { /* sin núcleo: nada */ }
+  // El núcleo de reglas de la organización (<os-home>/nucleo-empresa.md) ya no va aquí: lo entrega el hook
+  // reglas-scan.js, que tiene su propio tope de 10.000 caracteres (4.12.0). Juntos pasaban del tope y
+  // Claude Code los escondía tras una vista previa.
 
-  process.stdout.write(out);
+  process.stdout.write(C.salidaHook(out, 'arranque'));
 } catch (e) { /* nunca romper el arranque */ }
 process.exit(0);
