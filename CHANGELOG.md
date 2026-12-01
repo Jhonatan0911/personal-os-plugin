@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.10.0 · Mapa y flujo de lo esperado dentro del cronograma del planning
+
+- **`planear-sprint` pone siempre, dentro del cronograma, lo que se espera del desarrollo**: botón «🗺 Mapa y flujo esperados» con dos pestañas. El dev ve ahí dónde va cada cosa y qué flujo se espera, sin archivos sueltos. Se marca «propuesta» y cada pieza sale del código leído en la Fase 1.
+  - **Mapa de componentes** con un fork de Archify (repo, clase, tabla, SP, servicio externo; lo nuevo con etiqueta «NUEVO» o «CAMBIA»; tarjetas «Qué cambia», «Qué revisar» y «Dónde tocar»).
+  - **Flujo esperado** con el motor de carriles de `paso-a-produccion`. El mismo `flujo.json` se actualiza al final con lo construido.
+- **Fork de Archify** (`planear-sprint/vendor/archify`, desde github.com/tt-a1i/archify, commit `3dccf81`, licencia MIT), auditado antes de incorporarlo: sin el análisis de código ni la subida de imágenes a GitHub, sin consulta de actualizaciones ni avisos remotos, y su SKILL.md no se registra como skill. Origen y cambios en `ORIGEN.md`.
+- **`scripts/mapa_esperado.py`** rechaza los specs que sacarían información del equipo (logos con URL, `meta.repository`, `sources`), fuerza el español y quita los enlaces de feedback del autor, y solo corre `finalize`. Requiere Node 18+ y Chrome o Edge.
+- `generar_cronograma.py`: campo opcional `diagramas` en `plan.json` (se publica con `files`, como los mockups).
+- `carriles.py`: `--versiones interno` para la planeación, la hoja se adapta al ancho en pantalla (el PDF no cambia) y el pie dice «versión interna».
+- Auditor de `maestro-skills`: ignora el código de terceros en `vendor/` y `node_modules/`, y ya no toma una versión de npm (`paquete@3.15.0`) por un correo.
+
 ## 4.9.0 · Flujograma de carriles interno y para el cliente en todo paquete
 
 - **Nuevo entregable obligatorio `flujograma` en `paso-a-produccion`** y **anexo obligatorio en `informe-desarrollo`**: un diagrama de carriles (swimlane, flujograma interfuncional, BPMN simplificado) del flujo de punta a punta, con una franja por actor, pasos numerados, decisiones, lo que termina bien, lo que falla y lo parametrizable.
