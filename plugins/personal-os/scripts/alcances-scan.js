@@ -265,7 +265,7 @@ function analizar(base, hoy) {
       let [f, que, est] = String(h).split('|').map((s) => (s || '').trim());
       const fh = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?$/.exec(f || '');   // la fecha puede traer hora
       if (!fh) continue;
-      f = fh[1]; if (fh[2]) que = ` · ${que || ''}`;
+      f = fh[1]; if (fh[2]) que = `${fh[2]} · ${que || ''}`;
       if (/^(hecho|cumplido|cancelado|reemplazado)/i.test(est || '')) continue;
       if (!reYo.test(que || '')) continue;
       const cuando = cuandoVence(hoy, f);
@@ -401,7 +401,7 @@ function analizar(base, hoy) {
       // La fecha puede traer hora («2026-12-02 07:30»): antes se descartaba el hito entero y nadie lo veía (01/12/2026).
       const fh = /^(\d{4}-\d{2}-\d{2})(?:\s+(\d{1,2}:\d{2}))?$/.exec(f || '');
       if (!fh) continue;
-      f = fh[1]; if (fh[2]) que = ` · ${que || ''}`;
+      f = fh[1]; if (fh[2]) que = `${fh[2]} · ${que || ''}`;
       if (/^(hecho|cumplido|cancelado)/i.test(est || '')) continue;
       const cuando = cuandoVence(hoy, f);
       if (!cuando) continue;

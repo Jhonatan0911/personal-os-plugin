@@ -13,7 +13,7 @@ No es un chat: es una red de seguridad operativa que corre sola al abrir sesión
 > brief
 ```
 
-**Versión 4.11.0** · [Novedades](CHANGELOG.md)
+**Versión 4.11.1** · [Novedades](CHANGELOG.md)
 
 ---
 

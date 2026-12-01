@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.11.1 · La hora de los hitos se ve en el vigía
+
+- `alcances-scan.js`: en la 4.11.0 un hito con hora (`2026-12-02 07:30 | …`) se reconocía pero perdía la hora en el texto del aviso. Ya la muestra delante.
+
 ## 4.11.0 · El brief y la prioridad #1 desde la consola
 
 - **Barra del brief arriba de la pestaña HOY, con el botón «Generar brief»** (`plantillas/brief-consola.js`; solo en HOY, en las otras pestañas no aporta): dice de cuándo es el último brief, lanza la acción `brief` de `config.json → servidor.acciones` en segundo plano, muestra el avance con barra animada y reloj, y recarga la consola al terminar. Un brief a la vez: un segundo clic devuelve el que ya corre. Si no hay acción `brief` configurada, el botón no aparece.
