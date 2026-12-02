@@ -27,6 +27,23 @@ el hook de arranque. Comandos: `init`, `list`, `match`, `set`, `render` (detalle
 - Si no es repo: lista los archivos creados o modificados en la sesión.
 - Resume en 3-8 puntos: qué se hizo, decisiones clave y **gotchas** nuevos (el porqué, no solo el qué).
 
+## 2-bis. Hechos de código del tramo (si el Personal OS tiene carpeta de estado)
+Lo que se aprendió del código en este tramo se guarda como hecho, para que la próxima sesión vaya directo a
+esa línea de conocimiento en vez de releer el código (el grafo del cerebro crea un nodo por cada repo y objeto).
+- **Solo si el tramo tocó o leyó código** y salió algo que alguien va a necesitar después: qué hace un SP,
+  de qué tabla lee una pantalla, qué archivo arma un reporte, la causa de un error. Un tramo sin código, o
+  con trabajo rutinario, **no lleva hechos**: no los inventes para cumplir.
+- Propón de **1 a 5**. Cada uno: `titulo` (dice el hecho, no la categoría), `ambito`, `tema`,
+  `importancia`, `repo` y `objetos` (escritos exactamente como en el código y solo los que el hecho
+  nombra de verdad), `enlaces` (claves de issue tal cual, notas del estado como `[[ID]]`) y un `cuerpo`
+  de 2 a 5 líneas. Nada de secretos, cadenas de conexión ni datos de pacientes o personas.
+- Escríbelos en un JSON en la carpeta temporal y simula:
+  `node "<raíz del plugin>/scripts/hecho-nuevo.js" --archivo <json>`. El script pone el id, la ruta, el
+  frontmatter y **avisa si ya hay un hecho que nombra el mismo objeto**: en ese caso amplía o enlaza
+  ese hecho en lugar de crear otro.
+- Muéstralos en el chat y **pide el OK con el modal de preguntas** (todos, algunos o ninguno). Con el
+  OK, repite con `--aplicar`. Sin OK no se escribe nada.
+
 ## 3. Modo simple — generar/actualizar `HANDOFF.md` en la raíz
 Es una ACTUALIZACIÓN, no una reescritura: conserva las notas previas útiles y mueve lo viejo al
 historial si estorba. Plantilla (créala si no existe):

@@ -123,6 +123,19 @@ const pedir = (ruta) => new Promise((res) => {
     const pObj = Gx.notasParaPrompt('revisa ventas_guardarpedido');
     v('código en el prompt: el identificador (sin mayúsculas) trae sus hechos aunque el prompt sea corto',
       /Objeto de código «Ventas_GuardarPedido»/.test(pObj) && /H-20260101-01/.test(pObj) && /H-20260101-02/.test(pObj), pObj.slice(0, 300));
+    // A4: el checkpoint escribe sus hechos de código con hecho-nuevo.js y el grafo los vuelve nodos.
+    v('hecho-nuevo: autocomprobación', correr('hecho-nuevo.js', ['--probar']).status === 0);
+    const propuesta = path.join(T, 'propuesta.json');
+    fs.writeFileSync(propuesta, JSON.stringify([{ titulo: 'El SP de facturar cierra el pedido', ambito: 'laboral', tema: 'facturación',
+      repo: ['ventas-api'], objetos: ['Ventas_FacturarPedido', 'Ventas_GuardarPedido'], enlaces: ['PROY-2'], cuerpo: 'Línea uno.\nLínea dos.' }]));
+    const sim = correr('hecho-nuevo.js', ['--archivo', propuesta, '--hoy', '2026-01-02']);
+    v('hecho-nuevo: la simulación no escribe y avisa del hecho previo del mismo objeto',
+      sim.status === 0 && !fs.existsSync(path.join(ESTADO, 'hechos', '2026-01', 'H-20260102-01 — El SP de facturar cierra el pedido.md'))
+      && /ya hay hechos que nombran lo mismo: H-20260101-0/.test(sim.stdout), sim.stdout + sim.stderr);
+    correr('hecho-nuevo.js', ['--archivo', propuesta, '--hoy', '2026-01-02', '--aplicar']);
+    correr('cerebro-grafo.js', []);
+    const vNuevo = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'Ventas_FacturarPedido', '--json']).stdout || '{}');
+    v('hecho-nuevo: lo escrito entra al grafo como nodo de código', (vNuevo.vecinos || []).some((x) => x.id === 'H-20260102-01'), JSON.stringify(vNuevo).slice(0, 200));
     const pDos = Gx.notasParaPrompt('¿por qué Ventas_GuardarPedido escribe en dbo.Ventas_Pedido sin validar el cupo del cliente?');
     v('código en el prompt: dos objetos sin repetir notas', (pDos.match(/H-20260101-01 —/g) || []).length === 1 && (pDos.match(/H-20260101-02 —/g) || []).length === 1, pDos.slice(0, 400));
     v('control: un identificador más largo no dispara el corto', !/Ventas_GuardarPedido»/.test(Gx.notasParaPrompt('¿qué hace Ventas_GuardarPedidoMasivo con los pedidos?')));

@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.22.0 · El checkpoint deja lo aprendido del código
+
+Lo que una sesión aprende del código ya no se pierde al cerrar: el checkpoint lo deja como hecho y la próxima sesión llega a él por el nombre del objeto.
+
+- **Paso nuevo en el checkpoint (2-bis).** Si el tramo tocó o leyó código, la skill propone de 1 a 5 hechos de código: qué hace un procedimiento, de qué tabla lee una pantalla o la causa de un error. Cada hecho lleva `repo` y `objetos`. Los muestra y los escribe solo con tu OK. Un tramo sin código no deja hechos.
+- **`hecho-nuevo.js`.** Toma la propuesta en JSON y resuelve el id `H-AAAAMMDD-NN`, la ruta del mes y el frontmatter del contrato. Simula por defecto y escribe con `--aplicar`. Si un hecho existente ya nombra el mismo objeto, avisa para ampliarlo en vez de duplicarlo. Valida los identificadores y no escribe nada si alguna propuesta trae errores. Trae `--probar` con 9 casos de control.
+- **Prueba de instalación limpia.** Comprueba de punta a punta que un hecho escrito por el checkpoint entra al grafo como nodo de código.
+
 ## 4.21.0 · El código tiene nodos
 
 Lo que una sesión descubre del código (qué procedimiento valida qué, de qué tabla lee una pantalla) queda en un hecho o una memoria. Ahora ese saber se encuentra por el nombre del objeto, sin releer el código.
