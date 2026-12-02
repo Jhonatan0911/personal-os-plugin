@@ -85,6 +85,15 @@ const pedir = (ruta) => new Promise((res) => {
     const orden = (ob.match(/^ {2}\S.*\(\d+\)$/gm) || []);
     v('control: la decisión con el término en el título sale primero', /D-003/.test(orden[0] || ''), orden.slice(0, 2).join(' | '));
 
+    // 2-quinquies. Notas en cada prompt (4.18.0): una pregunta real trae la nota; lo corto o un comando, nada.
+    correr('cerebro-grafo.js', []);
+    process.env.PERSONAL_OS_HOME = HOME;
+    const Gx = require(path.join(SCRIPTS, 'cerebro-grafo.js'));
+    const inj = Gx.notasParaPrompt('¿qué habíamos decidido sobre la zanahoria en el proyecto?');
+    v('notas en el prompt: una pregunta real trae la decisión', /D-003/.test(inj), inj.slice(0, 200));
+    v('control: un prompt corto no inyecta nada', Gx.notasParaPrompt('hola, sigue') === '');
+    v('control: un comando no inyecta nada', Gx.notasParaPrompt('/retomar el proyecto de la zanahoria que decidimos') === '');
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {

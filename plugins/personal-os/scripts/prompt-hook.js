@@ -12,6 +12,7 @@
  *   1. bitácora (prompt-logger)   — lo que no puede faltar va primero; si falla, se AVISA (testigo)
  *   2. correo (correo-scan)       — una línea solo si el buzón quedó sin vigilar
  *   3. reunión (reunion-detector) — recordatorio de issue si el prompt menciona una reunión
+ *   3-bis. cerebro (cerebro-grafo) — punteros a las 3-4 notas más relevantes al prompt (4.18.0)
  *   4. hitos (alcances-scan)      — lo más pesado, al final y solo si queda presupuesto
  * Cada paso va en su try/catch: uno roto no tumba a los demás ni al prompt. Siempre exit 0
  * (en UserPromptSubmit un código 2 BLOQUEA el prompt).
@@ -51,6 +52,13 @@ try {
   paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
   paso('correo', true, () => require('./correo-scan.js').avisoPrompt(evento));
   paso('reunión', true, () => require('./reunion-detector.js').aviso(evento));
+  // Notas relevantes del cerebro (4.18.0, plan «Cerebro real» fase 3): búsqueda de texto completo de milisegundos;
+  // solo punteros (ID, título, ruta), con tope propio, y nada si el prompt es corto, un comando o un aviso de agente.
+  paso('cerebro', true, () => {
+    if ((((C.config().cerebro || {}).inyeccion) || {}).activo === false) return '';
+    const t = require('./cerebro-grafo.js').notasParaPrompt(evento && evento.prompt);
+    return t ? C.salidaHook(t, 'cerebro') : '';
+  });
   paso('hitos', true, () => require('./alcances-scan.js').hitosTexto());
 } catch (e) {
   tiempos.push(`arranque: ERROR ${e && e.message}`);

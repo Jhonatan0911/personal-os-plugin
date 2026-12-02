@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.18.0 · Cada prompt trae sus notas
+
+Fase 3 del plan «Cerebro real»: Claude ya no tiene que acordarse de buscar; las notas relevantes llegan con el prompt.
+
+- **Búsqueda de texto completo en el grafo:** `cerebro-grafo.js` mantiene en `cerebro.db` una tabla FTS5 (BM25, sin tildes) con el título, el cuerpo y **las preguntas que responde cada nota**, y la actualiza por partes junto con el grafo. Las preguntas generadas traen los sinónimos, así que esta búsqueda de milisegundos recupera casi lo mismo que la de significado.
+  - `relevantes(texto)` busca con prefijos, para las formas de una misma palabra, y les baja el peso a los índices.
+  - `--relevantes "<texto>"` la expone por línea de comandos.
+- **`prompt-hook.js`, paso «cerebro»:** inyecta punteros (ID, título y ruta) a las 3 o 4 notas más relevantes, con un tope propio de 1.500 caracteres, en unos 60 ms.
+  - No inyecta nada si el prompt tiene menos de 5 palabras, si es un comando (`/…`) o si es un aviso de agente (`<…>`).
+  - Se apaga con `config.json → cerebro.inyeccion.activo = false`.
+- **Medido** con las preguntas de prueba, mirando lo que se inyectaría:
+
+  | Conjunto | Nota correcta entre las inyectadas | En 1.er lugar |
+  |---|---|---|
+  | Prueba (30) | 20 (67 %) | 15 |
+  | Validación (15) | 11 (73 %) | 10 |
+- **`cerebro-vectores.py --pasada-preguntas` lanza a Claude con los hooks apagados** (`--settings '{"disableAllHooks": true}'`). Con los hooks encendidos, el prompt-logger anotaba el encargo en la bitácora como si fuera un prompt del usuario, y los hooks le inyectaban contexto que no aportaba. `--bare` no sirve porque exige clave de API.
+- **Prueba de instalación limpia:** una pregunta real trae su decisión, y ni un prompt corto ni un comando inyectan nada.
+
 ## 4.17.0 · Las notas nuevas reciben sus preguntas solas
 
 Sin esto la búsqueda se degradaba: cada nota nueva o cambiada quedaba sin las preguntas que la hacen encontrable con otras palabras.

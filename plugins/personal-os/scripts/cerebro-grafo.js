@@ -101,7 +101,18 @@ function leerNota(ruta) {
   const vistos = new Set(refs.map((r) => r.ref));
   for (const m of cuerpo.matchAll(RE_ID)) if (m[0] !== id && !vistos.has(m[0])) { vistos.add(m[0]); refs.push({ ref: m[0], tipo: 'menciona' }); }
   return { id, titulo: String(titulo).slice(0, 200), tipo: String(tipo).slice(0, 40), nombre: fm.name || null, refs,
-    huella: crypto.createHash('sha1').update(t).digest('hex') };
+    huella: crypto.createHash('sha1').update(t).digest('hex'),
+    // Para la búsqueda de texto completo (4.18.0): el cuerpo sin frontmatter, con tope.
+    texto: t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').slice(0, 20000), descripcion: fm.description || '' };
+}
+
+// ------------------------------------------------------------------ preguntas por nota (cerebro-vectores.py)
+const RUTA_PREG = path.join(C.OS_HOME, 'cerebro-preguntas.json');
+let _preg;
+/** {ruta: {huella, preguntas}} que escribe la pasada de preguntas (doc2query); {} si no hay. */
+function preguntasDe() {
+  if (_preg === undefined) _preg = C.leerJson(RUTA_PREG, {}) || {};
+  return _preg;
 }
 
 // ------------------------------------------------------------------ almacén (SQLite o JSON)
@@ -116,6 +127,11 @@ function abrirAlmacen() {
              CREATE TABLE IF NOT EXISTS aristas (origen TEXT, destino TEXT, tipo TEXT, PRIMARY KEY (origen, destino, tipo));
              CREATE INDEX IF NOT EXISTS aristas_destino ON aristas(destino);
              CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
+    // Texto completo (4.18.0): título, cuerpo y las preguntas que responde cada nota, para la búsqueda rápida del
+    // hook de cada prompt. Sin FTS5 (SQLite compilado sin él), la inyección por prompt simplemente no aparece.
+    try {
+      db.exec("CREATE VIRTUAL TABLE IF NOT EXISTS textos USING fts5(ruta UNINDEXED, titulo, cuerpo, preguntas, tokenize='unicode61 remove_diacritics 2')");
+    } catch (_) { /* sin FTS5 */ }
     return { motor: 'sqlite', db };
   } catch (e) {
     const j = C.leerJson(RUTA_JSON, null) || { notas: {}, refs: {}, aristas: [], meta: {} };
@@ -137,6 +153,11 @@ const almacen = {
     a.db.prepare('DELETE FROM refs WHERE origen = ?').run(ruta);
     const ins = a.db.prepare('INSERT INTO refs VALUES (?,?,?)');
     for (const r of n.refs) ins.run(ruta, r.ref, r.tipo);
+    try {
+      a.db.prepare('DELETE FROM textos WHERE ruta = ?').run(ruta);
+      a.db.prepare('INSERT INTO textos VALUES (?,?,?,?)').run(ruta, `${n.titulo} ${n.descripcion || ''} ${path.basename(ruta, '.md').replace(/[-_]+/g, ' ')}`,
+        n.texto || '', ((preguntasDe() || {})[ruta] || {}).preguntas ? preguntasDe()[ruta].preguntas.join(' \n') : '');
+    } catch (_) { /* sin FTS5 */ }
   },
   tocarNota(a, ruta, st) {   // misma huella, solo cambió la fecha
     if (a.motor === 'json') { Object.assign(a.j.notas[ruta], { mtime: st.mtimeMs, tam: st.size }); return; }
@@ -146,6 +167,7 @@ const almacen = {
     if (a.motor === 'json') { delete a.j.notas[ruta]; delete a.j.refs[ruta]; return; }
     a.db.prepare('DELETE FROM notas WHERE ruta = ?').run(ruta);
     a.db.prepare('DELETE FROM refs WHERE origen = ?').run(ruta);
+    try { a.db.prepare('DELETE FROM textos WHERE ruta = ?').run(ruta); } catch (_) { /* sin FTS5 */ }
   },
   refs(a) {
     if (a.motor === 'json') return Object.entries(a.j.refs).flatMap(([o, rs]) => rs.map((r) => ({ origen: o, ref: r.ref, tipo: r.tipo })));
@@ -201,6 +223,17 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     }
     let borradas = 0;
     if (!cortado) for (const ruta of Object.keys(previas)) if (!vivas.has(ruta)) { almacen.borrarNota(a, ruta); borradas++; }
+    // Si cambió el archivo de preguntas, se refresca esa columna del texto completo (sin releer las notas).
+    if (a.motor === 'sqlite' && !cortado) {
+      try {
+        const m = fs.existsSync(RUTA_PREG) ? String(fs.statSync(RUTA_PREG).mtimeMs) : '0';
+        if (almacen.meta(a, 'preguntas_mtime') !== m) {
+          const p = preguntasDe(), up = a.db.prepare('UPDATE textos SET preguntas = ? WHERE ruta = ?');
+          for (const ruta of archivos) up.run(((p[ruta] || {}).preguntas || []).join(' \n'), ruta);
+          almacen.meta(a, 'preguntas_mtime', m);
+        }
+      } catch (_) { /* sin FTS5 */ }
+    }
     if (a.motor === 'sqlite') a.db.exec('COMMIT');
 
     // Resolver las aristas: [[x]] por ID, por `name` de la memoria, por nombre de archivo o por su prefijo «ID ».
@@ -271,6 +304,57 @@ function vecinos(q, { tope = 12, conHechos = false } = {}) {
   } finally { almacen.cerrar(a); }
 }
 
+/*
+ * Notas relevantes para un texto libre (4.18.0, fase 3): búsqueda de texto completo (FTS5, BM25) sobre título,
+ * cuerpo y las preguntas que responde cada nota. Tarda milisegundos, así que cabe en el hook de cada prompt; la
+ * búsqueda por significado (Python, ~4 s) queda para os-buscar. Las preguntas generadas traen los sinónimos.
+ */
+const VACIAS = new Set(('para pero como cual cuales cuando donde quien quienes porque esta este esto estas estos eso ' +
+  'esos esas aquel algo alguna alguno nada todo toda todos todas otra otro otros otras sobre entre desde hasta hacia ' +
+  'contra durante segun sino tambien ademas ahora antes despues luego siempre nunca solo muy mucho mucha muchos poco ' +
+  'cada mismo misma tiene tienen tenia tenemos hace hacer hecho hizo habia haber sido sera fueron estar estan estaba ' +
+  'puede pueden podemos debe deben dice dicen decir ellos ellas nosotros usted ustedes suyo suya nuestro nuestra cosa ' +
+  'cosas forma manera veces dias bien vamos dame dime quiero necesito favor gracias listo sigue seguir hola').split(/\s+/));
+const PESO_RUTA = [[/\/(MEMORY|HANDOFF|tablero)\.md$|\/handoff\/|\/estado\/(decisiones|riesgos|compromisos)\.md$/i, 0.3],
+  [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos)\//i, 1.3], [/\/memory\//i, 1.3], [/\/(hechos|conocimiento)\//i, 1.15]];
+function relevantes(texto, { tope = 5 } = {}) {
+  const palabras = [...new Set(C.sinTildes(String(texto)).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4 && !VACIAS.has(w)))].slice(0, 24);
+  const ids = [...new Set((String(texto).match(RE_ID) || []))];
+  if (palabras.length + ids.length < 2) return [];
+  const a = abrirAlmacen();
+  try {
+    if (a.motor !== 'sqlite') return [];
+    // Prefijo para las formas de una misma palabra (reporto → reporte); los IDs, exactos.
+    const q = [...palabras.map((w) => `"${w.slice(0, Math.max(4, w.length - 2))}"*`), ...ids.map((x) => `"${x}"`)].join(' OR ');
+    let filas = [];
+    try {
+      filas = a.db.prepare('SELECT ruta, bm25(textos, 0, 3.0, 1.0, 2.0) AS s FROM textos WHERE textos MATCH ? ORDER BY s LIMIT 40').all(q);
+    } catch (_) { return []; }
+    const notas = almacen.notas(a);
+    return filas.map((f) => {
+      const peso = (PESO_RUTA.find(([re]) => re.test(f.ruta)) || [null, 1])[1];
+      const n = notas[f.ruta] || {};
+      return { ruta: f.ruta, id: n.id || null, titulo: n.titulo || path.basename(f.ruta, '.md'), puntaje: -f.s * peso };
+    }).sort((x, y) => y.puntaje - x.puntaje).slice(0, tope);
+  } finally { almacen.cerrar(a); }
+}
+
+/** Bloque para el hook de cada prompt ('' si el prompt es corto, un comando o un aviso de agente, o no hay nada). */
+function notasParaPrompt(prompt, { tope = 4, maxCaracteres = 1500 } = {}) {
+  const p = String(prompt || '').trim();
+  if (!p || p.startsWith('/') || p.startsWith('<') || p.split(/\s+/).length < 5) return '';
+  const r = relevantes(p, { tope });
+  if (!r.length) return '';
+  const L = ['🧠 Notas del cerebro que pueden servir (búsqueda rápida por texto; léelas si el tema lo pide, y para buscar a fondo os-buscar con --significado):'];
+  for (const x of r) {
+    const nom = (x.id && !String(x.titulo).startsWith(x.id) ? `${x.id} · ` : '') + String(x.titulo).slice(0, 90);
+    const linea = `- ${nom} — ${x.ruta}`;
+    if (L.join('\n').length + linea.length > maxCaracteres) break;
+    L.push(linea);
+  }
+  return L.length > 1 ? L.join('\n') : '';
+}
+
 /** Testigo (CO-070): una línea si el grafo no existe, quedó a medias, falló o es más viejo que las notas. */
 function testigo() {
   const a = abrirAlmacen();
@@ -283,7 +367,7 @@ function testigo() {
   return '';
 }
 
-module.exports = { actualizar, vecinos, testigo, fuentes };
+module.exports = { actualizar, vecinos, testigo, fuentes, relevantes, notasParaPrompt };
 
 if (require.main === module) {
   try {
@@ -295,6 +379,10 @@ if (require.main === module) {
       const nom = (x) => (x.id && !String(x.titulo).startsWith(x.id) ? `${x.id} · ` : '') + x.titulo;
       console.log(`${nom(r.nota)}\n  ${r.nota.ruta}\n${r.total} vecino(s) a un salto${r.total > r.vecinos.length ? ` (se muestran ${r.vecinos.length})` : ''}:`);
       for (const v of r.vecinos) console.log(`  · ${nom(v)}  [${v.relacion}, ${v.sentido}]\n    ${v.ruta}`);
+    } else if (C.arg('--relevantes', null)) {
+      const r = relevantes(C.arg('--relevantes', ''), { tope: Number(C.arg('--tope', 5)) || 5 });
+      if (process.argv.includes('--json')) console.log(JSON.stringify(r));
+      else for (const x of r) console.log(`  ${x.ruta}  (${x.puntaje.toFixed(2)})`);
     } else if (process.argv.includes('--testigo')) {
       const t = testigo(); if (t) console.log(t);
     } else {

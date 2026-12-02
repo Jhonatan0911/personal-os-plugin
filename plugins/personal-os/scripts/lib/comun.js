@@ -77,7 +77,7 @@ function config() {
  * Documentación: https://code.claude.com/docs/en/hooks (límite de salida de los hooks).
  */
 const LIMITE_CLAUDE_CODE = 10000;
-const TOPES_HOOK = { arranque: 9000, vigia: 9000, reglas: 9000, hitos: 4000 };
+const TOPES_HOOK = { arranque: 9000, vigia: 9000, reglas: 9000, hitos: 4000, cerebro: 1500 };
 
 /** Tope en caracteres para la salida `nombre` (config.json → hooks.topes.<nombre>), nunca por encima de 9.500. */
 function topeHook(nombre) {

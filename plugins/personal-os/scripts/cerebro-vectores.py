@@ -201,7 +201,11 @@ def pasada_preguntas(tope=40, modelo=None):
     claude = cp.get("claude") or shutil.which("claude") or str(Path.home() / ".local" / "bin" / "claude.exe")
     modelo = modelo or cp.get("modelo") or "sonnet"
     try:
-        res = subprocess.run([claude, "-p", "--model", modelo], input=INSTRUCCIONES + "\n\n" + "\n\n".join(bloques),
+        # Hooks apagados para este Claude: si no, el prompt-logger anota el encargo como un prompt del usuario en la
+        # bitácora y los hooks le inyectan arranque e hitos que no aportan (pasó el 01/12/2026). --bare no sirve:
+        # exige clave de API y el usuario entra con su cuenta.
+        res = subprocess.run([claude, "-p", "--model", modelo, "--settings", '{"disableAllHooks": true}'],
+                             input=INSTRUCCIONES + "\n\n" + "\n\n".join(bloques),
                              capture_output=True, text=True, encoding="utf-8", timeout=1200)
         salida = res.stdout or ""
         if res.returncode != 0:
