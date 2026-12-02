@@ -11,6 +11,8 @@ Corre con el Python de su propio venv (config.json → cerebro.embeddings.python
   <python-del-venv> -I cerebro-vectores.py --indexar --completo # desde cero (al cambiar de modelo)
   <python-del-venv> -I cerebro-vectores.py --buscar "<pregunta>" [--tope 10] [--json]
   <python-del-venv> -I cerebro-vectores.py --estado
+  <python-del-venv> -I cerebro-vectores.py --unir-preguntas     # une _preguntas/lote-*.jsonl en cerebro-preguntas.json
+  <python-del-venv> -I cerebro-vectores.py --pendientes         # notas sin preguntas o con preguntas viejas
 Configuración: config.json → cerebro.embeddings = { python, modelo }. Sin ella el OS sigue con la búsqueda exacta.
 """
 import argparse, json, os, re, sqlite3, sys, time
@@ -53,6 +55,100 @@ def trozos(texto, tope=900):
     if actual:
         partes.append(actual)
     return partes
+
+
+def encabezado(ruta, texto):
+    """Título legible (el H1, o el nombre del archivo sin guiones) y el resumen del frontmatter (description,
+    tema, titulo). Embebidos con el primer trozo; antes se perdían al quitar el frontmatter y el nombre con guiones
+    («timesheet-destinatario-jefe») el modelo lo leía peor que la frase."""
+    fm = {}
+    m = re.match(r"^﻿?---\r?\n(.*?)\r?\n---", texto, flags=re.S)
+    if m:
+        for linea in m.group(1).splitlines():
+            k = re.match(r"^\s*([A-Za-z_][\w-]*):\s*(.+)$", linea)
+            if k:
+                fm[k.group(1).lower()] = k.group(2).strip().strip("\"'")
+    h1 = re.search(r"^#\s+(.+)$", texto, flags=re.M)
+    titulo = h1.group(1).strip() if h1 else re.sub(r"[-_]+", " ", Path(ruta).stem)
+    resumen = " · ".join(v for v in (fm.get("description"), fm.get("titulo"), fm.get("tema")) if v and v != titulo)
+    return titulo, resumen
+
+
+PREGUNTAS = OS_HOME / "cerebro-preguntas.json"
+
+
+def leer_preguntas():
+    """{ruta: {"huella": ..., "preguntas": [...]}}: las preguntas que responde cada nota (técnica doc2query). Las
+    escriben agentes y se guardan aparte: las notas no se tocan. Cierran huecos de vocabulario que el modelo chico
+    no cruza solo («reporto las horas» → la nota del timesheet)."""
+    try:
+        return json.loads(PREGUNTAS.read_text(encoding="utf-8-sig"))
+    except Exception:
+        return {}
+
+
+def reparar(texto):
+    """Repara el doble codificado (UTF-8 leído como Latin-1/cp1252: «Â¿QuÃ©» → «¿Qué»), típico cuando un script
+    en Windows escribe sin declarar la codificación (CO-076). Si no se puede revertir limpio, se deja igual."""
+    if not re.search("Ã|Â|â€", texto):
+        return texto, False
+    for cod in ("cp1252", "latin-1"):
+        try:
+            r = texto.encode(cod).decode("utf-8")
+            if not re.search("Ã|Â|â€", r):
+                return r, True
+        except Exception:
+            pass
+    return texto, False
+
+
+def unir_preguntas():
+    """Une las partes `_preguntas/lote-*-parte-*.jsonl` en cerebro-preguntas.json, con la huella actual de cada nota
+    (para saber después si la nota cambió y sus preguntas quedaron viejas). Una línea ilegible se cuenta y se dice."""
+    db = abrir()
+    huellas = dict(db.execute("SELECT ruta, huella FROM notas").fetchall())
+    por_norm = {r.lower().replace("\\", "/"): r for r in huellas}
+    actual = leer_preguntas()
+    unidas = ilegibles = sin_nota = reparadas = danadas = 0
+    for parte in sorted((OS_HOME / "_preguntas").glob("lote-*-parte-*.jsonl")):
+        for linea in parte.read_text(encoding="utf-8-sig").splitlines():
+            if not linea.strip():
+                continue
+            try:
+                o = json.loads(linea)
+                ruta = por_norm.get(str(o["ruta"]).strip().lower().replace("\\", "/"))
+                qs = []
+                for q in o.get("preguntas", []):
+                    q, rep = reparar(str(q).strip())
+                    reparadas += rep
+                    danadas += bool(re.search("Ã|Â|â€", q))
+                    if q:
+                        qs.append(q)
+                qs = qs[:8]
+            except Exception:
+                ilegibles += 1
+                continue
+            if not ruta:
+                sin_nota += 1
+                continue
+            actual[ruta] = {"huella": huellas[ruta], "preguntas": qs}
+            unidas += 1
+    PREGUNTAS.write_text(json.dumps(actual, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"Preguntas: {unidas} nota(s) unidas · {len(actual)} en total · {ilegibles} línea(s) ilegibles · "
+          f"{sin_nota} con ruta que no está en el grafo · {reparadas} reparada(s) de doble codificado"
+          + (f" · ⚠️ {danadas} siguen dañadas" if danadas else ""))
+
+
+def pendientes():
+    """Notas sin preguntas o cuya huella cambió desde que se escribieron (para la pasada semanal)."""
+    db = abrir()
+    p = leer_preguntas()
+    faltan = [(r, "sin preguntas" if r not in p else "cambió") for r, h in db.execute("SELECT ruta, huella FROM notas")
+              if not re.search(r"/(skills|skills-globales|respaldos|archivo)/|/(README|MEMORY)\.md$", r, flags=re.I)
+              and (r not in p or p[r].get("huella") != h)]
+    for r, motivo in faltan:
+        print(f"{motivo}\t{r}")
+    print(f"# {len(faltan)} nota(s) pendientes de preguntas", file=sys.stderr)
 
 
 def abrir():
@@ -147,7 +243,13 @@ def indexar(completo=False):
     modelo = modelo_cfg()
     if completo:
         db.execute("DELETE FROM trozos")
-    notas = dict(db.execute("SELECT ruta, huella FROM notas").fetchall())
+    import hashlib
+    preguntas = leer_preguntas()
+    # La huella guardada combina la de la nota y la de sus preguntas: si cambian las preguntas, se reindexa la nota.
+    def huella_total(r, h):
+        qs = (preguntas.get(r) or {}).get("preguntas") or []
+        return h + ("#" + hashlib.sha1("\n".join(qs).encode("utf-8")).hexdigest()[:12] if qs else "")
+    notas = {r: huella_total(r, h) for r, h in db.execute("SELECT ruta, huella FROM notas").fetchall()}
     hechas = dict(db.execute("SELECT ruta, huella || '|' || modelo FROM trozos WHERE n = 0").fetchall())
     pendientes = [r for r, h in notas.items() if hechas.get(r) != f"{h}|{modelo}"]
     borradas = [r for r in hechas if r not in notas]
@@ -159,9 +261,15 @@ def indexar(completo=False):
             t = Path(r).read_text(encoding="utf-8")
         except Exception:
             continue
-        titulo = Path(r).stem
-        for i, tz in enumerate(trozos(t) or [titulo]):
-            filas.append((r, i, notas[r], f"{titulo}\n{tz}"))
+        titulo, resumen = encabezado(r, t)
+        # Trozo 0 = la síntesis (título + resumen del frontmatter), solo: pegada a un trozo largo se diluía, y en la
+        # memoria y la corteza la respuesta suele estar ahí. Luego los trozos del cuerpo.
+        partes = ([f"{titulo}\n{resumen}"] if resumen else []) + [f"{titulo}\n{tz}" for tz in (trozos(t) or [titulo])]
+        # Las preguntas que responde la nota (doc2query), cada una como trozo propio: una pregunta corta del usuario
+        # se acerca más a otra pregunta que a un párrafo.
+        partes += [f"{titulo}\n{q}" for q in ((preguntas.get(r) or {}).get("preguntas") or [])]
+        for i, tx in enumerate(partes):
+            filas.append((r, i, notas[r], tx))
     if filas:
         m = cargar_modelo(modelo)
         vecs = m.embed([f[3] for f in filas], batch_size=8)
@@ -218,8 +326,14 @@ if __name__ == "__main__":
     ap.add_argument("--tope", type=int, default=10)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--estado", action="store_true")
+    ap.add_argument("--unir-preguntas", action="store_true")
+    ap.add_argument("--pendientes", action="store_true")
     a = ap.parse_args()
-    if a.indexar:
+    if a.unir_preguntas:
+        unir_preguntas()
+    elif a.pendientes:
+        pendientes()
+    elif a.indexar:
         indexar(a.completo)
     elif a.buscar:
         r = buscar(a.buscar, a.tope)

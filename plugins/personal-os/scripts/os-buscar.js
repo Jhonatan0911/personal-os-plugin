@@ -92,6 +92,22 @@ const patrones = terminos.map((t) => usarRegex
   : new RegExp(plano(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 const coincide = (linea) => { const p = plano(linea); return patrones.some((r) => r.test(p)); };
 
+// Palabras de la pregunta (4.15.1): con --significado, sus palabras con contenido entran a la búsqueda exacta como
+// términos SECUNDARIOS (mitad de peso). Una nota sin el término pero con 2+ de ellas también entra. Antes la parte
+// exacta solo usaba el término suelto y desperdiciaba el resto de la pregunta.
+const VACIAS = new Set(('para pero como cual cuál cuales cuando cuándo donde dónde quien quién quienes porque porqué ' +
+  'que qué esta este esto estas estos eso esos esas aquel algo alguna alguno algun nada todo toda todos todas otra otro ' +
+  'otros otras sobre entre desde hasta hacia contra durante segun según sino tambien también ademas además ahora antes ' +
+  'despues después luego siempre nunca solo sólo muy mucho mucha muchos mucha poco cada mismo misma tiene tienen tenia ' +
+  'tenemos hace hacer hecho hizo hay habia había haber sido sera será fue fueron estar esta están estan estaba puede ' +
+  'pueden podemos debe deben dice dicen decir donde ellos ellas nosotros usted ustedes suyo suya sus nuestro nuestra ' +
+  'cosa cosas forma manera vez veces dias días bien ya').split(/\s+/).map(plano));
+const iPreg = args.indexOf('--significado');
+const secundarios = usarRegex || iPreg < 0 || !args[iPreg + 1] ? [] : [...new Set(
+  plano(args[iPreg + 1]).split(/[^a-z0-9ñ-]+/).filter((w) => w.length >= 4 && !VACIAS.has(w)
+    && !terminos.some((t) => plano(t).includes(w))))]
+  .map((w) => new RegExp(`(^|[^a-z0-9ñ])${w.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}`, 'i'));
+
 function listar(dir, recursivo, filtro, acc = [], prof = 0) {
   let ents;
   try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return acc; }
@@ -111,6 +127,9 @@ function listar(dir, recursivo, filtro, acc = [], prof = 0) {
  * largo (un archivo enorme no gana solo por tamaño) y lo reciente recibe un empujón leve.
  */
 const PESOS_RUTA = [
+  // Índices que mencionan todo (CO-121: la memoria y el handoff son índices, no fuente): apuntan a la respuesta,
+  // no la contienen, y le quitaban lugares arriba a la nota que sí la tiene.
+  [/\/(MEMORY|HANDOFF|tablero)\.md$|\/handoff\/[^/]+\.md$|\/estado\/(decisiones|riesgos|compromisos)\.md$/i, 0.3],
   [/\/bitacora\//i, 0.25], [/\/(whatsapp|correo)\//i, 0.3], [/\/respaldos?\//i, 0.3],
   [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos|personas)\//i, 1.4],
   [/\/memory\//i, 1.3], [/\/hechos\//i, 1.2], [/\/conocimiento\//i, 1.2], [/\/skills?(-globales)?\//i, 0.8],
@@ -120,14 +139,14 @@ function puntaje(ruta, texto, nLineas, mtime) {
     ((texto.match(/^(?:id|name|titulo):\s*.+$/gim) || []).join('\n')));
   const cuerpo = plano(texto);
   let s = 0, distintos = 0;
-  for (const r of patrones) {
+  for (const [r, w] of [...patrones.map((x) => [x, 1]), ...secundarios.map((x) => [x, 0.5])]) {
     const g = new RegExp(r.source, 'gi');
     const veces = (cuerpo.match(g) || []).length;
     if (!veces) continue;
-    distintos++;
-    s += (r.test(cab) ? 8 : 0) + 1 + Math.log(1 + veces);
+    distintos += w;
+    s += w * ((r.test(cab) ? 8 : 0) + 1 + Math.log(1 + veces));
   }
-  if (patrones.length > 1) s *= 1 + 0.5 * (distintos - 1);
+  if (distintos > 1) s *= 1 + 0.5 * (distintos - 1);
   const peso = (PESOS_RUTA.find(([re]) => re.test(ruta)) || [null, 1])[1];
   const dias = mtime ? (Date.now() - mtime) / 86400000 : 999;
   const reciente = dias <= 14 ? 1.2 : dias <= 60 ? 1.1 : 1;
@@ -155,6 +174,13 @@ for (const [etiqueta, dir, rec, exts, grupo] of TEXTO) {
     const lineas = texto.split(/\r?\n/);
     const enArchivo = [];
     lineas.forEach((l, i) => { if (coincide(l)) enArchivo.push(`    ${i + 1}: ${l.trim().slice(0, 180)}`); });
+    // Sin el término pero con 2+ palabras distintas de la pregunta: entra con esas líneas.
+    if (!enArchivo.length && secundarios.length >= 2) {
+      const pl = plano(texto);
+      if (secundarios.filter((r) => r.test(pl)).length >= 2) {
+        lineas.forEach((l, i) => { if (secundarios.some((r) => r.test(plano(l)))) enArchivo.push(`    ${i + 1}: ${l.trim().slice(0, 180)}`); });
+      }
+    }
     if (enArchivo.length) {
       hits += enArchivo.length;
       const ruta = f.replace(/\\/g, '/');

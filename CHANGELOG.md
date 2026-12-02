@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.16.0 · Cada nota sabe qué preguntas responde
+
+La búsqueda combinada se quedó en una meseta: la nota correcta salía entre las 5 primeras en 20 de 30 preguntas. Lo que faltaba eran huecos de vocabulario que un modelo chico no cruza solo («reporto las horas» contra «timesheet»).
+
+- **Preguntas por nota (técnica doc2query):** para cada nota, agentes escriben de 4 a 6 preguntas que la nota responde, con otras palabras. Se guardan aparte, en `<os-home>/cerebro-preguntas.json`, atadas a la huella de la nota: **las notas no se tocan**. Al indexar, cada pregunta es un trozo más.
+  - `cerebro-vectores.py --unir-preguntas` une las partes `_preguntas/lote-*-parte-*.jsonl` y repara el texto con doble codificado (UTF-8 leído como Latin-1, típico de scripts en Windows); dice cuántas preguntas reparó y si alguna sigue dañada.
+  - `--pendientes` lista las notas sin preguntas o con preguntas viejas, para la pasada periódica.
+- **Síntesis como trozo propio:** el título legible (el H1, o el nombre del archivo sin guiones) más el resumen del frontmatter (`description`, `tema`, `titulo`) forman un trozo aparte. Antes se perdían al quitar el frontmatter.
+- **`os-buscar.js` usa las palabras de la pregunta:** con `--significado`, las palabras con contenido de la pregunta entran a la búsqueda exacta como términos secundarios, a la mitad de peso. Una nota sin el término pero con dos o más de esas palabras también entra.
+- **Los índices pesan menos:** `MEMORY.md`, el handoff, el tablero y los archivos viejos de decisiones, riesgos y compromisos apuntan a la respuesta, pero no la contienen (CO-121), y le quitaban lugares arriba a la fuente.
+- **Medido:**
+
+  | Conjunto | Entre las 5 primeras | En 1.er lugar | Encuentra |
+  |---|---|---|---|
+  | Prueba (30 preguntas reales) | 18 → **24 (80 %)** | 13 → **18** | 23 → **27** |
+  | Validación (15 preguntas que no se usaron para ajustar) | 9 → **11 (73 %)** | 5 → **9** | — |
+
+  Se probó y se descartó: propagar relevancia por el grafo (en primer lugar bajaba de 15 a 9), una raíz liviana del español (sumaba ruido) y más peso semántico (bajaba «encuentra»).
+
 ## 4.15.0 · La búsqueda entiende el significado
 
 Fase 2 del plan «Cerebro real»: encontrar lo que se escribió con otras palabras.
