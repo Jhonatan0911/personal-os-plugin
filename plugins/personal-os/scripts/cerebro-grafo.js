@@ -6,6 +6,8 @@
  * decidir qué leer. Este script los vuelve un índice consultable: nodos = notas; aristas = los [[enlaces]]
  * escritos a propósito (tipo «enlaza») y las menciones de IDs en el texto, como «ver D-068» (tipo «menciona»,
  * pesan menos). La bitácora queda FUERA: es historia que menciona todo, y su destilado vive en estado/hechos/.
+ * Además hay nodos sin archivo: los temas del mapa («tema:<id>», 4.20.0) y los de código («repo:<nombre>»,
+ * «obj:<nombre>», 4.21.0), que salen de las claves `repo` y `objetos` del frontmatter (arista tipo «nombra»).
  *
  * Fuentes: el estado (sin bitacora/), la corteza (config.json → conocimiento.dir), la memoria persistente
  * (~/.claude/projects/<x>/memory) y las carpetas extra de config.json → busqueda.fuentes. Solo .md.
@@ -44,7 +46,7 @@ const RE_ID = /\b(?:(?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/g;
 const RE_ID_NOMBRE = /^((?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/;
 const RE_WIKI = /\[\[([^\]|#\n]+)(?:[|#][^\]\n]*)?\]\]/g;
 
-const VERSION_LECTURA = '4.20.0';   // súbela si cambia lo que leerNota extrae: fuerza una relectura completa
+const VERSION_LECTURA = '4.21.0';   // súbela si cambia lo que leerNota extrae: fuerza una relectura completa
 const norm = (p) => path.resolve(p).replace(/\\/g, '/');
 const clave = (s) => C.sinTildes(String(s)).replace(/\.md$/, '').trim();
 
@@ -81,13 +83,39 @@ function listar(raiz, acc) {
 }
 
 // ------------------------------------------------------------------ lectura de una nota
+const sinComillas = (s) => String(s).trim().replace(/^["'`]|["'`]$/g, '').trim();
 function frontmatter(t) {
   const m = t.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const fm = {};
   if (!m) return fm;
-  for (const l of m[1].split(/\r?\n/)) { const k = l.match(/^([A-Za-z_][\w-]*):\s*(.*)$/); if (k) fm[k[1]] = k[2].replace(/^["']|["']$/g, '').trim(); }
+  const ls = m[1].split(/\r?\n/);
+  for (let i = 0; i < ls.length; i++) {
+    const k = ls[i].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!k) continue;
+    const v = k[2].replace(/^["']|["']$/g, '').trim();
+    // Lista en bloque YAML (4.21.0): «clave:» vacía seguida de líneas «- valor». Queda como arreglo; lo demás, igual.
+    if (v === '') {
+      const items = [];
+      let j = i + 1;
+      for (; j < ls.length && /^\s*-\s+\S/.test(ls[j]); j++) items.push(sinComillas(ls[j].replace(/^\s*-\s+/, '').replace(/\s+#.*$/, '')));
+      if (items.length) { fm[k[1]] = items; i = j - 1; continue; }
+    }
+    fm[k[1]] = v;
+  }
   return fm;
 }
+
+/** Valores de una clave de lista: arreglo (bloque YAML), «[a, b]» en línea o un valor suelto. */
+function lista(v) {
+  if (v === undefined || v === null || v === '') return [];
+  const xs = Array.isArray(v) ? v : String(v).replace(/\s+#.*$/, '').replace(/^\s*\[(?!\[)|(?<!\])\]\s*$/g, '').split(',');
+  return [...new Set(xs.map(sinComillas).filter(Boolean))];
+}
+
+// Nodos de código (4.21.0): `repo` y `objetos` del frontmatter de un hecho o una memoria (SP, tablas, archivos,
+// endpoints, tal cual se escriben en el código) se vuelven nodos «repo:<nombre>» y «obj:<nombre>».
+const CODIGO = [['repo', 'repo', 'repo'], ['objetos', 'obj', 'objeto']];   // [clave del frontmatter, prefijo, tipo]
+const RE_NODO_SINTETICO = /^(?:tema|obj|repo):/;
 
 function leerNota(ruta) {
   let t = fs.readFileSync(ruta, 'utf8');
@@ -113,6 +141,7 @@ function leerNota(ruta) {
       if (ref) refs.push({ ref, tipo: 'pertenece' });
     }
   }
+  for (const [k, pref] of CODIGO) for (const v of lista(fm[k])) refs.push({ ref: `${pref}:${v}`, tipo: 'nombra' });
   return { id, titulo: String(titulo).slice(0, 200), tipo: String(tipo).slice(0, 40), nombre: fm.name || null, refs,
     huella: crypto.createHash('sha1').update(t).digest('hex'),
     // Para la búsqueda de texto completo (4.18.0): el cuerpo sin frontmatter, con tope.
@@ -159,6 +188,14 @@ const almacen = {
     for (const r of a.db.prepare('SELECT * FROM notas').all()) o[r.ruta] = r;
     return o;
   },
+  /** Solo las notas de esas rutas (las que existan), {ruta: fila}. */
+  notasDe(a, rutas) {
+    if (a.motor === 'json') return a.j.notas;
+    const o = {};
+    const q = a.db.prepare('SELECT * FROM notas WHERE ruta = ?');
+    for (const r of new Set(rutas)) { const f = q.get(r); if (f) o[r] = f; }
+    return o;
+  },
   guardarNota(a, ruta, n, st) {
     const fila = { ruta, id: n.id, nombre: n.nombre, titulo: n.titulo, tipo: n.tipo, mtime: st.mtimeMs, tam: st.size, huella: n.huella };
     if (a.motor === 'json') { a.j.notas[ruta] = fila; a.j.refs[ruta] = n.refs; return; }
@@ -171,6 +208,13 @@ const almacen = {
       a.db.prepare('INSERT INTO textos VALUES (?,?,?,?)').run(ruta, `${n.titulo} ${n.descripcion || ''} ${path.basename(ruta, '.md').replace(/[-_]+/g, ' ')}`,
         n.texto || '', ((preguntasDe() || {})[ruta] || {}).preguntas ? preguntasDe()[ruta].preguntas.join(' \n') : '');
     } catch (_) { /* sin FTS5 */ }
+  },
+  // Nodo sin archivo ni texto (los de código): no entra al texto completo, para que un prompt sin identificadores
+  // dé exactamente lo mismo que antes.
+  guardarNodo(a, ruta, n) {
+    const fila = { ruta, id: n.id, nombre: null, titulo: n.titulo, tipo: n.tipo, mtime: 0, tam: 0, huella: n.tipo };
+    if (a.motor === 'json') { a.j.notas[ruta] = fila; a.j.refs[ruta] = []; return; }
+    a.db.prepare('INSERT OR REPLACE INTO notas VALUES (?,?,?,?,?,?,?,?)').run(ruta, n.id, null, n.titulo, n.tipo, 0, 0, n.tipo);
   },
   tocarNota(a, ruta, st) {   // misma huella, solo cambió la fecha
     if (a.motor === 'json') { Object.assign(a.j.notas[ruta], { mtime: st.mtimeMs, tam: st.size }); return; }
@@ -255,7 +299,12 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     if (!presupuestoMs && almacen.meta(a, 'version_lectura') !== VERSION_LECTURA) completo = true;
     if (completo) {
       if (a.motor === 'json') a.j = { notas: {}, refs: {}, aristas: [], meta: {} };
-      else a.db.exec('DELETE FROM notas; DELETE FROM refs; DELETE FROM aristas;');
+      else {
+        a.db.exec('DELETE FROM notas; DELETE FROM refs; DELETE FROM aristas;');
+        // El texto completo también: si no, las notas borradas antes de la reconstrucción quedaban para siempre
+        // en la búsqueda rápida (sin fila en notas, nadie las vuelve a borrar).
+        try { a.db.exec('DELETE FROM textos;'); } catch (_) { /* sin FTS5 */ }
+      }
     }
     const archivos = fuentes().flatMap((f) => listar(f, []));
     const previas = almacen.notas(a);
@@ -274,7 +323,7 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
       } catch (e) { errores++; }
     }
     let borradas = 0;
-    if (!cortado) for (const ruta of Object.keys(previas)) if (!vivas.has(ruta) && !ruta.startsWith('tema:')) { almacen.borrarNota(a, ruta); borradas++; }
+    if (!cortado) for (const ruta of Object.keys(previas)) if (!vivas.has(ruta) && !RE_NODO_SINTETICO.test(ruta)) { almacen.borrarNota(a, ruta); borradas++; }
     // Si cambió el archivo de preguntas, se refresca esa columna del texto completo (sin releer las notas).
     if (a.motor === 'sqlite' && !cortado) {
       try {
@@ -313,6 +362,38 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     }
     // Los nodos de tema que ya no están en el layout se quitan.
     for (const [ruta, n] of Object.entries(notas)) if (n.tipo === 'tema' && !temas.some((t) => t.ruta === ruta)) { almacen.borrarNota(a, ruta); delete notas[ruta]; }
+    // Nodos de código (4.21.0): uno por cada `repo`/`objetos` distinto que nombre alguna nota (sin distinguir
+    // mayúsculas; el nombre visible es la primera grafía en orden alfabético, para que no dependa del orden de
+    // lectura). Los que ya nadie nombra se quitan.
+    const todasRefs = almacen.refs(a);
+    const codigo = new Map();
+    for (const r of todasRefs) {
+      if (r.tipo !== 'nombra') continue;
+      const m = r.ref.match(/^(obj|repo):(.+)$/);
+      if (!m) continue;
+      const k = clave(r.ref);
+      const c = codigo.get(k) || { pref: m[1], grafias: new Set() };
+      c.grafias.add(m[2]);
+      codigo.set(k, c);
+    }
+    const nodosCodigo = [];
+    if (a.motor === 'sqlite') a.db.exec('BEGIN');
+    for (const [k, c] of codigo) {
+      const nombre = [...c.grafias].sort()[0];
+      const ruta = `${c.pref}:${nombre}`;
+      const tipo = (CODIGO.find((x) => x[1] === c.pref) || [])[2];
+      if (!notas[ruta]) {
+        almacen.guardarNodo(a, ruta, { id: nombre, titulo: nombre, tipo });
+        notas[ruta] = { ruta, id: nombre, titulo: nombre, tipo, mtime: 0 };
+      }
+      porClave.set(k, ruta);
+      nodosCodigo.push({ ruta, nombre, tipo });
+    }
+    const vigentes = new Set(nodosCodigo.map((x) => x.ruta));
+    for (const ruta of Object.keys(notas)) if (/^(?:obj|repo):/.test(ruta) && !vigentes.has(ruta)) { almacen.borrarNota(a, ruta); delete notas[ruta]; }
+    if (a.motor === 'sqlite') a.db.exec('COMMIT');
+    // Para detectar los identificadores en el prompt sin recorrer el grafo (notasParaPrompt).
+    almacen.meta(a, 'codigo', JSON.stringify(nodosCodigo));
     const resolver = (ref) => porClave.get(clave(ref)) || null;
     const aristas = [];
     const rutaTema = new Map(temas.map((t) => [t.id, t.ruta]));
@@ -321,7 +402,7 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     // Los enlaces a un día de la bitácora ([[2026-09-01]]) no tienen destino a propósito: la bitácora está fuera.
     const A_BITACORA = /^(?:bitacora\/)?\d{4}-\d{2}-\d{2}$|^(?:decisiones|riesgos|compromisos)-\d{4}-\d{2}-\d{2}$/i;
     let sinResolver = 0, aBitacora = 0;
-    for (const r of almacen.refs(a)) {
+    for (const r of todasRefs) {
       const d = resolver(r.ref);
       if (d && d !== r.origen) aristas.push({ origen: r.origen, destino: d, tipo: r.tipo });
       else if (!d) { if (A_BITACORA.test(r.ref.trim())) aBitacora++; else sinResolver++; }
@@ -332,7 +413,7 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     almacen.meta(a, 'completo', cortado ? '0' : '1');
     if (!cortado && completo) almacen.meta(a, 'version_lectura', VERSION_LECTURA);
     const r = { motor: a.motor, notas: Object.keys(notas).length, aristas: aristas.length, leidas, cambiadas, borradas, errores,
-      sin_resolver: sinResolver, a_bitacora: aBitacora, completo: !cortado, ms: Date.now() - t0, actualizado: ahora };
+      codigo: nodosCodigo.length, sin_resolver: sinResolver, a_bitacora: aBitacora, completo: !cortado, ms: Date.now() - t0, actualizado: ahora };
     almacen.meta(a, 'resumen', JSON.stringify(r));
     return r;
   } finally { almacen.cerrar(a); }
@@ -341,9 +422,13 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
 // ------------------------------------------------------------------ consultar
 /** Ruta de la nota para un ID, un nombre o una ruta. */
 function buscarNota(a, q) {
-  const notas = almacen.notas(a);
   const n = norm(q);
-  if (notas[n]) return n;
+  // Por ruta exacta (también un nodo sin archivo: tema:, obj:, repo:) sin cargar todas las notas: el hook de cada
+  // prompt pasa por aquí una vez por tema y por objeto.
+  const directas = almacen.notasDe(a, [q, n]);
+  if (directas[q]) return q;
+  if (directas[n]) return n;
+  const notas = almacen.notas(a);
   const k = clave(q);
   for (const [ruta, x] of Object.entries(notas)) if ([x.id, x.nombre, path.basename(ruta)].filter(Boolean).some((v) => clave(v) === k)) return ruta;
   for (const [ruta, x] of Object.entries(notas)) if (clave(path.basename(ruta)).startsWith(k + ' ')) return ruta;
@@ -359,15 +444,17 @@ function vecinos(q, { tope = 12, conHechos = false, reciente = false } = {}) {
   try {
     const ruta = buscarNota(a, q);
     if (!ruta) return { nota: null, vecinos: [] };
-    const notas = almacen.notas(a);
+    // De un nodo de código, lo que importa son justamente los hechos que lo nombran.
+    if (/^(?:obj|repo):/.test(ruta)) conHechos = true;
     const m = new Map();
     for (const x of almacen.aristas(a, ruta)) {
       const otro = x.origen === ruta ? x.destino : x.origen;
       const v = m.get(otro) || { ruta: otro, peso: 0, tipos: new Set(), sentido: new Set() };
-      v.peso += ({ enlaza: 3, pertenece: 3, subtema: 2 })[x.tipo] || 1;
+      v.peso += ({ enlaza: 3, pertenece: 3, nombra: 3, subtema: 2 })[x.tipo] || 1;
       v.tipos.add(x.tipo); v.sentido.add(x.origen === ruta ? 'sale' : 'entra');
       m.set(otro, v);
     }
+    const notas = almacen.notasDe(a, [ruta, ...m.keys()]);
     const lista = [...m.values()]
       .filter((v) => notas[v.ruta] && (conHechos || notas[v.ruta].tipo !== 'hecho'))
       .map((v) => ({ ruta: v.ruta, id: notas[v.ruta].id, titulo: notas[v.ruta].titulo, tipo: notas[v.ruta].tipo,
@@ -405,7 +492,7 @@ function relevantes(texto, { tope = 5, minTerminos = 2 } = {}) {
     try {
       filas = a.db.prepare('SELECT ruta, bm25(textos, 0, 3.0, 1.0, 2.0) AS s FROM textos WHERE textos MATCH ? ORDER BY s LIMIT 40').all(q);
     } catch (_) { return []; }
-    const notas = almacen.notas(a);
+    const notas = almacen.notasDe(a, filas.map((f) => f.ruta));
     return filas.map((f) => {
       const peso = (PESO_RUTA.find(([re]) => re.test(f.ruta)) || [null, 1])[1];
       const n = notas[f.ruta] || {};
@@ -428,21 +515,62 @@ function temasEn(texto) {
 }
 
 /**
+ * Repos y objetos de código conocidos que el texto nombra (4.21.0), en el orden en que aparecen. Coincidencia
+ * exacta del identificador sin distinguir mayúsculas ni tildes: no vale como parte de otro identificador más largo
+ * (letra, dígito o «_» pegados a cualquiera de los dos lados). Los identificadores de menos de 4 caracteres no se
+ * buscan: con «api» o «web» casi cualquier prompt dispararía su nodo.
+ */
+function codigoEn(texto) {
+  const a = abrirAlmacen();
+  let nodos = [];
+  try { nodos = JSON.parse(almacen.meta(a, 'codigo') || '[]'); } catch (_) { nodos = []; } finally { almacen.cerrar(a); }
+  if (!nodos.length) return [];
+  const t = C.sinTildes(String(texto));
+  const pegado = (c) => !!c && /[a-z0-9_ñ]/.test(c);
+  const hallados = [];
+  for (const x of nodos) {
+    const k = C.sinTildes(x.nombre);
+    if (k.length < 4) continue;
+    for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) {
+      if (!pegado(t[i - 1]) && !pegado(t[i + k.length])) { hallados.push({ ...x, pos: i, largo: k.length }); break; }
+    }
+  }
+  // Si uno está dentro de otro hallado en el mismo lugar (un archivo dentro de su ruta), queda el más largo.
+  return hallados
+    .filter((x) => !hallados.some((y) => y !== x && y.largo > x.largo && y.pos <= x.pos && x.pos + x.largo <= y.pos + y.largo))
+    .sort((x, y) => x.pos - y.pos);
+}
+
+/**
  * Bloque para el hook de cada prompt. Un comando con argumentos («/retomar personal os») busca con sus
- * argumentos; si el texto nombra un tema del mapa, trae el nodo del tema y sus conexiones más fuertes y
- * recientes (4.20.0), y lo completa con la búsqueda de texto. '' si no hay nada que aportar.
+ * argumentos. Si el texto nombra un repo u objeto de código conocido (4.21.0), primero trae su nodo y las notas
+ * que lo nombran; si nombra un tema del mapa, trae el nodo del tema y sus conexiones más fuertes y recientes
+ * (4.20.0), y lo completa con la búsqueda de texto. '' si no hay nada que aportar.
  */
 function notasParaPrompt(prompt, { tope = 4, maxCaracteres = 1800 } = {}) {
   let p = String(prompt || '').trim();
   if (!p || p.startsWith('<')) return '';
   if (p.startsWith('/')) p = p.replace(/^\/\S+\s*/, '').trim();   // el comando no es tema; sus argumentos sí
   if (!p) return '';
+  const codigo = codigoEn(p);
   const temas = temasEn(p);
-  if (!temas.length && p.split(/\s+/).length < 5 && !String(prompt).trim().startsWith('/')) return '';
+  if (!codigo.length && !temas.length && p.split(/\s+/).length < 5 && !String(prompt).trim().startsWith('/')) return '';
   const L = [];
   const vistas = new Set();
   const nombre = (x) => (x.id && !String(x.titulo).startsWith(x.id) ? `${x.id} · ` : '') + String(x.titulo).slice(0, 90);
   const cabe = (linea) => L.join('\n').length + linea.length <= maxCaracteres;
+  for (const c of codigo.slice(0, 2)) {
+    const v = vecinos(c.ruta, { tope: tope + 1, reciente: true });
+    if (!v.nota) continue;
+    vistas.add(c.ruta);
+    const nuevos = v.vecinos.filter((x) => !vistas.has(x.ruta) && !RE_NODO_SINTETICO.test(x.ruta));
+    if (!nuevos.length) continue;
+    const cab = `🧠 ${c.tipo === 'repo' ? 'Repo' : 'Objeto de código'} «${c.nombre}» en el cerebro (${v.total} nota(s) lo nombran; las más recientes):`;
+    if (!cabe(cab)) break;
+    L.push(cab);
+    for (const x of nuevos) { const l = `- ${nombre(x)} — ${x.ruta}`; if (!cabe(l)) break; L.push(l); vistas.add(x.ruta); }
+  }
+  const deCodigo = new Set(vistas);
   for (const t of temas.slice(0, 2)) {
     // Del tema, lo vivo: todas sus conexiones valen como pertenencia; se muestran las más recientes.
     const v = vecinos(t.ruta, { tope: tope + 1, reciente: true });
@@ -452,7 +580,10 @@ function notasParaPrompt(prompt, { tope = 4, maxCaracteres = 1800 } = {}) {
       (t.ruta.startsWith('tema:') ? '' : ` nodo ${t.ruta}`);
     if (!cabe(cab)) break;
     L.push(cab);
-    for (const x of v.vecinos) { const l = `- ${nombre(x)} — ${x.ruta}`; if (!cabe(l)) break; L.push(l); vistas.add(x.ruta); }
+    // Sin repetir lo que ya trajo el código, y sin listar nodos de código (no son notas que se puedan leer).
+    for (const x of v.vecinos.filter((y) => !deCodigo.has(y.ruta) && !/^(?:obj|repo):/.test(y.ruta))) {
+      const l = `- ${nombre(x)} — ${x.ruta}`; if (!cabe(l)) break; L.push(l); vistas.add(x.ruta);
+    }
   }
   // El nombre del tema entra a la búsqueda de texto: «/retomar personal os» deja una sola palabra útil, y las notas
   // del tema que no declaran `proyecto` (las decisiones del propio sistema) solo se encuentran así.
@@ -481,7 +612,7 @@ function testigo() {
   return '';
 }
 
-module.exports = { actualizar, vecinos, testigo, fuentes, relevantes, notasParaPrompt };
+module.exports = { actualizar, vecinos, testigo, fuentes, relevantes, notasParaPrompt, codigoEn };
 
 if (require.main === module) {
   try {
@@ -501,7 +632,7 @@ if (require.main === module) {
       const t = testigo(); if (t) console.log(t);
     } else {
       const r = actualizar({ completo: process.argv.includes('--completo') });
-      console.log(`Grafo (${r.motor}): ${r.notas} notas · ${r.aristas} aristas · leídas ${r.leidas}, cambiadas ${r.cambiadas}, borradas ${r.borradas}` +
+      console.log(`Grafo (${r.motor}): ${r.notas} notas (${r.codigo} de código) · ${r.aristas} aristas · leídas ${r.leidas}, cambiadas ${r.cambiadas}, borradas ${r.borradas}` +
         `${r.errores ? `, ${r.errores} ilegibles` : ''} · ${r.sin_resolver} enlaces rotos (+${r.a_bitacora} a la bitácora, fuera a propósito) · ${r.ms} ms${r.completo ? '' : ' · A MEDIAS'}`);
     }
   } catch (e) {

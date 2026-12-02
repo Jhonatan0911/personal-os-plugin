@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.21.0 · El código tiene nodos
+
+Lo que una sesión descubre del código (qué procedimiento valida qué, de qué tabla lee una pantalla) queda en un hecho o una memoria. Ahora ese saber se encuentra por el nombre del objeto, sin releer el código.
+
+- **Nodos de código.** Las claves `repo` y `objetos` del frontmatter (procedimientos, tablas, archivos y endpoints, escritos tal cual en el código) crean nodos `repo:<nombre>` y `obj:<nombre>`, con una arista `nombra` desde cada nota. Los nodos que ya nadie nombra se quitan.
+- **En cada prompt.** Si el texto nombra un repo u objeto conocido, el hook trae primero su nodo y las notas que lo nombran (máximo 2 objetos), antes de los temas y de la búsqueda de texto. La coincidencia es exacta y no distingue mayúsculas. No se buscan identificadores de menos de 4 caracteres. Un prompt sin identificadores recibe lo mismo que antes.
+- **Frontmatter.** Ahora se leen listas en bloque YAML (`- valor`) además de las listas en línea.
+- **Arreglo.** `--completo` no vaciaba el texto completo: las notas borradas antes de reconstruir seguían saliendo en la búsqueda rápida.
+- **Rendimiento.** `vecinos`, `relevantes` y la búsqueda por ruta leen solo las notas que necesitan, no todas.
+
 ## 4.20.0 · El cerebro tiene los mismos temas que el mapa
 
 El grafo del cerebro (4.13.0) importaba las notas pero no los temas grandes del mapa de la consola (los nodos de `consola-layout.json`). Un `proyecto: "[[personal-os]]"` quedaba como enlace roto y nombrar un tema no llevaba a ningún nodo.

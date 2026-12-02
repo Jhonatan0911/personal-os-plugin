@@ -278,7 +278,8 @@ if (!args.includes('--sin-vecinos') && encontrados.length) {
       const r = G.vecinos(s.ruta, { tope: 6 });
       if (!r.nota) continue;
       for (const v of r.vecinos) {
-        if (yaVistos.has(v.ruta.toLowerCase()) || lineas.length >= 12) continue;
+        // Los nodos de código (obj:, repo:) no son archivos: aquí solo se listan notas que se pueden abrir.
+        if (yaVistos.has(v.ruta.toLowerCase()) || lineas.length >= 12 || /^(?:obj|repo):/.test(v.ruta)) continue;
         yaVistos.add(v.ruta.toLowerCase());
         lineas.push(`  ${v.ruta}  (vecino de ${r.nota.id || path.basename(r.nota.ruta, '.md')} · ${v.relacion})`);
       }

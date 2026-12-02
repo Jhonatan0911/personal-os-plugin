@@ -96,6 +96,39 @@ const pedir = (ruta) => new Promise((res) => {
     v('control: un comando sin argumentos no inyecta nada', Gx.notasParaPrompt('/retomar') === '');
     v('un comando con tema busca con sus argumentos', /D-003/.test(Gx.notasParaPrompt('/retomar la zanahoria')));
 
+    // 2-quinquies-bis. Nodos de código (4.21.0): `repo` y `objetos` del frontmatter (lista en bloque o en línea)
+    // son nodos del grafo; un prompt que nombra el identificador trae sus hechos antes que la búsqueda de texto.
+    const HE = path.join(ESTADO, 'hechos', '2026-01');
+    fs.mkdirSync(HE, { recursive: true });
+    fs.writeFileSync(path.join(HE, 'H-20260101-01 — El guardado de pedidos valida el cupo.md'),
+      '---\ntipo: hecho\nid: H-20260101-01\nrepo: [ventas-api]\nobjetos:\n  - Ventas_GuardarPedido\n  - "dbo.Ventas_Pedido"\nmetadata:\n  origen: prueba\n---\n# El guardado de pedidos valida el cupo\nEl SP revisa el cupo del cliente.\n');
+    fs.writeFileSync(path.join(HE, 'H-20260101-02 — El pedido se audita.md'),
+      '---\ntipo: hecho\nid: H-20260101-02\nobjetos: [Ventas_GuardarPedido, src/app/pedidos/pedidos.service.ts]\n---\n# El pedido se audita\nCada pedido deja su auditoría. Ventas_SoloEnTexto no es un objeto declarado.\n');
+    fs.writeFileSync(path.join(HE, 'H-20260101-03 — Temporal.md'), '---\ntipo: hecho\nid: H-20260101-03\nobjetos: [Ventas_Temporal]\n---\n# Temporal\nx\n');
+    correr('cerebro-grafo.js', []);
+    const vObj = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'ventas_guardarpedido', '--json']).stdout || '{}');
+    const idsObj = (vObj.vecinos || []).map((x) => x.id).sort().join(',');
+    v('código: el objeto lista los dos hechos que lo nombran (bloque y en línea)', idsObj === 'H-20260101-01,H-20260101-02', JSON.stringify(vObj).slice(0, 240));
+    const vRepo = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'repo:ventas-api', '--json']).stdout || '{}');
+    v('código: el repo es nodo y cuelga su hecho', (vRepo.vecinos || []).some((x) => x.id === 'H-20260101-01'), JSON.stringify(vRepo).slice(0, 200));
+    const vRuta = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'obj:src/app/pedidos/pedidos.service.ts', '--json']).stdout || '{}');
+    v('código: un archivo con «/» y «.» es nodo', (vRuta.vecinos || []).some((x) => x.id === 'H-20260101-02'), JSON.stringify(vRuta).slice(0, 200));
+    v('control: lo que solo sale en el texto no es nodo', JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'Ventas_SoloEnTexto', '--json']).stdout || '{}').nota === null);
+    correr('cerebro-grafo.js', []);
+    v('control: los nodos de código sobreviven a una actualización sin cambios',
+      (JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'Ventas_GuardarPedido', '--json']).stdout || '{}').vecinos || []).length === 2);
+    fs.rmSync(path.join(HE, 'H-20260101-03 — Temporal.md'));
+    correr('cerebro-grafo.js', []);
+    v('control: un objeto que ya nadie nombra se quita', JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'Ventas_Temporal', '--json']).stdout || '{}').nota === null);
+    const pObj = Gx.notasParaPrompt('revisa ventas_guardarpedido');
+    v('código en el prompt: el identificador (sin mayúsculas) trae sus hechos aunque el prompt sea corto',
+      /Objeto de código «Ventas_GuardarPedido»/.test(pObj) && /H-20260101-01/.test(pObj) && /H-20260101-02/.test(pObj), pObj.slice(0, 300));
+    const pDos = Gx.notasParaPrompt('¿por qué Ventas_GuardarPedido escribe en dbo.Ventas_Pedido sin validar el cupo del cliente?');
+    v('código en el prompt: dos objetos sin repetir notas', (pDos.match(/H-20260101-01 —/g) || []).length === 1 && (pDos.match(/H-20260101-02 —/g) || []).length === 1, pDos.slice(0, 400));
+    v('control: un identificador más largo no dispara el corto', !/Ventas_GuardarPedido»/.test(Gx.notasParaPrompt('¿qué hace Ventas_GuardarPedidoMasivo con los pedidos?')));
+    v('control: un prompt sin identificadores da lo mismo que antes', Gx.notasParaPrompt('¿qué habíamos decidido sobre la zanahoria en el proyecto?') === inj, inj.slice(0, 200));
+    v('control: un prompt corto sin identificadores sigue sin inyectar', Gx.notasParaPrompt('hola, sigue') === '');
+
     // 2-sexies. Testigo de contexto (4.19.0): avisa al cruzar cada umbral, una sola vez por sesión.
     const Cx = require(path.join(SCRIPTS, 'contexto.js'));
     const tr = path.join(T, 'transcripcion.jsonl');
