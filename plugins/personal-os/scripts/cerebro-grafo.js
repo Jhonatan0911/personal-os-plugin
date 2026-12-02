@@ -612,7 +612,8 @@ function testigo() {
   return '';
 }
 
-module.exports = { actualizar, vecinos, testigo, fuentes, relevantes, notasParaPrompt, codigoEn };
+// leerNota y SALTAR también los usa la sincronización con la nube (lib/cerebro-sync.js): mismas notas, mismos enlaces.
+module.exports = { actualizar, vecinos, testigo, fuentes, relevantes, notasParaPrompt, codigoEn, leerNota, SALTAR };
 
 if (require.main === module) {
   try {

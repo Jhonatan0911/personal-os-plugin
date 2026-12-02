@@ -203,7 +203,19 @@ let semanticos = [];
 if (!args.includes('--sin-significado') && emb.python && fs.existsSync(emb.python)) {
   const iSig = args.indexOf('--significado');
   const pregunta = iSig >= 0 && args[iSig + 1] ? args[iSig + 1] : terminos.join(' ');
-  try {
+  // Motor en la nube (4.25.0): con config.json → cerebro.motor = "supabase" el significado se busca en pgvector y la
+  // ruta de la nube («estado/…») se traduce a la carpeta de este equipo. Con el motor local (por defecto), lo de siempre.
+  if (String((C.config().cerebro || {}).motor || 'local').toLowerCase() === 'supabase') {
+    try {
+      const raices = require('./cerebro-nube.js').raicesConfig();
+      const S = require('./lib/cerebro-sync.js');
+      semanticos = require('./lib/cerebro-motores.js').crear('supabase').buscarSignificado(pregunta, { tope: 25 }).map((x) => {
+        let abs = null; try { abs = S.rutaAbs(raices, x.ruta); } catch (_) { abs = null; }
+        return abs ? { ruta: abs.replace(/\\/g, '/'), similitud: x.similitud, fragmento: x.titulo || '' } : null;
+      }).filter(Boolean);
+      barridas.push(`  ✓ búsqueda por significado (nube) — ${semanticos.length} nota(s) cercanas a «${pregunta.slice(0, 60)}»`);
+    } catch (e) { barridas.push(`  ✗ búsqueda por significado (nube) — falló (${e && e.message}); quedó solo la exacta`); }
+  } else try {
     const r = require('child_process').spawnSync(emb.python, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--buscar', pregunta, '--tope', '25', '--json'],
       { encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 8 << 20 });
     const j = JSON.parse((r.stdout || '').trim().split('\n').pop() || '{}');

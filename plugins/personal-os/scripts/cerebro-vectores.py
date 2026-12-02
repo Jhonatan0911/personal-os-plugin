@@ -11,6 +11,7 @@ Corre con el Python de su propio venv (config.json → cerebro.embeddings.python
   <python-del-venv> -I cerebro-vectores.py --indexar --completo # desde cero (al cambiar de modelo)
   <python-del-venv> -I cerebro-vectores.py --buscar "<pregunta>" [--tope 10] [--json]
   <python-del-venv> -I cerebro-vectores.py --estado
+  <python-del-venv> -I cerebro-vectores.py --embeber            # JSON por stdin → vectores por stdout (motor nube)
   <python-del-venv> -I cerebro-vectores.py --unir-preguntas     # une _preguntas/lote-*.jsonl en cerebro-preguntas.json
   <python-del-venv> -I cerebro-vectores.py --pendientes         # notas sin preguntas o con preguntas viejas
   <python-del-venv> -I cerebro-vectores.py --pasada-preguntas [--tope N] [--modelo sonnet]
@@ -323,6 +324,40 @@ def cargar_modelo(nombre):
     return TextEmbedding(nombre, mmap=True)
 
 
+def partes_nota(ruta, texto, preguntas=()):
+    """Los textos que se embeben de una nota. Trozo 0 = la síntesis (título + resumen del frontmatter), solo: pegada
+    a un trozo largo se diluía, y en la memoria y la corteza la respuesta suele estar ahí. Luego los trozos del cuerpo
+    y las preguntas que responde la nota (doc2query), cada una como trozo propio: una pregunta corta del usuario se
+    acerca más a otra pregunta que a un párrafo. Lo usan --indexar y --embeber (motor en la nube)."""
+    titulo, resumen = encabezado(ruta, texto)
+    partes = ([f"{titulo}\n{resumen}"] if resumen else []) + [f"{titulo}\n{tz}" for tz in (trozos(texto) or [titulo])]
+    return partes + [f"{titulo}\n{q}" for q in preguntas]
+
+
+def embeber():
+    """Para el motor en la nube (lib/cerebro-motores.js): stdin {"items": [{"ruta", "texto", "trocear"}]} → stdout
+    {"modelo", "dim", "vectores": {ruta: [[...], ...]}}. Con trocear, la nota se parte igual que en --indexar (sin
+    las preguntas, que viven en otro archivo); sin trocear, el texto es uno solo (la pregunta de una búsqueda).
+    No toca cerebro.db: los textos solo pasan por memoria."""
+    import numpy as np
+    datos = json.loads(sys.stdin.buffer.read().decode("utf-8-sig") or "{}")
+    items = datos.get("items") or []
+    filas = []
+    for it in items:
+        textos = partes_nota(it["ruta"], it.get("texto") or "") if it.get("trocear") else [str(it.get("texto") or "")]
+        filas += [(it["ruta"], tx) for tx in textos]
+    modelo = modelo_cfg()
+    out, dim = {}, None
+    if filas:
+        m = cargar_modelo(modelo)
+        for (r, _), v in zip(filas, m.embed([f[1] for f in filas], batch_size=8)):
+            v = np.asarray(v, dtype=np.float32)
+            v /= (np.linalg.norm(v) + 1e-9)
+            dim = int(v.shape[0])
+            out.setdefault(r, []).append([round(float(x), 6) for x in v])
+    print(json.dumps({"modelo": modelo, "dim": dim, "vectores": out}))
+
+
 def indexar(completo=False):
     import numpy as np
     t0 = time.time()
@@ -348,13 +383,7 @@ def indexar(completo=False):
             t = Path(r).read_text(encoding="utf-8")
         except Exception:
             continue
-        titulo, resumen = encabezado(r, t)
-        # Trozo 0 = la síntesis (título + resumen del frontmatter), solo: pegada a un trozo largo se diluía, y en la
-        # memoria y la corteza la respuesta suele estar ahí. Luego los trozos del cuerpo.
-        partes = ([f"{titulo}\n{resumen}"] if resumen else []) + [f"{titulo}\n{tz}" for tz in (trozos(t) or [titulo])]
-        # Las preguntas que responde la nota (doc2query), cada una como trozo propio: una pregunta corta del usuario
-        # se acerca más a otra pregunta que a un párrafo.
-        partes += [f"{titulo}\n{q}" for q in ((preguntas.get(r) or {}).get("preguntas") or [])]
+        partes = partes_nota(r, t, (preguntas.get(r) or {}).get("preguntas") or [])
         for i, tx in enumerate(partes):
             filas.append((r, i, notas[r], tx))
     if filas:
@@ -417,8 +446,11 @@ if __name__ == "__main__":
     ap.add_argument("--pendientes", action="store_true")
     ap.add_argument("--pasada-preguntas", action="store_true")
     ap.add_argument("--modelo")
+    ap.add_argument("--embeber", action="store_true")
     a = ap.parse_args()
-    if a.pasada_preguntas:
+    if a.embeber:
+        embeber()
+    elif a.pasada_preguntas:
         pasada_preguntas(tope=a.tope if a.tope != 10 else int(cfg_preguntas().get("tope_notas") or 40), modelo=a.modelo)
     elif a.unir_preguntas:
         unir_preguntas()

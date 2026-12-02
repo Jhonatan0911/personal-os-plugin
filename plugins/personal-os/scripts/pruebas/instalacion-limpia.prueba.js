@@ -180,6 +180,13 @@ const pedir = (ruta) => new Promise((res) => {
     fs.appendFileSync(tr, uso(450000) + '\n');
     v('contexto: al cruzar 400 mil avisa fuerte', /CONTEXTO: 450 mil/.test(Cx.aviso(ev2)));
 
+    // 2-septies. Cerebro en la nube (4.25.0), sin red: cifrado, llave, motor local intacto y sincronización contra
+    // el motor falso en memoria. La prueba contra Supabase real es aparte (cerebro-nube.prueba.js).
+    require(path.join(__dirname, 'cerebro-nube-sin-red.js')).probar(v, T);
+    const Mx = require(path.join(SCRIPTS, 'lib', 'cerebro-motores.js'));
+    v('motor local: la búsqueda por palabra da lo mismo que el grafo', JSON.stringify(Mx.crear().buscarPalabra('zanahoria', { tope: 3 }).map((x) => x.ruta))
+      === JSON.stringify(Gx.relevantes('zanahoria', { tope: 3, minTerminos: 1 }).map((x) => x.ruta)) && /D-003/.test(JSON.stringify(Mx.crear().buscarPalabra('zanahoria'))));
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {
