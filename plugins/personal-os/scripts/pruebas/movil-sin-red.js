@@ -72,9 +72,13 @@ async function probar(v, T) {
   v('control: no toca tablas, issues, fechas, cifras ni montos', n.omitidos === 0, n.texto);
 
   // ---- fuentes que el modelo dice haber usado
-  const notasF = [{ titulo: 'A' }, { titulo: 'B' }, { titulo: 'C' }];
+  const notasF = [{ titulo: 'A', fecha: '2026-11-28' }, { titulo: 'B', fecha: '2025-03-04' }, { titulo: 'C' }];
   const rU = await M.responderPregunta('x', { buscarNotas: async () => notasF, redactar: async () => 'Va en la tabla X.\nUSADAS: 3, 1, 9' });
-  v('fuentes: solo las usadas (y se ignoran números fuera de rango)', rU.texto === 'Va en la tabla X.' && JSON.stringify(rU.fuentes) === '["C","A"]', JSON.stringify(rU));
+  v('fuentes: solo las usadas (y se ignoran números fuera de rango), cada una { titulo, fecha }', rU.texto === 'Va en la tabla X.'
+    && JSON.stringify(rU.fuentes) === '[{"titulo":"C","fecha":null},{"titulo":"A","fecha":"2026-11-28"}]', JSON.stringify(rU));
+  const rF = await M.responderPregunta('x', { buscarNotas: async () => [{ titulo: 'Nota con 1023456789 adentro', fecha: 'mañana' }], redactar: async () => 'Ok.' });
+  v('control: una fecha mal formada sale null y el título pasa por el filtro de salida',
+    rF.fuentes.length === 1 && rF.fuentes[0].fecha === null && !/1023456789/.test(rF.fuentes[0].titulo), JSON.stringify(rF.fuentes));
   const rN = await M.responderPregunta('x', { buscarNotas: async () => notasF, redactar: async () => 'No está.\nUSADAS: ninguna' });
   v('fuentes: «ninguna» deja la lista vacía', rN.texto === 'No está.' && rN.fuentes.length === 0, JSON.stringify(rN));
   const rS = await M.responderPregunta('x', { buscarNotas: async () => notasF, redactar: async () => 'Sin la línea.' });
@@ -87,6 +91,20 @@ async function probar(v, T) {
   v('os-buscar: lee las rutas en orden (con espacios y guiones largos)', rutas.length === 3 && rutas[0].endsWith('E-492 — Facturar en 0 la cita, mesa.md'), JSON.stringify(rutas));
   v('exclusión: personas/ queda fuera y lo demás no', M.excluida(rutas[1], ['personas/']) && !M.excluida(rutas[0], ['personas/']));
   v('término principal: la palabra con contenido más larga', M.terminoPrincipal('¿Cómo facturo una cita, en qué tabla guardo?') === 'facturo');
+
+  // ---- fecha de cada nota (frontmatter actualizado > fecha > creado; si no, la de modificación del archivo)
+  const NF = fs.mkdtempSync(path.join(T, 'notas-'));
+  const nota = (nombre, texto, mtime) => { const p = path.join(NF, nombre); fs.writeFileSync(p, texto, 'utf8'); if (mtime) fs.utimesSync(p, mtime, mtime); return p; };
+  const n1 = M.leerNota(nota('a.md', '﻿---\r\ntitulo: "Nota inventada A"\r\ncreado: 2025-01-02\r\nfecha: 2026-05-06\r\nactualizado: 2026-11-28T10:00:00-05:00\r\n---\r\n\r\nCuerpo.\r\n'));
+  v('fecha: «actualizado» manda sobre «fecha» y «creado» (con BOM y CRLF)', n1.fecha === '2026-11-28' && n1.titulo === 'Nota inventada A', JSON.stringify(n1));
+  const n2 = M.leerNota(nota('b.md', '---\nfecha: "2025-07-15"\ncreado: 2024-01-01\n---\n# Nota inventada B\n'));
+  v('fecha: sin «actualizado» toma «fecha»', n2.fecha === '2025-07-15' && n2.titulo === 'Nota inventada B', JSON.stringify(n2));
+  const n3 = M.leerNota(nota('c.md', '---\nactualizado: pendiente\ncreado: 2024-02-03\n---\nTexto.\n'));
+  v('control: una fecha inválida se salta y cae a la siguiente', n3.fecha === '2024-02-03', JSON.stringify(n3));
+  const n4 = M.leerNota(nota('d.md', '# Sin frontmatter\nfecha: 2020-01-01 (esto es cuerpo, no frontmatter)\n', new Date(2026, 9, 7, 12, 0, 0)));
+  v('control: sin frontmatter usa la fecha de modificación (y no lee «fecha:» del cuerpo)', n4.fecha === '2026-10-07', JSON.stringify(n4));
+  const grande = M.leerNota(nota('e.md', `---\nfecha: 2026-01-09\n---\n# Grande\n${'x'.repeat(400000)}\n`));
+  v('nota grande: lee la fecha y recorta el texto sin cargarla entera', grande.fecha === '2026-01-09' && grande.texto.length === 3500 && grande.titulo === 'Grande');
 
   // ---- ciclo del trabajador contra un buzón falso
   const buzon = { mensajes: [], latidos: 0 };
@@ -116,12 +134,15 @@ async function probar(v, T) {
   buzon.mensajes.push({ id: 3, direccion: 'entrada', estado: 'pendiente', creado: new Date().toISOString(), nonce: e1.nonce, cifrado: alterado.toString('base64') });
   const errores = [];
   const r = await M.ciclo({ rpc, privada: pc.privada, forzarLatido: true, version: 't',
-    responderPregunta: async (p) => ({ texto: `Respuesta a: ${p} · clave=NoDebeSalir`.replace(/clave=\S+/, '[omitido]'), fuentes: ['E-492'] }),
+    responderPregunta: async (p) => ({ texto: `Respuesta a: ${p} · clave=NoDebeSalir`.replace(/clave=\S+/, '[omitido]'),
+      fuentes: [{ titulo: 'E-492', fecha: '2026-11-28' }, { titulo: 'Nota sin fecha', fecha: null }] }),
     guardarNota: (t) => M.guardarNota(t, { dir: D, ahora }), alError: (id, e) => errores.push(id) });
   v('ciclo: 2 procesados, 1 error (el alterado) y latido', r.procesados === 2 && r.errores === 1 && buzon.latidos === 1 && errores[0] === 3, JSON.stringify(r));
   const salidas = buzon.mensajes.filter((m) => m.direccion === 'salida');
   const resp = await descifrarCel(kCel, salidas[0].nonce, salidas[0].cifrado, ID, 'salida');
-  v('ciclo: la respuesta llega cifrada al celular con sus fuentes', resp.t === 'respuesta' && /cita facturada/.test(resp.texto) && resp.fuentes[0] === 'E-492' && resp.tarde === false);
+  v('ciclo: la respuesta llega cifrada al celular con sus fuentes y su fecha', resp.t === 'respuesta' && /cita facturada/.test(resp.texto)
+    && resp.fuentes[0].titulo === 'E-492' && resp.fuentes[0].fecha === '2026-11-28' && resp.tarde === false, JSON.stringify(resp.fuentes));
+  v('control: una fuente sin fecha viaja igual (fecha null)', resp.fuentes.length === 2 && resp.fuentes[1].titulo === 'Nota sin fecha' && resp.fuentes[1].fecha === null);
   const notaOk = await descifrarCel(kCel, salidas[1].nonce, salidas[1].cifrado, ID, 'salida');
   v('ciclo: la nota vieja se marca «tarde»', notaOk.t === 'nota_ok' && notaOk.tarde === true);
   const cap = fs.readFileSync(path.join(D, 'capturas', '2026-01-02.md'), 'utf8');
@@ -129,7 +150,9 @@ async function probar(v, T) {
   const err = await descifrarCel(kCel, salidas[2].nonce, salidas[2].cifrado, ID, 'salida');
   v('ciclo: el mensaje alterado recibe un error cifrado y queda en error', err.t === 'error' && buzon.mensajes[2].estado === 'error');
   const r2 = await M.ciclo({ rpc, privada: pc.privada, ahoraMs: Date.now() + 1000 });
-  v('ciclo: sin pendientes no hace nada (ni repite el latido antes del minuto)', r2.procesados === 0 && buzon.latidos === 1);
+  v('ciclo: sin pendientes no hace nada (ni repite el latido antes de 30 s)', r2.procesados === 0 && buzon.latidos === 1);
+  const r3 = await M.ciclo({ rpc, privada: pc.privada, ahoraMs: Date.now() + 31000 });
+  v('ciclo: pasados 30 s vuelve a latir (el celular lo da por apagado a los 75 s)', r3.latido === true && buzon.latidos === 2);
 
   // ---- enlace de emparejamiento
   const enl = M.enlaceEmparejar({ pagina: 'https://ejemplo.github.io/movil/', url: 'https://abc.supabase.co', publicable: 'sb_publishable_x', publicaPc: pc.publica, esq: 'cerebro', codigo: 'cod' });

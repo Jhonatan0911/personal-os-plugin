@@ -124,15 +124,50 @@ function correr(cmd, args, { entrada, tope = 120000, env } = {}) {
   });
 }
 
+/** Los primeros `bytes` de un archivo, sin cargarlo entero (las notas grandes no se leen completas). */
+function leerCabeza(ruta, bytes) {
+  const fd = fs.openSync(ruta, 'r');
+  try {
+    const b = Buffer.alloc(bytes);
+    const n = fs.readSync(fd, b, 0, bytes, 0);
+    return b.subarray(0, n).toString('utf8').replace(/^﻿/, '').replace(/�+$/, '');
+  } finally { fs.closeSync(fd); }
+}
+
+const dosD = (n) => String(n).padStart(2, '0');
+/**
+ * Fecha de una nota (YYYY-MM-DD): la del frontmatter (`actualizado`, `fecha` o `creado`, en ese orden, el primero
+ * que traiga una fecha válida) o, si no hay, el día local en que se modificó el archivo. Solo mira el principio del
+ * texto (el frontmatter cabe de sobra en 2 KB). Devuelve null si no hay forma de saberla.
+ */
+function fechaNota(cabeza, ruta) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(String(cabeza || '').replace(/^﻿/, '').slice(0, 2048));
+  if (fm) {
+    for (const k of ['actualizado', 'fecha', 'creado']) {
+      const m = new RegExp(`^${k}:\\s*["']?(\\d{4})-(\\d{2})-(\\d{2})`, 'm').exec(fm[1]);
+      if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[3]) >= 1 && Number(m[3]) <= 31) return `${m[1]}-${m[2]}-${m[3]}`;
+    }
+  }
+  try {
+    const d = fs.statSync(ruta).mtime;
+    return `${d.getFullYear()}-${dosD(d.getMonth() + 1)}-${dosD(d.getDate())}`;
+  } catch (_) { return null; }
+}
+
+/** Título, fecha y texto (los primeros 3500 caracteres) de una nota, leyendo como mucho 16 KB del archivo. */
+function leerNota(ruta) {
+  const t = leerCabeza(ruta, 16384);
+  const titulo = (/^titulo:\s*"?(.+?)"?\s*$/m.exec(t) || /^#\s+(.+)$/m.exec(t) || [])[1] || path.basename(ruta, path.extname(ruta));
+  return { ruta, titulo: titulo.trim(), fecha: fechaNota(t, ruta), texto: t.slice(0, 3500) };
+}
+
 async function buscarNotas(pregunta, c = cfg()) {
   const so = await correr(process.execPath, [path.join(__dirname, 'os-buscar.js'), terminoPrincipal(pregunta), '--significado', pregunta], { tope: 90000 });
   const rutas = parsearOsBuscar(so).filter((r) => !excluida(r, c.excluir)).slice(0, Math.max(1, Number(c.tope_notas) || 5));
   const notas = [];
   for (const r of rutas) {
     try {
-      const t = fs.readFileSync(r, 'utf8').replace(/^\uFEFF/, '');
-      const titulo = (/^titulo:\s*"?(.+?)"?\s*$/m.exec(t) || /^#\s+(.+)$/m.exec(t) || [])[1] || path.basename(r, path.extname(r));
-      notas.push({ ruta: r, titulo: titulo.trim(), texto: t.slice(0, 3500) });
+      notas.push(leerNota(r));
     } catch (_) { /* la nota se movió: se omite */ }
   }
   return notas;
@@ -178,8 +213,10 @@ async function responderPregunta(pregunta, deps = {}) {
   const notas = await (deps.buscarNotas || buscarNotas)(pregunta);
   const sep = separarUsadas(await (deps.redactar || redactar)(pregunta, notas), notas.length);
   const f = filtrarSalida(sep.texto);
-  // Fuentes: solo las que el modelo dice haber usado; si no lo dijo, todas las que leyó.
-  const fuentes = (sep.usadas ? sep.usadas.map((i) => notas[i]) : notas).map((n) => n.titulo).slice(0, 5);
+  // Fuentes: solo las que el modelo dice haber usado; si no lo dijo, todas las que leyó. Cada una { titulo, fecha }
+  // (fecha YYYY-MM-DD o null); el título también pasa por el filtro de salida.
+  const fuentes = (sep.usadas ? sep.usadas.map((i) => notas[i]) : notas).slice(0, 5)
+    .map((n) => ({ titulo: filtrarSalida(n.titulo).texto, fecha: /^\d{4}-\d{2}-\d{2}$/.test(n.fecha || '') ? n.fecha : null }));
   return { texto: f.texto, fuentes, omitidos: f.omitidos };
 }
 
@@ -211,7 +248,8 @@ async function ciclo(deps = {}) {
   const privada = deps.privada || privadaPc();
   const ahoraMs = deps.ahoraMs || Date.now();
   const out = { procesados: 0, errores: 0, latido: false };
-  if (deps.forzarLatido || ahoraMs - _ultimoLatido > 60000) {
+  // Latido cada 30 s: el celular da el PC por apagado a los 75 s sin latido (dos perdidos y margen de red).
+  if (deps.forzarLatido || ahoraMs - _ultimoLatido > 30000) {
     await rpc('pc_latido', { p_version: deps.version || leerVersion() });
     _ultimoLatido = ahoraMs; out.latido = true;
   }
@@ -234,7 +272,10 @@ async function ciclo(deps = {}) {
       } else {
         throw new Error(`tipo de mensaje desconocido: ${entrada.t}`);
       }
-      const cif = MC.cifrar(clave, Object.assign(salida, { ts: new Date(ahoraMs).toISOString() }), m.dispositivo, 'salida');
+      // La hora de la respuesta es la de cuando TERMINÓ (la IA tarda ~30 s): con ella el celular calcula «tardó N s».
+      const fin = deps.ahoraMs ? ahoraMs : Date.now();
+      salida.tarde = fin - Date.parse(m.creado) > 5 * 60000;
+      const cif = MC.cifrar(clave, Object.assign(salida, { ts: new Date(fin).toISOString() }), m.dispositivo, 'salida');
       await rpc('pc_responder', { p_entrada: m.id, p_nonce: cif.nonce, p_cifrado: cif.cifrado, p_estado: 'listo' });
       out.procesados++;
     } catch (e) {
@@ -339,7 +380,7 @@ async function main() {
     const notas = await buscarNotas(p, c);
     console.log(`Notas: ${notas.map((n) => n.titulo).join(' · ') || '(ninguna)'}`);
     const r = await responderPregunta(p, { buscarNotas: async () => notas });
-    console.log(`\n${r.texto}\n\nFuentes: ${r.fuentes.join(' · ')}${r.omitidos ? ` · ${r.omitidos} dato(s) omitido(s)` : ''}`);
+    console.log(`\n${r.texto}\n\nFuentes: ${r.fuentes.map((f) => `${f.titulo}${f.fecha ? ` (${f.fecha})` : ''}`).join(' · ')}${r.omitidos ? ` · ${r.omitidos} dato(s) omitido(s)` : ''}`);
     return;
   }
   if (tiene('--codigo')) {
@@ -371,7 +412,7 @@ async function main() {
   console.log(`Dispositivos: ${disp.filter((d) => d.estado === 'ACT').length} activo(s) de ${disp.length}`);
 }
 
-module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota,
+module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota, leerNota, fechaNota,
   enlaceEmparejar, clienteSupabase, credenciales, cfg, estadoConsola, codigoConsola, revocarConsola, validarPublicable, guardarPublicable };
 
 if (require.main === module) {

@@ -30,13 +30,23 @@
   <section class="vista centrada" id="v-bienvenida" hidden>
     <img src="icono-192.png" alt="" class="logo" width="72" height="72">
     <h1>Tu cerebro en el celular</h1>
-    <p>Pregúntale a tu Personal OS lo que sabes: en qué tabla se guarda algo, qué se decidió, qué falta. Responde tu propio PC, con tu propia IA.</p>
+    <p id="bienvenida-intro">Pregúntale a tu cerebro lo que ya sabes: en qué tabla se guarda algo, qué se decidió, qué falta. Responde tu propio PC, con tu propia IA.</p>
     <ol class="pasos">
-      <li>En tu PC, abre la consola del Personal OS en <b>⚙ Config · Celular</b> (o corre <code>node cerebro-movil.js --codigo</code>).</li>
-      <li>Escanea el código con este celular o abre el enlace que te da.</li>
+      <li>En tu PC, abre la consola del Personal OS → <b>Configuración</b> → <b>Celular</b> y escanea el código.</li>
+      <li>O abre en este celular el enlace que te da.</li>
       <li>Ponle un nombre a este celular y listo.</li>
     </ol>
-    <p class="nota-seg">Todo viaja cifrado de punta a punta: ni Supabase ni nadie en el camino puede leer tus preguntas.</p>
+    <details class="sin-consola">
+      <summary>Si no usas la consola</summary>
+      <p>En una terminal de tu PC corre <code class="cmd">node cerebro-movil.js --codigo</code> y escanea el código que muestra.</p>
+    </details>
+    <form id="f-enlace" class="tarjeta f-enlace" novalidate>
+      <label for="i-enlace">¿Ya tienes el enlace? Pégalo aquí</label>
+      <input id="i-enlace" name="enlace" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#emparejar=…">
+      <button type="submit" class="btn pri">Conectar</button>
+      <p class="error" id="e-enlace" role="alert" hidden></p>
+    </form>
+    <p class="nota-seg"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Todo viaja cifrado de punta a punta: ni el servicio que las transporta ni nadie en el camino puede leer tus preguntas.</span></p>
   </section>
 
   <!-- Emparejar -->
@@ -49,6 +59,7 @@
       <input id="i-nombre" name="nombre" maxlength="60" autocomplete="off" value="Mi celular" required>
       <button type="submit" class="btn pri" id="b-emparejar">Conectar</button>
       <p class="error" id="e-emparejar" role="alert" hidden></p>
+      <button type="button" class="btn" id="b-otro-enlace" hidden>Usar otro enlace</button>
     </form>
   </section>
 
@@ -58,52 +69,84 @@
       <img src="icono-192.png" alt="" width="32" height="32">
       <div class="barra-t">
         <h1>Mi cerebro</h1>
-        <p class="estado" id="estado-pc" aria-live="polite"><span class="punto"></span><span class="txt">Revisando tu PC…</span></p>
+        <p class="estado" id="estado-pc"><span class="punto" aria-hidden="true"></span><span class="txt">Revisando tu PC…</span></p>
       </div>
-      <button type="button" class="btn icono" id="b-menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="Opciones">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      <button type="button" class="ibtn" id="b-menu" aria-expanded="false" aria-controls="menu" aria-label="Opciones: borrar historial o desconectar">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" class="lleno"/><circle cx="12" cy="12" r="1.6" class="lleno"/><circle cx="12" cy="19" r="1.6" class="lleno"/></svg>
       </button>
-      <div class="menu" id="menu" role="menu" hidden>
+      <div class="menu" id="menu" hidden>
         <p class="menu-info" id="menu-info"></p>
-        <button type="button" role="menuitem" id="b-borrar-hist">Borrar el historial de este celular</button>
-        <button type="button" role="menuitem" class="peligro" id="b-desconectar">Desconectar este celular</button>
+        <button type="button" id="b-borrar-hist">Borrar el historial de este celular</button>
+        <button type="button" class="peligro" id="b-desconectar">Desconectar este celular</button>
       </div>
     </header>
+    <div class="franja red" id="e-red" role="alert" hidden><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span class="txt"></span></div>
 
-    <main class="mensajes" id="mensajes" aria-live="polite" aria-label="Conversación">
+    <main class="mensajes" id="mensajes" aria-label="Tus preguntas">
       <div class="vacio" id="vacio">
-        <p><b>Pregúntale algo a tu cerebro.</b></p>
+        <svg class="grande ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><g><path class="n" d="M12 4 14.6 12H9.4z"/><path class="sur" d="M12 20 9.4 12h5.2z"/></g></svg>
+        <h2>Pregúntale algo a tu cerebro</h2>
+        <p>Responde tu PC con tus propias notas, cifrado de punta a punta. Suele tardar ~30 s.</p>
         <div class="sugerencias">
-          <button type="button" class="chip">¿En qué tabla se guarda una cita facturada?</button>
-          <button type="button" class="chip">¿Qué se decidió sobre la facturación de particulares?</button>
-          <button type="button" class="chip">¿Qué riesgos están abiertos?</button>
+          <button type="button" class="chip"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿Qué decidí sobre…?</span></button>
+          <button type="button" class="chip"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿En qué tabla se guarda…?</span></button>
+          <button type="button" class="chip"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿Qué tengo pendiente esta semana?</span></button>
         </div>
       </div>
+      <div class="lista" id="lista"></div>
     </main>
 
+    <div class="franja apagado" id="f-apagado" hidden><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><path d="M12 2v10"/></svg><div><b>Tu PC está apagado.</b> <span>Lo que envíes queda en cola hasta que lo enciendas.</span></div></div>
+
     <form class="compositor" id="f-enviar" novalidate>
+      <div class="comp-cab">
       <div class="modo" role="radiogroup" aria-label="Qué vas a enviar">
-        <button type="button" role="radio" aria-checked="true" data-modo="pregunta" class="activo">Pregunta</button>
-        <button type="button" role="radio" aria-checked="false" data-modo="nota">Nota</button>
+        <button type="button" role="radio" aria-checked="true" tabindex="0" data-modo="pregunta"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Pregunta</button>
+        <button type="button" role="radio" aria-checked="false" tabindex="-1" data-modo="nota"><svg class="ic s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Nota</button>
+      </div>
+      <p class="ayuda" id="ayuda"><span class="txt">Cada pregunta va sola: da contexto · ~30 s</span></p>
       </div>
       <div class="fila">
-        <label class="sr" for="i-texto">Tu pregunta</label>
-        <textarea id="i-texto" rows="1" maxlength="2000" placeholder="Pregúntale a tu cerebro…" enterkeyhint="send"></textarea>
-        <button type="submit" class="btn pri enviar" id="b-enviar" aria-label="Enviar">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        <label class="campo-in" for="i-texto">
+          <svg class="ic s ic-pregunta" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <svg class="ic s ic-nota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          <span class="sr" id="l-texto">Tu pregunta</span>
+          <textarea id="i-texto" rows="1" maxlength="2000" placeholder="Pregúntale a tu cerebro…" aria-describedby="ayuda"></textarea>
+        </label>
+        <button type="submit" class="enviar" id="b-enviar" aria-label="Enviar">
+          <svg class="ic ic-pregunta" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+          <svg class="ic s ic-nota" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="b-txt">Guardar</span>
         </button>
       </div>
       <p class="error" id="e-enviar" role="alert" hidden></p>
     </form>
+    <p class="sr" id="anuncio" aria-live="polite"></p>
   </section>
 
   <!-- Revocado -->
   <section class="vista centrada" id="v-revocado" hidden>
     <img src="icono-192.png" alt="" class="logo" width="72" height="72">
     <h1>Este celular ya no está conectado</h1>
-    <p>Lo desconectaron desde el PC o el enlace con tu cerebro cambió. Para volver a usarlo, genera un enlace nuevo en la consola de tu PC.</p>
+    <p>Este celular se desconectó desde tu PC o su conexión ya no es válida. Para volver a usarlo, genera un enlace nuevo en la consola de tu PC (Configuración → Celular).</p>
+    <form id="f-enlace-r" class="tarjeta f-enlace" novalidate>
+      <label for="i-enlace-r">¿Tienes un enlace nuevo? Pégalo aquí</label>
+      <input id="i-enlace-r" name="enlace" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…#emparejar=…">
+      <button type="submit" class="btn pri">Conectar</button>
+      <p class="error" id="e-enlace-r" role="alert" hidden></p>
+    </form>
     <button type="button" class="btn" id="b-olvidar">Olvidar este celular</button>
   </section>
 </div>
+
+<dialog class="dlg" id="dlg" aria-labelledby="dlg-t" aria-describedby="dlg-p">
+  <h2 id="dlg-t"></h2>
+  <p id="dlg-p"></p>
+  <p id="dlg-p2" hidden></p>
+  <div class="dlg-acc">
+    <button type="button" class="btn" id="dlg-no">Cancelar</button>
+    <button type="button" class="btn pri" id="dlg-si">Aceptar</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span class="txt"></span><button type="button" class="toast-b" id="toast-b" hidden>Deshacer</button></div>
 </body>
 </html>

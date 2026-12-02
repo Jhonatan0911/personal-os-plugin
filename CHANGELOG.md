@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.32.0 · «Mi cerebro» rediseñada: la respuesta como ficha
+
+Auditoría UX/UI en cuatro rondas con evaluador independiente y capturas reales: UX 62,5 → 97,5 %, UI 63,6 → 100 %, Marca 75 → 100 %.
+
+- **Fuentes con fecha:** el PC envía cada fuente como `{ titulo, fecha }` (del frontmatter `actualizado`/`fecha`/`creado`, o la fecha de modificación) y la página muestra «Título · 28 nov». El historial viejo, con fuentes como texto, se sigue viendo. El trabajador lee como mucho 16 KB de cada nota y el título también pasa por el filtro de salida.
+- **PC apagado a tiempo:** el PC late cada 30 s (antes 60) y la página lo da por apagado a los 75 s (antes 150). Una pregunta que el PC no toma en 60 s lo dice. «Visto hace» y «tardó» se miden con la hora del servidor (cabecera `Date` de Supabase), sin mezclar el reloj del PC con el del celular.
+- **Lectura:** el SQL se parte en líneas en el celular, la tabla en lista pone etiqueta y valor en la misma línea, los códigos seguidos no se pisan al tocarlos y en escritorio los párrafos van a 70 caracteres.
+
+- **La respuesta se lee como documento:** la pregunta va como título y la respuesta a todo el ancho, sin burbuja. Bloques de código con «Copiar», tablas (en el celular, como lista de clave y valor), títulos y listas numeradas. Tocar un `código` lo copia; cada respuesta trae «Copiar respuesta». Las fuentes van como lista bajo «Según tus notas».
+- **Estado de cada pregunta:** Enviada, En cola, Buscando · N s (suele tardar ~30 s), Respondida · tardó N s, o Sin enviar. Las horas llevan fecha fuera de hoy y hay separadores de día. Franja fija cuando el PC está apagado y cabecera honesta sin red.
+- **Corregido:** el modo Nota se quedaba pegado y la siguiente pregunta se guardaba como nota sin responderse; «tardó N s» era falso porque el PC sellaba la respuesta al empezar su vuelta y no al terminar (`cerebro-movil.js`).
+- **Aviso honesto:** «Cada pregunta va sola: da contexto». El PC responde cada pregunta sin las anteriores.
+- **Sin red:** lo que mandes queda «Sin enviar» y se reenvía al volver la conexión. El borrador sobrevive a una recarga. «Borrar historial» se puede deshacer durante 8 s. Diálogo propio en lugar de `confirm()`.
+- **Conectar:** la bienvenida y la pantalla de «desconectado» aceptan pegar el enlace; ya no muestran el comando ni nombres del sistema.
+- **Accesibilidad:** bordes de control y verde de estado con contraste AA, Pregunta/Nota de 44 px con flechas, áreas táctiles de 44 px, un solo anuncio para lectores de pantalla, menú y diálogo con teclado. Tokens de espacio, tipo y radios. Caché del service worker `mi-cerebro-v4`.
+- La prueba de punta a punta (`movil-pagina.prueba.js`) pasa de 9 a 35 controles.
+
 ## 4.31.1 · planear-sprint: los botones flotantes ya no tapan «Preguntar al analista»
 
 - **«🗺 Mapa y flujo esperados» y «Mockups» se apilan encima del botón del analista.** Antes los tres compartían la esquina de abajo a la derecha y el de diagramas quedaba montado sobre «Preguntar al analista». Ahora el del analista va abajo, el primero de los otros a 76 px y el segundo a 124 px (constante `PILA_ABAJO` en `generar_cronograma.py`), con el mismo margen y zona segura del celular que el botón del analista.

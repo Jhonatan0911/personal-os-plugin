@@ -74,13 +74,21 @@ const servidor = http.createServer((req, res) => {
     await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
     const enlace = M.enlaceEmparejar({ pagina: `http://127.0.0.1:${servidor.address().port}/index.html`, url: cred.url, publicable: cred.llave, publicaPc: pc.publica, esq: ESQ, codigo });
 
-    // El trabajador del PC, en paralelo, cada 2 s.
+    // El trabajador del PC, en paralelo, cada 2 s. El SQL trae una línea larga: a 390 px debe envolverse.
+    const ANIO = new Date().getFullYear();
+    const SQL = 'SELECT Id, Factura_Id, Estado, TipoConsecutivoAsoc, FechaCreacion, UsuarioCreacion_Id FROM Fac_Factura\nWHERE TipoConsecutivoAsoc = 1;';
     const notas = [];
     const trabajador = (async () => {
       while (!parar) {
         try {
           await M.ciclo({ rpc, privada: pc.privada, forzarLatido: true, version: 'prueba',
-            responderPregunta: async (q) => ({ texto: `La cita facturada queda en **Fac_Factura** con \`TipoConsecutivoAsoc = 1\`.\n- Pregunta recibida: ${q}`, fuentes: ['Nota inventada de facturación'] }),
+            responderPregunta: async (q) => ({
+              texto: `La cita facturada queda en **Fac_Factura** con \`TipoConsecutivoAsoc = 1\`.\n- Pregunta recibida: ${q}\n`
+                + '- `Fac_Factura` es la tabla\n- `TipoConsecutivoAsoc` es la columna\n\n'
+                + '| Columna | Qué guarda |\n|---|---|\n| `Estado` | Si la cita se facturó |\n| `Factura_Id` | Enlace a la factura |\n\n'
+                + `\`\`\`sql\n${SQL}\n\`\`\``,
+              // Forma nueva { titulo, fecha }: una de este año y otra de un año anterior.
+              fuentes: [{ titulo: 'Nota inventada de facturación', fecha: `${ANIO}-11-28` }, { titulo: 'Modelo inventado de agenda', fecha: '2025-03-04' }] }),
             guardarNota: (t) => { notas.push(t); } });
         } catch (e) { console.log(`  (trabajador: ${e.message})`); }
         await new Promise((r) => setTimeout(r, 2000));
@@ -98,13 +106,48 @@ const servidor = http.createServer((req, res) => {
     const r = JSON.parse(nav.so.trim().split('\n').pop());
 
     v('emparejar desde el enlace y quitar el código de la barra', r.hash_limpio === true, JSON.stringify(r));
-    v('la respuesta del PC se pinta con formato y fuentes', /Fac_Factura/.test(r.respuesta) && /Según tus notas/.test(r.respuesta) && /Pregunta recibida: ¿En qué tabla/.test(r.respuesta), r.respuesta);
+    v('la respuesta del PC se pinta con formato y fuentes', /Fac_Factura/.test(r.respuesta) && /Según tus notas/i.test(r.respuesta) && /Pregunta recibida: ¿En qué tabla/.test(r.respuesta), r.respuesta);
+    v('las fuentes salen como lista de citas con su fecha («· 28 nov» este año, «· 2025» otro año)',
+      JSON.stringify(r.chips) === JSON.stringify(['Nota inventada de facturación · 28 nov', 'Modelo inventado de agenda · 2025']), JSON.stringify(r.chips));
+    v('control: una fuente vieja (string) y una sin fecha se ven solo con el título', JSON.stringify(r.fuentes_viejas) === JSON.stringify(['Nota vieja sin fecha', 'Nota nueva sin fecha']), JSON.stringify(r.fuentes_viejas));
+    v('el ``` de la respuesta se pinta como <pre>', (r.pre || []).length === 1 && r.pre[0] === SQL, JSON.stringify(r.pre));
+    const b3 = r.bloque_390 || {};
+    v('a 390 px el bloque de código no desborda por dentro (líneas envueltas)', b3.scroll > 0 && b3.scroll <= b3.cliente && b3.ws === 'pre-wrap', JSON.stringify(b3));
+    const tq = r.toques || [];
+    v('dos códigos copiables en líneas seguidas: el toque a la altura de cada uno cae en el suyo',
+      tq.length === 2 && tq.every((x) => x.centro && x.borde), JSON.stringify(tq));
+    v('la tabla markdown se pinta como <table>', JSON.stringify(r.tabla) === JSON.stringify(['Columna', 'Qué guarda']), JSON.stringify(r.tabla));
+    v('el código en línea corto no se parte a mitad de palabra', (r.code_partido || []).length > 0 && r.code_partido.every((x) => x === 'normal'), JSON.stringify(r.code_partido));
+    v('tocar un código en línea lo copia y avisa «Copiado»', r.copia_codigo === 'TipoConsecutivoAsoc = 1' && /Copiado/.test(r.toast_copiar || ''), `${r.copia_codigo} · ${r.toast_copiar}`);
+    v('«Copiar» del bloque copia el código', r.copia_bloque === SQL, r.copia_bloque);
+    v('«Copiar respuesta» copia la respuesta entera', /^La cita facturada queda en/.test(r.copia_respuesta || '') && /```sql/.test(r.copia_respuesta || ''), r.copia_respuesta);
+    v('la pregunta muestra su estado y cuánto tardó', /Respondida · tardó \d+ s/.test(r.meta_respondida || '') && /^Hoy \d\d:\d\d/.test(r.meta_respondida || ''), `${r.meta_pendiente} → ${r.meta_respondida}`);
+    const tardo = /tardó (-?\d+) s/.exec(r.meta_respondida || '');
+    v('«tardó» está presente y no es negativo', !!tardo && Number(tardo[1]) >= 0, r.meta_respondida);
+    const t3 = r.tabla_390 || {};
+    v('a 390 px la tabla no desborda por dentro y muestra la columna 2 como clave/valor',
+      t3.scroll <= t3.cliente && t3.col2 === 2 && t3.col2_visibles === 2 && /Qué guarda/.test(t3.etiqueta || '') && (t3.texto || []).join('|') === 'Si la cita se facturó|Enlace a la factura', JSON.stringify(t3));
+    v('sin red la cabecera dice «Sin conexión» y no «conectado»', /Sin conexión/.test(r.estado_sin_red || '') && !/conectado/i.test(r.estado_sin_red || ''), r.estado_sin_red);
+    v('el borrador del compositor sobrevive a una recarga', r.borrador_tras_recargar === 'Borrador que debe sobrevivir', r.borrador_tras_recargar);
+    v('en modo Nota el botón dice «Guardar» y explica que vuelve a Pregunta', /Guardar/.test(r.nota_boton || '') && /vuelves a Pregunta/.test(r.nota_ayuda || ''), `${r.nota_boton} · ${r.nota_ayuda}`);
+    v('tras enviar una nota el modo vuelve a Pregunta', r.modo_tras_nota === 'true' && r.placeholder_tras_nota === 'Pregúntale a tu cerebro…', `${r.modo_tras_nota} · ${r.placeholder_tras_nota}`);
     v('la nota llegó al PC', notas.length === 1 && notas[0] === 'Nota de prueba desde el navegador', JSON.stringify(notas));
-    v('el celular ve el PC conectado (latido)', /conectado/.test(r.estado_pc || ''), r.estado_pc);
-    v('tras recargar siguen la llave y el historial (4 mensajes)', (r.mensajes_tras_recargar || []).length === 4, JSON.stringify(r.mensajes_tras_recargar));
+    v('sin red la pregunta queda «Sin enviar» y sale sola al volver, sin duplicarse', /Sin enviar/.test(r.sin_red_meta || '') && r.fichas_sin_red === 1, `${r.sin_red_meta} · fichas=${r.fichas_sin_red}`);
+    v('el celular ve el PC conectado (latido, «visto hace»)', /conectado · visto hace/.test(r.estado_pc || ''), r.estado_pc);
+    const tr = r.tras_recargar || {};
+    v('tras recargar siguen la llave y el historial (2 fichas, 1 nota, separador de día)', tr.fichas === 2 && tr.notas === 1 && (tr.dias || []).length === 1 && /^Hoy · /.test(tr.dias[0]), JSON.stringify(tr));
+    v('el historial guardado tiene 6 entradas sin duplicados ni «sin_enviar»', (r.hist_guardado || []).length === 6 && !(r.hist_guardado || []).some((x) => /sin_enviar/.test(x)), JSON.stringify(r.hist_guardado));
     v('la llave guardada en el celular no es exportable', r.llave_exportable === false, String(r.llave_exportable));
-    v('a 390 px no hay desborde horizontal', r.desborda === false);
-    v('sin errores en la consola del navegador (CSP incluida)', r.errores_consola.length === 0, r.errores_consola.join(' | '));
+    v('el teclado no promete «Enviar» (sin enterkeyhint=send)', r.enterkeyhint === null, String(r.enterkeyhint));
+    v('el segmento Pregunta/Nota responde a las flechas', r.flechas === true);
+    v('solo una región aria-live (no la conversación entera)', JSON.stringify(r.aria_live) === JSON.stringify(['anuncio']), JSON.stringify(r.aria_live));
+    v('el menú se cierra con Esc', r.menu_cierra_esc === true);
+    v('«Desconectar» usa un diálogo propio que dice que el PC sigue conectado', /desconéctalo en la consola/.test(r.dialogo || ''), r.dialogo);
+    v('a 390 y 1440 px no hay desborde horizontal', r.desborda_390 === false && r['desborda_1440'] === false, `${r.desborda_390} · ${r['desborda_1440']}`);
+    v('sin violaciones de CSP', (r.csp || []).length === 0, JSON.stringify(r.csp));
+    // Los fallos de red provocados a propósito (modo sin conexión) no cuentan.
+    const errores = r.errores_consola.filter((e) => !/ERR_INTERNET_DISCONNECTED/.test(e));
+    v('sin errores en la consola del navegador (salvo los de red provocados)', errores.length === 0, errores.join(' | '));
     const disp = await rpc('pc_dispositivos', {});
     v('el dispositivo quedó registrado con su nombre', disp.length === 1 && disp[0].nombre === 'Celular de prueba', JSON.stringify(disp));
     console.log(`Capturas: ${CAPTURAS}`);
