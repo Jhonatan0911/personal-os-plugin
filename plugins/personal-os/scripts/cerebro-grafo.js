@@ -459,10 +459,14 @@ function vecinos(q, { tope = 12, conHechos = false, reciente = false } = {}) {
       .filter((v) => notas[v.ruta] && (conHechos || notas[v.ruta].tipo !== 'hecho'))
       .map((v) => ({ ruta: v.ruta, id: notas[v.ruta].id, titulo: notas[v.ruta].titulo, tipo: notas[v.ruta].tipo,
         relacion: [...v.tipos].join('+'), sentido: [...v.sentido].join('+'), peso: v.peso + (v.sentido.size > 1 ? 2 : 0),
-        mtime: Number(notas[v.ruta].mtime) || 0 }))
+        mtime: Number(notas[v.ruta].mtime) || 0, marcas: /^(?:obj|repo|tema):/.test(v.ruta) ? {} : C.marcasArchivo(v.ruta) }))
+      // Lo importado de otra herramienta (importado:) va después de lo propio: con una carpeta recién migrada, su fecha
+      // reciente lo ponía delante de las notas vivas (4.26.0).
       // A igual peso, lo más reciente primero: un tema con 80 notas debe mostrar lo vivo, no lo alfabético.
-      .sort((x, y) => (reciente ? y.mtime - x.mtime : 0) || y.peso - x.peso || y.mtime - x.mtime || String(x.titulo).localeCompare(String(y.titulo)));
-    return { nota: { ruta, id: notas[ruta].id, titulo: notas[ruta].titulo }, total: lista.length, vecinos: lista.slice(0, tope) };
+      .sort((x, y) => (x.marcas.importado ? 1 : 0) - (y.marcas.importado ? 1 : 0) || (reciente ? y.mtime - x.mtime : 0) || y.peso - x.peso || y.mtime - x.mtime || String(x.titulo).localeCompare(String(y.titulo)));
+    const idsVecinos = new Set(lista.map((x) => x.id).filter(Boolean));
+    const sinDuplicadas = lista.filter((x) => !(x.marcas.duplica && idsVecinos.has(x.marcas.duplica)));
+    return { nota: { ruta, id: notas[ruta].id, titulo: notas[ruta].titulo }, total: sinDuplicadas.length, vecinos: sinDuplicadas.slice(0, tope) };
   } finally { almacen.cerrar(a); }
 }
 
