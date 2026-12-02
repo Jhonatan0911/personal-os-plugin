@@ -40,6 +40,10 @@ for t, x, y in zip(textos, a, b):
     else:
         c = float(np.dot(x, y) / (np.linalg.norm(x) * np.linalg.norm(y)))
         v(f"igual a fastembed (coseno {c:.6f}): {t[:30]!r}", c > 0.99999, c)
+# Reparación del doble codificado (4.16.0/4.17.0): repara lo dañado y no toca lo sano.
+dañado = "¿Qué pasó?".encode("utf-8").decode("cp1252")
+v("reparar: el doble codificado vuelve a «¿Qué pasó?»", cv.reparar(dañado) == ("¿Qué pasó?", True), cv.reparar(dañado))
+v("control: un texto sano con tildes no se toca", cv.reparar("Año, acción, ñandú") == ("Año, acción, ñandú", False))
 # Control negativo (CO-030): dos textos distintos NO dan el mismo vector.
 v("control: textos distintos dan vectores distintos", float(np.dot(a[0], a[1])) < 0.99)
 print(f"\n{'Los controles pasan.' if not fallos else f'{fallos} FALLO(S).'}")

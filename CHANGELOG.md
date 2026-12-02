@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.17.0 · Las notas nuevas reciben sus preguntas solas
+
+Sin esto la búsqueda se degradaba: cada nota nueva o cambiada quedaba sin las preguntas que la hacen encontrable con otras palabras.
+
+- **`cerebro-vectores.py --pasada-preguntas`** escribe las preguntas de las notas pendientes (sin preguntas, o con huella distinta a la de cuando se escribieron), une e indexa.
+  - **Claude corre en modo headless y SIN herramientas:** el código lee el comienzo de cada nota, arma el encargo, valida la respuesta línea por línea y escribe el archivo; el modelo solo redacta. No hay permisos que abrir.
+  - Deja un testigo en `_preguntas/ultima.json`: cuándo corrió, cuántas notas, cuántas líneas ilegibles y cuántas quedan.
+- **El servidor de la consola la dispara** después del grafo y los vectores de cada hora, solo si `config.json → cerebro.preguntas.auto` es `true`, en día hábil y en jornada, y como mucho una vez cada `cada_horas` (24 por defecto).
+  - `tope_notas` (40 por defecto) limita cada pasada.
+  - `excluir` deja fuera rutas, por ejemplo la carpeta de un conjunto de prueba.
+  - `modelo` es `sonnet` por defecto.
+- Prueba de vectores: controles de la reparación del doble codificado (repara lo dañado y no toca un texto sano con tildes).
+
 ## 4.16.0 · Cada nota sabe qué preguntas responde
 
 La búsqueda combinada se quedó en una meseta: la nota correcta salía entre las 5 primeras en 20 de 30 preguntas. Lo que faltaba eran huecos de vocabulario que un modelo chico no cruza solo («reporto las horas» contra «timesheet»).

@@ -1583,8 +1583,21 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
       // Vectores (4.15.0): después del grafo, porque trocean sus notas. Solo si config.json → cerebro.embeddings.python.
       const py = ((C.config().cerebro || {}).embeddings || {}).python;
       if (err || !py || !fs.existsSync(py)) return;
-      execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--indexar'], { windowsHide: true, timeout: 600000 },
-        (e2, so2) => anotarLog(e2 ? `vectores: falló · ${e2.message}` : `vectores: ${String(so2).trim()}`));
+      execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--indexar'], { windowsHide: true, timeout: 600000 }, (e2, so2) => {
+        anotarLog(e2 ? `vectores: falló · ${e2.message}` : `vectores: ${String(so2).trim()}`);
+        // Pasada de preguntas (4.17.0): las notas nuevas o cambiadas reciben sus preguntas para que la búsqueda no se
+        // degrade. Solo con config.json → cerebro.preguntas.auto, en día hábil y en jornada, cada `cada_horas`
+        // (24 por defecto) desde la última (_preguntas/ultima.json). Claude corre sin herramientas: solo redacta.
+        const cp = (C.config().cerebro || {}).preguntas || {};
+        if (e2 || cp.auto !== true) return;
+        const a = C.ahora(), jor = ((C.config().correo || {}).jornada) || ['07:00', '19:00'];
+        if (!C.esHabil(a.ymd) || aMin(a.hm) < aMin(jor[0]) || aMin(a.hm) > aMin(jor[1])) return;
+        const ult = C.leerJson(path.join(C.OS_HOME, '_preguntas', 'ultima.json'), null);
+        const cada = Math.max(1, Number(cp.cada_horas) || 24) * 3600000;
+        if (ult && ult.cuando && Date.now() - Date.parse(ult.cuando) < cada) return;
+        execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--pasada-preguntas'], { windowsHide: true, timeout: 1500000 },
+          (e3, so3) => anotarLog(e3 ? `preguntas: falló · ${e3.message}` : `preguntas: ${String(so3).trim().split('\n').pop()}`));
+      });
     });
   };
   setTimeout(grafoReloj, 60000); setInterval(grafoReloj, 60 * 60000).unref();
