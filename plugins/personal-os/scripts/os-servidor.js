@@ -1633,6 +1633,26 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
       anotarLog(e ? `nube: falló · ${e.message.split('\n')[0]}` : `nube: ${lineas.slice(-3).join(' · ')}`);
     });
   };
+  // El cerebro en el celular (4.29.0): con config.json → movil.activo, cada `cada_seg` (10 por defecto) recoge del
+  // buzón cifrado lo que mandó el celular, responde y deja el latido. Corre en este mismo proceso (solo HTTPS de
+  // salida); la búsqueda y la redacción van en procesos aparte. Nunca dos ciclos a la vez; un error se anota una vez
+  // por mensaje distinto, no en cada vuelta.
+  let movilCorriendo = false, movilUltimoError = '';
+  const movilReloj = async () => {
+    const cfgM = C.config().movil || {};
+    if (cfgM.activo !== true || movilCorriendo || !C.activo()) return;
+    movilCorriendo = true;
+    try {
+      const r = await require('./cerebro-movil.js').ciclo({ alError: (id, e) => anotarLog(`celular: mensaje ${id} con error · ${e.message}`) });
+      if (r.procesados || r.errores) anotarLog(`celular: ${r.procesados} respondido(s), ${r.errores} con error`);
+      movilUltimoError = '';
+    } catch (e) {
+      if (e.message !== movilUltimoError) anotarLog(`celular: falló el ciclo · ${e.message}`);
+      movilUltimoError = e.message;
+    } finally { movilCorriendo = false; }
+  };
+  const movilSeg = Math.max(5, Number((C.config().movil || {}).cada_seg) || 10);
+  setTimeout(movilReloj, 15000); setInterval(movilReloj, movilSeg * 1000).unref();
   // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
   const grafoReloj = () => {
     if (!C.activo()) return;

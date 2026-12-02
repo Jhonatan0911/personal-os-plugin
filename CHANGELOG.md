@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.29.0 · El cerebro en el celular, primera parte: el buzón cifrado y el trabajador del PC
+
+Base para preguntarle al cerebro desde el celular («¿en qué tabla guardo la cita facturada?») y recibir una respuesta redactada por la IA de tu propio PC. La página del celular llega en la 4.30.0.
+
+- **Buzón cifrado de punta a punta en Supabase.** `cerebro-nube.js --inicializar` crea, junto al esquema del cerebro, las tablas del buzón (privadas, con RLS) y cuatro funciones para el celular (emparejar, enviar, recibir, estado) que exigen el token del dispositivo. Las funciones del PC solo las ejecuta `service_role`. Límite de 30 mensajes cada 10 minutos y 64 KB por mensaje.
+- **Cifrado ECDH P-256 + AES-256-GCM, compatible con WebCrypto.** Cada celular tiene su propio par de llaves; la clave de cada dispositivo sale de HKDF atada a su id. Supabase solo ve texto cifrado y horas. La llave privada del PC vive en el almacén de credenciales (`cerebro-movil-llave-pc`).
+- **Trabajador del PC (`cerebro-movil.js`).** Corre dentro del servidor de la consola con `config.json → movil.activo: true` (apagado por defecto), cada 10 s: recoge, descifra, busca en el cerebro local (`os-buscar --significado`), redacta con `claude -p` sin herramientas ni hooks (Sonnet por defecto), filtra secretos y números con forma de documento, y responde cifrado citando solo las notas que usó. `nota: …` queda en `estado/capturas/`. Deja un latido para que el celular sepa si el PC está conectado; lo que llegue con el PC apagado se responde al volver, marcado «tarde».
+- **Comandos:** `--llave-nueva`, `--codigo` (enlace de emparejamiento de un solo uso), `--dispositivos`, `--revocar <id>`, `--una-vez` y `--preguntar "<pregunta>"` para probar la respuesta sin buzón.
+- **Pruebas:** `pruebas/movil-sin-red.js` (cifrado contra WebCrypto, filtro, ciclo contra un buzón falso; entra en la instalación limpia) y `pruebas/movil.prueba.js` contra Supabase real en un esquema de prueba que se borra al final.
+
 ## 4.28.0 · La copia en la nube se pone al día sola
 
 - **Sincronización desde el servidor de la consola.** Con `config.json → cerebro.nube_auto.activo: true`, el servidor corre `cerebro-nube.js --sync --aplicar` cada hora, después del grafo. Sin tareas programadas: vive en el mismo reloj que el grafo y los vectores.

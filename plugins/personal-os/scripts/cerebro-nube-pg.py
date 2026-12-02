@@ -27,6 +27,8 @@ RE_ESQUEMA = re.compile(r"^cerebro(_[a-z0-9_]{1,40})?$")
 RE_PRUEBA = re.compile(r"^cerebro_prueba(_[a-z0-9]{1,30})?$")
 SQL_ESQUEMA = AQUI / "cerebro-nube-esquema.sql"
 SQL_ROLLBACK = AQUI / "cerebro-nube-esquema.rollback.sql"
+SQL_MOVIL = AQUI / "cerebro-movil-esquema.sql"            # buzón del celular (4.29.0), misma transacción
+SQL_MOVIL_ROLLBACK = AQUI / "cerebro-movil-esquema.rollback.sql"
 
 
 class Error(Exception):
@@ -127,8 +129,9 @@ def op_inicializar(cn, d):
                 if f and int(f[0]) != dim:
                     raise Error(f"el esquema {esquema} ya existe con vectores de {f[0]} dimensiones y el modelo da {dim}")
         cur.execute(plantilla(SQL_ESQUEMA, esquema, dim, vext))
+        cur.execute(plantilla(SQL_MOVIL, esquema))
     cn.commit()
-    return {"esquema": esquema, "creado": creado, "dim": dim, "extension": vext}
+    return {"esquema": esquema, "creado": creado, "dim": dim, "extension": vext, "movil": True}
 
 
 def op_borrar_esquema(cn, d):
@@ -136,9 +139,42 @@ def op_borrar_esquema(cn, d):
     if not RE_PRUEBA.match(esquema):
         raise Error("solo se borran por código los esquemas de prueba (cerebro_prueba…); el real se borra a mano")
     with cn.cursor() as cur:
+        cur.execute(plantilla(SQL_MOVIL_ROLLBACK, esquema))   # primero las funciones de public, que el cascade no ve
         cur.execute(plantilla(SQL_ROLLBACK, esquema))
     cn.commit()
     return {"borrado": esquema}
+
+
+def op_movil_permisos(cn, d):
+    """Para la prueba: quién puede ejecutar cada función del buzón y si las tablas quedaron cerradas."""
+    esquema = esquema_valido(d.get("esquema"))
+    out = {}
+    with cn.cursor() as cur:
+        cur.execute("""select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                       where n.nspname = 'public' and p.proname like %s order by 1""", (f"{esquema}\\_movil\\_%",))
+        funciones = [f[0] for f in cur.fetchall()]
+        cur.execute("select rolname from pg_roles where rolname in ('anon', 'authenticated', 'service_role')")
+        roles = [r[0] for r in cur.fetchall()]
+        for f in funciones:
+            acc = {}
+            for r in roles:
+                cur.execute("select has_function_privilege(%s, %s, 'execute')", (r, f))
+                acc[r] = bool(cur.fetchone()[0])
+            cur.execute("select has_function_privilege('public', %s, 'execute')", (f,))
+            acc["public"] = bool(cur.fetchone()[0])
+            out[f] = acc
+        tablas = {}
+        cur.execute("""select c.relname, c.relrowsecurity from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                       where n.nspname = %s and c.relkind = 'r' and c.relname like 'movil\\_%%' order by 1""", (esquema,))
+        for t, rls in cur.fetchall():
+            acc = {}
+            for r in [x for x in roles if x != "service_role"]:
+                cur.execute("select has_table_privilege(%s, %s, 'select') or has_table_privilege(%s, %s, 'insert')",
+                            (r, f"{esquema}.{t}", r, f"{esquema}.{t}"))
+                acc[r] = bool(cur.fetchone()[0])
+            tablas[t] = {"rls": bool(rls), "roles_publicos": acc}
+    cn.rollback()
+    return {"funciones": out, "tablas": tablas}
 
 
 def op_estado(cn, d):
@@ -354,7 +390,7 @@ def op_permisos(cn, d):
 OPS = {"ping": op_ping, "inicializar": op_inicializar, "borrar_esquema": op_borrar_esquema, "estado": op_estado,
        "meta": op_meta, "guardar": op_guardar, "cambios": op_cambios, "huellas": op_huellas,
        "buscar_vector": op_buscar_vector, "buscar_palabra": op_buscar_palabra, "dispositivo": op_dispositivo,
-       "crudo": op_crudo, "permisos": op_permisos}
+       "crudo": op_crudo, "permisos": op_permisos, "movil_permisos": op_movil_permisos}
 
 
 def main(argv):

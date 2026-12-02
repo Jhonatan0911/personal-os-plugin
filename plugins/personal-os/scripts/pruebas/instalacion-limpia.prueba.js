@@ -198,6 +198,10 @@ const pedir = (ruta) => new Promise((res) => {
     // 2-septies. Cerebro en la nube (4.25.0), sin red: cifrado, llave, motor local intacto y sincronización contra
     // el motor falso en memoria. La prueba contra Supabase real es aparte (cerebro-nube.prueba.js).
     require(path.join(__dirname, 'cerebro-nube-sin-red.js')).probar(v, T);
+    // 2-octies. Cerebro en el celular (4.29.0), sin red: cifrado compatible con WebCrypto, filtro de salida y el
+    // trabajador contra un buzón falso. Va en su propio proceso porque es asíncrona.
+    const mv = spawnSync(process.execPath, [path.join(__dirname, 'movil-sin-red.js')], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 60000 });
+    v('celular: pruebas sin red en verde', mv.status === 0, (mv.stdout || '').split('\n').filter((l) => /FALLO/.test(l)).join(' | ') || mv.stderr);
     const Mx = require(path.join(SCRIPTS, 'lib', 'cerebro-motores.js'));
     v('motor local: la búsqueda por palabra da lo mismo que el grafo', JSON.stringify(Mx.crear().buscarPalabra('zanahoria', { tope: 3 }).map((x) => x.ruta))
       === JSON.stringify(Gx.relevantes('zanahoria', { tope: 3, minTerminos: 1 }).map((x) => x.ruta)) && /D-003/.test(JSON.stringify(Mx.crear().buscarPalabra('zanahoria'))));
