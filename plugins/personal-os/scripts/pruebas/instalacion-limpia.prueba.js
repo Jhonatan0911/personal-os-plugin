@@ -94,6 +94,19 @@ const pedir = (ruta) => new Promise((res) => {
     v('control: un prompt corto no inyecta nada', Gx.notasParaPrompt('hola, sigue') === '');
     v('control: un comando no inyecta nada', Gx.notasParaPrompt('/retomar el proyecto de la zanahoria que decidimos') === '');
 
+    // 2-sexies. Testigo de contexto (4.19.0): avisa al cruzar cada umbral, una sola vez por sesión.
+    const Cx = require(path.join(SCRIPTS, 'contexto.js'));
+    const tr = path.join(T, 'transcripcion.jsonl');
+    const uso = (n) => JSON.stringify({ message: { usage: { input_tokens: 2, cache_read_input_tokens: n, cache_creation_input_tokens: 0 } } });
+    fs.writeFileSync(tr, uso(100000) + '\n');
+    const ev2 = { transcript_path: tr, session_id: 'prueba-limpia' };
+    v('contexto: por debajo del umbral no avisa', Cx.aviso(ev2) === '');
+    fs.appendFileSync(tr, uso(250000) + '\n');
+    v('contexto: al cruzar 200 mil avisa', /Contexto: 250 mil/.test(Cx.aviso(ev2)));
+    v('control: el mismo umbral no se repite', Cx.aviso(ev2) === '');
+    fs.appendFileSync(tr, uso(450000) + '\n');
+    v('contexto: al cruzar 400 mil avisa fuerte', /CONTEXTO: 450 mil/.test(Cx.aviso(ev2)));
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {

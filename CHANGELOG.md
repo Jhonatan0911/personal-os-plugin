@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.19.0 · Modo agéntico: el hilo planea, los agentes leen y ejecutan
+
+Fase 4 del plan «Cerebro real», donde está el ahorro de tokens: en una medición real, el 97 % de los tokens era re-lectura del hilo y el 80 % del consumo salía de sesiones de 300 peticiones o más.
+
+- **`contexto.js`, testigo de contexto en el hook de cada prompt.** Lee de la transcripción cuántos tokens entraron en la última petición (solo la cola del archivo) y deja una línea al cruzar `config.json → contexto.aviso` (200 mil) y otra al cruzar `contexto.fuerte` (400 mil). Avisa una vez por umbral y por sesión.
+  - Al aviso: las lecturas grandes pasan a subagentes.
+  - Al aviso fuerte: se ofrece checkpoint y `/clear` al cerrar el tramo.
+- **`criticidad.py --modelo [--tamano chico|medio|grande]`** (skill `mapa-criticidad`) propone el modelo del agente que ejecuta un cambio, con su porqué. La propuesta va en el plan y el usuario la cambia antes de aprobar.
+  - Opus si algún eje de la criticidad combinada llega a `ejecutor.umbral_opus` (4); si no, Sonnet.
+  - Un cambio chico (textos, estilos, configuración, una función sin lógica de dinero ni de norma) va con Sonnet aunque el módulo sea crítico. Sin esa regla, un mapa real mandaba 18 de 22 módulos a Opus.
+  - Un módulo sin calificar va con Sonnet y un aviso.
+- **CORE §18 y preámbulo:**
+  - Lecturas grandes y barridos van a un subagente que devuelve la conclusión, y lo puntual se abre por rango de líneas.
+  - El código de 2 archivos o más se hace con plan y ejecutor, con el modelo que propone el mapa.
+  - El hilo revisa el diff real y la prueba, nunca el resumen del agente.
+- Prueba de instalación limpia: el testigo no avisa por debajo del umbral, avisa al cruzar 200 mil y 400 mil, y no repite.
+
 ## 4.18.0 · Cada prompt trae sus notas
 
 Fase 3 del plan «Cerebro real»: Claude ya no tiene que acordarse de buscar; las notas relevantes llegan con el prompt.

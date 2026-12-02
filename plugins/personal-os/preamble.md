@@ -36,6 +36,10 @@ aparezca una tabla, un Excel o una promesa con fecha, **ofrece crear su nota de 
 **Checkpoint / retomar:** al abrir sesión en un proyecto con `HANDOFF.md`, ejecuta `retomar`; al cerrar
 con trabajo hecho, ofrece `checkpoint`.
 
+**Modo agéntico (CORE §18):** el hilo planea y revisa; lecturas grandes y barridos van a subagentes que devuelven
+la conclusión; código de 2+ archivos = plan + ejecutor con el modelo de `criticidad.py --modelo`, y se revisa el diff
+real. Si el hook avisa del tamaño del contexto, se ofrece checkpoint y `/clear` al cerrar el tramo.
+
 Comportamiento completo: lee `CORE.md` en la raíz del plugin. Toggle: `/os-off` (pausa, doble
 confirmación) · `/os-on` (reactiva) · dial: `/exigencia`. Si esta sesión es una tarea técnica ajena y
 no aportas, ofrece pausarte con `/os-off`.

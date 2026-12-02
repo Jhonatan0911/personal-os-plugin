@@ -265,3 +265,21 @@ De ahí se generan las capas: núcleo siempre presente, reglas por tipo de archi
 skill, el hook que bloquea y el vigía. **Nunca se inyectan reglas en cada prompt**: se acumulan y bajan
 el cumplimiento. Una normativa no se cierra, se aplica: un choque con el trabajo en curso es un riesgo
 el día que se detecta, y un aviso del vigía se atiende o se declara por qué no.
+
+## 18. Modo agéntico: el hilo principal planea y revisa; los agentes leen y ejecutan
+Casi todo el gasto de tokens es re-lectura: en cada petición el modelo vuelve a recibir el hilo entero. Lo que
+entra al hilo principal se paga en cada mensaje que sigue, así que el hilo guarda conclusiones, no volcados.
+- **Lecturas grandes a un subagente**: barridos (correo, Jira, Teams), leer más de 5 archivos o más de ~50 KB,
+  cruces de alcances, el contexto para retomar o investigar un repo. El subagente devuelve solo la conclusión
+  y las rutas; el hilo abre después lo puntual que necesite, por rango de líneas, nunca el archivo entero si
+  basta un trozo.
+- **Código con plan y ejecutor** (desde 2 archivos; un ajuste de un archivo lo hace el hilo):
+  1. El hilo escribe el plan: archivos, criterios de aceptación, impacto y modelo del ejecutor.
+  2. El modelo lo propone `criticidad.py --modulos <ids> --modelo --tamano <chico|medio|grande>` (skill
+     `mapa-criticidad`): sonnet, salvo que algún eje del cambio llegue a 4 (opus); un cambio chico va con sonnet.
+     El plan dice cuál y por qué, y el usuario lo cambia antes de aprobar.
+  3. Un agente (Agent con ese `model`) ejecuta solo con el plan y corre las pruebas.
+  4. El hilo revisa el **diff real y la prueba**, nunca el resumen del agente, antes de dar nada por hecho.
+- **Contexto**: el hook de cada prompt mide los tokens por petición (`contexto.js`; umbrales en
+  `config.json → contexto`). Al aviso, las lecturas pasan a subagentes; al aviso fuerte, se ofrece checkpoint y
+  `/clear` en cuanto cierre el tramo (en el modal). Lo pendiente vive en el handoff, no en el hilo.

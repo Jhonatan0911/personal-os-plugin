@@ -6,6 +6,7 @@
   python -I criticidad.py --archivo ... --modulos id1,id2                           # criticidad combinada (impacto)
   python -I criticidad.py --archivo ... --volumetria <id>                           # propone conteos (NO los ejecuta)
   python -I criticidad.py --archivo ... --json                                      # salida para otras skills
+  python -I criticidad.py --modulos id1,id2 --modelo [--tamano chico|medio|grande]  # modelo propuesto para el ejecutor
 
 Sin --archivo busca stateDir en ~/.claude/personal-os/config.json.
 Código de salida: 0 válido, 1 errores de esquema, 2 archivo no encontrado o ilegible.
@@ -149,6 +150,31 @@ def combinar(fichas):
     return ejes
 
 
+def modelo_ejecutor(comb, umbral_opus=4, tamano="medio"):
+    """Modelo que se PROPONE para el agente que ejecuta un cambio (plan «Cerebro real» fase 4, decisiones del líder
+    01/12/2026): si algún eje de la criticidad combinada llega al umbral (4 por defecto) → opus; si no → sonnet.
+    Un cambio CHICO (textos, estilos, configuración, una función sin lógica de dinero ni de norma) va con sonnet
+    aunque el módulo sea crítico: con un mapa real de un cliente la regla sola mandaba 18 de 22 módulos a opus.
+    Sin ejes calificados → sonnet con aviso. Es una propuesta: va en el plan con su porqué y el usuario la cambia."""
+    if tamano == "chico":
+        return {"modelo": "sonnet", "porque": "cambio chico (textos, estilos, configuración o una función sin lógica de "
+                "dinero ni de norma); si toca esa lógica, márcalo medio"}
+    altos = {e: v for e, v in comb.items() if v is not None and v >= umbral_opus}
+    if not any(v is not None for v in comb.values()):
+        return {"modelo": "sonnet", "porque": "módulo(s) sin calificar en el mapa: súbelo a opus si el cambio toca dinero, norma o algo irreversible"}
+    if altos:
+        return {"modelo": "opus", "porque": ", ".join(f"{e} {v}" for e, v in altos.items())}
+    return {"modelo": "sonnet", "porque": f"ningún eje llega a {umbral_opus} (máximo {max(v for v in comb.values() if v is not None)})"}
+
+
+def umbral_config():
+    try:
+        cfg = json.loads((Path.home() / ".claude" / "personal-os" / "config.json").read_text(encoding="utf-8-sig"))
+        return int((cfg.get("ejecutor") or {}).get("umbral_opus") or 4)
+    except (OSError, ValueError, TypeError):
+        return 4
+
+
 def imprimir_tabla(fichas):
     print(f"{'módulo':32} {'índice':>6} {'rango':>9} {'nivel':13} {'cob':>4} {'T D N U R':10} validado")
     for f in sorted(fichas, key=lambda f: (f["indice"] is None, -(f["indice"] or 0), -f["rango"][1])):
@@ -186,6 +212,10 @@ def main():
     ap.add_argument("--modulos")
     ap.add_argument("--volumetria")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--modelo", action="store_true", help="con --modulo/--modulos: propone el modelo del ejecutor")
+    ap.add_argument("--tamano", choices=["chico", "medio", "grande"], default="medio",
+                    help="tamaño del cambio para --modelo: chico = textos, estilos, configuración o una función sin "
+                         "lógica de dinero ni de norma")
     a = ap.parse_args()
 
     ruta = Path(a.archivo) if a.archivo else ruta_por_defecto()
@@ -226,7 +256,13 @@ def main():
         comb = combinar(sel)
         salida = {"modulos": sel, "criticidad_combinada": comb,
                   "sin_validar": [f["id"] for f in sel if not f["validado_por_lider"]],
-                  "evidencia": {i: por_id[i].get("evidencia", []) for i in ids} if a.modulo else None}
+                  "evidencia": {i: por_id[i].get("evidencia", []) for i in ids} if a.modulo else None,
+                  "ejecutor": modelo_ejecutor(comb, umbral_config(), a.tamano)}
+        if a.modelo and not a.json:
+            ej = salida["ejecutor"]
+            print(f"Ejecutor propuesto: {ej['modelo']} · porque {ej['porque']}"
+                  + (f" · sin validar por el líder: {', '.join(salida['sin_validar'])}" if salida["sin_validar"] else ""))
+            return 0
         if a.json:
             print(json.dumps(salida, ensure_ascii=False, indent=1))
         else:

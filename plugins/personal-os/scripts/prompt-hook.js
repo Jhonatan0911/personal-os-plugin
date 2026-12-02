@@ -51,6 +51,8 @@ try {
   const evento = C.eventoHook();   // se lee UNA vez; los módulos usan la misma copia en caché
   paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
   paso('correo', true, () => require('./correo-scan.js').avisoPrompt(evento));
+  // Testigo de contexto (4.19.0): una línea al cruzar 200 mil / 400 mil tokens por petición, una vez por umbral.
+  paso('contexto', true, () => require('./contexto.js').aviso(evento));
   paso('reunión', true, () => require('./reunion-detector.js').aviso(evento));
   // Notas relevantes del cerebro (4.18.0, plan «Cerebro real» fase 3): búsqueda de texto completo de milisegundos;
   // solo punteros (ID, título, ruta), con tope propio, y nada si el prompt es corto, un comando o un aviso de agente.
