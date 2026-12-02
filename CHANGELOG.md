@@ -1,5 +1,23 @@
 # Changelog
 
+## 4.15.0 · La búsqueda entiende el significado
+
+Fase 2 del plan «Cerebro real»: encontrar lo que se escribió con otras palabras.
+
+- **`cerebro-vectores.py`**: trocea las notas del grafo (unos 900 caracteres por trozo, sin frontmatter), calcula el embedding de cada trozo con un modelo local en CPU y lo guarda en `cerebro.db` (tabla `trozos`). Reindexa solo las notas cuya huella cambió.
+  - **Búsqueda:** embeber la pregunta y ordenar por el mejor trozo de cada nota (coseno, fuerza bruta).
+  - **Modelo elegido midiendo** contra 30 preguntas reales: `potion-multilingual-128M`, un modelo estático. Acertó más que MiniLM (entre los 5 primeros, 14 contra 12; sinónimos, 6 de 12 contra 4), indexó 896 notas en 23 s contra 692 s y usa menos memoria.
+  - **Cálculo liviano:** las consultas no cargan `fastembed`. Usan `tokenizers` y `numpy` con la tabla del modelo en `mmap`, y dan exactamente el mismo vector (prueba `cerebro-vectores.prueba.py`). Importar `fastembed` y cargar el modelo tomaba de 7 a 12 s por consulta; ahora, unos 4 s, casi todo en cargar el tokenizador.
+- **`os-buscar.js` fusiona** la búsqueda exacta con la de significado por posiciones (RRF). Lo hallado solo por significado sale con «≈» y su fragmento. Con `--significado "<pregunta>"` la parte semántica recibe la pregunta completa; con menos de 4 palabras pesa 0,35, porque con una palabra suelta es débil. CORE y preámbulo ya piden buscar con la pregunta.
+  - **Medido:** encuentra 23 de 30 (antes 14), en primer lugar 13 (antes 6), entre las 5 primeras 18 (antes 12), y encuentra 7 de 12 preguntas escritas con otras palabras (antes 0).
+- El servidor de la consola reindexa los vectores cada hora, después del grafo.
+- **Opcional, se activa en `config.json → cerebro.embeddings`:**
+  - `python`: el Python de un venv propio con `fastembed` y `numpy`;
+  - `modelo`: por defecto, el de potion;
+  - `dir_modelo`: carpeta local con `model.safetensors` y `tokenizer.json`, para no depender del caché temporal.
+  
+  Sin esa configuración, la búsqueda sigue siendo la exacta. La indexación usa 2 hilos y lotes chicos para equipos con poca RAM libre.
+
 ## 4.14.0 · La búsqueda ordena por relevancia
 
 - **`os-buscar.js` da una sola lista ordenada por relevancia**, no secciones por carpeta en el orden en que se recorrían (el estado primero, con la bitácora entera). El puntaje lo calcula el código:

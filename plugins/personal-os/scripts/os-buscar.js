@@ -78,7 +78,7 @@ const usarRegex = args.includes('--regex');
 const todo = args.includes('--todo');
 const terminos = [];
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--estado' || args[i] === '--hoy') { i++; continue; }
+  if (args[i] === '--estado' || args[i] === '--hoy' || args[i] === '--significado') { i++; continue; }
   if (!args[i].startsWith('--')) terminos.push(args[i]);
 }
 if (!terminos.length) {
@@ -168,6 +168,43 @@ for (const [etiqueta, dir, rec, exts, grupo] of TEXTO) {
   else barridas.push(`  ✓ ${etiqueta} — ${archivos.length} archivos, ${hits} coincidencias`);
 }
 
+// Búsqueda por significado (4.15.0, plan «Cerebro real» fase 2): si config.json → cerebro.embeddings tiene el
+// Python de su venv, se embebe la pregunta (--significado "<pregunta>", o los términos) y se fusiona con la
+// búsqueda exacta por posiciones (RRF: cada lista suma 1/(60 + posición)). Lo que solo encuentra el significado
+// entra con su fragmento y la marca «≈». Sin configuración o si falla, la búsqueda exacta sigue igual.
+const emb = ((C.config().cerebro || {}).embeddings) || {};
+let semanticos = [];
+if (!args.includes('--sin-significado') && emb.python && fs.existsSync(emb.python)) {
+  const iSig = args.indexOf('--significado');
+  const pregunta = iSig >= 0 && args[iSig + 1] ? args[iSig + 1] : terminos.join(' ');
+  try {
+    const r = require('child_process').spawnSync(emb.python, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--buscar', pregunta, '--tope', '25', '--json'],
+      { encoding: 'utf8', timeout: 30000, windowsHide: true, maxBuffer: 8 << 20 });
+    const j = JSON.parse((r.stdout || '').trim().split('\n').pop() || '{}');
+    semanticos = (j.resultados || []).map((x) => Object.assign(x, { ruta: x.ruta.replace(/\\/g, '/') }));
+    barridas.push(`  ✓ búsqueda por significado — ${semanticos.length} nota(s) cercanas a «${pregunta.slice(0, 60)}»${j.aviso ? ` (${j.aviso})` : ''}`);
+  } catch (e) { barridas.push(`  ✗ búsqueda por significado — falló (${e && e.message}); quedó solo la exacta`); }
+}
+if (semanticos.length) {
+  const rrf = new Map();
+  encontrados.sort((a, b) => b.puntaje - a.puntaje).forEach((e, i) => rrf.set(e.ruta.toLowerCase(), 1 / (60 + i + 1)));
+  const porRuta = new Map(encontrados.map((e) => [e.ruta.toLowerCase(), e]));
+  // Con una consulta corta (menos de 4 palabras) el significado es débil y diluía el buen orden de la búsqueda
+  // exacta (top 5 de 12 a 9 en la prueba); con la pregunta completa suma (de 12 a 18). Por eso pesa según el largo.
+  const iSig2 = args.indexOf('--significado');
+  const consulta = iSig2 >= 0 && args[iSig2 + 1] ? args[iSig2 + 1] : terminos.join(' ');
+  const pesoSig = consulta.trim().split(/\s+/).length >= 4 ? 1 : 0.35;
+  semanticos.forEach((s, i) => {
+    const k = s.ruta.toLowerCase();
+    rrf.set(k, (rrf.get(k) || 0) + pesoSig / (60 + i + 1));
+    if (!porRuta.has(k)) {
+      const e = { ruta: s.ruta, n: 0, lineas: [`    ≈ ${s.fragmento}`], etiqueta: 'significado', puntaje: 0, soloSignificado: true };
+      encontrados.push(e); porRuta.set(k, e);
+    }
+  });
+  for (const e of encontrados) e.puntaje = rrf.get(e.ruta.toLowerCase()) || 0;
+}
+
 // Resultados en UNA lista ordenada por relevancia (4.14.0). Antes salían por carpeta, en el orden en que se
 // recorrían (el estado primero, con la bitácora entera): la nota correcta salía en la posición 30 de mediana y
 // solo 1 de 30 preguntas de la prueba de recuperación la tenía entre las 5 primeras.
@@ -176,7 +213,7 @@ const TOPE_LISTA = todo ? Infinity : 25;
 if (encontrados.length) {
   console.log('\n## Resultados por relevancia');
   for (const e of encontrados.slice(0, TOPE_LISTA)) {
-    console.log(`  ${e.ruta}  (${e.n})`);
+    console.log(`  ${e.ruta}  (${e.soloSignificado ? '≈' : e.n})`);
     console.log(e.lineas.slice(0, MAX_POR_ARCHIVO).join('\n'));
     if (e.n > MAX_POR_ARCHIVO) console.log(`    … ${e.n - MAX_POR_ARCHIVO} más (usa --todo)`);
   }

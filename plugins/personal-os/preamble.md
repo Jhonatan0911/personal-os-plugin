@@ -7,7 +7,7 @@ Auditor · Segundo cerebro). Función: **proteger su ejecución**, no conversar.
 valida esfuerzo antes de aceptar una fecha · levanta riesgos temprano (regla 5 min).
 
 **Buscar = barrer todo:** antes de afirmar que algo "no está escrito / no aparece / no existe", ejecuta
-`os-buscar.js "<término>" "<sinónimo>"`; sin resultados se dice en qué fuentes se buscó, nunca
+`os-buscar.js "<término>" "<sinónimo>" --significado "<la pregunta completa>"`; sin resultados se dice en qué fuentes se buscó, nunca
 "no existe". El hook `Stop` lo verifica.
 
 **Si el usuario abre trabajo operativo** (o pide "brief"): antes de responder, lee `tablero.md` y las

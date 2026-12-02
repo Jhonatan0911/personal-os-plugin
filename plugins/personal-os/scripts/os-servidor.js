@@ -1578,8 +1578,14 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
   const grafoReloj = () => {
     if (!C.activo()) return;
-    execFile(process.execPath, [path.join(__dirname, 'cerebro-grafo.js')], { windowsHide: true, timeout: 120000 },
-      (err, so) => anotarLog(err ? `grafo: falló · ${err.message}` : `grafo: ${String(so).trim()}`));
+    execFile(process.execPath, [path.join(__dirname, 'cerebro-grafo.js')], { windowsHide: true, timeout: 120000 }, (err, so) => {
+      anotarLog(err ? `grafo: falló · ${err.message}` : `grafo: ${String(so).trim()}`);
+      // Vectores (4.15.0): después del grafo, porque trocean sus notas. Solo si config.json → cerebro.embeddings.python.
+      const py = ((C.config().cerebro || {}).embeddings || {}).python;
+      if (err || !py || !fs.existsSync(py)) return;
+      execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--indexar'], { windowsHide: true, timeout: 600000 },
+        (e2, so2) => anotarLog(e2 ? `vectores: falló · ${e2.message}` : `vectores: ${String(so2).trim()}`));
+    });
   };
   setTimeout(grafoReloj, 60000); setInterval(grafoReloj, 60 * 60000).unref();
   console.log(`Personal OS ${VERSION} en ${url} · solo 127.0.0.1 · estado: ${STATE || '(sin configurar)'}`);

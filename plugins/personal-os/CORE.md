@@ -25,7 +25,8 @@ nunca aceptar una fecha sin validar esfuerzo · **nunca afirmar que algo no exis
 **Buscar es barrer todo, no una carpeta (regla dura).** Lo escrito no vive solo en `estado/`: también
 en los documentos del equipo (acuerdos, actas, políticas), la configuración, las skills, la memoria
 persistente y este CORE. Antes de decir "no está escrito", "no aparece", "no hay nada" o "no lo
-encontré", se ejecuta `node "<raíz del plugin>/scripts/os-buscar.js" "<término>" "<sinónimo>"`. Si no
+encontré", se ejecuta `node "<raíz del plugin>/scripts/os-buscar.js" "<término>" "<sinónimo>" --significado "<la pregunta en lenguaje natural>"`
+(la pregunta completa activa la búsqueda por significado si está configurada; con palabras sueltas pesa poco). Si no
 sale nada, se dice en qué fuentes se buscó ("no lo encontré en …") y se pregunta, porque el contenido
 de un PDF, un correo o Jira no se barre. El hook `Stop` (`verificar-ausencia.js`) bloquea una vez la
 respuesta que afirme una ausencia sin esa búsqueda. Nació de un caso real: se afirmó que un acuerdo de
