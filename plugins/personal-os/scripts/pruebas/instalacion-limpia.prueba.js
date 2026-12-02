@@ -37,9 +37,12 @@ const pedir = (ruta) => new Promise((res) => {
     v('os-setup termina bien', s.status === 0, s.stdout + s.stderr);
     const cfg = leerCfg();
     v('config.json sin valores de ejemplo', conEjemplos(cfg).length === 0, conEjemplos(cfg).join(', '));
+    v('destilado nocturno apagado por defecto (hora 22:00)', !!(cfg.cerebro && cfg.cerebro.destilar_auto) && cfg.cerebro.destilar_auto.activo === false && cfg.cerebro.destilar_auto.hora === '22:00', JSON.stringify(cfg.cerebro));
     v('corteza con carpeta que existe', !!(cfg.conocimiento && cfg.conocimiento.dir && fs.existsSync(cfg.conocimiento.dir)), cfg.conocimiento && cfg.conocimiento.dir);
     v('state.flag activo', fs.readFileSync(path.join(HOME, 'state.flag'), 'utf8').trim() === 'active');
     cfg.servidor = Object.assign({}, cfg.servidor, { puerto: PUERTO });
+    // Una hora distinta de la de por defecto: si el servidor no la lee, el control del estado lo detecta.
+    cfg.cerebro = Object.assign({}, cfg.cerebro, { destilar_auto: Object.assign({}, (cfg.cerebro || {}).destilar_auto, { hora: '23:15' }) });
     fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfg, null, 2));
 
     // 2. Arranque de sesión y hook de cada prompt
@@ -142,6 +145,28 @@ const pedir = (ruta) => new Promise((res) => {
     v('control: un prompt sin identificadores da lo mismo que antes', Gx.notasParaPrompt('¿qué habíamos decidido sobre la zanahoria en el proyecto?') === inj, inj.slice(0, 200));
     v('control: un prompt corto sin identificadores sigue sin inyectar', Gx.notasParaPrompt('hola, sigue') === '');
 
+    // B1: la pasada nocturna destila la bitácora del día en hechos generales (respuesta simulada: no se llama a claude).
+    v('destilar-bitacora: autocomprobación', correr('destilar-bitacora.js', ['--probar']).status === 0);
+    fs.writeFileSync(path.join(ESTADO, 'bitacora', '2026-01-02.md'), '## 10:00\n- se acordó que los pedidos se auditan cada noche (ver D-001)\n');
+    const respuestaSim = JSON.stringify([
+      { titulo: 'Los pedidos se auditan cada noche', ambito: 'laboral', tema: 'pedidos', importancia: 'alta', enlaces: ['D-001'], cuerpo: 'Se acordó auditar los pedidos cada noche.\nLo decidió el equipo.', fuente: 'bitacora/2026-01-02.md (## 10:00)' },
+      { titulo: 'El SP de facturar cierra el pedido', ambito: 'laboral', tema: 'facturación', cuerpo: 'Ya lo dejó el checkpoint.\nNo debe duplicarse.' }]);
+    const dest = spawnSync(process.execPath, [path.join(SCRIPTS, 'destilar-bitacora.js'), '--fecha', '2026-01-02', '--hoy', '2026-01-02', '--aplicar'],
+      { env: Object.assign({}, env, { PERSONAL_OS_DESTILAR_SIMULADO: respuestaSim }), encoding: 'utf8', timeout: 90000 });
+    const hG = fs.readdirSync(path.join(ESTADO, 'hechos', '2026-01')).filter((n) => /^H-20260102-\d+ — Los pedidos se auditan/.test(n));
+    v('destilado: escribe el hecho general y descarta el duplicado del día', dest.status === 0 && hG.length === 1
+      && /1 hecho\(s\) escrito\(s\), 1 descartado/.test(dest.stdout), dest.stdout + dest.stderr);
+    const regD = JSON.parse(fs.readFileSync(path.join(ESTADO, 'hechos', '_destilado.json'), 'utf8'));
+    v('destilado: deja _destilado.json y la línea en la bitácora', regD.ok === true && regD.ultimo_ymd === '2026-01-02' && regD.escritos.length === 1
+      && /destilado nocturno: 1 hecho/.test(fs.readFileSync(path.join(ESTADO, 'bitacora', '2026-01-02.md'), 'utf8')), JSON.stringify(regD));
+    correr('cerebro-grafo.js', []);
+    const vGen = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'D-001', '--con-hechos', '--json']).stdout || '{}');
+    v('destilado: el hecho general entra al grafo (enlaza a D-001)', (vGen.vecinos || []).some((x) => x.id === regD.escritos[0]), JSON.stringify(vGen).slice(0, 240));
+    const rota = spawnSync(process.execPath, [path.join(SCRIPTS, 'destilar-bitacora.js'), '--fecha', '2026-01-02', '--hoy', '2026-01-02', '--aplicar'],
+      { env: Object.assign({}, env, { PERSONAL_OS_DESTILAR_SIMULADO: 'no pude' }), encoding: 'utf8', timeout: 90000 });
+    v('destilado: una respuesta rota falla con mensaje claro y no escribe', rota.status === 1 && /arreglo JSON/.test(rota.stdout)
+      && fs.readdirSync(path.join(ESTADO, 'hechos', '2026-01')).filter((n) => n.startsWith('H-20260102-')).length === 2, rota.stdout + rota.stderr);
+
     // 2-sexies. Testigo de contexto (4.19.0): avisa al cruzar cada umbral, una sola vez por sesión.
     const Cx = require(path.join(SCRIPTS, 'contexto.js'));
     const tr = path.join(T, 'transcripcion.jsonl');
@@ -175,10 +200,12 @@ const pedir = (ruta) => new Promise((res) => {
     v('/ lleva a la consola', raiz.codigo === 302 && /consola\.html/.test(raiz.loc || ''), raiz.codigo);
     const app = await pedir(raiz.loc || '/estado/consola.html');
     v('la app trae Oficina y ⚙ Config (consola-app.js inyectado)', app.codigo === 200 && app.d.includes('consola-app.js'), app.codigo);
-    for (const r of ['/api/estado', '/api/config/agentes', '/api/config/skills', '/api/config/bd', '/api/config/paso-produccion', '/api/config/marcas', '/api/config/terminal']) {
+    for (const r of ['/api/estado', '/api/config/agentes', '/api/config/skills', '/api/config/bd', '/api/config/paso-produccion', '/api/config/marcas', '/api/config/terminal', '/api/destilado/estado']) {
       const x = await pedir(r);
       v(`${r} responde`, x.codigo === 200, `${x.codigo} ${x.d.slice(0, 120)}`);
     }
+    const de = JSON.parse((await pedir('/api/destilado/estado')).d || '{}');
+    v('destilado: el estado dice apagado y con su hora', de.activo === false && de.hora === '23:15' && de.en_curso === false, JSON.stringify(de).slice(0, 200));
     // Marcas en una instalación nueva: sin marcas, con las referencias para empezar y la Terminal pidiendo una marca
     const mc = JSON.parse((await pedir('/api/config/marcas')).d || '{}');
     v('Marcas: instalación nueva sin marcas y con referencias', mc.existe === false && (mc.referencias || []).length >= 3, JSON.stringify(mc).slice(0, 160));

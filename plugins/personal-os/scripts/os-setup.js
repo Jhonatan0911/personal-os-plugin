@@ -118,6 +118,9 @@ try {
   }
   if (!co.salida) co.salida = '~/.claude/rules/conocimiento';
   if (!Array.isArray(co.terminosProhibidos)) co.terminosProhibidos = [];
+  // Destilado nocturno de la bitácora (4.23.0): apagado por defecto; se completa sin pisar lo que ya haya.
+  const ce = base.cerebro = (base.cerebro && typeof base.cerebro === 'object') ? base.cerebro : {};
+  if (!ce.destilar_auto || typeof ce.destilar_auto !== 'object') ce.destilar_auto = { activo: false, hora: '22:00' };
   if (owner) base.owner = owner;
   if (zona) base.zonaHoraria = zona;
   if (festivos) base.festivos = Array.from(new Set([...(Array.isArray(base.festivos) ? base.festivos : []), ...festivos])).sort();

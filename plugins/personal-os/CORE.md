@@ -269,6 +269,10 @@ el día que se detecta, y un aviso del vigía se atiende o se declara por qué n
 ## 18. Modo agéntico: el hilo principal planea y revisa; los agentes leen y ejecutan
 Casi todo el gasto de tokens es re-lectura: en cada petición el modelo vuelve a recibir el hilo entero. Lo que
 entra al hilo principal se paga en cada mensaje que sigue, así que el hilo guarda conclusiones, no volcados.
+- **El cerebro antes que el código**: antes de leer el código de un módulo, un SP, una tabla o un repo, se busca
+  su nombre exacto con `os-buscar` (y `cerebro-grafo.js --vecinos <nombre>`). Si los hechos encontrados responden
+  la pregunta, no se lee el código; si no bastan, se lee solo lo que falta y lo aprendido se deja como hecho en
+  el checkpoint (paso 2-bis).
 - **Lecturas grandes a un subagente**: barridos (correo, Jira, Teams), leer más de 5 archivos o más de ~50 KB,
   cruces de alcances, el contexto para retomar o investigar un repo. El subagente devuelve solo la conclusión
   y las rutas; el hilo abre después lo puntual que necesite, por rango de líneas, nunca el archivo entero si

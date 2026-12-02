@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.23.0 · Pasada nocturna: la bitácora del día se destila en hechos
+
+Lo importante de un día de conversación queda como hecho aunque nadie haya hecho checkpoint, sin duplicar lo que ya tiene nota.
+
+- **`destilar-bitacora.js` (nuevo).** Lee la bitácora del día y la lista de hechos que ya existen con esa fecha, le pide a `claude -p` (solo lectura: Read, Glob, Grep) un arreglo JSON de 0 a 8 hechos y los escribe el código con `hecho-nuevo.js`. El modelo no escribe archivos. Descarta los títulos que ya existen ese día, los hechos cuyos objetos ya están en uno de hoy (lo dejó el checkpoint), los inválidos y los que parecen traer un secreto. Simula por defecto; con `--aplicar` escribe, deja `hechos/_destilado.json` y una línea en la bitácora. Trae `--probar` con 13 casos de control y no llama al modelo.
+- **`hecho-nuevo.js` acepta hechos generales.** `--general` (o `codigo:false` en `procesar`) no exige repo ni objetos; todo lo demás se valida igual.
+- **Reloj en el servidor de la consola.** Una vez por noche, pasada la hora configurada, el servidor lanza el destilado (sin tareas programadas de Windows ni rutinas en la nube) y no corre mientras hay brief o barrido. Un fallo espera 2 horas antes de reintentar. Estado en `GET /api/destilado/estado`.
+- **Apagado por defecto.** `config.json → cerebro.destilar_auto = { "activo": false, "hora": "22:00" }`; añade `"modelo"` para elegir el modelo. `/os-setup` deja la clave sin pisar lo existente.
+- **Prueba de instalación limpia.** Comprueba de punta a punta, con una respuesta simulada del modelo, que un hecho general se escribe y entra al grafo, y que el servidor respeta la hora configurada.
+- **El cerebro antes que el código (núcleo §18 y resumen de arranque).** Antes de leer el código de un SP, una tabla, un archivo o un repo, se busca su nombre con `os-buscar`; si los hechos responden, no se lee el código, y lo aprendido se deja como hecho en el checkpoint.
+
 ## 4.22.0 · El checkpoint deja lo aprendido del código
 
 Lo que una sesión aprende del código ya no se pierde al cerrar: el checkpoint lo deja como hecho y la próxima sesión llega a él por el nombre del objeto.

@@ -7,6 +7,7 @@
  *
  *   node hecho-nuevo.js --archivo propuesta.json            simula: muestra qué escribiría (no toca nada)
  *   node hecho-nuevo.js --archivo propuesta.json --aplicar  escribe
+ *   node hecho-nuevo.js --archivo propuesta.json --general  hechos generales (sin repo ni objetos), p. ej. los del destilado nocturno
  *   node hecho-nuevo.js --probar                            autocomprobación con casos de control
  *
  * propuesta.json = lista de hechos (o un solo objeto):
@@ -28,8 +29,8 @@ function lista(v) {
   return (Array.isArray(v) ? v : [v]).map((x) => String(x).trim()).filter(Boolean);
 }
 
-/** Devuelve la lista de errores de un hecho propuesto (vacía si sirve). */
-function validar(h) {
+/** Devuelve la lista de errores de un hecho propuesto (vacía si sirve). Con codigo:false (hechos generales) no exige repo ni objetos. */
+function validar(h, { codigo = true } = {}) {
   const err = [];
   if (!h || typeof h !== 'object') return ['no es un objeto'];
   if (!String(h.titulo || '').trim()) err.push('falta titulo');
@@ -40,7 +41,7 @@ function validar(h) {
   for (const o of [...lista(h.objetos), ...lista(h.repo)]) {
     if (/[`\s]/.test(o)) err.push(`identificador con espacio o comilla de código: «${o}»`);
   }
-  if (!lista(h.objetos).length && !lista(h.repo).length) err.push('un hecho de código nombra al menos un repo u objeto');
+  if (codigo && !lista(h.objetos).length && !lista(h.repo).length) err.push('un hecho de código nombra al menos un repo u objeto');
   return err;
 }
 
@@ -102,14 +103,14 @@ function nombreArchivo(id, titulo) {
 }
 
 /** Planea (y con aplicar, escribe) los hechos. Devuelve {plan, errores}. */
-function procesar(hechos, { estado, ymd, aplicar }) {
+function procesar(hechos, { estado, ymd, aplicar, codigo = true }) {
   const dirHechos = path.join(estado, 'hechos');
   const dirMes = path.join(dirHechos, ymd.slice(0, 7));
   const plan = [];
   const errores = [];
   const usados = [];
   hechos.forEach((h, i) => {
-    const e = validar(h);
+    const e = validar(h, { codigo });
     if (e.length) { errores.push(`hecho ${i + 1}: ${e.join('; ')}`); return; }
     const id = siguienteId(dirMes, ymd, usados);
     const nombre = nombreArchivo(id, h.titulo);
@@ -148,6 +149,12 @@ function probar() {
     }],
     ['quita del nombre los caracteres prohibidos', () =>
       !/[:]/.test(path.basename(procesar([bueno], { estado: tmp, ymd: '2026-01-05' }).plan[0].ruta))],
+    ['modo general: acepta un hecho sin objetos ni repo', () => {
+      const r = procesar([{ ...bueno, objetos: [], repo: [] }], { estado: tmp, ymd: '2026-01-05', codigo: false });
+      return !r.errores.length && r.plan.length === 1 && !/^(repo|objetos):/m.test(r.plan[0].texto);
+    }],
+    ['modo general: sigue rechazando un ámbito inválido', () =>
+      procesar([{ ...bueno, objetos: [], repo: [], ambito: 'otro' }], { estado: tmp, ymd: '2026-01-05', codigo: false }).errores.length === 1],
     ['rechaza un hecho sin objetos ni repo', () =>
       procesar([{ ...bueno, objetos: [], repo: [] }], { estado: tmp, ymd: '2026-01-05' }).errores.length === 1],
     ['rechaza un identificador con comilla de código', () =>
@@ -179,7 +186,7 @@ function probar() {
 function main() {
   if (process.argv.includes('--probar')) process.exit(probar() ? 0 : 1);
   const archivo = C.arg('--archivo', null);
-  if (!archivo) { console.error('uso: hecho-nuevo.js --archivo propuesta.json [--aplicar] | --probar'); process.exit(2); }
+  if (!archivo) { console.error('uso: hecho-nuevo.js --archivo propuesta.json [--aplicar] [--general] | --probar'); process.exit(2); }
   const estado = C.stateDir();
   if (!estado) { console.error('No hay carpeta de estado configurada (stateDir en config.json o --estado).'); process.exit(2); }
   let datos;
@@ -187,7 +194,7 @@ function main() {
   catch (e) { console.error(`No se pudo leer ${archivo}: ${e.message}`); process.exit(2); }
   const hechos = Array.isArray(datos) ? datos : [datos];
   const aplicar = process.argv.includes('--aplicar');
-  const { plan, errores } = procesar(hechos, { estado, ymd: C.hoyISO(), aplicar });
+  const { plan, errores } = procesar(hechos, { estado, ymd: C.hoyISO(), aplicar, codigo: !process.argv.includes('--general') });
   for (const e of errores) console.log('✗ ' + e);
   for (const p of plan) {
     console.log(`${aplicar && !errores.length ? '✓ escrito' : '· propuesto'}: ${p.ruta}`);
@@ -199,4 +206,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { validar, siguienteId, procesar, render };
+module.exports = { validar, siguienteId, procesar, render, lista, nombreArchivo };

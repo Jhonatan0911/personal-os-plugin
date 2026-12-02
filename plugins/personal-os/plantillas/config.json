@@ -4,6 +4,7 @@
   "zonaHoraria": "America/Bogota",
   "festivos": [],
   "bitacora": { "retencionDias": 30 },
+  "cerebro": { "destilar_auto": { "activo": false, "hora": "22:00" } },
   "ambitos": {
     "carpetas": {
       "laboral": ["/ruta/a/los/repos/de/la/empresa"],

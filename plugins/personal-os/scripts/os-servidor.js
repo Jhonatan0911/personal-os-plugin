@@ -1229,7 +1229,8 @@ function abrirEnSistema(ruta) {
 const TRABAJOS = {};
 const trabajo = (id) => TRABAJOS[id] || (TRABAJOS[id] = { en_curso: false, desde: null, termino: null, ok: null, mensaje: '' });
 function lanzarTrabajo(id, o) {
-  const def = accionesConfig()[id];
+  // `o.cmd`: comando propio del plugin (no depende de servidor.acciones del usuario), como el destilado nocturno.
+  const def = o.cmd ? { cmd: o.cmd } : accionesConfig()[id];
   if (!def) return { ok: false, mensaje: `no hay acción «${id}» en config.json → servidor.acciones` };
   const T = trabajo(id);
   // El estado va primero y el resultado encima: T.ok es el del trabajo ANTERIOR (null o false) y no debe pisar este ok.
@@ -1285,6 +1286,44 @@ function barridoReloj() {
     if (T.desde && Date.now() - Date.parse(T.desde) < cada) return;
     barridoLanzar('reloj');
   } catch (e) { anotarLog(`barrido: reloj falló · ${e && e.message}`); }
+}
+
+// ------------------------------------------------------------------ destilado nocturno de la bitácora (plan 5.0, B1)
+// config.json → cerebro.destilar_auto = { activo, hora: "22:00", modelo }. Una vez por noche, pasada la hora, el servidor
+// corre destilar-bitacora.js --aplicar: el modelo lee la bitácora del día y propone hechos; los escribe el código.
+// El comando es propio del plugin (no pasa por servidor.acciones). Apagado por defecto. Un fallo no se reintenta en
+// bucle: espera 2 h desde el intento (queda en hechos/_destilado.json, así sobrevive a un reinicio del servidor).
+const cfgDestilado = () => {
+  const c = Object.assign({ activo: false, hora: '22:00' }, (C.config().cerebro || {}).destilar_auto || {});
+  if (!/^\d{1,2}:\d{2}$/.test(String(c.hora))) c.hora = '22:00';
+  return c;
+};
+const destiladoRegistro = () => (STATE ? C.leerJson(path.join(STATE, 'hechos', '_destilado.json'), null) : null);
+function destiladoEstado() {
+  const cfg = cfgDestilado(), reg = destiladoRegistro() || {};
+  return Object.assign({ disponible: !!STATE, activo: !!cfg.activo, hora: cfg.hora, ultimo_ymd: reg.ultimo_ymd || null,
+    ultimo_iso: reg.ultimo_iso || null, escritos: reg.escritos || [], registro_ok: reg.ok === undefined ? null : !!reg.ok,
+    error: reg.ok === false ? (reg.error || null) : null }, trabajo('destilado'));
+}
+function destiladoLanzar(origen) {
+  const cfg = cfgDestilado();
+  const cmd = [NODE, path.join(C.SCRIPTS_DIR, 'destilar-bitacora.js'), '--aplicar'];
+  if (cfg.modelo) cmd.push('--modelo', String(cfg.modelo).replace(/[^a-z0-9.\-[\]]/gi, ''));
+  return lanzarTrabajo('destilado', { nombre: 'el destilado nocturno', trabajando: 'leyendo la bitácora del día…', tope: 16 * 60 * 1000, origen, cmd });
+}
+function destiladoReloj() {
+  try {
+    const cfg = cfgDestilado();
+    if (!cfg.activo || !STATE || !C.activo()) return;
+    const a = C.ahora();
+    if (aMin(a.hm) < aMin(cfg.hora)) return;
+    if (trabajo('brief').en_curso || trabajo('barrido').en_curso || trabajo('destilado').en_curso) return;
+    const reg = destiladoRegistro() || {}, T = trabajo('destilado'), DOS_H = 2 * 3600 * 1000;
+    if (reg.ultimo_ymd === a.ymd) return;   // ya destiló hoy (ultimo_ymd solo avanza con una pasada buena)
+    if (reg.intento_iso && Date.now() - Date.parse(reg.intento_iso) < DOS_H) return;
+    if (T.desde && Date.now() - Date.parse(T.desde) < DOS_H) return;
+    destiladoLanzar('reloj');
+  } catch (e) { anotarLog(`destilado: reloj falló · ${e && e.message}`); }
 }
 
 // La prioridad #1 que el usuario elige en la consola. Escribe `_datos/prioridad.json` (solo el ámbito elegido; los
@@ -1420,6 +1459,7 @@ const servidor = http.createServer((req, res) => {
     }
     if (ruta === '/api/brief/estado') return json(200, briefEstado());
     if (ruta === '/api/barrido/estado') { try { return json(200, barridoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
+    if (ruta === '/api/destilado/estado') { try { return json(200, destiladoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/config/memoria') {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
@@ -1575,6 +1615,8 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   anotarLog(`arrancado ${VERSION} en ${url} desde ${__filename}`);
   // Reloj del barrido automático de correo y Teams: revisa cada minuto si toca (config.json → correo.barrido_auto).
   setTimeout(barridoReloj, 20000); setInterval(barridoReloj, 60000).unref();
+  // Reloj del destilado nocturno de la bitácora (config.json → cerebro.destilar_auto): revisa cada 5 min.
+  setTimeout(destiladoReloj, 30000); setInterval(destiladoReloj, 5 * 60000).unref();
   // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
   const grafoReloj = () => {
     if (!C.activo()) return;

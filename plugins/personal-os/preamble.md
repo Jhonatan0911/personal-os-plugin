@@ -38,7 +38,8 @@ con trabajo hecho, ofrece `checkpoint`.
 
 **Modo agéntico (CORE §18):** el hilo planea y revisa; lecturas grandes y barridos van a subagentes que devuelven
 la conclusión; código de 2+ archivos = plan + ejecutor con el modelo de `criticidad.py --modelo`, y se revisa el diff
-real. Si el hook avisa del tamaño del contexto, se ofrece checkpoint y `/clear` al cerrar el tramo.
+real. Si el hook avisa del tamaño del contexto, se ofrece checkpoint y `/clear` al cerrar el tramo. **Antes de leer
+código, se busca su nombre (SP, tabla, archivo, repo) con `os-buscar`**: si los hechos responden, no se lee el código.
 
 Comportamiento completo: lee `CORE.md` en la raíz del plugin. Toggle: `/os-off` (pausa, doble
 confirmación) · `/os-on` (reactiva) · dial: `/exigencia`. Si esta sesión es una tarea técnica ajena y
