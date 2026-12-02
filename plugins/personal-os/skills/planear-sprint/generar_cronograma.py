@@ -733,9 +733,14 @@ def resumen_multisprint(ms, ctx, avisos):
     return "\n".join(lineas)
 
 
+# Pila de botones flotantes abajo a la derecha: el «Preguntar al analista» (analista-bloque.html, .fab,
+# bottom 18 px, ~46 px de alto) va siempre abajo; mockups y diagramas se apilan ENCIMA de él, nunca en
+# su mismo sitio. z-index 69: por debajo del botón (70) y del panel del chat (71), que los tapa al abrirse.
+PILA_ABAJO = (76, 124)  # 1.er y 2.º botón sobre el del analista (px desde abajo)
+
 MOCKUPS_INI, MOCKUPS_FIN = "<!-- MOCKUPS:INI -->", "<!-- MOCKUPS:FIN -->"
 MOCKUPS_BLOQUE = """<style>
-#mk-btn{position:fixed;right:16px;bottom:16px;z-index:9998;border:0;border-radius:999px;padding:10px 16px;
+#mk-btn{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(__PILA_0__px + env(safe-area-inset-bottom,0px));z-index:69;border:0;border-radius:999px;padding:10px 16px;
  background:var(--action,#134095);color:#fff;font:600 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #mk-btn:focus-visible,#mk-barra button:focus-visible{outline:3px solid #7FA2E8;outline-offset:2px}
 #mk-capa{position:fixed;inset:0;z-index:9999;display:none;background:rgba(10,26,79,.55);padding:12px}
@@ -787,7 +792,8 @@ MOCKUPS_BLOQUE = """<style>
 def inyectar_mockups(t, src, titulo):
     """Pone el botón y el panel de mockups antes del último </body> (idempotente por marcadores)."""
     t = re.sub(re.escape(MOCKUPS_INI) + r".*?" + re.escape(MOCKUPS_FIN), "", t, flags=re.S)
-    bloque = (MOCKUPS_INI + "\n" + MOCKUPS_BLOQUE.replace("__MK_TIT__", html.escape(titulo))
+    bloque = (MOCKUPS_INI + "\n" + MOCKUPS_BLOQUE.replace("__PILA_0__", str(PILA_ABAJO[0]))
+              .replace("__MK_TIT__", html.escape(titulo))
               .replace("__MK_SRC__", html.escape(src)) + "\n" + MOCKUPS_FIN)
     i = t.lower().rfind("</body>")
     return t[:i] + bloque + "\n" + t[i:] if i >= 0 else t + "\n" + bloque
@@ -795,7 +801,7 @@ def inyectar_mockups(t, src, titulo):
 
 DIAGRAMAS_INI, DIAGRAMAS_FIN = "<!-- DIAGRAMAS:INI -->", "<!-- DIAGRAMAS:FIN -->"
 DIAGRAMAS_BLOQUE = """<style>
-#dg-btn{position:fixed;right:16px;bottom:__DG_ABAJO__px;z-index:9998;border:0;border-radius:999px;padding:10px 16px;
+#dg-btn{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(__DG_ABAJO__px + env(safe-area-inset-bottom,0px));z-index:69;border:0;border-radius:999px;padding:10px 16px;
  background:var(--brand,#0A1A4F);color:#fff;font:600 13px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
 #dg-btn:focus-visible,#dg-barra button:focus-visible{outline:3px solid #7FA2E8;outline-offset:2px}
 #dg-capa{position:fixed;inset:0;z-index:9999;display:none;background:rgba(10,26,79,.55);padding:12px}
@@ -842,7 +848,7 @@ def inyectar_diagramas(t, items, con_mockups):
     tabs = "".join(f'<button type="button" role="tab" aria-selected="false" data-dg-src="{html.escape(src)}">'
                    f'{html.escape(tit)}</button>' for src, tit in items)
     bloque = (DIAGRAMAS_INI + "\n" + DIAGRAMAS_BLOQUE.replace("__DG_TABS__", tabs)
-              .replace("__DG_ABAJO__", "64" if con_mockups else "16") + "\n" + DIAGRAMAS_FIN)
+              .replace("__DG_ABAJO__", str(PILA_ABAJO[1] if con_mockups else PILA_ABAJO[0])) + "\n" + DIAGRAMAS_FIN)
     i = t.lower().rfind("</body>")
     return t[:i] + bloque + "\n" + t[i:] if i >= 0 else t + "\n" + bloque
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.31.1 · planear-sprint: los botones flotantes ya no tapan «Preguntar al analista»
+
+- **«🗺 Mapa y flujo esperados» y «Mockups» se apilan encima del botón del analista.** Antes los tres compartían la esquina de abajo a la derecha y el de diagramas quedaba montado sobre «Preguntar al analista». Ahora el del analista va abajo, el primero de los otros a 76 px y el segundo a 124 px (constante `PILA_ABAJO` en `generar_cronograma.py`), con el mismo margen y zona segura del celular que el botón del analista.
+- **El panel del chat los tapa al abrirse.** Bajan a `z-index` 69 (el botón del analista es 70 y el chat 71); antes estaban en 9998 y quedaban encima del chat.
+
 ## 4.31.0 · El cerebro en el celular, tercera parte: ⚙ Config · Celular
 
 - **Pestaña «Celular» en ⚙ Config de la consola.** Dice qué falta para usar el cerebro desde el celular (Supabase, llave de cifrado del PC, clave publicable y si el PC está respondiendo, con su última vuelta) en el orden en que se arregla.
