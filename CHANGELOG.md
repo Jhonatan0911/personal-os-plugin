@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.30.0 · El cerebro en el celular, segunda parte: la página
+
+- **Página «Mi cerebro»** en `movil/` (GitHub Pages del plugin, la misma para todos; no guarda nada en el servidor que la sirve). Se instala en la pantalla de inicio (PWA) en Android y iPhone. Chat con tu cerebro: escribes una pregunta, tu PC la responde con su IA y te muestra las notas en que se basó; el modo «Nota» guarda lo que escribas en `estado/capturas/`. Muestra si tu PC está conectado; lo que mandes con el PC apagado queda en cola y llega marcado «respondida tarde».
+- **Emparejar con un enlace de un solo uso** (`node cerebro-movil.js --codigo`). Sus datos viajan en el fragmento `#`, que nunca llega a ningún servidor, y la página lo borra de la barra al conectar. El celular crea su propio par de llaves y guarda la clave del dispositivo como CryptoKey **no exportable** en IndexedDB.
+- **Seguridad de la página:** política CSP estricta (sin scripts en línea ni `eval`, conexiones solo a `*.supabase.co`), sin referer, no corre dentro de otra página, y el texto de las respuestas se escapa antes de darle formato. El service worker solo guarda la cáscara de la página; nunca las llamadas al buzón.
+- **Prueba de punta a punta** `pruebas/movil-pagina.prueba.js`: sirve la página en local, la abre en Chromium (Playwright), empareja, pregunta, manda una nota y recarga, contra Supabase real en un esquema de prueba que se borra al final, con capturas a 390 px en tema claro y oscuro.
+
 ## 4.29.0 · El cerebro en el celular, primera parte: el buzón cifrado y el trabajador del PC
 
 Base para preguntarle al cerebro desde el celular («¿en qué tabla guardo la cita facturada?») y recibir una respuesta redactada por la IA de tu propio PC. La página del celular llega en la 4.30.0.

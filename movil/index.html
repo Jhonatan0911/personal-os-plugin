@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b46d1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi cerebro">
+<title>Mi cerebro</title>
+<meta name="description" content="Pregúntale a tu Personal OS desde el celular. Las preguntas viajan cifradas y las responde tu propio PC.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Cargando -->
+  <section class="vista centrada" id="v-carga" aria-busy="true">
+    <img src="icono-192.png" alt="" class="logo" width="72" height="72">
+    <p class="tenue">Abriendo tu cerebro…</p>
+  </section>
+
+  <!-- Sin emparejar -->
+  <section class="vista centrada" id="v-bienvenida" hidden>
+    <img src="icono-192.png" alt="" class="logo" width="72" height="72">
+    <h1>Tu cerebro en el celular</h1>
+    <p>Pregúntale a tu Personal OS lo que sabes: en qué tabla se guarda algo, qué se decidió, qué falta. Responde tu propio PC, con tu propia IA.</p>
+    <ol class="pasos">
+      <li>En tu PC, abre la consola del Personal OS en <b>⚙ Config · Celular</b> (o corre <code>node cerebro-movil.js --codigo</code>).</li>
+      <li>Escanea el código con este celular o abre el enlace que te da.</li>
+      <li>Ponle un nombre a este celular y listo.</li>
+    </ol>
+    <p class="nota-seg">Todo viaja cifrado de punta a punta: ni Supabase ni nadie en el camino puede leer tus preguntas.</p>
+  </section>
+
+  <!-- Emparejar -->
+  <section class="vista centrada" id="v-emparejar" hidden>
+    <img src="icono-192.png" alt="" class="logo" width="72" height="72">
+    <h1>Conectar este celular</h1>
+    <p>Vas a conectar este celular con el cerebro de tu PC. El enlace sirve una sola vez y vence en pocos minutos.</p>
+    <form id="f-emparejar" class="tarjeta" novalidate>
+      <label for="i-nombre">Nombre de este celular</label>
+      <input id="i-nombre" name="nombre" maxlength="60" autocomplete="off" value="Mi celular" required>
+      <button type="submit" class="btn pri" id="b-emparejar">Conectar</button>
+      <p class="error" id="e-emparejar" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- Chat -->
+  <section class="vista chat" id="v-chat" hidden>
+    <header class="barra">
+      <img src="icono-192.png" alt="" width="32" height="32">
+      <div class="barra-t">
+        <h1>Mi cerebro</h1>
+        <p class="estado" id="estado-pc" aria-live="polite"><span class="punto"></span><span class="txt">Revisando tu PC…</span></p>
+      </div>
+      <button type="button" class="btn icono" id="b-menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu" aria-label="Opciones">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </button>
+      <div class="menu" id="menu" role="menu" hidden>
+        <p class="menu-info" id="menu-info"></p>
+        <button type="button" role="menuitem" id="b-borrar-hist">Borrar el historial de este celular</button>
+        <button type="button" role="menuitem" class="peligro" id="b-desconectar">Desconectar este celular</button>
+      </div>
+    </header>
+
+    <main class="mensajes" id="mensajes" aria-live="polite" aria-label="Conversación">
+      <div class="vacio" id="vacio">
+        <p><b>Pregúntale algo a tu cerebro.</b></p>
+        <div class="sugerencias">
+          <button type="button" class="chip">¿En qué tabla se guarda una cita facturada?</button>
+          <button type="button" class="chip">¿Qué se decidió sobre la facturación de particulares?</button>
+          <button type="button" class="chip">¿Qué riesgos están abiertos?</button>
+        </div>
+      </div>
+    </main>
+
+    <form class="compositor" id="f-enviar" novalidate>
+      <div class="modo" role="radiogroup" aria-label="Qué vas a enviar">
+        <button type="button" role="radio" aria-checked="true" data-modo="pregunta" class="activo">Pregunta</button>
+        <button type="button" role="radio" aria-checked="false" data-modo="nota">Nota</button>
+      </div>
+      <div class="fila">
+        <label class="sr" for="i-texto">Tu pregunta</label>
+        <textarea id="i-texto" rows="1" maxlength="2000" placeholder="Pregúntale a tu cerebro…" enterkeyhint="send"></textarea>
+        <button type="submit" class="btn pri enviar" id="b-enviar" aria-label="Enviar">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </div>
+      <p class="error" id="e-enviar" role="alert" hidden></p>
+    </form>
+  </section>
+
+  <!-- Revocado -->
+  <section class="vista centrada" id="v-revocado" hidden>
+    <img src="icono-192.png" alt="" class="logo" width="72" height="72">
+    <h1>Este celular ya no está conectado</h1>
+    <p>Lo desconectaron desde el PC o el enlace con tu cerebro cambió. Para volver a usarlo, genera un enlace nuevo en la consola de tu PC.</p>
+    <button type="button" class="btn" id="b-olvidar">Olvidar este celular</button>
+  </section>
+</div>
+</body>
+</html>
