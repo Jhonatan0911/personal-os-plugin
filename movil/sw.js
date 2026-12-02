@@ -3,7 +3,7 @@
 'use strict';
 // OJO: subir este número en CADA cambio de la página (app.js, app.css, index.html). Es lo que hace que el celular
 // detecte la versión nueva y se recargue solo.
-const CACHE = 'mi-cerebro-v5';
+const CACHE = 'mi-cerebro-v6';
 const CASCARA = ['./', 'index.html', 'app.js', 'app.css', 'manifest.webmanifest', 'icono-192.png', 'icono-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CASCARA)).then(() => self.skipWaiting())); });

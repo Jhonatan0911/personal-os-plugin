@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.33.1 · «Mi cerebro»: selector más chico y letra más compacta en el celular
+
+- El selector Pregunta/Nota es un segmento plano: sin borde por fuera ni por dentro, más bajo y en ~42 % del ancho a 390 px (antes más de la mitad).
+- En el celular, la respuesta y la pregunta van a 15 px (antes 17 y 16) y la cabecera a 16 px.
+
 ## 4.33.0 · «Mi cerebro» responde con lo de hoy y se actualiza sola
 
 - **Lo de hoy entra a la respuesta:** antes de las notas de la búsqueda, el PC agrega la bitácora del día (y la del último día anterior): solo los resúmenes y los pedidos del usuario, sin notificaciones de tareas, con su hora; primero lo que nombra la pregunta. También agrega el handoff de los frentes que coinciden (`handoff.js match`; raíz en `config.json → movil.handoff_raiz`, por defecto la carpeta del usuario), con el estado actual y los pendientes. Cada nota viaja con su fecha y el modelo sabe qué día es: si dos notas chocan, manda la más reciente. Antes respondía con un plan de días atrás aunque ya se hubiera publicado (`movil.contexto_reciente: false` lo apaga).
