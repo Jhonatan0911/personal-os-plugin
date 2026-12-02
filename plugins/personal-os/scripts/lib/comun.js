@@ -263,7 +263,32 @@ function nombreCorto() {
   return o && o !== 'Tu Nombre' ? o.split(/\s+/)[0] : 'el usuario';
 }
 
+/**
+ * Notas importadas (4.26.0): una nota con `importado: <origen>` en su frontmatter (traída de otra herramienta) pesa
+ * menos que una propia con el mismo puntaje, para que no la tape; una con `duplica: "[[ID]]"` se omite si su original
+ * también salió. Peso: config.json → cerebro.peso_importadas (por defecto 0,7).
+ */
+function pesoImportadas() {
+  const v = Number(((config().cerebro || {}).peso_importadas));
+  return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0.7;
+}
+/** {importado, duplica, id} leídos del frontmatter de un texto (o de la cabecera del archivo en `ruta`). */
+function marcasNota(texto) {
+  const fm = (String(texto).replace(/^﻿/, '').match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || '';
+  const d = (fm.match(/^duplica:\s*"?\[?\[?([^\]"\r\n]+?)\]?\]?"?\s*$/m) || [])[1] || null;
+  const id = (fm.match(/^id:\s*"?([^"\r\n]+?)"?\s*$/m) || [])[1] || null;
+  return { importado: /^importado:\s*\S/m.test(fm), duplica: d, id };
+}
+function marcasArchivo(ruta) {
+  try {
+    const fd = fs.openSync(ruta, 'r');
+    try { const b = Buffer.alloc(2048); const n = fs.readSync(fd, b, 0, 2048, 0); return marcasNota(b.slice(0, n).toString('utf8')); }
+    finally { fs.closeSync(fd); }
+  } catch (_) { return { importado: false, duplica: null, id: null }; }
+}
+
 module.exports = {
+  pesoImportadas, marcasNota, marcasArchivo,
   OS_HOME, PLUGIN_ROOT, SCRIPTS_DIR, leerTexto, leerJson, arg, config, flag, activo, stateDir, zona,
   ahora, hoyISO, diasEntre, diasHabiles, esHabil, festivos, sinTildes, comandoScript, pad,
   leerStdin, nombreCorto, eventoHook, ambitoDeCarpeta, ambitoSesion, sesionPersonal, alcancePersonal,

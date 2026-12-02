@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.26.0 · Lo importado de otra herramienta no tapa lo propio
+
+Al traer notas de otra herramienta de memoria al cerebro, la búsqueda las dejaba delante de las notas propias. Ahora una nota marcada como importada pesa menos y un duplicado se omite si su original también salió.
+
+- **Marca `importado`.** Una nota con `importado: <origen>` en el frontmatter pesa por defecto 0,7 veces lo que una propia con el mismo puntaje, tanto en `os-buscar` (texto y significado) como en las notas que se inyectan en cada prompt (`cerebro-grafo.js` → `relevantes`). Se configura en `config.json → cerebro.peso_importadas` (entre 0 y 1; por defecto 0,7).
+- **Marca `duplica`.** Una nota con `duplica: "[[ID]]"` se omite del resultado si la nota original también salió; si el original no salió, se conserva.
+- **Genérico.** Ningún nombre propio en el código: solo lee las claves del frontmatter (`lib/comun.js` → `pesoImportadas`, `marcasNota`, `marcasArchivo`).
+- **Prueba.** La instalación limpia comprueba que con dos notas iguales la propia sale antes que la importada, que un duplicado cuyo original salió se omite y que uno cuyo original no existe se conserva.
+
 ## 4.25.0 · El cerebro puede vivir también en la nube, cifrado
 
 El cerebro puede tener una copia en Postgres con pgvector (por ejemplo Supabase), sincronizada entre equipos. El contenido de cada nota se cifra en el equipo antes de subir. Los `.md` siguen siendo la fuente, y el motor local sigue siendo el de por defecto: nada cambia hasta elegir el de la nube.

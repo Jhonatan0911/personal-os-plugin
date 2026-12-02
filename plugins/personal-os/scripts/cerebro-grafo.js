@@ -493,11 +493,16 @@ function relevantes(texto, { tope = 5, minTerminos = 2 } = {}) {
       filas = a.db.prepare('SELECT ruta, bm25(textos, 0, 3.0, 1.0, 2.0) AS s FROM textos WHERE textos MATCH ? ORDER BY s LIMIT 40').all(q);
     } catch (_) { return []; }
     const notas = almacen.notasDe(a, filas.map((f) => f.ruta));
-    return filas.map((f) => {
+    const pesoImp = C.pesoImportadas();
+    const lista = filas.map((f) => {
       const peso = (PESO_RUTA.find(([re]) => re.test(f.ruta)) || [null, 1])[1];
       const n = notas[f.ruta] || {};
-      return { ruta: f.ruta, id: n.id || null, titulo: n.titulo || path.basename(f.ruta, '.md'), puntaje: -f.s * peso };
-    }).sort((x, y) => y.puntaje - x.puntaje).slice(0, tope);
+      const marcas = C.marcasArchivo(f.ruta);   // `importado` pesa menos; `duplica` se omite si su original salió (4.26.0)
+      return { ruta: f.ruta, id: n.id || marcas.id || null, titulo: n.titulo || path.basename(f.ruta, '.md'),
+        puntaje: -f.s * peso * (marcas.importado ? pesoImp : 1), duplica: marcas.duplica };
+    }).sort((x, y) => y.puntaje - x.puntaje);
+    const idsSalidos = new Set(lista.map((x) => x.id).filter(Boolean));
+    return lista.filter((x) => !(x.duplica && idsSalidos.has(x.duplica))).slice(0, tope);
   } finally { almacen.cerrar(a); }
 }
 

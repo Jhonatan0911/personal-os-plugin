@@ -167,6 +167,21 @@ const pedir = (ruta) => new Promise((res) => {
     v('destilado: una respuesta rota falla con mensaje claro y no escribe', rota.status === 1 && /arreglo JSON/.test(rota.stdout)
       && fs.readdirSync(path.join(ESTADO, 'hechos', '2026-01')).filter((n) => n.startsWith('H-20260102-')).length === 2, rota.stdout + rota.stderr);
 
+    // 2-quinquies-ter. Notas importadas (4.26.0): `importado` en el frontmatter pesa menos que una propia igual, y
+    // `duplica: "[[ID]]"` se omite si su original también salió.
+    const HM1 = path.join(ESTADO, 'hechos', '2026-01'); const HM2 = path.join(ESTADO, 'hechos', '2026-02');
+    fs.mkdirSync(HM2, { recursive: true });
+    const cuerpoM = '# Mandarina\nLa mandarina se guarda en frío.\n';
+    fs.writeFileSync(path.join(HM1, 'E-900 — Mandarina.md'), '---\ntipo: hecho\nid: E-900\nimportado: otra-herramienta\n---\n' + cuerpoM);
+    fs.writeFileSync(path.join(HM2, 'H-20260203-01 — Mandarina.md'), '---\ntipo: hecho\nid: H-20260203-01\n---\n' + cuerpoM);
+    fs.writeFileSync(path.join(HM1, 'E-901 — Mandarina copia.md'), '---\ntipo: hecho\nid: E-901\nimportado: otra-herramienta\nduplica: "[[H-20260203-01]]"\n---\n' + cuerpoM);
+    fs.writeFileSync(path.join(HM1, 'E-902 — Mandarina huérfana.md'), '---\ntipo: hecho\nid: E-902\nimportado: otra-herramienta\nduplica: "[[H-20269999-99]]"\n---\n' + cuerpoM);
+    const man = (correr('os-buscar.js', ['mandarina', '--sin-vecinos', '--sin-significado']).stdout.match(/^ {2}\S.*\(\d+\)$/gm) || []).filter((l) => /Mandarina/.test(l));
+    v('importadas: con dos notas iguales la propia sale antes que la importada',
+      /H-20260203-01/.test(man[0] || '') && man.findIndex((l) => /E-900/.test(l)) > 0, man.join(' | '));
+    v('importadas: la que duplica a una que salió se omite', !man.some((l) => /E-901/.test(l)), man.join(' | '));
+    v('control: la que duplica a una que no existe se conserva', man.some((l) => /E-902/.test(l)), man.join(' | '));
+
     // 2-sexies. Testigo de contexto (4.19.0): avisa al cruzar cada umbral, una sola vez por sesión.
     const Cx = require(path.join(SCRIPTS, 'contexto.js'));
     const tr = path.join(T, 'transcripcion.jsonl');

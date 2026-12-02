@@ -134,7 +134,7 @@ const PESOS_RUTA = [
   [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos|personas)\//i, 1.4],
   [/\/memory\//i, 1.3], [/\/hechos\//i, 1.2], [/\/conocimiento\//i, 1.2], [/\/skills?(-globales)?\//i, 0.8],
 ];
-function puntaje(ruta, texto, nLineas, mtime) {
+function puntaje(ruta, texto, nLineas, mtime, marcas) {
   const cab = plano(path.basename(ruta) + '\n' + ((texto.match(/^#\s+.+$/m) || [''])[0]) + '\n' +
     ((texto.match(/^(?:id|name|titulo):\s*.+$/gim) || []).join('\n')));
   const cuerpo = plano(texto);
@@ -150,8 +150,10 @@ function puntaje(ruta, texto, nLineas, mtime) {
   const peso = (PESOS_RUTA.find(([re]) => re.test(ruta)) || [null, 1])[1];
   const dias = mtime ? (Date.now() - mtime) / 86400000 : 999;
   const reciente = dias <= 14 ? 1.2 : dias <= 60 ? 1.1 : 1;
-  return (s * peso * reciente) / (1 + Math.log10(1 + nLineas / 200));
+  const imp = marcas && marcas.importado ? PESO_IMPORTADAS : 1;
+  return (s * peso * reciente * imp) / (1 + Math.log10(1 + nLineas / 200));
 }
+const PESO_IMPORTADAS = C.pesoImportadas();
 
 const MAX_POR_ARCHIVO = todo ? Infinity : 3;
 const encontrados = [];   // para los vecinos del grafo
@@ -185,8 +187,9 @@ for (const [etiqueta, dir, rec, exts, grupo] of TEXTO) {
       hits += enArchivo.length;
       const ruta = f.replace(/\\/g, '/');
       let mtime = 0; try { mtime = fs.statSync(f).mtimeMs; } catch (_) { /* sin fecha */ }
-      encontrados.push({ ruta, n: enArchivo.length, lineas: enArchivo, etiqueta,
-        puntaje: puntaje(ruta, texto, lineas.length, mtime) });
+      const marcas = C.marcasNota(texto);
+      encontrados.push({ ruta, n: enArchivo.length, lineas: enArchivo, etiqueta, marcas,
+        puntaje: puntaje(ruta, texto, lineas.length, mtime, marcas) });
     }
   }
   total += hits;
@@ -234,9 +237,10 @@ if (semanticos.length) {
   const pesoSig = consulta.trim().split(/\s+/).length >= 4 ? 1 : 0.35;
   semanticos.forEach((s, i) => {
     const k = s.ruta.toLowerCase();
-    rrf.set(k, (rrf.get(k) || 0) + pesoSig / (60 + i + 1));
+    const marcas = porRuta.has(k) ? porRuta.get(k).marcas : C.marcasArchivo(s.ruta);
+    rrf.set(k, (rrf.get(k) || 0) + pesoSig * (marcas && marcas.importado ? PESO_IMPORTADAS : 1) / (60 + i + 1));
     if (!porRuta.has(k)) {
-      const e = { ruta: s.ruta, n: 0, lineas: [`    ≈ ${s.fragmento}`], etiqueta: 'significado', puntaje: 0, soloSignificado: true };
+      const e = { ruta: s.ruta, n: 0, lineas: [`    ≈ ${s.fragmento}`], etiqueta: 'significado', puntaje: 0, soloSignificado: true, marcas };
       encontrados.push(e); porRuta.set(k, e);
     }
   });
@@ -247,6 +251,14 @@ if (semanticos.length) {
 // recorrían (el estado primero, con la bitácora entera): la nota correcta salía en la posición 30 de mediana y
 // solo 1 de 30 preguntas de la prueba de recuperación la tenía entre las 5 primeras.
 encontrados.sort((a, b) => b.puntaje - a.puntaje);
+// Una nota que declara `duplica: "[[ID]]"` se omite si su original también salió (4.26.0).
+{
+  const ids = new Set(encontrados.map((e) => e.marcas && e.marcas.id).filter(Boolean));
+  for (let i = encontrados.length - 1; i >= 0; i--) {
+    const d = encontrados[i].marcas && encontrados[i].marcas.duplica;
+    if (d && ids.has(d)) encontrados.splice(i, 1);
+  }
+}
 const TOPE_LISTA = todo ? Infinity : 25;
 if (encontrados.length) {
   console.log('\n## Resultados por relevancia');
