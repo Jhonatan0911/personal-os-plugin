@@ -1506,6 +1506,11 @@ const servidor = http.createServer((req, res) => {
     if (ruta === '/api/config/marcas') {
       try { return json(200, marcasEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); }
     }
+    if (ruta === '/api/config/movil') {
+      require('./cerebro-movil.js').estadoConsola().then((d) => json(200, Object.assign(d, { vivo: MOVIL_VIVO, desde: INICIO })),
+        (e) => json(500, { error: String(e && e.message).slice(0, 300) }));
+      return;
+    }
     if (ruta === '/api/config/marcas/imagen') {
       try {
         const b = marcasImagen(String(url.searchParams.get('marca') || ''), String(url.searchParams.get('tipo') || ''));
@@ -1570,6 +1575,20 @@ const servidor = http.createServer((req, res) => {
       try { const r = await terminalGuardar(cuerpo || {}); return json(r.ok ? 200 : 400, r); }
       catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
     }
+    if (ruta === '/api/config/movil/codigo') {
+      // El enlace lleva un código de un solo uso: viaja solo en esta respuesta, nunca al log.
+      try { const r = await require('./cerebro-movil.js').codigoConsola({ minutos: (cuerpo || {}).minutos }); return json(200, Object.assign({ ok: true }, r)); }
+      catch (e) { return json(400, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
+    if (ruta === '/api/config/movil/publicable') {
+      // La clave va al almacén de credenciales de Windows; nunca al log ni a la respuesta.
+      try { const r = require('./cerebro-movil.js').guardarPublicable((cuerpo || {}).clave); if (r.ok) anotarLog('celular: clave publicable guardada desde la consola'); return json(r.ok ? 200 : 400, r); }
+      catch (e) { return json(500, { ok: false, mensaje: 'no se pudo guardar (' + String(e && e.code || 'error') + ')' }); }
+    }
+    if (ruta === '/api/config/movil/revocar') {
+      try { const r = await require('./cerebro-movil.js').revocarConsola((cuerpo || {}).id); anotarLog(`celular: dispositivo ${r ? 'desconectado' : 'ya estaba inactivo'} desde la consola`); return json(200, { ok: true, revocado: r }); }
+      catch (e) { return json(400, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
     if (ruta === '/api/config/paso-produccion') {
       try { const r = guardarPasoProduccion(cuerpo); return json(r.ok ? 200 : 400, r); }
       catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
@@ -1595,6 +1614,8 @@ const servidor = http.createServer((req, res) => {
 });
 
 const INICIO = new Date().toISOString();
+// Cómo va el trabajador del celular en este arranque (lo lee ⚙ Config · Celular).
+const MOVIL_VIVO = { ciclo: null, error: '', errorEn: null, respondidos: 0, errores: 0 };
 
 process.on('uncaughtException', (e) => { anotarLog(`ERROR sin atrapar: ${e && e.stack || e}`); process.exit(1); });
 
@@ -1645,10 +1666,12 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     try {
       const r = await require('./cerebro-movil.js').ciclo({ alError: (id, e) => anotarLog(`celular: mensaje ${id} con error · ${e.message}`) });
       if (r.procesados || r.errores) anotarLog(`celular: ${r.procesados} respondido(s), ${r.errores} con error`);
+      MOVIL_VIVO.ciclo = new Date().toISOString(); MOVIL_VIVO.error = '';
+      MOVIL_VIVO.respondidos += r.procesados || 0; MOVIL_VIVO.errores += r.errores || 0;
       movilUltimoError = '';
     } catch (e) {
       if (e.message !== movilUltimoError) anotarLog(`celular: falló el ciclo · ${e.message}`);
-      movilUltimoError = e.message;
+      movilUltimoError = e.message; MOVIL_VIVO.error = String(e.message).slice(0, 300); MOVIL_VIVO.errorEn = new Date().toISOString();
     } finally { movilCorriendo = false; }
   };
   const movilSeg = Math.max(5, Number((C.config().movil || {}).cada_seg) || 10);

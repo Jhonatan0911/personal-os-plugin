@@ -259,6 +259,28 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-tm-sec>h3{margin:0 0 var(--sp-2);font:600 var(--fs-md) var(--sans);color:var(--ink)}
 .osm-tm-sec select,.osm-tm-ed input[type=text],.osm-tm-ed select{font:var(--fs-md) var(--sans);min-height:40px;padding:0 var(--sp-3);border-radius:10px;border:1px solid var(--borde);background:var(--panel-2);color:var(--ink);width:100%;max-width:420px;box-sizing:border-box}
 .osm-tm-l{font-size:var(--fs-sm);color:var(--muted-2);margin:var(--sp-2) 0 var(--sp-1);display:block}
+/* Config · Celular (prefijo osm-mv-) */
+.osm-mv-reqs,.osm-mv-lista{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
+.osm-mv-req{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
+.osm-mv-req>span:last-child{display:grid;gap:2px;min-width:0;flex:1}
+.osm-mv-req b,.osm-mv-disp b{color:var(--ink);font:600 var(--fs-md) var(--sans)}
+.osm-mv-req small,.osm-mv-disp small{color:var(--muted-2);font-size:var(--fs-sm);line-height:1.45;overflow-wrap:anywhere}
+.osm-mv-pto{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--r1)}
+.osm-mv-req.ok .osm-mv-pto{background:var(--ok)}
+.osm-mv-pub{display:grid;gap:var(--sp-2);margin-top:var(--sp-2)}
+.osm-mv-pub label{font-size:var(--fs-sm);color:var(--ink-2)}
+.osm-mv-pub input{font:var(--fs-md) var(--mono);min-height:40px;padding:0 var(--sp-3);border-radius:10px;border:1px solid var(--borde);background:var(--panel-2);color:var(--ink);width:100%;max-width:420px;box-sizing:border-box}
+.osm-mv-msg{font-size:var(--fs-sm);color:var(--muted-2)}.osm-mv-msg.err{color:var(--r3)}
+.osm-mv-disp{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);border:1px solid var(--line);border-radius:10px}
+.osm-mv-disp>span{display:grid;gap:2px;flex:1;min-width:0}.osm-mv-disp.ina{opacity:.7}
+.osm-mv-nada{margin:0;color:var(--muted-2);font-size:var(--fs-sm)}
+.osm-mv-ina summary{cursor:pointer;color:var(--muted-2);font-size:var(--fs-sm);margin:var(--sp-2) 0}
+.osm-mv-con{padding:var(--sp-4);border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.osm-mv-qr{background:#fff;border-radius:12px;padding:var(--sp-2);justify-self:center;max-width:100%;overflow:auto}
+.osm-mv-qr svg{display:block}
+.osm-mv-acc{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;justify-content:center}
+.osm-mv-cuenta{font:600 var(--fs-sm) var(--mono);color:var(--ink-2)}
+.osm-mv-vacio{display:grid;gap:var(--sp-2);justify-items:start;padding:var(--sp-4) 0}
 .osm-tm-sw{display:flex;gap:var(--sp-3);align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer;color:var(--ink);font-size:var(--fs-md);line-height:1.4}
 #view-config .osm-tm-sw input[type=checkbox]{appearance:none;display:block;flex:none;width:42px;height:24px;border:0;border-radius:12px;background:var(--line-strong);position:relative;cursor:pointer;margin-top:1px;transition:background .15s}
 #view-config .osm-tm-sw input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border:0;border-radius:50%;background:#fff;opacity:1;transform:none;transition:transform .15s}
@@ -645,7 +667,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   // ---- página: título, pestañas y paneles
   const cfg = el("div", { className: "osm-col osm-cfg" });
-  const TABS = [["agentes", "Agentes"], ["skills", "Skills"], ["bd", "Bases de datos"], ["marcas", "Marcas"], ["terminal", "Terminal"]];
+  const TABS = [["agentes", "Agentes"], ["skills", "Skills"], ["bd", "Bases de datos"], ["marcas", "Marcas"], ["terminal", "Terminal"], ["movil", "Celular"]];
   const tabBar = el("div", { className: "osm-tabs", role: "tablist", ariaLabel: "Secciones de configuración" });
   const paneles = {}, cuentas = {}, splits = {};
   for (const [id, t] of TABS) {
@@ -657,7 +679,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     paneles[id].setAttribute("aria-labelledby", b.id);
   }
   cfg.append(el("h2", { className: "osm-cfg-h", textContent: "Configuración" }),
-    el("p", { className: "osm-lede", textContent: "Ajusta tus agentes, lo que generan tus skills, qué puede hacer Claude en cada base de datos, tus marcas y cómo se ve tu terminal." }),
+    el("p", { className: "osm-lede", textContent: "Ajusta tus agentes, lo que generan tus skills, qué puede hacer Claude en cada base de datos, tus marcas, cómo se ve tu terminal y tu cerebro en el celular." }),
     tabBar, ...TABS.map(([id]) => paneles[id]));
   vConfig.append(cfg);
   // Alto visible de Config: tope de la ficha fija en escritorio
@@ -1809,12 +1831,167 @@ dialog.osm-dlg.ancho{max-width:600px}
     finally { tmPie.g.removeAttribute("aria-busy"); }
   });
 
+  // ==================================================================== CONFIG · celular (4.31.0)
+  // El cerebro en el celular: qué falta para usarlo, la clave publicable de Supabase (la única que viaja al celular),
+  // el enlace de un solo uso con su QR y los celulares conectados. El enlace vive solo en esta pantalla: no se guarda
+  // ni se escribe en ningún registro, y se borra al vencer o al conectar un celular.
+  const mv = { datos: null, codigo: null, reloj: null, sondeo: null, antes: null };
+  const mvCaja = el("div", { className: "osm-tm osm-mv" });
+  paneles.movil.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Pregúntale a tu cerebro desde el celular. Las preguntas viajan cifradas de punta a punta por tu Supabase y las responde este PC con su propia IA; ni Supabase ni nadie en el camino puede leerlas." })), mvCaja);
+  const mvPost = async (ruta, cuerpo) => {
+    const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo || {}) });
+    let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+    if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
+    if (!j.ok) throw new Error(j.mensaje || "no se pudo completar");
+    return j;
+  };
+  const mvHace = (iso) => {
+    if (!iso) return "nunca";
+    const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+    if (s < 90) return "hace un momento"; if (s < 3600) return `hace ${Math.round(s / 60)} min`;
+    if (s < 86400) return `hace ${Math.round(s / 3600)} h`; return new Date(iso).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+  };
+
+  async function mvCargar(silencioso) {
+    if (!silencioso) conEsqueleto(mvCaja, 3);
+    try {
+      const r = await fetch("/api/config/movil"); if (!r.ok) throw new Error("respuesta " + r.status);
+      mv.datos = await r.json();
+    } catch (e) { if (!silencioso) errorCarga(mvCaja, "el estado del celular", e, () => mvCargar()); return; }
+    mvCaja.removeAttribute("aria-busy");
+    const act = (mv.datos.dispositivos || []).filter((d) => d.estado === "ACT");
+    cuentas.movil.textContent = act.length || "";
+    mvPintar();
+  }
+
+  // QR como SVG propio (oscuro sobre blanco en ambos temas: así lo leen todas las cámaras)
+  function mvQr(q) {
+    const NS = "http://www.w3.org/2000/svg", b = 4, t = q.n + b * 2;
+    const s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", `0 0 ${t} ${t}`); s.setAttribute("shape-rendering", "crispEdges");
+    // Píxeles enteros por módulo: con escala fraccionaria los módulos salen disparejos y la cámara no lo lee.
+    const k = matchMedia("(max-width:480px)").matches ? 3 : 4;
+    s.setAttribute("width", t * k); s.setAttribute("height", t * k);
+    s.setAttribute("role", "img"); s.setAttribute("aria-label", "Código QR para conectar el celular");
+    const fondo = document.createElementNS(NS, "rect"); fondo.setAttribute("width", t); fondo.setAttribute("height", t); fondo.setAttribute("fill", "#fff");
+    let d = ""; q.filas.forEach((f, y) => { for (let x = 0; x < f.length; x++) if (f[x] === "1") d += `M${x + b} ${y + b}h1v1h-1z`; });
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", "#000");
+    s.append(fondo, p);
+    return s;
+  }
+
+  function mvOlvidarCodigo() { mv.codigo = null; clearInterval(mv.reloj); clearInterval(mv.sondeo); mv.reloj = mv.sondeo = null; }
+
+  function mvPintar() {
+    const d = mv.datos; if (!d) return;
+    const disp = d.dispositivos || [];
+    const listo = d.activo && d.nube && d.llave && d.publicable;
+    const vivo = d.vivo || {};
+    const trabajando = d.activo && vivo.ciclo && (Date.now() - Date.parse(vivo.ciclo)) < Math.max(60, (d.cada_seg || 10) * 6) * 1000;
+
+    // ---- requisitos, en el orden en que se arreglan
+    const req = (ok, titulo, okTxt, faltaTxt, extra) => el("li", { className: "osm-mv-req" + (ok ? " ok" : " falta") },
+      el("span", { className: "osm-mv-pto", ariaHidden: "true" }), el("span", {}, el("b", { textContent: titulo }), el("small", { textContent: ok ? okTxt : faltaTxt }), extra || ""));
+    const campo = el("input", { type: "password", id: "osm-mv-pub", autocomplete: "off", spellcheck: false, placeholder: "sb_publishable_…" });
+    const guardarPub = el("button", { type: "button", className: "osm-btn prim", textContent: "Guardar clave" });
+    const msgPub = el("small", { className: "osm-mv-msg", role: "status" });
+    guardarPub.addEventListener("click", async () => {
+      guardarPub.disabled = true; guardarPub.setAttribute("aria-busy", "true"); msgPub.textContent = "Guardando…"; msgPub.className = "osm-mv-msg";
+      try { await mvPost("/api/config/movil/publicable", { clave: campo.value }); campo.value = ""; await mvCargar(true); }
+      catch (e) { msgPub.textContent = e.message; msgPub.className = "osm-mv-msg err"; guardarPub.disabled = false; }
+      finally { guardarPub.removeAttribute("aria-busy"); }
+    });
+    campo.addEventListener("keydown", (e) => { if (e.key === "Enter") guardarPub.click(); });
+    const formPub = d.publicable ? "" : el("div", { className: "osm-mv-pub" },
+      el("label", { htmlFor: "osm-mv-pub", textContent: "En Supabase: Project Settings › API Keys › «Publishable key». Nunca la secreta." }),
+      el("div", { className: "osm-tm-cod" }, campo, guardarPub), msgPub);
+    const estadoTrab = !d.activo ? "Apagado en config.json (movil.activo)." :
+      vivo.error ? `Falló la última vuelta: ${vivo.error}` :
+      trabajando ? `Revisando cada ${d.cada_seg} s · última vuelta ${mvHace(vivo.ciclo)}${vivo.respondidos ? ` · ${vivo.respondidos} respondida(s) desde que arrancó el servidor` : ""}.` : "Arrancando…";
+    const reqs = el("section", { className: "osm-tm-sec", ariaLabel: "Qué necesita" }, el("h3", { textContent: "Qué necesita" }),
+      el("ul", { className: "osm-mv-reqs" },
+        req(d.nube, "Tu cerebro en Supabase", "Conectado.", d.error ? `No responde: ${d.error}` : "Sin configurar: corre cerebro-nube.js --inicializar."),
+        req(d.llave, "Llave de cifrado de este PC", "Guardada en el almacén de credenciales de Windows.", "Falta: corre node cerebro-movil.js --llave-nueva."),
+        req(d.publicable, "Clave publicable de Supabase", "Guardada. Es la única que viaja al celular.", "Falta: sin ella el celular no puede conectarse.", formPub),
+        req(d.activo && !vivo.error, "Este PC respondiendo", estadoTrab, estadoTrab)));
+
+    // ---- celulares conectados
+    const desconectar = async (x, btn) => {
+      if (!(await confirmar(`¿Desconectar «${x.nombre}»?`, "Ese celular deja de poder preguntar y de recibir respuestas desde ya. Para volver a usarlo hay que conectarlo con un enlace nuevo."))) return;
+      btn.disabled = true; btn.setAttribute("aria-busy", "true");
+      try { await mvPost("/api/config/movil/revocar", { id: x.id }); await mvCargar(true); }
+      catch (e) { btn.disabled = false; btn.removeAttribute("aria-busy"); decir("no se desconectó: " + e.message, "error"); }
+    };
+    const filaDisp = (x) => {
+      const on = x.estado === "ACT";
+      const btn = on ? el("button", { type: "button", className: "osm-btn q", textContent: "Desconectar" }) : "";
+      if (btn) btn.addEventListener("click", () => desconectar(x, btn));
+      return el("li", { className: "osm-mv-disp" + (on ? "" : " ina") },
+        el("span", {}, el("b", { textContent: x.nombre || "Sin nombre" }),
+          el("small", { textContent: on ? `Conectado ${mvHace(x.creado)} · visto ${mvHace(x.visto)}` : `Desconectado ${mvHace(x.inactivado)}` })), btn);
+    };
+    const act = disp.filter((x) => x.estado === "ACT"), ina = disp.filter((x) => x.estado !== "ACT");
+    const lista = el("section", { className: "osm-tm-sec", ariaLabel: "Celulares conectados" }, el("h3", { textContent: "Celulares conectados" }),
+      act.length ? el("ul", { className: "osm-mv-lista" }, ...act.map(filaDisp)) : el("p", { className: "osm-mv-nada", textContent: d.nube ? "Ninguno todavía." : "Se ven cuando tu cerebro en Supabase responda." }),
+      ina.length ? el("details", { className: "osm-mv-ina" }, el("summary", { textContent: `Desconectados (${ina.length})` }), el("ul", { className: "osm-mv-lista" }, ...ina.map(filaDisp))) : "");
+
+    mvCaja.replaceChildren(el("div", { className: "osm-tm-izq" }, reqs, lista), mvConectar(listo));
+  }
+
+  // ---- tarjeta «Conectar un celular»: enlace de un solo uso, QR, cuenta regresiva y detección de la conexión
+  function mvConectar(listo) {
+    const caja = el("div", { className: "osm-tm-der osm-mv-con" }, el("div", { className: "osm-tm-prev-h" }, el("b", { textContent: "Conectar un celular" }),
+      el("span", { textContent: "Escanea el código con la cámara del celular o mándate el enlace. Sirve una sola vez." })));
+    const c = mv.codigo;
+    if (c && Date.parse(c.vence) > Date.now()) {
+      const cuenta = el("span", { className: "osm-mv-cuenta", role: "timer" });
+      const tic = () => {
+        const s = Math.max(0, Math.round((Date.parse(c.vence) - Date.now()) / 1000));
+        cuenta.textContent = `Vence en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+        if (!s) { mvOlvidarCodigo(); mvPintar(); }
+      };
+      tic(); clearInterval(mv.reloj); mv.reloj = setInterval(tic, 1000);
+      const copiar = el("button", { type: "button", className: "osm-btn", textContent: "Copiar enlace" });
+      copiar.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(c.enlace); copiar.textContent = "Copiado"; } catch (_) { copiar.textContent = "No se pudo copiar"; }
+        setTimeout(() => { copiar.textContent = "Copiar enlace"; }, 2000);
+      });
+      const cancelar = el("button", { type: "button", className: "osm-btn q", textContent: "Cancelar" });
+      cancelar.addEventListener("click", () => { mvOlvidarCodigo(); mvPintar(); });
+      caja.append(el("div", { className: "osm-mv-qr" }, mvQr(c.qr)), el("div", { className: "osm-mv-acc" }, cuenta, copiar, cancelar),
+        el("p", { className: "osm-tm-nota" }, svg("info"), el("span", { textContent: "No lo compartas: quien lo abra primero conecta su celular a tu cerebro. Al conectarse uno, este código desaparece solo." })));
+      return caja;
+    }
+    const gen = el("button", { type: "button", className: "osm-btn prim", textContent: "Generar enlace", disabled: !listo });
+    const msg = el("small", { className: "osm-mv-msg", role: "status", textContent: listo ? "" : "Completa primero lo que falta a la izquierda." });
+    gen.addEventListener("click", async () => {
+      gen.disabled = true; gen.setAttribute("aria-busy", "true"); msg.textContent = "Generando…"; msg.className = "osm-mv-msg";
+      try {
+        const r = await mvPost("/api/config/movil/codigo", { minutos: 10 });
+        mv.codigo = { enlace: r.enlace, qr: r.qr, vence: r.vence };
+        mv.antes = new Set((mv.datos.dispositivos || []).map((x) => x.id));
+        clearInterval(mv.sondeo);
+        mv.sondeo = setInterval(async () => {   // ¿ya se conectó alguno? entonces el código ya se gastó
+          if (tabActual !== "movil" || !vConfig.classList.contains("active")) return;
+          await mvCargar(true);
+          const nuevo = (mv.datos.dispositivos || []).find((x) => x.estado === "ACT" && !mv.antes.has(x.id));
+          if (nuevo) { mvOlvidarCodigo(); mvPintar(); decir(`celular conectado: ${nuevo.nombre}`, "ok"); }
+        }, 4000);
+        mvPintar();
+      } catch (e) { msg.textContent = "No se generó: " + e.message; msg.className = "osm-mv-msg err"; gen.disabled = false; gen.removeAttribute("aria-busy"); }
+    });
+    caja.append(el("div", { className: "osm-mv-vacio" }, gen, msg),
+      el("p", { className: "osm-tm-nota" }, svg("info"), el("span", { textContent: "El enlace abre «Mi cerebro» en el celular (se instala en la pantalla de inicio). La llave del celular se crea en el celular y nunca sale de él." })));
+    return caja;
+  }
+
   // ---- carga de cada pestaña (una vez; el refresco nunca toca un formulario, CO-096)
   function cargarTab(id) {
     if (id === "agentes" && !ag.datos) agCargar();
     if (id === "skills" && !sk.datos) skCargar();
     if (id === "bd" && !bd.datos) bdCargar();
     if ((id === "marcas" || id === "terminal") && !mc.datos) mcCargar();
+    if (id === "movil" && !mv.datos) mvCargar();
   }
   // Al entrar a Config: la pestaña del enlace o la última usada; las cuentas de las otras se llenan en segundo plano.
   function entrarConfig() {

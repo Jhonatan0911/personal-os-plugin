@@ -260,6 +260,69 @@ function enlaceEmparejar({ pagina, url, publicable, publicaPc, esq, codigo }) {
   return `${String(pagina || '').replace(/#.*$/, '')}#emparejar=${Buffer.from(JSON.stringify(datos), 'utf8').toString('base64url')}`;
 }
 
+// ------------------------------------------------------------------ para la consola (⚙ Config · Celular) y el CLI
+const PAGINA_DEFECTO = 'https://jhonatan0911.github.io/personal-os-plugin/movil/';
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Qué tiene listo este PC para el celular y qué dispositivos hay. Nunca devuelve llaves ni la URL completa. */
+async function estadoConsola({ rpc, leer = Cf.leerSecreto } = {}) {
+  const c = cfg();
+  const r = { activo: c.activo === true, cada_seg: c.cada_seg, modelo: c.modelo, pagina: c.pagina || PAGINA_DEFECTO,
+    llave: false, publicable: !!(leer('cerebro-supabase-publica') || '').trim(), nube: false, dispositivos: [], error: null };
+  try { privadaPc(leer); r.llave = true; } catch (_) { /* sin llave */ }
+  try {
+    const f = rpc || clienteSupabase(credenciales(leer));
+    r.dispositivos = ((await f('pc_dispositivos', {})) || []).map((d) => ({ id: d.id, nombre: d.nombre, estado: d.estado, creado: d.creado, visto: d.visto, inactivado: d.inactivado }));
+    r.nube = true;
+  } catch (e) { r.error = e.message; }
+  return r;
+}
+
+/** Código de un solo uso + enlace. Falla con un mensaje claro si falta algo para que el celular pueda conectar. */
+async function codigoConsola({ minutos = 10, rpc, leer = Cf.leerSecreto } = {}) {
+  const c = cfg();
+  const min = Math.max(1, Math.min(60, Number(minutos) || 10));
+  const publicable = (leer('cerebro-supabase-publica') || '').trim();
+  if (!publicable) throw new Error('falta la clave publicable de Supabase (cuenta cerebro-supabase-publica): sin ella el celular no puede conectarse');
+  const privada = privadaPc(leer);
+  const cred = credenciales(leer);
+  const codigo = MC.codigoNuevo();
+  await (rpc || clienteSupabase(cred))('pc_codigo', { p_codigo_hash: MC.sha256hex(codigo), p_minutos: min });
+  const enlace = enlaceEmparejar({ pagina: c.pagina || PAGINA_DEFECTO, url: cred.url, publicable, publicaPc: MC.publicaDe(privada), esq: esquema(), codigo });
+  return { enlace, qr: require('./lib/qr.js').matriz(enlace), minutos: min, vence: new Date(Date.now() + min * 60000).toISOString() };
+}
+
+/**
+ * Valida la clave publicable de Supabase (la que puede viajar al celular). Rechaza la secreta y la service_role:
+ * esas jamás salen del PC. Formatos: `sb_publishable_…` o la anon heredada (JWT con role «anon»).
+ */
+function validarPublicable(valor) {
+  const v = String(valor || '').replace(/﻿/g, '').trim();
+  if (!v) return { ok: false, mensaje: 'pega la clave publicable' };
+  if (/^sb_secret_/i.test(v)) return { ok: false, mensaje: 'esa es la clave SECRETA: nunca va al celular. Copia la «Publishable key» (empieza por sb_publishable_)' };
+  if (/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(v)) return { ok: true, valor: v };
+  const p = v.split('.');
+  if (p.length === 3 && /^eyJ/.test(v)) {
+    let rol = '';
+    try { rol = JSON.parse(Buffer.from(p[1], 'base64url').toString('utf8')).role || ''; } catch (_) { /* no es JWT */ }
+    if (rol === 'anon') return { ok: true, valor: v };
+    if (rol) return { ok: false, mensaje: `esa llave tiene el rol «${rol}»: solo sirve la publicable (anon)` };
+  }
+  return { ok: false, mensaje: 'no parece una clave publicable de Supabase (empieza por sb_publishable_)' };
+}
+
+function guardarPublicable(valor, guardar = Cf.guardarSecreto) {
+  const r = validarPublicable(valor);
+  if (!r.ok) return r;
+  guardar('cerebro-supabase-publica', r.valor);
+  return { ok: true };
+}
+
+async function revocarConsola(id, { rpc, leer = Cf.leerSecreto } = {}) {
+  if (!UUID.test(String(id || ''))) throw new Error('id de dispositivo inválido');
+  return !!(await (rpc || clienteSupabase(credenciales(leer)))('pc_revocar', { p_id: id }));
+}
+
 // ------------------------------------------------------------------ CLI
 async function main() {
   const tiene = (f) => process.argv.includes(f);
@@ -279,23 +342,18 @@ async function main() {
     console.log(`\n${r.texto}\n\nFuentes: ${r.fuentes.join(' · ')}${r.omitidos ? ` · ${r.omitidos} dato(s) omitido(s)` : ''}`);
     return;
   }
-  const rpc = clienteSupabase(credenciales());
   if (tiene('--codigo')) {
-    const codigo = MC.codigoNuevo();
-    await rpc('pc_codigo', { p_codigo_hash: MC.sha256hex(codigo), p_minutos: Number(C.arg('--minutos', 10)) || 10 });
-    const publicable = (Cf.leerSecreto('cerebro-supabase-publica') || '').trim();
-    const enlace = enlaceEmparejar({ pagina: c.pagina || 'https://jhonatan0911.github.io/personal-os-plugin/movil/', url: credenciales().url,
-      publicable, publicaPc: MC.publicaDe(privadaPc()), esq: esquema(), codigo });
-    if (!publicable) console.log('Aviso: falta la clave publicable de Supabase en el almacén (cuenta cerebro-supabase-publica); el celular no podrá conectarse.');
-    console.log(`Código de un solo uso, vence en ${Number(C.arg('--minutos', 10)) || 10} min. Enlace para el celular (no lo compartas):\n${enlace}`);
+    const r = await codigoConsola({ minutos: C.arg('--minutos', 10) });
+    console.log(`Código de un solo uso, vence en ${r.minutos} min. Enlace para el celular (no lo compartas):\n${r.enlace}`);
     return;
   }
+  const rpc = clienteSupabase(credenciales());
   if (tiene('--dispositivos')) {
     for (const d of (await rpc('pc_dispositivos', {})) || []) console.log(`${d.id} · ${d.nombre} · ${d.estado} · visto ${d.visto}`);
     return;
   }
   if (tiene('--revocar')) {
-    const r = await rpc('pc_revocar', { p_id: C.arg('--revocar', '') });
+    const r = await revocarConsola(C.arg('--revocar', ''), { rpc });
     console.log(r ? 'Dispositivo revocado: ya no puede enviar ni recibir.' : 'No había un dispositivo activo con ese id.');
     return;
   }
@@ -314,7 +372,7 @@ async function main() {
 }
 
 module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota,
-  enlaceEmparejar, clienteSupabase, credenciales, cfg };
+  enlaceEmparejar, clienteSupabase, credenciales, cfg, estadoConsola, codigoConsola, revocarConsola, validarPublicable, guardarPublicable };
 
 if (require.main === module) {
   main().catch((e) => { console.error(`Error: ${e.message}`); process.exit(1); });

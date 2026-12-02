@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.31.0 · El cerebro en el celular, tercera parte: ⚙ Config · Celular
+
+- **Pestaña «Celular» en ⚙ Config de la consola.** Dice qué falta para usar el cerebro desde el celular (Supabase, llave de cifrado del PC, clave publicable y si el PC está respondiendo, con su última vuelta) en el orden en que se arregla.
+- **Conectar un celular con un QR.** «Generar enlace» crea el código de un solo uso y lo muestra como QR (más «Copiar enlace»), con cuenta regresiva de 10 minutos. Al conectarse un celular, el QR desaparece solo. El enlace vive solo en esa pantalla: no se guarda ni se escribe en ningún registro.
+- **Clave publicable desde la consola.** Se pega en la misma pestaña y va al almacén de credenciales de Windows. El servidor rechaza la clave secreta (`sb_secret_…`) y cualquier JWT que no sea `anon`: esas nunca salen del PC.
+- **Celulares conectados**, con «Desconectar» (pide confirmación) y los ya desconectados aparte.
+- **Codificador QR** de Kazuhiko Arase (MIT) en `scripts/lib/qr-arase/`, copiado sin cambios con su licencia. Lo envuelve `lib/qr.js`, que devuelve la matriz de módulos; la consola pinta su propio SVG, a píxeles enteros por módulo para que la cámara lo lea.
+- `cerebro-movil.js` expone `estadoConsola`, `codigoConsola`, `revocarConsola` y `guardarPublicable`; el CLI (`--codigo`, `--revocar`) usa las mismas funciones. Nuevas rutas del servidor: `GET /api/config/movil` y `POST /api/config/movil/{codigo,publicable,revocar}`, con el mismo token y origen que el resto.
+- Pruebas sin red: validación de la clave publicable con sus controles (secreta, service_role, vacía), el código que va al buzón solo como hash y con tope de 60 min, la forma del QR y un id de dispositivo que no es uuid y no llega al buzón.
+
 ## 4.30.0 · El cerebro en el celular, segunda parte: la página
 
 - **Página «Mi cerebro»** en `movil/` (GitHub Pages del plugin, la misma para todos; no guarda nada en el servidor que la sirve). Se instala en la pantalla de inicio (PWA) en Android y iPhone. Chat con tu cerebro: escribes una pregunta, tu PC la responde con su IA y te muestra las notas en que se basó; el modo «Nota» guarda lo que escribas en `estado/capturas/`. Muestra si tu PC está conectado; lo que mandes con el PC apagado queda en cola y llega marcado «respondida tarde».

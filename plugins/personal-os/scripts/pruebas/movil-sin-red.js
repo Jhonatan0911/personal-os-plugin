@@ -136,6 +136,35 @@ async function probar(v, T) {
   const datos = JSON.parse(Buffer.from(enl.split('#emparejar=')[1], 'base64url').toString('utf8'));
   v('enlace: viaja en el fragmento (#), no en la ruta ni en la consulta', enl.startsWith('https://ejemplo.github.io/movil/#emparejar=') && datos.p === pc.publica && datos.c === 'cod' && datos.e === 'cerebro');
   v('control: el enlace no trae la llave privada del PC', !enl.includes(pc.privada) && !JSON.stringify(datos).includes(pc.privada));
+
+  // ---- consola (4.31.0): clave publicable, estado, código con QR y desconectar
+  const jwt = (rol) => ['eyJhbGciOiJIUzI1NiJ9', Buffer.from(JSON.stringify({ role: rol })).toString('base64url'), 'firma'].join('.');
+  v('publicable: acepta sb_publishable_ y la anon heredada', M.validarPublicable('sb_publishable_abcdefghij123').ok && M.validarPublicable(jwt('anon')).ok);
+  v('control: rechaza la secreta, la service_role, vacío y basura',
+    !M.validarPublicable('sb_secret_abcdefghij123').ok && !M.validarPublicable(jwt('service_role')).ok && !M.validarPublicable('').ok && !M.validarPublicable('hola').ok);
+  const guardadas = {};
+  const gp = M.guardarPublicable(' ﻿sb_publishable_abcdefghij123 ', (k, x) => { guardadas[k] = x; });
+  v('publicable: se guarda limpia en su cuenta', gp.ok && guardadas['cerebro-supabase-publica'] === 'sb_publishable_abcdefghij123');
+  v('control: una secreta no se guarda', !M.guardarPublicable('sb_secret_abcdefghij123', (k, x) => { guardadas[k] = x; }).ok && Object.keys(guardadas).length === 1);
+
+  const secretos = { 'cerebro-supabase-url': 'https://abc.supabase.co', 'cerebro-supabase-service-role': 'llave-falsa', 'cerebro-movil-llave-pc': pc.privada };
+  const leer = (k) => secretos[k] || '';
+  const llamadas = [];
+  const rpcC = async (n, a) => { llamadas.push([n, a]); if (n === 'pc_dispositivos') return [{ id: 'x', nombre: 'Cel de prueba', estado: 'ACT', creado: new Date().toISOString(), visto: null, inactivado: null }]; if (n === 'pc_revocar') return true; return null; };
+  const est = await M.estadoConsola({ rpc: rpcC, leer });
+  v('consola: estado con nube, llave, sin publicable y el dispositivo', est.nube && est.llave && !est.publicable && est.dispositivos.length === 1 && est.dispositivos[0].nombre === 'Cel de prueba');
+  v('control: el estado no trae llaves', !JSON.stringify(est).includes('llave-falsa') && !JSON.stringify(est).includes(pc.privada));
+  let sinPub = ''; try { await M.codigoConsola({ rpc: rpcC, leer }); } catch (e) { sinPub = e.message; }
+  v('consola: sin clave publicable no genera enlace', /publicable/.test(sinPub) && !llamadas.some(([n]) => n === 'pc_codigo'));
+  secretos['cerebro-supabase-publica'] = 'sb_publishable_abcdefghij123';
+  const cod = await M.codigoConsola({ minutos: 99, rpc: rpcC, leer });
+  const llamada = llamadas.find(([n]) => n === 'pc_codigo');
+  const cod2 = JSON.parse(Buffer.from(cod.enlace.split('#emparejar=')[1], 'base64url').toString('utf8')).c;
+  v('consola: el código va al buzón solo como hash y con tope de 60 min', cod.minutos === 60 && llamada[1].p_codigo_hash === require('../lib/movil-cifrado.js').sha256hex(cod2) && !JSON.stringify(llamada).includes(cod2));
+  v('consola: el QR es cuadrado y del tamaño de su versión', cod.qr.n === 17 + 4 * cod.qr.version && cod.qr.filas.length === cod.qr.n && cod.qr.filas.every((f) => /^[01]+$/.test(f) && f.length === cod.qr.n));
+  v('consola: desconectar valida el id', await M.revocarConsola('00000000-0000-4000-8000-000000000000', { rpc: rpcC, leer }) === true);
+  let malId = false; try { await M.revocarConsola("x' or 1=1", { rpc: rpcC, leer }); } catch (_) { malId = true; }
+  v('control: un id que no es uuid no llega al buzón', malId && llamadas.filter(([n]) => n === 'pc_revocar').length === 1);
 }
 
 module.exports = { probar };
