@@ -49,7 +49,11 @@ function paso(nombre, opcional, fn) {
 try {
   const C = require('./lib/comun.js');
   const evento = C.eventoHook();   // se lee UNA vez; los módulos usan la misma copia en caché
-  paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
+  // Un `claude -p` lanzado por un script propio (brief, sueño) hereda los hooks del usuario: su encargo NO es un
+  // prompt de la persona y no va a la bitácora (4.19.1). Se marca con PERSONAL_OS_ENCARGO=1; arranque, guardia y
+  // demás pasos siguen vivos (disableAllHooks apagaría también el vigía que el brief necesita y el guardia).
+  if (process.env.PERSONAL_OS_ENCARGO === '1') tiempos.push('bitácora: omitida (encargo de un script)');
+  else paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
   paso('correo', true, () => require('./correo-scan.js').avisoPrompt(evento));
   // Testigo de contexto (4.19.0): una línea al cruzar 200 mil / 400 mil tokens por petición, una vez por umbral.
   paso('contexto', true, () => require('./contexto.js').aviso(evento));

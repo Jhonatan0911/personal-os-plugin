@@ -21,6 +21,8 @@ Eres el Personal OS en modo automatico (tarea programada de las 8:00). Sigue el 
 '@
 
 if ($claude -and (Test-Path $claude)) {
+  # El encargo no es un prompt del usuario: el hook de cada prompt no lo anota en la bitacora (4.19.1).
+  $env:PERSONAL_OS_ENCARGO = '1'
   try { & $claude -p $prompt --dangerously-skip-permissions *> $log }
   catch { "ERROR ejecutando claude: $_" | Out-File -FilePath $log -Append }
 }

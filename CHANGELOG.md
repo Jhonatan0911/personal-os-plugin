@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.19.1 · Los encargos de un script no van a la bitácora
+
+Un `claude -p` que lanza un script propio (el brief, el sueño semanal) hereda los hooks del usuario, y el hook de cada prompt anotaba el encargo en la bitácora como si lo hubiera escrito la persona.
+
+- `prompt-hook.js` se salta el paso de la bitácora cuando el proceso trae `PERSONAL_OS_ENCARGO=1`; el resto de los pasos sigue igual.
+- `reminders/brief_matutino.ps1` marca su encargo con esa variable.
+- No se usa `disableAllHooks`: el brief necesita el vigía que deja el hook de arranque, y el guardia de bases de datos y producción debe seguir activo.
+
 ## 4.19.0 · Modo agéntico: el hilo planea, los agentes leen y ejecutan
 
 Fase 4 del plan «Cerebro real», donde está el ahorro de tokens: en una medición real, el 97 % de los tokens era re-lectura del hilo y el 80 % del consumo salía de sesiones de 300 peticiones o más.
