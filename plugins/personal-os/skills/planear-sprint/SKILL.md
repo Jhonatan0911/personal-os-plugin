@@ -187,6 +187,13 @@ analista y el botón «Actualizar requerimiento».
 - **Responsable por subtarea:** por defecto el dueño del cronograma; la de otra persona (soporte, por
   ejemplo) no suma a su carga y al exportar sale asignada a ella (accountId de `equipo` o buscado en Jira
   por nombre; nunca se adivina).
+- **Ejecutor sugerido por subtarea de código** (campo `ejecutor`, distinto de `modelo` = modelo de BD): por cada
+  subtarea de código corre `python -I "<skill mapa-criticidad>/scripts/criticidad.py" --modulos <ids que toca>
+  --modelo --tamano chico|medio|grande` (CORE §18: Sonnet salvo que un eje llegue a 4; un cambio chico va con
+  Sonnet) y llena `ejecutor: {modelo, porque, tamano, editado: false}` con lo que devuelve. Sin mapa de criticidad:
+  `sonnet` con porqué «sin mapa de criticidad». Reuniones, documentos y pruebas manuales no llevan `ejecutor`.
+  En la página el líder lo ve en cada subtarea y lo cambia entre Sonnet y Opus (borrador hasta «Guardar ejecutor»
+  o «Aceptar»); sale en la descripción de Jira en una línea, sin campo nuevo.
 - **Definición técnica (paso 2):** 2-3 **escenarios de calidad** `QA-n` con medida numérica, escogidos
   por los ejes altos de la ficha de impacto, y un **ADR** por cada decisión estructural (algo síncrono en
   una ruta crítica, una tabla nueva, una integración, un cambio de contrato). Sin medida no se puede

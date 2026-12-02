@@ -137,6 +137,7 @@ ese campo la página y el generador se comportan exactamente como en un sprint.
 | ítem `responsable` | nombre | Manda sobre el responsable del sprint en cualquier escenario. |
 | ítem `depende` | `["id", …]` | La subtarea no empieza antes de que terminen esas (aunque sean de otra persona u otro sprint). |
 | ítem `cierre` | `true`/`false` | Revisión y pruebas: va al final de su sprint. Por defecto lo son los tipos `prueba_funcional_logica` y `pruebas_en_dispositivos`. |
+| ítem `ejecutor` | `{modelo: "sonnet"\|"opus", porque, tamano?, editado?}` | Opcional, solo subtareas de código: modelo de IA sugerido (de `criticidad.py --modelo`). Se muestra como chip y el líder lo cambia (borrador hasta Guardar/Aceptar); va en la descripción de Jira como «Ejecutor sugerido». No confundir con `modelo` (BD). |
 | ítem `comparte` | etiqueta | La misma pieza en varios sprints (p. ej. el mismo cambio en seis ciclos de vida). La vista general las junta. |
 
 ### Cómo se calcula el calendario

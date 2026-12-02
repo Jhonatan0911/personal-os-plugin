@@ -62,6 +62,7 @@ plan.json (campos):
      "items": [{"titulo": "...", "horas": 2, "ini": "2026-03-02", "fin": "2026-03-02",
                 "estado": "propuesta|espera", "obs": "opcional", "tipo": "id de la matriz (opcional)",
                 "desc": "borrador markdown de la descripción para Jira",
+                "ejecutor": {"modelo": "sonnet|opus", "porque": "...", "tamano": "chico|medio|grande"},  # opcional: modelo de IA sugerido
                 "modelo": {"tablas": [{"nombre": "Tabla", "tipo": "nueva|existente", "nota": "opcional",
                            "columnas": [{"n": "Id", "t": "int", "pk": true, "fk": "Otra.Id", "nulo": false}]}],
                            "aprobado": null}}]}
@@ -118,6 +119,18 @@ VALOR_CSS = re.compile(r"^[^;{}<>\\]{1,80}$")
 
 def falla(msg):
     sys.exit("error: " + msg)
+
+
+def validar_ejecutor(e, donde):
+    """«ejecutor» de una subtarea de código: modelo de IA sugerido para ejecutarla (no confundir con «modelo», que es el de BD)."""
+    if not isinstance(e, dict) or e.get("modelo") not in ("sonnet", "opus"):
+        falla(f"«ejecutor» inválido en {donde}: usa {{modelo: \"sonnet\"|\"opus\", porque, tamano?, editado?}}")
+    if e.get("tamano") not in (None, "chico", "medio", "grande"):
+        falla(f"«ejecutor.tamano» inválido en {donde}: usa chico, medio o grande")
+    out = {"modelo": e["modelo"], "porque": str(e.get("porque") or "").strip(), "editado": e.get("editado") is True}
+    if e.get("tamano"):
+        out["tamano"] = e["tamano"]
+    return out
 
 
 def js(v):
@@ -919,6 +932,8 @@ def main(argv):
                         t.get("nombre") and isinstance(t.get("columnas"), list) for t in m["tablas"]):
                     falla(f"«modelo» inválido en {h['key']} «{it['titulo'][:50]}»: usa {{tablas:[{{nombre, tipo, columnas:[{{n, t, pk, fk, nulo}}]}}]}}")
                 m.setdefault("aprobado", None)
+            if it.get("ejecutor") is not None:
+                x["ejecutor"] = validar_ejecutor(it["ejecutor"], f"{h['key']} «{str(it['titulo'])[:50]}»")
             if not x.get("desc") and any(it.get(c) for c in CAMPOS_INSTRUCCION):
                 x["desc"] = componer_desc(it, h["key"], cas)
                 compuestas += 1

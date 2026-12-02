@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.24.0 · Cada subtarea dice con qué modelo de IA ejecutarla
+
+- **planear-sprint: campo `ejecutor`.** Cada subtarea de código trae el modelo sugerido para ejecutarla (Sonnet u Opus) y su porqué, sacados del mapa de criticidad con `criticidad.py --modulos <ids> --modelo --tamano`. Sin mapa de criticidad, la sugerencia es Sonnet. Las reuniones, los documentos y las pruebas manuales no llevan ejecutor. El campo `modelo` sigue siendo el modelo de base de datos.
+- **En el cronograma.** El ejecutor se ve como un chip con su porqué. El líder lo cambia entre Sonnet y Opus como borrador, «sin guardar», hasta pulsar «Guardar ejecutor» o aceptar la subtarea. En Jira entra como una línea de la descripción («Ejecutor sugerido»), sin campos nuevos.
+- **Validación.** `generar_cronograma.py` valida el campo y da un error claro si viene mal. Un plan sin `ejecutor` se genera igual que antes. Prueba nueva: `scripts/pruebas/planear-sprint-ejecutor.prueba.py`.
+
 ## 4.23.0 · Pasada nocturna: la bitácora del día se destila en hechos
 
 Lo importante de un día de conversación queda como hecho aunque nadie haya hecho checkpoint, sin duplicar lo que ya tiene nota.

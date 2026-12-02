@@ -389,6 +389,16 @@ function renderGrid(){
   if(MS&&!vkeys().length)html+=`<div class="ll" style="grid-column:1 / -1">${FPER?`${esc(FPER)} no tiene subtareas en este sprint.`:"Este sprint no tiene historias en el plan."}</div>`;
   g.innerHTML=html;
 }
+// Ejecutor sugerido (modelo de IA para ejecutar la subtarea de código; no es el «modelo» de BD). El cambio entre Sonnet y Opus
+// es un BORRADOR en memoria (EJD) hasta «Guardar ejecutor» o «Aceptar» la subtarea (CO-045: nada se guarda al primer clic).
+const EJD={};
+const ejNom=m=>m==="opus"?"Opus":"Sonnet";
+function ejCommit(it){const v=EJD[it.id];if(it.ejecutor&&v&&v!==it.ejecutor.modelo){it.ejecutor.modelo=v;it.ejecutor.editado=true;}delete EJD[it.id];}
+function ejHtml(it,ro){const e=it.ejecutor,v=EJD[it.id]||e.modelo,sucio=v!==e.modelo,por=e.porque||"";
+  return`<div class="row ej"><span class="pill ${v==="opus"?"vino":"ok"}" title="${esc(por)}">Ejecutor: ${ejNom(v)}</span>
+    <label>cambiar <select aria-label="Ejecutor sugerido de la subtarea" data-ej="${it.id}" ${ro?"disabled":""}><option value="sonnet" ${v==="sonnet"?"selected":""}>Sonnet</option><option value="opus" ${v==="opus"?"selected":""}>Opus</option></select></label>
+    ${sucio?`<span class="pill warn">sin guardar</span><button class="btn sm pri" data-a="ejsave" data-id="${it.id}">Guardar ejecutor</button><button class="btn sm" data-a="ejdesc" data-id="${it.id}">Descartar</button>`:""}
+    <span class="ro">${esc(por)}${e.editado&&!sucio?" · cambiado por el líder":""}</span></div>`;}
 function itemHtml(k,it){
   const ro=!canWrite||!!it.jira;
   const est=it.jira?`<span class="pill ok">En Jira: ${SITIO?`<a href="${esc(urlIssue(it.jira))}" target="_blank" rel="noopener">${esc(it.jira)}</a>`:esc(it.jira)}</span>`
@@ -406,6 +416,7 @@ function itemHtml(k,it){
     ${MS?(it.comparte?`<div class="row"><span class="pill comp" title="Pieza que se repite o se comparte entre sprints">Pieza compartida «${esc(it.comparte)}»${(()=>{const o=comparteEn(it.comparte).filter(s=>s!==HMAP[k].sprint);return o.length?" · también en "+esc(o.join(", ")):"";})()}</span></div>`:"")
       :(respOf(it)?`<div class="ro">No suma a la carga de ${esc(MAIN)}: la hace ${esc(respOf(it).nombre)}.</div>`:"")}
     <label class="obs"><span>Análisis previo de la IA y notas del líder <em>· no va a Jira; el analista lo toma en cuenta al redactar</em></span><textarea data-f="obs" data-id="${it.id}" ${ro?"disabled":""} placeholder="Qué hace, por qué esas horas, de qué depende. Escribe aquí tus decisiones: mandan sobre la descripción">${esc(it.obs||"")}</textarea></label>
+    ${it.ejecutor?ejHtml(it,ro):""}
     ${it.modelo?`<div class="row"><button class="btn sm erb" data-er="${it.id}">🗄 Ver modelo de BD · ${it.modelo.tablas.length} tablas</button>${it.modelo.aprobado?`<span class="pill ok">Modelo aprobado ${fmt(it.modelo.aprobado.fecha)}</span>`:`<span class="pill warn">Modelo sin aprobar</span>`}</div>`:(ro?"":`<div class="row"><button class="btn sm" data-a="addmod" data-id="${it.id}">+ Modelo de BD</button></div>`)}
     ${it.jira?"":`<div class="desc"><div class="dsh">Descripción que se crea en Jira ${it.desc&&it.desc.trim().length>=DESC_MIN?`<span class="chk">✓ redactada</span>`:`<span class="chk no">sin redactar · se redacta al exportar</span>`}</div>
       <textarea class="dsc" aria-label="Descripción que se crea en Jira" data-f="desc" data-id="${it.id}" ${ro?"disabled":""} placeholder="Contexto, qué hacer, dónde, criterios de aceptación…">${esc(it.desc||"")}</textarea>
@@ -463,11 +474,13 @@ document.addEventListener("click",ev=>{
   const b=ev.target.closest("button[data-a]"); if(!b||!canWrite)return;
   const fe=document.activeElement; if(fe&&fe.closest&&fe.closest("#side")&&fe.dataset&&(fe.dataset.f||fe.dataset.c))fe.dispatchEvent(new Event("change",{bubbles:true})); // confirma lo que estabas escribiendo
   const k=SEL,s=ST[k],a=b.dataset.a,it=b.dataset.id&&s.items.find(x=>x.id===b.dataset.id);
-  if(a==="acc"&&it){it.estado="aceptada";}
+  if(a==="acc"&&it){ejCommit(it);it.estado="aceptada";}
+  else if(a==="ejsave"&&it){ejCommit(it);}
+  else if(a==="ejdesc"&&it){delete EJD[it.id];}
   else if(a==="prop"&&it){it.estado="propuesta";}
   else if(a==="esp"&&it){it.estado="espera";anotar([{texto:`Dejó «${it.titulo}» (${h(it.horas||0)} h) pendiente de definición${it.obs?": "+it.obs:""}`,fuente:k}],[],`Pendiente de definición en ${k}`);}
   else if(a==="des"&&it){it.estado="descartada";anotar([{texto:`Descartó «${it.titulo}» (${h(it.horas||0)} h) de ${k}`,fuente:k}],[],`Descarte en ${k}`);}
-  else if(a==="accAll"){s.items.forEach(x=>{if(x.estado==="propuesta")x.estado="aceptada";});}
+  else if(a==="accAll"){s.items.forEach(x=>{if(x.estado==="propuesta"){ejCommit(x);x.estado="aceptada";}});}
   else if(a==="add"){s.items.push({id:nid(),titulo:"Nueva subtarea",horas:1,ini:TODAY>=DAYS[0]?TODAY:DAYS[0],fin:TODAY>=DAYS[0]?TODAY:DAYS[0],estado:"aceptada",autor:"lider",jira:null});}
   else if(a==="addc"){s.comentarios.push({id:nid(),texto:"",enviado:null,autor:"lider"});}
   else if(a==="accc"||a==="propc"){const cm=s.comentarios.find(c=>c.id===b.dataset.cid);if(cm)cm.aceptado=(a==="accc");}
@@ -483,6 +496,8 @@ document.addEventListener("click",ev=>{
 document.addEventListener("change",ev=>{
   const f=ev.target.dataset&&ev.target.dataset.f, c=ev.target.dataset&&ev.target.dataset.c;
   if(!canWrite)return; const s=ST[SEL];
+  const ejId=ev.target.dataset&&ev.target.dataset.ej;
+  if(ejId){const it=s.items.find(x=>x.id===ejId);if(it&&it.ejecutor&&!it.jira){if(ev.target.value===it.ejecutor.modelo)delete EJD[ejId];else EJD[ejId]=ev.target.value;renderSide();}return;} // solo borrador: se guarda con «Guardar ejecutor» o al aceptar
   if(f==="resp"){const it=s.items.find(x=>x.id===ev.target.dataset.id);if(!it)return;let n=ev.target.value;
     if(n==="__otro"){n=(prompt("Nombre de la persona, tal como aparece en Jira:")||"").trim();if(!n){renderSide();return;}}
     const antes=respOf(it)?respOf(it).nombre:MAIN;
@@ -683,7 +698,7 @@ CONTEXTO: ${JSON.stringify(ctxSub(k,it))}
 EXPEDIENTE: ${JSON.stringify(expRel()).slice(0,60000)}`;
   const {text}=await sample([{role:"user",content:prompt}],{signal,modelTier:"complex",cache:false});
   return String(text||"").trim();}
-function pieDesc(k,it){return modeloMD(it.modelo)+`\n\n---\n*Historia:* ${k} · *Estimación:* ${h(it.horas||0)} h · *Del* ${fmt(it.ini)} *al* ${fmt(it.fin)} · *Responsable:* ${respOf(it)?respOf(it).nombre:MAIN}\n*Planeada en el cronograma «${document.title}» el ${fmt(TODAY)}.*`;}
+function pieDesc(k,it){return modeloMD(it.modelo)+(it.ejecutor?`\n\n*Ejecutor sugerido:* ${ejNom(it.ejecutor.modelo)}${it.ejecutor.porque?" · "+it.ejecutor.porque:""}`:"")+`\n\n---\n*Historia:* ${k} · *Estimación:* ${h(it.horas||0)} h · *Del* ${fmt(it.ini)} *al* ${fmt(it.fin)} · *Responsable:* ${respOf(it)?respOf(it).nombre:MAIN}\n*Planeada en el cronograma «${document.title}» el ${fmt(TODAY)}.*`;}
 async function redactarUna(k,it,out,btn){
   if(!sample){if(out){out.textContent="El analista necesita abrir la página con tu sesión de claude.ai.";out.className="res bad";}return;}
   btn.disabled=true;if(out){out.textContent="Interpretando la solución…";out.className="res";}
@@ -698,7 +713,7 @@ function respaldoMD(){
   let s=`# ${document.title}\n\nRespaldo del ${fmt(TODAY)}. Fases del cliente: ${PHASES.map(p=>p[1]+" "+fmt(p[2])+"–"+fmt(p[3])).join(" · ")}.`;
   if(PHASES2.length)s+=`\nReplaneado: ${PHASES2.map(p=>p[1]+" "+fmt(p[2])+"–"+fmt(p[3])).join(" · ")}.`;
   KEYS.forEach(k=>{const hu=HMAP[k],x=huHoras(k);s+=`\n\n## ${k} · ${hu.t}${MS&&hu.sprint?" · "+hu.sprint:""}\n${hu.ficticia?"_Historia de ejemplo, aún no existe en Jira._\n":""}${hu.nota?hu.nota+"\n":""}Aceptadas ${h(x.a)} h · propuestas ${h(x.p)} h · pendientes ${h(x.w)} h\n`;
-    ST[k].items.forEach(it=>{const r=respOf(it);s+=`\n### [${ESTN[it.estado]||it.estado}] ${it.titulo}\n${h(it.horas||0)} h · ${it.ini?fmt(it.ini)+"–"+fmt(it.fin):"sin fecha"} · ${r?r.nombre:MAIN}${it.jira?" · Jira "+it.jira:""}\n`;
+    ST[k].items.forEach(it=>{const r=respOf(it);s+=`\n### [${ESTN[it.estado]||it.estado}] ${it.titulo}\n${h(it.horas||0)} h · ${it.ini?fmt(it.ini)+"–"+fmt(it.fin):"sin fecha"} · ${r?r.nombre:MAIN}${it.jira?" · Jira "+it.jira:""}${it.ejecutor?" · Ejecutor sugerido: "+ejNom(it.ejecutor.modelo):""}\n`;
       if(it.obs)s+=`\n> ${String(it.obs).replace(/\n/g,"\n> ")}\n`;if(it.desc)s+=`\n${it.desc}\n`;});
     ST[k].comentarios.forEach(c=>{if(c.texto)s+=`\n**Comentario para Jira${c.enviado?" (publicado)":""}:** ${c.texto}\n`;});});
   if(EXPD){const E=EXPD;s+=`\n\n## Expediente del analista (v${E.version||1})\n\n${E.resumen||""}\n`;
@@ -976,7 +991,7 @@ render();
   if(!v||!HMAP[d.id]||saveTimers[d.id]||INFLIGHT[d.id]||(d.metadata&&d.metadata.hasPendingWrites))return;
   if(d.id===SEL&&editando())return; // la historia que se está editando no se pisa con lo remoto
   const remote=JSON.parse(JSON.stringify({items:v.items||[],comentarios:v.comentarios||[],transicion:v.transicion||null})); // el almacén entrega objetos congelados: se clonan para poder editarlos
-  remote.items.forEach(x=>{if(!x.desc){const m=HMAP[d.id].items.find(y=>y.desc&&y.titulo===x.titulo);if(m)x.desc=m.desc;}}); // borradores del plan para lo guardado antes de que existieran
+  remote.items.forEach(x=>{if(!x.desc){const m=HMAP[d.id].items.find(y=>y.desc&&y.titulo===x.titulo);if(m)x.desc=m.desc;}if(!x.ejecutor){const m=HMAP[d.id].items.find(y=>y.ejecutor&&y.titulo===x.titulo);if(m)x.ejecutor=JSON.parse(JSON.stringify(m.ejecutor));}}); // borradores del plan para lo guardado antes de que existieran
   if(MS)remote.items.forEach(x=>{const m=HMAP[d.id].items.find(y=>(x.id&&y.id===x.id)||y.titulo===x.titulo);if(m)["cierre","depende","comparte"].forEach(f=>{if(x[f]===undefined&&m[f]!==undefined)x[f]=m[f];});}); // campos del plan multi-sprint que la base aún no tiene
   if(JSON.stringify(remote)===JSON.stringify({items:ST[d.id].items,comentarios:ST[d.id].comentarios,transicion:ST[d.id].transicion}))return; // eco de nuestro guardado: no redibujar
   ST[d.id]=remote; changed=true;});$("sstat").textContent=canWrite?"Guardado":"Solo lectura";$("sstat").className="pill "+(canWrite?"ok":"");if(changed||first){first=false;softRender();}},()=>{$("sstat").textContent="Guardado: sin acceso";$("sstat").className="pill warn";});}
