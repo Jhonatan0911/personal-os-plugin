@@ -1617,11 +1617,28 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   setTimeout(barridoReloj, 20000); setInterval(barridoReloj, 60000).unref();
   // Reloj del destilado nocturno de la bitácora (config.json → cerebro.destilar_auto): revisa cada 5 min.
   setTimeout(destiladoReloj, 30000); setInterval(destiladoReloj, 5 * 60000).unref();
+  // Copia en la nube (4.28.0): con config.json → cerebro.nube_auto.activo, cada hora tras el grafo corre
+  // cerebro-nube.js --sync --aplicar. Nunca dos a la vez (CO-104) y sin --confirmar-borrados: un borrado local no se
+  // sube solo. Un conflicto no pisa nada: queda en su archivo aparte y lo cuenta el log.
+  let nubeCorriendo = false;
+  const nubeSync = () => {
+    const cfg = (C.config().cerebro || {}).nube_auto || {};
+    if (cfg.activo !== true || nubeCorriendo || !C.activo()) return;
+    const script = path.join(__dirname, 'cerebro-nube.js');
+    if (!fs.existsSync(script)) return;
+    nubeCorriendo = true;
+    execFile(process.execPath, [script, '--sync', '--aplicar'], { windowsHide: true, timeout: 45 * 60000, maxBuffer: 8 * 1024 * 1024 }, (e, so) => {
+      nubeCorriendo = false;
+      const lineas = String(so || '').trim().split('\n').filter(Boolean);
+      anotarLog(e ? `nube: falló · ${e.message.split('\n')[0]}` : `nube: ${lineas.slice(-3).join(' · ')}`);
+    });
+  };
   // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
   const grafoReloj = () => {
     if (!C.activo()) return;
     execFile(process.execPath, [path.join(__dirname, 'cerebro-grafo.js')], { windowsHide: true, timeout: 120000 }, (err, so) => {
       anotarLog(err ? `grafo: falló · ${err.message}` : `grafo: ${String(so).trim()}`);
+      nubeSync();
       // Vectores (4.15.0): después del grafo, porque trocean sus notas. Solo si config.json → cerebro.embeddings.python.
       const py = ((C.config().cerebro || {}).embeddings || {}).python;
       if (err || !py || !fs.existsSync(py)) return;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.28.0 · La copia en la nube se pone al día sola
+
+- **Sincronización desde el servidor de la consola.** Con `config.json → cerebro.nube_auto.activo: true`, el servidor corre `cerebro-nube.js --sync --aplicar` cada hora, después del grafo. Sin tareas programadas: vive en el mismo reloj que el grafo y los vectores.
+- **Seguro por defecto.** Nunca corren dos sincronizaciones a la vez, los borrados locales no se suben solos (falta `--confirmar-borrados` a propósito) y un conflicto no pisa nada: queda en su archivo aparte. El resultado de cada pasada queda en `servidor.log` como `nube: …`.
+- Apagado por defecto; requiere el esquema y la llave ya creados (`--inicializar`, `--llave-nueva`).
+
 ## 4.27.0 · Las marcas de lo importado viven en el índice
 
 - **Hook más rápido otra vez.** Las marcas `importado` y `duplica` se leen del frontmatter completo al indexar la nota y se guardan como columnas del grafo. `vecinos()` y la búsqueda rápida ya no abren el archivo de cada nota en cada prompt. En una base con cerca de 2.500 notas, la mediana del hook bajó de 138 ms a 50 ms, con el mismo acierto. Una base anterior recibe las columnas sola y se relee una vez.
