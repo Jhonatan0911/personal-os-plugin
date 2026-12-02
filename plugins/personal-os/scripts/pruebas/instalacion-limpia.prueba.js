@@ -66,6 +66,17 @@ const pedir = (ruta) => new Promise((res) => {
     v('control: el recorte avisa y el completo queda en su archivo', /RECORTADO/.test(sLargo) &&
       fs.readFileSync(path.join(HOME, '_hooks', 'prueba-larga.md'), 'utf8') === largo, sLargo.slice(-200));
     v('control: vacío no produce salida', Cm.salidaHook('  \n', 'prueba-vacia') === '');
+    // 2-ter. Grafo del cerebro (4.13.0): se construye en una instalación nueva (SQLite o JSON) y responde vecinos.
+    fs.mkdirSync(path.join(ESTADO, 'decisiones'), { recursive: true });
+    fs.writeFileSync(path.join(ESTADO, 'decisiones', 'D-001 — Prueba.md'), '---\ntipo: decision\nid: D-001\n---\n# D-001 · Prueba\nVer [[D-002]].\n');
+    fs.writeFileSync(path.join(ESTADO, 'decisiones', 'D-002 — Otra.md'), '---\ntipo: decision\nid: D-002\n---\n# D-002 · Otra\nNada.\n```\n[[D-001]] en un ejemplo no cuenta\n```\n');
+    const gr = correr('cerebro-grafo.js', []);
+    v('cerebro-grafo construye el grafo', gr.status === 0 && /Grafo \((sqlite|json)\)/.test(gr.stdout), gr.stdout + gr.stderr);
+    const gv = JSON.parse(correr('cerebro-grafo.js', ['--vecinos', 'D-002', '--json']).stdout || '{}');
+    v('control: D-001 enlaza a D-002 (vecino que entra)', (gv.vecinos || []).some((x) => x.id === 'D-001' && x.sentido === 'entra'), JSON.stringify(gv).slice(0, 200));
+    v('control: un enlace dentro de un bloque de código no cuenta', !(gv.vecinos || []).some((x) => x.id === 'D-001' && x.sentido.includes('sale')), JSON.stringify(gv).slice(0, 200));
+    v('cerebro-grafo: testigo callado tras construir', correr('cerebro-grafo.js', ['--testigo']).stdout.trim() === '');
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {

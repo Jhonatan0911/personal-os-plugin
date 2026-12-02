@@ -1575,6 +1575,13 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   anotarLog(`arrancado ${VERSION} en ${url} desde ${__filename}`);
   // Reloj del barrido automático de correo y Teams: revisa cada minuto si toca (config.json → correo.barrido_auto).
   setTimeout(barridoReloj, 20000); setInterval(barridoReloj, 60000).unref();
+  // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
+  const grafoReloj = () => {
+    if (!C.activo()) return;
+    execFile(process.execPath, [path.join(__dirname, 'cerebro-grafo.js')], { windowsHide: true, timeout: 120000 },
+      (err, so) => anotarLog(err ? `grafo: falló · ${err.message}` : `grafo: ${String(so).trim()}`));
+  };
+  setTimeout(grafoReloj, 60000); setInterval(grafoReloj, 60 * 60000).unref();
   console.log(`Personal OS ${VERSION} en ${url} · solo 127.0.0.1 · estado: ${STATE || '(sin configurar)'}`);
   if (process.argv.includes('--abrir') && process.platform === 'win32') execFile('cmd', ['/c', 'start', '', url], { windowsHide: true }, () => {});
 });

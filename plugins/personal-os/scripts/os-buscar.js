@@ -20,6 +20,7 @@
  *   Los términos se buscan sin distinguir mayúsculas ni tildes (OR entre términos).
  *   --regex  trata cada término como expresión regular.
  *   --todo   no recorta resultados por archivo.
+ *   --sin-vecinos  no agrega los vecinos del grafo del cerebro (cerebro-grafo.js).
  */
 'use strict';
 const fs = require('fs');
@@ -104,6 +105,7 @@ function listar(dir, recursivo, filtro, acc = [], prof = 0) {
 }
 
 const MAX_POR_ARCHIVO = todo ? Infinity : 3;
+const encontrados = [];   // para los vecinos del grafo
 const barridas = [];
 const vistos = new Set();
 let total = 0;
@@ -125,6 +127,7 @@ for (const [etiqueta, dir, rec, exts, grupo] of TEXTO) {
     lineas.forEach((l, i) => { if (coincide(l)) enArchivo.push(`    ${i + 1}: ${l.trim().slice(0, 180)}`); });
     if (enArchivo.length) {
       hits += enArchivo.length;
+      encontrados.push({ ruta: f.replace(/\\/g, '/'), n: enArchivo.length });
       salida.push(`  ${f.replace(/\\/g, '/')}  (${enArchivo.length})`);
       salida.push(...enArchivo.slice(0, MAX_POR_ARCHIVO));
       if (enArchivo.length > MAX_POR_ARCHIVO) salida.push(`    … ${enArchivo.length - MAX_POR_ARCHIVO} más (usa --todo)`);
@@ -149,6 +152,32 @@ for (const [etiqueta, dir] of BINARIOS) {
     console.log(`\n## ${etiqueta} (coincide el nombre; el contenido NO se leyó)`);
     hits.slice(0, todo ? hits.length : 15).forEach((f) => console.log(`  ${f.replace(/\\/g, '/')}`));
   }
+}
+
+// Vecinos en el grafo del cerebro (4.13.0, plan 5.0 fase 1): las notas enlazadas a un salto de las que más
+// coinciden (sin la bitácora). Encuentra lo que está conectado aunque no tenga la palabra buscada.
+if (!args.includes('--sin-vecinos') && encontrados.length) {
+  try {
+    const G = require('./cerebro-grafo.js');
+    const yaVistos = new Set(encontrados.map((e) => e.ruta.toLowerCase()));
+    const semillas = encontrados.filter((e) => !/\/bitacora\//i.test(e.ruta)).sort((x, y) => y.n - x.n).slice(0, 5);
+    const lineas = [];
+    for (const s of semillas) {
+      const r = G.vecinos(s.ruta, { tope: 6 });
+      if (!r.nota) continue;
+      for (const v of r.vecinos) {
+        if (yaVistos.has(v.ruta.toLowerCase()) || lineas.length >= 12) continue;
+        yaVistos.add(v.ruta.toLowerCase());
+        lineas.push(`  ${v.ruta}  (vecino de ${r.nota.id || path.basename(r.nota.ruta, '.md')} · ${v.relacion})`);
+      }
+    }
+    if (lineas.length) {
+      console.log('\n## vecinos en el grafo (a un salto de lo que más coincide; no tienen la palabra)');
+      console.log(lineas.join('\n'));
+      barridas.push(`  ✓ grafo del cerebro — ${lineas.length} vecino(s) de ${semillas.length} nota(s)`);
+    }
+    const t = G.testigo(); if (t) barridas.push(`  ${t}`);
+  } catch (e) { barridas.push(`  ✗ grafo del cerebro — no se pudo consultar (${e && e.message})`); }
 }
 
 console.log(`\n---\nFuentes barridas para: ${terminos.join(' | ')}`);

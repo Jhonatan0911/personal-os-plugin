@@ -96,6 +96,15 @@ try {
     }
   } catch (e) { /* sin servidor declarado: nada */ }
 
+  // Grafo del cerebro (4.13.0): se pone al día por partes (solo lo que cambió) con 2,5 s de presupuesto; el
+  // servidor de la consola lo mantiene cada hora. Si quedó a medias, viejo o falló, el testigo lo dice (CO-070).
+  try {
+    const G = require('./cerebro-grafo.js');
+    const r = G.actualizar({ presupuestoMs: 2500 });
+    const t = r.completo ? G.testigo() : '⚠️ Grafo del cerebro: la actualización de este arranque quedó a medias por tiempo; se completa en la próxima o con `node cerebro-grafo.js`.';
+    if (t) out += `\n\n${t}`;
+  } catch (e) { out += `\n\n⚠️ Grafo del cerebro: no se pudo actualizar (${String(e && e.message).slice(0, 120)}).`; }
+
   // El núcleo de reglas de la organización (<os-home>/nucleo-empresa.md) ya no va aquí: lo entrega el hook
   // reglas-scan.js, que tiene su propio tope de 10.000 caracteres (4.12.0). Juntos pasaban del tope y
   // Claude Code los escondía tras una vista previa.

@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.13.0 · El cerebro tiene grafo
+
+Hasta aquí los enlaces `[[...]]` entre notas solo servían para dibujar la consola: nada los recorría para decidir qué leer. Es la fase 1 del plan «Cerebro real».
+
+- **`cerebro-grafo.js`**: los nodos son las notas del estado, la corteza, la memoria persistente y las carpetas de `busqueda.fuentes`. Las aristas son los `[[enlaces]]` (tipo «enlaza») y las menciones de IDs en el texto, como «ver D-068» (tipo «menciona», pesan menos). La bitácora y los registros por día (`whatsapp/`, `correo/`) quedan fuera: mencionan todo. Los bloques de código no cuentan como enlaces, y un `[[AAAA-MM-DD]]` apunta a la bitácora, no a otra nota con esa fecha.
+- **Almacén:** el SQLite integrado de Node (`node:sqlite`, Node 22+) en `<os-home>/cerebro.db`; donde no existe, el mismo grafo en `cerebro-grafo.json`. Se actualiza por partes: solo vuelve a leer la nota cuyo tamaño, fecha y huella cambiaron.
+- **Consultas:** `--vecinos <ID|ruta>` (con `--json`, `--tope` y `--con-hechos`) y `--testigo`. `os-buscar.js` agrega «vecinos en el grafo»: notas a un salto de las que más coinciden, que no tienen la palabra buscada (`--sin-vecinos` las quita).
+- **Actualización:** `session-init.js` lo pone al día al arrancar, con 2,5 s de presupuesto, y el servidor de la consola lo hace cada hora en un proceso aparte. Si queda a medias, viejo o falla, el arranque lo dice en una línea (testigo).
+- **Hechos destilados:** contrato `estado/hechos/README.md` para guardar como notas propias y enlazadas los hechos que solo quedaron en la bitácora. Las notas de tipo `hecho` no salen como vecinos salvo con `--con-hechos`.
+- Prueba de instalación limpia: el grafo se construye en una instalación nueva, resuelve un enlace, ignora el de un bloque de código y deja el testigo callado.
+
 ## 4.12.0 · Lo que inyectan los hooks llega entero
 
 Claude Code corta en 10.000 caracteres cada salida de hook (no se puede subir): lo que pasa de ahí lo guarda en un archivo y al modelo solo le llega la ruta con una vista previa de 2.000 caracteres, sin pedirle que lo lea. En una instalación con uso real se perdían así, en silencio, la mitad del preámbulo y el núcleo de la empresa (unos 15.000 caracteres en el arranque), casi todo el vigía de compromisos (más de 60.000) y los hitos de cada prompt (unos 15.000).
