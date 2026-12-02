@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.33.0 · «Mi cerebro» responde con lo de hoy y se actualiza sola
+
+- **Lo de hoy entra a la respuesta:** antes de las notas de la búsqueda, el PC agrega la bitácora del día (y la del último día anterior): solo los resúmenes y los pedidos del usuario, sin notificaciones de tareas, con su hora; primero lo que nombra la pregunta. También agrega el handoff de los frentes que coinciden (`handoff.js match`; raíz en `config.json → movil.handoff_raiz`, por defecto la carpeta del usuario), con el estado actual y los pendientes. Cada nota viaja con su fecha y el modelo sabe qué día es: si dos notas chocan, manda la más reciente. Antes respondía con un plan de días atrás aunque ya se hubiera publicado (`movil.contexto_reciente: false` lo apaga).
+- **La página se actualiza sin F5:** el service worker pide siempre lo último publicado (sin la caché HTTP) y, al volver a la app, busca una versión nueva; cuando la encuentra, la página se recarga sola (si hay texto a medio escribir, espera). La app instalada se había quedado con el código de la 4.31 y pintaba «[object Object]» en las fuentes.
 ## 4.32.0 · «Mi cerebro» rediseñada: la respuesta como ficha
 
 Auditoría UX/UI en cuatro rondas con evaluador independiente y capturas reales: UX 62,5 → 97,5 %, UI 63,6 → 100 %, Marca 75 → 100 %.

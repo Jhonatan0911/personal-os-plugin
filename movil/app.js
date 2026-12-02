@@ -855,7 +855,22 @@
   }
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo instalable */ }));
+    // Versión nueva sin F5: al volver a la app se pregunta por un sw.js nuevo (sin caché HTTP); cuando el nuevo toma
+    // el control, la página se recarga sola, salvo que haya texto a medio escribir (entonces espera a que se envíe
+    // o a que la app pase a segundo plano). Sin esto, la app instalada siguió con el código viejo y pintó
+    // «[object Object]» en las fuentes cuando el PC empezó a mandarlas con fecha.
+    const habiaControl = !!navigator.serviceWorker.controller;
+    let recargar = false;
+    const escribiendo = () => [...document.querySelectorAll('textarea, input[type="text"]')].some((e) => e.value && e.value.trim());
+    const intentarRecargar = () => { if (recargar && !escribiendo()) { recargar = false; location.reload(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaControl) { recargar = true; intentarRecargar(); } });
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => { /* sin red */ });
+        else intentarRecargar();
+      });
+      setInterval(() => { reg.update().catch(() => { /* sin red */ }); intentarRecargar(); }, 5 * 60 * 1000);
+    }).catch(() => { /* sin modo instalable */ }));
   }
   iniciar();
 })();

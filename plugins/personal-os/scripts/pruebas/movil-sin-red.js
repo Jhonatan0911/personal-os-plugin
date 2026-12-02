@@ -188,6 +188,21 @@ async function probar(v, T) {
   v('consola: desconectar valida el id', await M.revocarConsola('00000000-0000-4000-8000-000000000000', { rpc: rpcC, leer }) === true);
   let malId = false; try { await M.revocarConsola("x' or 1=1", { rpc: rpcC, leer }); } catch (_) { malId = true; }
   v('control: un id que no es uuid no llega al buzón', malId && llamadas.filter(([n]) => n === 'pc_revocar').length === 1);
+
+  // ---- lo de hoy (4.33.0): la bitácora entra a la respuesta, sin ruido de notificaciones
+  const estB = path.join(T, 'estado-bit');
+  fs.mkdirSync(path.join(estB, 'bitacora'), { recursive: true });
+  fs.writeFileSync(path.join(estB, 'bitacora', '2030-01-09.md'), '# Bitácora\n## 18:00\n- **OS:** ayer: se revisó el tablero de Cliente A\n', 'utf8');
+  fs.writeFileSync(path.join(estB, 'bitacora', '2030-01-10.md'), '﻿# Bitácora — 2030-01-10\r\n## 09:00\r\n- **Tú:** <task-notification> <summary>flujograma terminado</summary></task-notification>\r\n'
+    + '## 10:15\r\n- **Tú:** ¿ya llegó el flujograma de Proveedor X?\r\n- **OS:** Pedido el flujograma de sedes a Persona B; todavía no contesta.\r\n'
+    + '## 11:00\r\n- **OS:** Publicada la versión 9.1 de la herramienta.\r\n', 'utf8');
+  fs.writeFileSync(path.join(estB, 'bitacora', '2030-01-11.md'), '## 08:00\n- **OS:** mañana: no debe entrar\n', 'utf8');
+  const b = M.bitacoraReciente('¿ya mandaron el flujograma?', { dir: estB, hoy: '2030-01-10' });
+  v('bitácora: trae la línea que nombra el tema, con su hora', b && /\[hoy 10:15\] Hecho\/resumen: Pedido el flujograma de sedes/.test(b.texto), b && b.texto);
+  v('bitácora: también lo último del día aunque no nombre el tema', b && /versión 9\.1/.test(b.texto), b && b.texto);
+  v('control: las notificaciones de tareas no entran', b && !/task-notification|flujograma terminado/.test(b.texto), b && b.texto);
+  v('control: un día posterior a hoy no entra', b && !/no debe entrar/.test(b.texto) && /2030-01-09/.test(b.texto), b && b.texto);
+  v('control: sin carpeta de bitácora no hay nota', M.bitacoraReciente('x', { dir: path.join(T, 'no-existe'), hoy: '2030-01-10' }) === null);
 }
 
 module.exports = { probar };

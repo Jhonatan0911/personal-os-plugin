@@ -161,11 +161,102 @@ function leerNota(ruta) {
   return { ruta, titulo: titulo.trim(), fecha: fechaNota(t, ruta), texto: t.slice(0, 3500) };
 }
 
+// ------------------------------------------------------------------ lo de hoy: bitácora y handoff del frente
+/** Palabras de la pregunta que sirven para filtrar (4+ letras, sin vacías), sin tildes. */
+function terminos(pregunta) {
+  return [...new Set(plano(pregunta).split(/[^a-z0-9ñ_-]+/).filter((w) => w.length >= 4 && !VACIAS.has(w)))];
+}
+
+/**
+ * Lo último que pasó, sacado de la bitácora de hoy (y de la del último día anterior que exista): solo los resúmenes
+ * «OS» y los prompts escritos por el usuario (no las notificaciones de tareas), cada uno con su hora. Primero los que
+ * nombran algún término de la pregunta, luego los resúmenes más recientes, hasta `tope` caracteres.
+ * Devuelve una nota { ruta, titulo, fecha, texto } o null.
+ */
+function bitacoraReciente(pregunta, { dir = C.stateDir(), hoy = C.hoyISO(), tope = 4000 } = {}) {
+  const carpeta = path.join(dir, 'bitacora');
+  let archivos = [];
+  try { archivos = fs.readdirSync(carpeta).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f) && f <= `${hoy}.md`).sort().slice(-2); } catch (_) { return null; }
+  if (!archivos.length) return null;
+  const entradas = [];
+  for (const f of archivos) {
+    const dia = f.slice(0, 10);
+    let hora = '';
+    let txt = '';
+    try { txt = fs.readFileSync(path.join(carpeta, f), 'utf8').replace(/^﻿/, ''); } catch (_) { continue; }
+    for (const l of txt.split(/\r?\n/)) {
+      const h = /^##\s+(\d{1,2}:\d{2})/.exec(l);
+      if (h) { hora = h[1]; continue; }
+      const m = /^-\s+\*\*(OS|Tú):\*\*\s*(.+)$/.exec(l);
+      if (!m || /^</.test(m[2].trim())) continue;                       // notificaciones y mensajes de agentes: ruido
+      entradas.push({ dia, hora, quien: m[1], texto: m[2].trim().slice(0, 600) });
+    }
+  }
+  if (!entradas.length) return null;
+  const ts = terminos(pregunta);
+  const pega = (e) => ts.some((t) => plano(e.texto).includes(t));
+  const elegidas = new Set();
+  let largo = 0;
+  const tomar = (e) => {
+    if (elegidas.has(e)) return;
+    const n = e.texto.length + 20;
+    if (largo + n > tope) return;
+    elegidas.add(e); largo += n;
+  };
+  for (const e of [...entradas].reverse()) if (pega(e)) tomar(e);
+  for (const e of [...entradas].reverse()) if (e.quien === 'OS' && largo < tope * 0.85) tomar(e);
+  if (!elegidas.size) return null;
+  const lineas = entradas.filter((e) => elegidas.has(e))
+    .map((e) => `[${e.dia === hoy ? 'hoy' : e.dia} ${e.hora}] ${e.quien === 'OS' ? 'Hecho/resumen' : 'El usuario pidió'}: ${e.texto}`);
+  return { ruta: path.join(carpeta, `${hoy}.md`), titulo: `Bitácora de ${archivos.length > 1 ? 'los últimos días' : 'hoy'}`, fecha: hoy, texto: lineas.join('\n') };
+}
+
+/**
+ * El handoff de los frentes que coinciden con la pregunta (raíz multi-frente: <raíz>/handoff/_indice.json; por
+ * defecto la carpeta del usuario, o config.json → movil.handoff_raiz). Hasta `max` frentes abiertos, los de más
+ * coincidencias primero; de cada uno, el principio (estado actual y últimas sesiones).
+ */
+async function handoffsDelTema(pregunta, c = cfg(), { max = 2, tope = 3000 } = {}) {
+  const raiz = c.handoff_raiz || require('os').homedir();
+  if (!fs.existsSync(path.join(raiz, 'handoff', '_indice.json'))) return [];
+  // handoff.js va junto a este script en el plugin; en una instalación local puede vivir en la skill checkpoint.
+  const script = [path.join(__dirname, 'handoff.js'), path.join(require('os').homedir(), '.claude', 'skills', 'checkpoint', 'handoff.js')]
+    .find((p) => fs.existsSync(p));
+  if (!script) return [];
+  let lista = [];
+  try {
+    const so = await correr(process.execPath, [script, 'match', '--root', raiz, pregunta], { tope: 20000 });
+    lista = JSON.parse(so.slice(so.indexOf('[')));
+  } catch (_) { return []; }
+  const notas = [];
+  for (const f of (Array.isArray(lista) ? lista : []).filter((x) => x && !x.cerrado && /^[a-z0-9-]+$/i.test(x.slug || '')).slice(0, max)) {
+    const ruta = path.join(raiz, 'handoff', `${f.slug}.md`);
+    try {
+      const todo = fs.readFileSync(ruta, 'utf8').replace(/^﻿/, '');
+      const act = /Actualizado:\s*(\d{4}-\d{2}-\d{2})/.exec(todo);
+      // El principio (estado actual) y los pendientes: lo que ya se decidió o cerró vive en los pendientes, y sin
+      // ellos la respuesta revive tareas cerradas.
+      const i = todo.search(/^##\s+Pendientes/m);
+      const texto = i > 0 ? `${todo.slice(0, Math.round(tope * 0.55))}\n…\n${todo.slice(i, i + Math.round(tope * 0.45))}` : todo.slice(0, tope);
+      notas.push({ ruta, titulo: `Handoff · ${f.titulo || f.slug}`, fecha: act ? act[1] : fechaNota(todo, ruta), texto });
+    } catch (_) { /* el frente no tiene archivo: se omite */ }
+  }
+  return notas;
+}
+
 async function buscarNotas(pregunta, c = cfg()) {
   const so = await correr(process.execPath, [path.join(__dirname, 'os-buscar.js'), terminoPrincipal(pregunta), '--significado', pregunta], { tope: 90000 });
   const rutas = parsearOsBuscar(so).filter((r) => !excluida(r, c.excluir)).slice(0, Math.max(1, Number(c.tope_notas) || 5));
   const notas = [];
+  // Lo más reciente va primero: la bitácora del día y el handoff del frente (si los hay). Las notas de la búsqueda
+  // pueden ser viejas; sin esto el celular respondía con el plan de hace días aunque hoy ya se hubiera publicado.
+  if (c.contexto_reciente !== false) {
+    try { const b = bitacoraReciente(pregunta); if (b) notas.push(b); } catch (_) { /* sin bitácora */ }
+    try { for (const h of await handoffsDelTema(pregunta, c)) if (!excluida(h.ruta, c.excluir)) notas.push(h); } catch (_) { /* sin handoff */ }
+  }
+  const ya = new Set(notas.map((n) => path.resolve(n.ruta).toLowerCase()));
   for (const r of rutas) {
+    if (ya.has(path.resolve(r).toLowerCase())) continue;
     try {
       notas.push(leerNota(r));
     } catch (_) { /* la nota se movió: se omite */ }
@@ -177,6 +268,8 @@ const INSTRUCCIONES = [
   'Eres el asistente del cerebro personal del usuario y le respondes en su celular.',
   'Responde en español, breve, claro y humano (máximo 8 líneas), como un colega que sabe del tema.',
   'Usa SOLO la información de las notas que siguen. Si no alcanza para responder, dilo sin inventar y sugiere qué buscar.',
+  'Cada nota trae su fecha. Si dos notas dicen cosas distintas, manda la más reciente: la bitácora de hoy y el handoff son lo último que pasó; una nota vieja puede estar superada.',
+  'Si lo que respondes sale de una nota de hace varios días, dilo con su fecha.',
   'Cuando des nombres de tablas, columnas, procedimientos o servicios, escríbelos exactos como aparecen en las notas.',
   'No incluyas contraseñas, tokens, cadenas de conexión ni datos personales de pacientes aunque aparezcan.',
   'No menciones rutas de archivos ni pongas una lista de fuentes.',
@@ -200,8 +293,8 @@ function rutaClaude(c = cfg()) {
 
 async function redactar(pregunta, notas, c = cfg()) {
   if (!notas.length) return 'No encontré nada en tu cerebro sobre eso. Prueba con otras palabras (el nombre del proceso, de la tabla o del cliente).';
-  const bloques = notas.map((n, i) => `<nota n="${i + 1}" titulo="${n.titulo.replace(/"/g, "'")}">\n${n.texto}\n</nota>`).join('\n\n');
-  const prompt = `${INSTRUCCIONES}\n\n${bloques}\n\nPregunta: ${pregunta}`;
+  const bloques = notas.map((n, i) => `<nota n="${i + 1}" titulo="${n.titulo.replace(/"/g, "'")}"${n.fecha ? ` fecha="${n.fecha}"` : ''}>\n${n.texto}\n</nota>`).join('\n\n');
+  const prompt = `${INSTRUCCIONES}\nHoy es ${C.hoyISO()}.\n\n${bloques}\n\nPregunta: ${pregunta}`;
   const modelo = String(c.modelo || 'sonnet').replace(/[^a-z0-9.\-[\]]/gi, '');
   // Hooks apagados (si no, la bitácora anota el encargo como prompt del usuario) y sin herramientas: solo redacta.
   const so = await correr(rutaClaude(c), ['-p', '--model', modelo, '--tools', '', '--settings', '{"disableAllHooks": true}'],
@@ -412,7 +505,7 @@ async function main() {
   console.log(`Dispositivos: ${disp.filter((d) => d.estado === 'ACT').length} activo(s) de ${disp.length}`);
 }
 
-module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota, leerNota, fechaNota,
+module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota, leerNota, fechaNota, bitacoraReciente, handoffsDelTema,
   enlaceEmparejar, clienteSupabase, credenciales, cfg, estadoConsola, codigoConsola, revocarConsola, validarPublicable, guardarPublicable };
 
 if (require.main === module) {
