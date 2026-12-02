@@ -92,7 +92,9 @@ const pedir = (ruta) => new Promise((res) => {
     const inj = Gx.notasParaPrompt('¿qué habíamos decidido sobre la zanahoria en el proyecto?');
     v('notas en el prompt: una pregunta real trae la decisión', /D-003/.test(inj), inj.slice(0, 200));
     v('control: un prompt corto no inyecta nada', Gx.notasParaPrompt('hola, sigue') === '');
-    v('control: un comando no inyecta nada', Gx.notasParaPrompt('/retomar el proyecto de la zanahoria que decidimos') === '');
+    // 4.20.0: un comando sin argumentos no inyecta nada; con argumentos, busca con ellos.
+    v('control: un comando sin argumentos no inyecta nada', Gx.notasParaPrompt('/retomar') === '');
+    v('un comando con tema busca con sus argumentos', /D-003/.test(Gx.notasParaPrompt('/retomar la zanahoria')));
 
     // 2-sexies. Testigo de contexto (4.19.0): avisa al cruzar cada umbral, una sola vez por sesión.
     const Cx = require(path.join(SCRIPTS, 'contexto.js'));

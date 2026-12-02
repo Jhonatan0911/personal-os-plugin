@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.20.0 · El cerebro tiene los mismos temas que el mapa
+
+El grafo del cerebro (4.13.0) importaba las notas pero no los temas grandes del mapa de la consola (los nodos de `consola-layout.json`). Un `proyecto: "[[personal-os]]"` quedaba como enlace roto y nombrar un tema no llevaba a ningún nodo.
+
+- **Temas como nodos.** `cerebro-grafo.js` lee `consola-layout.json`. Si un tema ya tiene su nota o su frente, esa nota es el nodo; si no, se crea un nodo de tema (`tema:<id>`). Sus alias (id, nombre y `mapa_proyecto_a_nodo`) resuelven los enlaces que antes se perdían, y los subtemas se unen a su tema padre.
+- **Pertenencia.** El `proyecto`/`cliente` de cada nota la cuelga de su tema, igual que en la consola.
+- **Frentes del handoff.** Si existe `~/handoff/_indice.json`, cada frente entra al grafo; un frente con el nombre de un tema (`personal-os`) hace de nodo de ese tema y sus menciones son sus conexiones.
+- **En cada prompt.** Un comando con argumentos (`/retomar personal os`) busca con sus argumentos (antes se descartaba). Si el texto nombra un tema, se traen el nodo y sus conexiones más recientes, más la búsqueda de texto con el nombre del tema.
+- **Relectura segura.** Cambiar lo que se extrae de cada nota fuerza una relectura completa, pero solo en una pasada sin tope de tiempo: el arranque de sesión (2,5 s) nunca borra el grafo.
+
 ## 4.19.1 · Los encargos de un script no van a la bitácora
 
 Un `claude -p` que lanza un script propio (el brief, el sueño semanal) hereda los hooks del usuario, y el hook de cada prompt anotaba el encargo en la bitácora como si lo hubiera escrito la persona.

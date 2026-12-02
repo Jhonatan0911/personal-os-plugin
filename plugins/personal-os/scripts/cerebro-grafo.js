@@ -36,7 +36,7 @@ const C = require('./lib/comun.js');
 const RUTA_DB = path.join(C.OS_HOME, 'cerebro.db');
 const RUTA_JSON = path.join(C.OS_HOME, 'cerebro-grafo.json');
 // Fuera del grafo: la bitácora y los demás registros por día (whatsapp, correo), que mencionan todo.
-const SALTAR = /^(\.obsidian|\.git|node_modules|_vendor|_runtime|_archivo|bitacora|whatsapp|correo|_datos|_propuestas)$/i;
+const SALTAR = /^(\.obsidian|\.git|node_modules|_vendor|_runtime|_archivo|bitacora|whatsapp|correo|_datos|_propuestas|historial|_entrada)$/i;
 const SOLO_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 // IDs que funcionan como enlace implícito: riesgos, compromisos, decisiones, alcances, normativas, lecciones,
 // reglas de empresa y hechos destilados.
@@ -44,6 +44,7 @@ const RE_ID = /\b(?:(?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/g;
 const RE_ID_NOMBRE = /^((?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/;
 const RE_WIKI = /\[\[([^\]|#\n]+)(?:[|#][^\]\n]*)?\]\]/g;
 
+const VERSION_LECTURA = '4.20.0';   // súbela si cambia lo que leerNota extrae: fuerza una relectura completa
 const norm = (p) => path.resolve(p).replace(/\\/g, '/');
 const clave = (s) => C.sinTildes(String(s)).replace(/\.md$/, '').trim();
 
@@ -60,6 +61,10 @@ function fuentes() {
     for (const p of fs.readdirSync(proj)) { const m = path.join(proj, p, 'memory'); if (fs.existsSync(m)) out.push(m); }
   } catch (_) { /* sin memoria persistente */ }
   for (const f of ((cfg.busqueda || {}).fuentes || [])) if (f && f.ruta && fs.existsSync(f.ruta)) out.push(f.ruta);
+  // Los frentes del handoff multi-frente (4.20.0): cada frente menciona las decisiones, alcances e issues de su
+  // tema; un frente con el nombre de un tema del mapa (personal-os) hace de nodo de ese tema.
+  const handoff = path.join(os.homedir(), 'handoff');
+  if (fs.existsSync(path.join(handoff, '_indice.json'))) out.push(handoff);
   // Sin duplicados ni carpetas contenidas en otra ya incluida.
   const u = [...new Set(out.map(norm))].sort((a, b) => a.length - b.length);
   return u.filter((r, i) => !u.slice(0, i).some((x) => (r + '/').toLowerCase().startsWith((x + '/').toLowerCase())));
@@ -100,6 +105,14 @@ function leerNota(ruta) {
   for (const m of cuerpo.matchAll(RE_WIKI)) refs.push({ ref: m[1].trim(), tipo: 'enlaza' });
   const vistos = new Set(refs.map((r) => r.ref));
   for (const m of cuerpo.matchAll(RE_ID)) if (m[0] !== id && !vistos.has(m[0])) { vistos.add(m[0]); refs.push({ ref: m[0], tipo: 'menciona' }); }
+  // Pertenencia a un tema (4.20.0): el `proyecto`/`cliente` del frontmatter cuelga la nota de su tema, como en la
+  // consola. Se resuelve contra los temas de consola-layout.json al armar las aristas.
+  for (const k of ['proyecto', 'cliente']) {
+    for (const v of String(fm[k] || '').replace(/\s+#.*$/, '').replace(/^\[(?!\[)|(?<!\])\]$/g, '').split(',')) {
+      const ref = v.replace(/^\s*["']?\[\[|\]\]["']?\s*$/g, '').replace(/^["']|["']$/g, '').trim();
+      if (ref) refs.push({ ref, tipo: 'pertenece' });
+    }
+  }
   return { id, titulo: String(titulo).slice(0, 200), tipo: String(tipo).slice(0, 40), nombre: fm.name || null, refs,
     huella: crypto.createHash('sha1').update(t).digest('hex'),
     // Para la búsqueda de texto completo (4.18.0): el cuerpo sin frontmatter, con tope.
@@ -195,12 +208,51 @@ const almacen = {
   },
 };
 
+// ------------------------------------------------------------------ temas (4.20.0)
+/*
+ * Los temas grandes del mapa de la consola (un cliente, el propio Personal OS, la universidad…) viven en
+ * consola-layout.json. El grafo los toma de ahí para tener los mismos nodos que el usuario ve: si un tema ya
+ * tiene su nota (estado/proyectos/<CLIENTE>.md), esa nota ES el nodo; si no, se crea un nodo de tema («tema:<id>»). Sus alias
+ * resuelven los [[enlaces]] y los `proyecto:` que antes quedaban sin destino.
+ */
+function rutaLayout() {
+  const cfg = C.config();
+  const cands = [];
+  if (cfg.consola_layout) cands.push(cfg.consola_layout);
+  const args = ((cfg.servidor || {}).consola_args) || [];
+  const i = Array.isArray(args) ? args.indexOf('--config-dir') : -1;
+  if (i >= 0 && args[i + 1]) cands.push(path.join(args[i + 1], 'consola-layout.json'));
+  const estado = C.stateDir();
+  if (estado) cands.push(path.join(estado, 'config', 'consola-layout.json'), path.join(path.dirname(estado), 'config', 'consola-layout.json'));
+  return cands.find((p) => { try { return fs.statSync(p).isFile(); } catch (_) { return false; } }) || null;
+}
+
+/** [{id, titulo, parent, alias: [...]}] de los temas del layout del usuario ([] si no hay layout propio). */
+function temasLayout() {
+  const ruta = rutaLayout();
+  const L = ruta ? C.leerJson(ruta, null) : null;
+  if (!L || !Array.isArray(L.nodos)) return [];
+  const temas = L.nodos.filter((n) => n && n.id && n.kind !== 'core').map((n) => {
+    const full = String(n.full || n.label || n.id);
+    return { id: String(n.id), titulo: full, parent: n.parent ? String(n.parent) : null,
+      alias: [n.id, n.label, full, full.split(/\s+[·|—-]\s+/)[0]].filter(Boolean).map(String) };
+  });
+  const porId = new Map(temas.map((t) => [t.id, t]));
+  for (const [k, v] of Object.entries(L.mapa_proyecto_a_nodo || {})) if (!k.startsWith('_') && porId.has(v)) porId.get(v).alias.push(k);
+  for (const t of temas) t.alias = [...new Set(t.alias.map((x) => x.trim()).filter((x) => x.length >= 2))];
+  return temas;
+}
+
 // ------------------------------------------------------------------ actualizar
 /** Actualiza el grafo. Con presupuestoMs, se detiene a tiempo y deja `completo: false` (el testigo lo dirá). */
 function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
   const t0 = Date.now();
   const a = abrirAlmacen();
   try {
+    // Si cambió lo que se extrae de cada nota (4.20.0: pertenencia a temas), se relee todo una vez. NUNCA con
+    // presupuesto: el arranque de sesión (2,5 s) borraría el grafo y lo dejaría a medias en cada sesión. Esa
+    // relectura la hace la pasada sin tope (servidor de la consola o `node cerebro-grafo.js`).
+    if (!presupuestoMs && almacen.meta(a, 'version_lectura') !== VERSION_LECTURA) completo = true;
     if (completo) {
       if (a.motor === 'json') a.j = { notas: {}, refs: {}, aristas: [], meta: {} };
       else a.db.exec('DELETE FROM notas; DELETE FROM refs; DELETE FROM aristas;');
@@ -222,7 +274,7 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
       } catch (e) { errores++; }
     }
     let borradas = 0;
-    if (!cortado) for (const ruta of Object.keys(previas)) if (!vivas.has(ruta)) { almacen.borrarNota(a, ruta); borradas++; }
+    if (!cortado) for (const ruta of Object.keys(previas)) if (!vivas.has(ruta) && !ruta.startsWith('tema:')) { almacen.borrarNota(a, ruta); borradas++; }
     // Si cambió el archivo de preguntas, se refresca esa columna del texto completo (sin releer las notas).
     if (a.motor === 'sqlite' && !cortado) {
       try {
@@ -244,8 +296,28 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
       // Un nombre que es solo una fecha no es destino: [[2026-11-09]] es un día de la bitácora, no otra nota.
       for (const k of [n.id, n.nombre, base].filter(Boolean).map(clave)) if (!SOLO_FECHA.test(k) && !porClave.has(k)) porClave.set(k, ruta);
     }
+    // Temas del mapa de la consola: su nota si ya existe (por id o nombre), si no un nodo de tema. Sus alias
+    // se registran DESPUÉS de las notas, para no robarle una clave a una nota real.
+    const temas = [];
+    for (const t of temasLayout()) {
+      let ruta = [t.id, ...t.alias].map((x) => porClave.get(clave(x))).find(Boolean) || null;
+      if (!ruta) {
+        ruta = 'tema:' + t.id;
+        const n = { id: t.id, nombre: null, titulo: t.titulo, tipo: 'tema', refs: [], huella: 'tema',
+          texto: t.alias.join(' \n'), descripcion: t.alias.join(' · ') };
+        almacen.guardarNota(a, ruta, n, { mtimeMs: 0, size: 0 });
+        notas[ruta] = { ruta, id: t.id, titulo: t.titulo, tipo: 'tema', mtime: 0 };
+      }
+      temas.push({ ...t, ruta });
+      for (const k of t.alias.map(clave)) if (!porClave.has(k)) porClave.set(k, ruta);
+    }
+    // Los nodos de tema que ya no están en el layout se quitan.
+    for (const [ruta, n] of Object.entries(notas)) if (n.tipo === 'tema' && !temas.some((t) => t.ruta === ruta)) { almacen.borrarNota(a, ruta); delete notas[ruta]; }
     const resolver = (ref) => porClave.get(clave(ref)) || null;
     const aristas = [];
+    const rutaTema = new Map(temas.map((t) => [t.id, t.ruta]));
+    for (const t of temas) if (t.parent && rutaTema.has(t.parent)) aristas.push({ origen: t.ruta, destino: rutaTema.get(t.parent), tipo: 'subtema' });
+    almacen.meta(a, 'temas', JSON.stringify(temas.map((t) => ({ ruta: t.ruta, id: t.id, titulo: t.titulo, alias: t.alias }))));
     // Los enlaces a un día de la bitácora ([[2026-09-01]]) no tienen destino a propósito: la bitácora está fuera.
     const A_BITACORA = /^(?:bitacora\/)?\d{4}-\d{2}-\d{2}$|^(?:decisiones|riesgos|compromisos)-\d{4}-\d{2}-\d{2}$/i;
     let sinResolver = 0, aBitacora = 0;
@@ -258,6 +330,7 @@ function actualizar({ completo = false, presupuestoMs = 0 } = {}) {
     const ahora = new Date().toISOString();
     almacen.meta(a, 'actualizado', ahora);
     almacen.meta(a, 'completo', cortado ? '0' : '1');
+    if (!cortado && completo) almacen.meta(a, 'version_lectura', VERSION_LECTURA);
     const r = { motor: a.motor, notas: Object.keys(notas).length, aristas: aristas.length, leidas, cambiadas, borradas, errores,
       sin_resolver: sinResolver, a_bitacora: aBitacora, completo: !cortado, ms: Date.now() - t0, actualizado: ahora };
     almacen.meta(a, 'resumen', JSON.stringify(r));
@@ -281,7 +354,7 @@ function buscarNota(a, q) {
  * Vecinos a un salto. Ordena: primero «enlaza» sobre «menciona», y dentro de cada uno los que van en las dos
  * direcciones. Los hechos destilados (tipo hecho) se omiten salvo conHechos, para que no tapen las notas vivas.
  */
-function vecinos(q, { tope = 12, conHechos = false } = {}) {
+function vecinos(q, { tope = 12, conHechos = false, reciente = false } = {}) {
   const a = abrirAlmacen();
   try {
     const ruta = buscarNota(a, q);
@@ -291,15 +364,17 @@ function vecinos(q, { tope = 12, conHechos = false } = {}) {
     for (const x of almacen.aristas(a, ruta)) {
       const otro = x.origen === ruta ? x.destino : x.origen;
       const v = m.get(otro) || { ruta: otro, peso: 0, tipos: new Set(), sentido: new Set() };
-      v.peso += x.tipo === 'enlaza' ? 3 : 1;
+      v.peso += ({ enlaza: 3, pertenece: 3, subtema: 2 })[x.tipo] || 1;
       v.tipos.add(x.tipo); v.sentido.add(x.origen === ruta ? 'sale' : 'entra');
       m.set(otro, v);
     }
     const lista = [...m.values()]
       .filter((v) => notas[v.ruta] && (conHechos || notas[v.ruta].tipo !== 'hecho'))
       .map((v) => ({ ruta: v.ruta, id: notas[v.ruta].id, titulo: notas[v.ruta].titulo, tipo: notas[v.ruta].tipo,
-        relacion: [...v.tipos].join('+'), sentido: [...v.sentido].join('+'), peso: v.peso + (v.sentido.size > 1 ? 2 : 0) }))
-      .sort((x, y) => y.peso - x.peso || String(x.titulo).localeCompare(String(y.titulo)));
+        relacion: [...v.tipos].join('+'), sentido: [...v.sentido].join('+'), peso: v.peso + (v.sentido.size > 1 ? 2 : 0),
+        mtime: Number(notas[v.ruta].mtime) || 0 }))
+      // A igual peso, lo más reciente primero: un tema con 80 notas debe mostrar lo vivo, no lo alfabético.
+      .sort((x, y) => (reciente ? y.mtime - x.mtime : 0) || y.peso - x.peso || y.mtime - x.mtime || String(x.titulo).localeCompare(String(y.titulo)));
     return { nota: { ruta, id: notas[ruta].id, titulo: notas[ruta].titulo }, total: lista.length, vecinos: lista.slice(0, tope) };
   } finally { almacen.cerrar(a); }
 }
@@ -317,10 +392,10 @@ const VACIAS = new Set(('para pero como cual cuales cuando donde quien quienes p
   'cosas forma manera veces dias bien vamos dame dime quiero necesito favor gracias listo sigue seguir hola').split(/\s+/));
 const PESO_RUTA = [[/\/(MEMORY|HANDOFF|tablero)\.md$|\/handoff\/|\/estado\/(decisiones|riesgos|compromisos)\.md$/i, 0.3],
   [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos)\//i, 1.3], [/\/memory\//i, 1.3], [/\/(hechos|conocimiento)\//i, 1.15]];
-function relevantes(texto, { tope = 5 } = {}) {
+function relevantes(texto, { tope = 5, minTerminos = 2 } = {}) {
   const palabras = [...new Set(C.sinTildes(String(texto)).split(/[^a-z0-9ñ]+/).filter((w) => w.length >= 4 && !VACIAS.has(w)))].slice(0, 24);
   const ids = [...new Set((String(texto).match(RE_ID) || []))];
-  if (palabras.length + ids.length < 2) return [];
+  if (palabras.length + ids.length < minTerminos) return [];
   const a = abrirAlmacen();
   try {
     if (a.motor !== 'sqlite') return [];
@@ -339,20 +414,59 @@ function relevantes(texto, { tope = 5 } = {}) {
   } finally { almacen.cerrar(a); }
 }
 
-/** Bloque para el hook de cada prompt ('' si el prompt es corto, un comando o un aviso de agente, o no hay nada). */
-function notasParaPrompt(prompt, { tope = 4, maxCaracteres = 1500 } = {}) {
-  const p = String(prompt || '').trim();
-  if (!p || p.startsWith('/') || p.startsWith('<') || p.split(/\s+/).length < 5) return '';
-  const r = relevantes(p, { tope });
-  if (!r.length) return '';
-  const L = ['🧠 Notas del cerebro que pueden servir (búsqueda rápida por texto; léelas si el tema lo pide, y para buscar a fondo os-buscar con --significado):'];
-  for (const x of r) {
-    const nom = (x.id && !String(x.titulo).startsWith(x.id) ? `${x.id} · ` : '') + String(x.titulo).slice(0, 90);
-    const linea = `- ${nom} — ${x.ruta}`;
-    if (L.join('\n').length + linea.length > maxCaracteres) break;
-    L.push(linea);
+/** Temas del mapa nombrados en el texto (por id, nombre o alias, palabra completa y sin tildes). */
+function temasEn(texto) {
+  const a = abrirAlmacen();
+  let temas = [];
+  try { temas = JSON.parse(almacen.meta(a, 'temas') || '[]'); } catch (_) { temas = []; } finally { almacen.cerrar(a); }
+  const t = ' ' + C.sinTildes(String(texto)).replace(/[^a-z0-9ñ]+/g, ' ') + ' ';
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return temas.filter((x) => x.alias.some((al) => {
+    const k = C.sinTildes(al).replace(/[^a-z0-9ñ]+/g, ' ').trim();
+    return k.length >= 3 && new RegExp(` ${esc(k)} `).test(t);
+  }));
+}
+
+/**
+ * Bloque para el hook de cada prompt. Un comando con argumentos («/retomar personal os») busca con sus
+ * argumentos; si el texto nombra un tema del mapa, trae el nodo del tema y sus conexiones más fuertes y
+ * recientes (4.20.0), y lo completa con la búsqueda de texto. '' si no hay nada que aportar.
+ */
+function notasParaPrompt(prompt, { tope = 4, maxCaracteres = 1800 } = {}) {
+  let p = String(prompt || '').trim();
+  if (!p || p.startsWith('<')) return '';
+  if (p.startsWith('/')) p = p.replace(/^\/\S+\s*/, '').trim();   // el comando no es tema; sus argumentos sí
+  if (!p) return '';
+  const temas = temasEn(p);
+  if (!temas.length && p.split(/\s+/).length < 5 && !String(prompt).trim().startsWith('/')) return '';
+  const L = [];
+  const vistas = new Set();
+  const nombre = (x) => (x.id && !String(x.titulo).startsWith(x.id) ? `${x.id} · ` : '') + String(x.titulo).slice(0, 90);
+  const cabe = (linea) => L.join('\n').length + linea.length <= maxCaracteres;
+  for (const t of temas.slice(0, 2)) {
+    // Del tema, lo vivo: todas sus conexiones valen como pertenencia; se muestran las más recientes.
+    const v = vecinos(t.ruta, { tope: tope + 1, reciente: true });
+    if (!v.nota) continue;
+    vistas.add(t.ruta);
+    const cab = `🧠 Tema «${t.titulo}» en el cerebro (${v.total} conexiones; las más fuertes y recientes):` +
+      (t.ruta.startsWith('tema:') ? '' : ` nodo ${t.ruta}`);
+    if (!cabe(cab)) break;
+    L.push(cab);
+    for (const x of v.vecinos) { const l = `- ${nombre(x)} — ${x.ruta}`; if (!cabe(l)) break; L.push(l); vistas.add(x.ruta); }
   }
-  return L.length > 1 ? L.join('\n') : '';
+  // El nombre del tema entra a la búsqueda de texto: «/retomar personal os» deja una sola palabra útil, y las notas
+  // del tema que no declaran `proyecto` (las decisiones del propio sistema) solo se encuentran así.
+  const consulta = [p, ...temas.slice(0, 2).map((t) => t.titulo)].join(' ');
+  const esComando = String(prompt).trim().startsWith('/');
+  const r = relevantes(consulta, { tope: tope + vistas.size, minTerminos: esComando ? 1 : 2 }).filter((x) => !vistas.has(x.ruta)).slice(0, tope);
+  if (r.length) {
+    const cab = '🧠 Notas del cerebro que pueden servir (búsqueda rápida por texto; léelas si el tema lo pide, y para buscar a fondo os-buscar con --significado):';
+    if (cabe(cab)) {
+      L.push(cab);
+      for (const x of r) { const l = `- ${nombre(x)} — ${x.ruta}`; if (!cabe(l)) break; L.push(l); }
+    }
+  }
+  return L.length ? L.join('\n') : '';
 }
 
 /** Testigo (CO-070): una línea si el grafo no existe, quedó a medias, falló o es más viejo que las notas. */
