@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.27.0 · Las marcas de lo importado viven en el índice
+
+- **Hook más rápido otra vez.** Las marcas `importado` y `duplica` se leen del frontmatter completo al indexar la nota y se guardan como columnas del grafo. `vecinos()` y la búsqueda rápida ya no abren el archivo de cada nota en cada prompt. En una base con cerca de 2.500 notas, la mediana del hook bajó de 138 ms a 50 ms, con el mismo acierto. Una base anterior recibe las columnas sola y se relee una vez.
+- **Arreglo.** Las marcas se leían solo de los primeros 2 KB del archivo. Una nota con muchos objetos de código en el frontmatter perdía su marca de importada. Ahora se lee el frontmatter completo al indexar y, como respaldo, hasta 16 KB.
+
 ## 4.26.0 · Lo importado de otra herramienta no tapa lo propio
 
 Al traer notas de otra herramienta de memoria al cerebro, la búsqueda las dejaba delante de las notas propias. Ahora una nota marcada como importada pesa menos y un duplicado se omite si su original también salió.

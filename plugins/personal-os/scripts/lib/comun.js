@@ -282,7 +282,8 @@ function marcasNota(texto) {
 function marcasArchivo(ruta) {
   try {
     const fd = fs.openSync(ruta, 'r');
-    try { const b = Buffer.alloc(2048); const n = fs.readSync(fd, b, 0, 2048, 0); return marcasNota(b.slice(0, n).toString('utf8')); }
+    // 16 KB: un frontmatter con muchos objetos de código pasa de 2 KB y su marca se perdía.
+    try { const b = Buffer.alloc(16384); const n = fs.readSync(fd, b, 0, 16384, 0); return marcasNota(b.slice(0, n).toString('utf8')); }
     finally { fs.closeSync(fd); }
   } catch (_) { return { importado: false, duplica: null, id: null }; }
 }

@@ -46,7 +46,7 @@ const RE_ID = /\b(?:(?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/g;
 const RE_ID_NOMBRE = /^((?:R|C|D|A|N|CO|RE)-\d{2,3}|H-\d{8}-\d{2})\b/;
 const RE_WIKI = /\[\[([^\]|#\n]+)(?:[|#][^\]\n]*)?\]\]/g;
 
-const VERSION_LECTURA = '4.21.0';   // súbela si cambia lo que leerNota extrae: fuerza una relectura completa
+const VERSION_LECTURA = '4.27.0';   // súbela si cambia lo que leerNota extrae: fuerza una relectura completa
 const norm = (p) => path.resolve(p).replace(/\\/g, '/');
 const clave = (s) => C.sinTildes(String(s)).replace(/\.md$/, '').trim();
 
@@ -142,7 +142,10 @@ function leerNota(ruta) {
     }
   }
   for (const [k, pref] of CODIGO) for (const v of lista(fm[k])) refs.push({ ref: `${pref}:${v}`, tipo: 'nombra' });
+  // Marcas de lo importado (4.26.0) leídas del frontmatter completo al indexar, para no abrir el archivo en cada prompt.
+  const marcas = C.marcasNota(t);
   return { id, titulo: String(titulo).slice(0, 200), tipo: String(tipo).slice(0, 40), nombre: fm.name || null, refs,
+    importado: marcas.importado ? 1 : 0, duplica: marcas.duplica,
     huella: crypto.createHash('sha1').update(t).digest('hex'),
     // Para la búsqueda de texto completo (4.18.0): el cuerpo sin frontmatter, con tope.
     texto: t.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').slice(0, 20000), descripcion: fm.description || '' };
@@ -169,6 +172,10 @@ function abrirAlmacen() {
              CREATE TABLE IF NOT EXISTS aristas (origen TEXT, destino TEXT, tipo TEXT, PRIMARY KEY (origen, destino, tipo));
              CREATE INDEX IF NOT EXISTS aristas_destino ON aristas(destino);
              CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);`);
+    // Columnas de las marcas de lo importado (4.27.0); una base anterior las recibe aquí y se llenan al releer.
+    const cols = new Set(db.prepare('PRAGMA table_info(notas)').all().map((c) => c.name));
+    if (!cols.has('importado')) db.exec('ALTER TABLE notas ADD COLUMN importado INTEGER');
+    if (!cols.has('duplica')) db.exec('ALTER TABLE notas ADD COLUMN duplica TEXT');
     // Texto completo (4.18.0): título, cuerpo y las preguntas que responde cada nota, para la búsqueda rápida del
     // hook de cada prompt. Sin FTS5 (SQLite compilado sin él), la inyección por prompt simplemente no aparece.
     try {
@@ -197,9 +204,11 @@ const almacen = {
     return o;
   },
   guardarNota(a, ruta, n, st) {
-    const fila = { ruta, id: n.id, nombre: n.nombre, titulo: n.titulo, tipo: n.tipo, mtime: st.mtimeMs, tam: st.size, huella: n.huella };
+    const fila = { ruta, id: n.id, nombre: n.nombre, titulo: n.titulo, tipo: n.tipo, mtime: st.mtimeMs, tam: st.size, huella: n.huella,
+      importado: n.importado ? 1 : 0, duplica: n.duplica || null };
     if (a.motor === 'json') { a.j.notas[ruta] = fila; a.j.refs[ruta] = n.refs; return; }
-    a.db.prepare('INSERT OR REPLACE INTO notas VALUES (?,?,?,?,?,?,?,?)').run(ruta, n.id, n.nombre, n.titulo, n.tipo, st.mtimeMs, st.size, n.huella);
+    a.db.prepare('INSERT OR REPLACE INTO notas (ruta, id, nombre, titulo, tipo, mtime, tam, huella, importado, duplica) VALUES (?,?,?,?,?,?,?,?,?,?)')
+      .run(ruta, n.id, n.nombre, n.titulo, n.tipo, st.mtimeMs, st.size, n.huella, n.importado ? 1 : 0, n.duplica || null);
     a.db.prepare('DELETE FROM refs WHERE origen = ?').run(ruta);
     const ins = a.db.prepare('INSERT INTO refs VALUES (?,?,?)');
     for (const r of n.refs) ins.run(ruta, r.ref, r.tipo);
@@ -214,7 +223,8 @@ const almacen = {
   guardarNodo(a, ruta, n) {
     const fila = { ruta, id: n.id, nombre: null, titulo: n.titulo, tipo: n.tipo, mtime: 0, tam: 0, huella: n.tipo };
     if (a.motor === 'json') { a.j.notas[ruta] = fila; a.j.refs[ruta] = []; return; }
-    a.db.prepare('INSERT OR REPLACE INTO notas VALUES (?,?,?,?,?,?,?,?)').run(ruta, n.id, null, n.titulo, n.tipo, 0, 0, n.tipo);
+    a.db.prepare('INSERT OR REPLACE INTO notas (ruta, id, nombre, titulo, tipo, mtime, tam, huella, importado, duplica) VALUES (?,?,?,?,?,?,?,?,0,NULL)')
+      .run(ruta, n.id, null, n.titulo, n.tipo, 0, 0, n.tipo);
   },
   tocarNota(a, ruta, st) {   // misma huella, solo cambió la fecha
     if (a.motor === 'json') { Object.assign(a.j.notas[ruta], { mtime: st.mtimeMs, tam: st.size }); return; }
@@ -459,7 +469,7 @@ function vecinos(q, { tope = 12, conHechos = false, reciente = false } = {}) {
       .filter((v) => notas[v.ruta] && (conHechos || notas[v.ruta].tipo !== 'hecho'))
       .map((v) => ({ ruta: v.ruta, id: notas[v.ruta].id, titulo: notas[v.ruta].titulo, tipo: notas[v.ruta].tipo,
         relacion: [...v.tipos].join('+'), sentido: [...v.sentido].join('+'), peso: v.peso + (v.sentido.size > 1 ? 2 : 0),
-        mtime: Number(notas[v.ruta].mtime) || 0, marcas: /^(?:obj|repo|tema):/.test(v.ruta) ? {} : C.marcasArchivo(v.ruta) }))
+        mtime: Number(notas[v.ruta].mtime) || 0, marcas: /^(?:obj|repo|tema):/.test(v.ruta) ? {} : marcasFila(notas[v.ruta], v.ruta) }))
       // Lo importado de otra herramienta (importado:) va después de lo propio: con una carpeta recién migrada, su fecha
       // reciente lo ponía delante de las notas vivas (4.26.0).
       // A igual peso, lo más reciente primero: un tema con 80 notas debe mostrar lo vivo, no lo alfabético.
@@ -481,6 +491,13 @@ const VACIAS = new Set(('para pero como cual cuales cuando donde quien quienes p
   'cada mismo misma tiene tienen tenia tenemos hace hacer hecho hizo habia haber sido sera fueron estar estan estaba ' +
   'puede pueden podemos debe deben dice dicen decir ellos ellas nosotros usted ustedes suyo suya nuestro nuestra cosa ' +
   'cosas forma manera veces dias bien vamos dame dime quiero necesito favor gracias listo sigue seguir hola').split(/\s+/));
+/** Marcas de lo importado desde la fila del índice (4.27.0); si la fila es de una base vieja sin las columnas, del archivo. */
+function marcasFila(fila, ruta) {
+  if (fila && fila.importado !== undefined && fila.importado !== null) {
+    return { importado: !!fila.importado, duplica: fila.duplica || null, id: fila.id || null };
+  }
+  return C.marcasArchivo(ruta);
+}
 const PESO_RUTA = [[/\/(MEMORY|HANDOFF|tablero)\.md$|\/handoff\/|\/estado\/(decisiones|riesgos|compromisos)\.md$/i, 0.3],
   [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos)\//i, 1.3], [/\/memory\//i, 1.3], [/\/(hechos|conocimiento)\//i, 1.15]];
 function relevantes(texto, { tope = 5, minTerminos = 2 } = {}) {
@@ -501,7 +518,7 @@ function relevantes(texto, { tope = 5, minTerminos = 2 } = {}) {
     const lista = filas.map((f) => {
       const peso = (PESO_RUTA.find(([re]) => re.test(f.ruta)) || [null, 1])[1];
       const n = notas[f.ruta] || {};
-      const marcas = C.marcasArchivo(f.ruta);   // `importado` pesa menos; `duplica` se omite si su original salió (4.26.0)
+      const marcas = marcasFila(notas[f.ruta], f.ruta);   // `importado` pesa menos; `duplica` se omite si su original salió (4.26.0)
       return { ruta: f.ruta, id: n.id || marcas.id || null, titulo: n.titulo || path.basename(f.ruta, '.md'),
         puntaje: -f.s * peso * (marcas.importado ? pesoImp : 1), duplica: marcas.duplica };
     }).sort((x, y) => y.puntaje - x.puntaje);
