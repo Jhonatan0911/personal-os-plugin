@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.14.0 · La búsqueda ordena por relevancia
+
+- **`os-buscar.js` da una sola lista ordenada por relevancia**, no secciones por carpeta en el orden en que se recorrían (el estado primero, con la bitácora entera). El puntaje lo calcula el código:
+  - por cada término, aparecer en el nombre, el título o el `id`/`name` del frontmatter vale mucho más que en el cuerpo, y en el cuerpo cuenta 1 + log(1 + veces);
+  - se premia que aparezcan varios términos distintos;
+  - las notas-objeto (decisiones, alcances, riesgos, compromisos, normativas, requerimientos, personas) y la memoria pesan más; la bitácora y los registros por día, mucho menos;
+  - se compensa el largo y lo reciente recibe un empujón leve.
+- **Muestra los 25 primeros** (`--todo` muestra todo) y cuenta cuántos quedaron fuera y cuántos de ellos son de la bitácora. Una búsqueda devolvía hasta 500 archivos; ahora, como máximo, 25 más los vecinos, con menos tokens.
+- Los vecinos del grafo salen de las 5 notas más relevantes, no de las que más veces repiten la palabra.
+- Medido con la prueba de recuperación (30 preguntas de casos reales): la nota correcta entre las 5 primeras pasó de 1 a 12 y en primer lugar de 0 a 6; en las preguntas con la palabra exacta, de 1 a 11 de 15 entre las 5 primeras.
+- Prueba de instalación limpia: una decisión con el término en el título le gana a una bitácora que lo repite 40 veces.
+
 ## 4.13.0 · El cerebro tiene grafo
 
 Hasta aquí los enlaces `[[...]]` entre notas solo servían para dibujar la consola: nada los recorría para decidir qué leer. Es la fase 1 del plan «Cerebro real».

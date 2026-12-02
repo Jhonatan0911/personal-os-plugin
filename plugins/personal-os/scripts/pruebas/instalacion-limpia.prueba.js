@@ -77,6 +77,14 @@ const pedir = (ruta) => new Promise((res) => {
     v('control: un enlace dentro de un bloque de código no cuenta', !(gv.vecinos || []).some((x) => x.id === 'D-001' && x.sentido.includes('sale')), JSON.stringify(gv).slice(0, 200));
     v('cerebro-grafo: testigo callado tras construir', correr('cerebro-grafo.js', ['--testigo']).stdout.trim() === '');
 
+    // 2-quater. Orden por relevancia (4.14.0): la nota cuyo título trae el término gana a una bitácora que lo repite.
+    fs.mkdirSync(path.join(ESTADO, 'bitacora'), { recursive: true });
+    fs.writeFileSync(path.join(ESTADO, 'bitacora', '2026-01-01.md'), '# Bitácora\n' + '- se habló de zanahoria\n'.repeat(40));
+    fs.writeFileSync(path.join(ESTADO, 'decisiones', 'D-003 — Zanahoria.md'), '---\nid: D-003\n---\n# D-003 · Zanahoria\nLa zanahoria se decide aquí.\n');
+    const ob = correr('os-buscar.js', ['zanahoria', '--sin-vecinos']).stdout;
+    const orden = (ob.match(/^ {2}\S.*\(\d+\)$/gm) || []);
+    v('control: la decisión con el término en el título sale primero', /D-003/.test(orden[0] || ''), orden.slice(0, 2).join(' | '));
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {

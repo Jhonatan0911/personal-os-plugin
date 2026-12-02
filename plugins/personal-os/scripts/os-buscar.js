@@ -104,6 +104,36 @@ function listar(dir, recursivo, filtro, acc = [], prof = 0) {
   return acc;
 }
 
+/*
+ * Puntaje de relevancia (4.14.0; lo calcula el código, CO-077). Por cada término: aparecer en el nombre del
+ * archivo, el título o el id/name del frontmatter vale mucho; en el cuerpo, 1 + log(1 + veces). Se multiplica por
+ * el tipo de nota (las notas-objeto pesan más; la bitácora y los registros por día, mucho menos), se compensa el
+ * largo (un archivo enorme no gana solo por tamaño) y lo reciente recibe un empujón leve.
+ */
+const PESOS_RUTA = [
+  [/\/bitacora\//i, 0.25], [/\/(whatsapp|correo)\//i, 0.3], [/\/respaldos?\//i, 0.3],
+  [/\/(decisiones|alcances|riesgos|compromisos|normativas|requerimientos|personas)\//i, 1.4],
+  [/\/memory\//i, 1.3], [/\/hechos\//i, 1.2], [/\/conocimiento\//i, 1.2], [/\/skills?(-globales)?\//i, 0.8],
+];
+function puntaje(ruta, texto, nLineas, mtime) {
+  const cab = plano(path.basename(ruta) + '\n' + ((texto.match(/^#\s+.+$/m) || [''])[0]) + '\n' +
+    ((texto.match(/^(?:id|name|titulo):\s*.+$/gim) || []).join('\n')));
+  const cuerpo = plano(texto);
+  let s = 0, distintos = 0;
+  for (const r of patrones) {
+    const g = new RegExp(r.source, 'gi');
+    const veces = (cuerpo.match(g) || []).length;
+    if (!veces) continue;
+    distintos++;
+    s += (r.test(cab) ? 8 : 0) + 1 + Math.log(1 + veces);
+  }
+  if (patrones.length > 1) s *= 1 + 0.5 * (distintos - 1);
+  const peso = (PESOS_RUTA.find(([re]) => re.test(ruta)) || [null, 1])[1];
+  const dias = mtime ? (Date.now() - mtime) / 86400000 : 999;
+  const reciente = dias <= 14 ? 1.2 : dias <= 60 ? 1.1 : 1;
+  return (s * peso * reciente) / (1 + Math.log10(1 + nLineas / 200));
+}
+
 const MAX_POR_ARCHIVO = todo ? Infinity : 3;
 const encontrados = [];   // para los vecinos del grafo
 const barridas = [];
@@ -119,24 +149,42 @@ for (const [etiqueta, dir, rec, exts, grupo] of TEXTO) {
     .filter((f) => !vistos.has(f));
   archivos.forEach((f) => vistos.add(f));
   let hits = 0;
-  const salida = [];
   for (const f of archivos) {
-    let lineas;
-    try { lineas = fs.readFileSync(f, 'utf8').split(/\r?\n/); } catch (e) { continue; }
+    let texto;
+    try { texto = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+    const lineas = texto.split(/\r?\n/);
     const enArchivo = [];
     lineas.forEach((l, i) => { if (coincide(l)) enArchivo.push(`    ${i + 1}: ${l.trim().slice(0, 180)}`); });
     if (enArchivo.length) {
       hits += enArchivo.length;
-      encontrados.push({ ruta: f.replace(/\\/g, '/'), n: enArchivo.length });
-      salida.push(`  ${f.replace(/\\/g, '/')}  (${enArchivo.length})`);
-      salida.push(...enArchivo.slice(0, MAX_POR_ARCHIVO));
-      if (enArchivo.length > MAX_POR_ARCHIVO) salida.push(`    … ${enArchivo.length - MAX_POR_ARCHIVO} más (usa --todo)`);
+      const ruta = f.replace(/\\/g, '/');
+      let mtime = 0; try { mtime = fs.statSync(f).mtimeMs; } catch (_) { /* sin fecha */ }
+      encontrados.push({ ruta, n: enArchivo.length, lineas: enArchivo, etiqueta,
+        puntaje: puntaje(ruta, texto, lineas.length, mtime) });
     }
   }
   total += hits;
   if (grupo === 'memoria' && !hits) { memVacia.carpetas++; memVacia.archivos += archivos.length; }
   else barridas.push(`  ✓ ${etiqueta} — ${archivos.length} archivos, ${hits} coincidencias`);
-  if (salida.length) { console.log(`\n## ${etiqueta}`); console.log(salida.join('\n')); }
+}
+
+// Resultados en UNA lista ordenada por relevancia (4.14.0). Antes salían por carpeta, en el orden en que se
+// recorrían (el estado primero, con la bitácora entera): la nota correcta salía en la posición 30 de mediana y
+// solo 1 de 30 preguntas de la prueba de recuperación la tenía entre las 5 primeras.
+encontrados.sort((a, b) => b.puntaje - a.puntaje);
+const TOPE_LISTA = todo ? Infinity : 25;
+if (encontrados.length) {
+  console.log('\n## Resultados por relevancia');
+  for (const e of encontrados.slice(0, TOPE_LISTA)) {
+    console.log(`  ${e.ruta}  (${e.n})`);
+    console.log(e.lineas.slice(0, MAX_POR_ARCHIVO).join('\n'));
+    if (e.n > MAX_POR_ARCHIVO) console.log(`    … ${e.n - MAX_POR_ARCHIVO} más (usa --todo)`);
+  }
+  if (encontrados.length > TOPE_LISTA) {
+    const resto = encontrados.slice(TOPE_LISTA);
+    const bit = resto.filter((e) => /\/bitacora\//i.test(e.ruta)).length;
+    console.log(`  … y ${resto.length} archivo(s) más con coincidencias${bit ? ` (${bit} de la bitácora)` : ''}: usa --todo para verlos.`);
+  }
 }
 if (memVacia.carpetas) {
   barridas.push(`  ✓ memoria persistente de otros ${memVacia.carpetas} proyecto(s) — ${memVacia.archivos} archivos, 0 coincidencias`);
@@ -160,7 +208,8 @@ if (!args.includes('--sin-vecinos') && encontrados.length) {
   try {
     const G = require('./cerebro-grafo.js');
     const yaVistos = new Set(encontrados.map((e) => e.ruta.toLowerCase()));
-    const semillas = encontrados.filter((e) => !/\/bitacora\//i.test(e.ruta)).sort((x, y) => y.n - x.n).slice(0, 5);
+    // Semillas: las 5 más relevantes fuera de la bitácora (encontrados ya va ordenado por puntaje).
+    const semillas = encontrados.filter((e) => !/\/bitacora\//i.test(e.ruta)).slice(0, 5);
     const lineas = [];
     for (const s of semillas) {
       const r = G.vecinos(s.ruta, { tope: 6 });
