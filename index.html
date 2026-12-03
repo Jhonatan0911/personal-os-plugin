@@ -356,6 +356,15 @@
     border-radius:9px;font-family:var(--mono);font-size:.72rem;padding:6px 10px;cursor:pointer}
   .reel-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .reel-cap{margin:10px 2px 0;font-size:.84rem;color:var(--muted)}
+  /* visor: tocar un reel lo abre completo, con sonido y controles (como en la landing de Anana) */
+  .reel-abrir{position:absolute;inset:0;width:100%;height:100%;border:none;background:transparent;cursor:pointer;padding:0;z-index:1}
+  .reel-abrir:focus-visible{outline:2px solid var(--accent);outline-offset:-3px;border-radius:var(--radius)}
+  dialog.rvis{border:none;padding:0;background:transparent;width:min(94vw,1100px);max-width:none;overflow:visible}
+  dialog.rvis::backdrop{background:rgba(5,7,12,.85);backdrop-filter:blur(6px)}
+  dialog.rvis video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9;border-radius:14px;background:#000}
+  .rvis-cerrar{position:absolute;top:-54px;right:0;width:44px;height:44px;border-radius:50%;border:1px solid rgba(120,150,200,.35);background:#0d1320;color:#e6ecf7;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .rvis-cerrar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:680px){.rvis-cerrar{top:-50px}}
   .reel-cap code{font-family:var(--mono);font-size:.85em;background:var(--accent-soft);color:var(--accent-ink);padding:1px 6px;border-radius:5px}
   .live-wrap{width:min(1180px,calc(100vw - 32px));position:relative;left:50%;transform:translateX(-50%)}
   .term.live{margin-top:6px}
@@ -430,7 +439,7 @@
   .live-open:focus-visible,.skip-inline:focus-visible,.new-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .dlbtn{display:none}
   @media (min-width:681px){
-    .toc-bar .toc{-webkit-mask-image:none;mask-image:none;padding-right:0;flex-wrap:nowrap;overflow:visible;gap:6px}
+    .toc-bar .toc{gap:6px}
     .toc a{padding:7px 8px;font-size:.76rem}
     .toc-bar .toc{gap:4px}
   }
@@ -448,7 +457,14 @@
     .term.live .live-open{display:none}
   }
   /* selector de tema: sistema → claro → oscuro */
-  .toc-bar{display:flex;align-items:center;gap:10px}
+  /* el botón de tema vive arriba a la derecha del encabezado, no en la barra de chips */
+  header.hero > .tema{position:absolute;top:0;right:0;z-index:3}
+  @media (max-width:680px){.new-pill{border-radius:12px;padding:6px 12px;line-height:1.45}}
+  /* la barra de chips: se desliza de lado con desvanecido si no cabe; en pantallas anchas se ensancha y cabe entera */
+  @media (min-width:1180px){
+    .toc-bar{margin:0 -150px;padding:10px 20px}
+    .toc-bar .toc{-webkit-mask-image:none;mask-image:none;padding-right:0;justify-content:center}
+  }  .toc-bar{display:flex;align-items:center;gap:10px}
   .toc-bar .toc{flex:1 1 auto;min-width:0}
   .tema{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink);background:var(--panel);
     border:1px solid var(--line-strong);border-radius:999px;cursor:pointer}
@@ -515,6 +531,7 @@
 <main id="contenido">
 
   <header class="hero" id="hero">
+    <button type="button" class="tema" id="tema" aria-label="Tema: el del sistema. Cambiar a claro" title="Tema: sistema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
     <div class="hero-fx" aria-hidden="true">
       <div class="orb o1"></div><div class="orb o2"></div>
       <div class="floor"></div>
@@ -534,7 +551,7 @@
     <div class="quick h-seq" style="animation-delay:0.65s" aria-label="Instalación en dos comandos">
       <div class="cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin" aria-label="Copiar el comando que registra el marketplace">Copiar</button></div>
       <div class="cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button type="button" data-copy="/plugin install personal-os@everest-personal-os" aria-label="Copiar el comando que instala el plugin">Copiar</button></div>
-      <ol class="quick-steps"><li>Escribe los dos comandos <b>dentro de Claude Code</b> (no en la terminal).</li><li><b>Reinicia Claude Code</b>: <code>/plugin</code> debe listar <b>personal-os 4.7.0</b>.</li><li>Corre <code>/os-setup</code> una vez. Después, cada mañana: <code>/brief</code>.</li></ol>
+      <ol class="quick-steps"><li>Escribe los dos comandos <b>dentro de Claude Code</b> (no en la terminal).</li><li><b>Reinicia Claude Code</b>: <code>/plugin</code> debe listar <b>personal-os</b>.</li><li>Corre <code>/os-setup</code> una vez. Después, cada mañana: <code>/brief</code>.</li></ol>
     </div>
   </header>
   <div class="marquee" role="region" aria-label="Las 24 skills">
@@ -556,7 +573,6 @@
       <li><a href="#novedades">Novedades</a></li>
       <li><a href="#upd">Actualizar</a></li>
     </ul>
-    <button type="button" class="tema" id="tema" aria-label="Tema: el del sistema. Cambiar a claro" title="Tema: sistema"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
   </nav>
 
 
@@ -567,7 +583,7 @@
     <figure class="reel">
       <video id="reel-aprende" src="assets/como-aprende.mp4" poster="assets/como-aprende.jpg" autoplay muted loop playsinline preload="metadata"
         aria-label="Video: la primera vez Claude clona y busca en el código; le enseñas que para facturar se usa APIFacturacion; la próxima vez va directo"></video>
-      <button type="button" class="reel-btn" id="reel-aprende-btn" aria-label="Pausar el video">❚❚</button>
+      <button type="button" class="reel-abrir" data-video="assets/como-aprende.mp4" aria-label="Ver «Ahora aprende» completo y con sonido"></button>
     </figure>
     <div class="tx"><details class="older"><summary>Leer lo que cuenta el video</summary><p class="prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La nota entra al cerebro junto a lo que ya sabe. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con todos los trozos y solo se encienden los más parecidos. Gana la nota que aprendió y la respuesta llega directa. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo.</p></details></div>
   </section>
@@ -579,7 +595,7 @@
     <figure class="reel">
       <video id="reel-equipo" src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
         aria-label="Video: un agente revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
-      <button type="button" class="reel-btn" id="reel-equipo-btn" aria-label="Pausar el video">❚❚</button>
+      <button type="button" class="reel-abrir" data-video="assets/tiene-equipo.mp4" aria-label="Ver «Ahora tiene equipo» completo y con sonido"></button>
     </figure>
     <div class="tx"><details class="older"><summary>Leer lo que cuenta el video</summary><p class="prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el agente revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></details></div>
 
@@ -619,7 +635,7 @@
     <figure class="reel">
       <video id="reel" src="assets/ahora-suena.mp4" poster="assets/ahora-suena.jpg" autoplay muted loop playsinline preload="metadata"
         aria-label="Video: la bitácora de la semana se vuelve una lección mientras el Personal OS duerme"></video>
-      <button type="button" class="reel-btn" id="reel-btn" aria-label="Pausar el video">❚❚</button>
+      <button type="button" class="reel-abrir" data-video="assets/ahora-suena.mp4" aria-label="Ver «Ahora sueña» completo y con sonido"></button>
     </figure>
     <div class="tx"><details class="older"><summary>Leer lo que cuenta el video</summary><p class="prose">El viernes a las 17:30 la bitácora de la semana muestra cinco veces el mismo error en proyectos de la empresa y personales. El Personal OS se va a dormir, junta esos casos y propone una lección: «Lo que el código puede calcular no se le pregunta al modelo». Tú la apruebas, entra a la corteza y queda disponible en todos tus proyectos. Al cambiar a una sesión personal se apaga el control de la empresa; el saber no. Cierra con «Ahora sueña» y el comando /consola.</p></details></div>
   </section>
@@ -1330,13 +1346,6 @@
   });
   var an = document.getElementById('eq-anat-m');
   if(an) an.appendChild(mascota({nombre:'revisor-de-codigo',grupo:'mios',oficio:'Revisor de código',color:'blue',accesorio:'lupa'}, true));
-  /* Botón de pausa de los reels nuevos, igual que el de «Ahora sueña». */
-  [['reel-equipo','reel-equipo-btn'],['reel-aprende','reel-aprende-btn']].forEach(function(par){
-    var v = document.getElementById(par[0]), bt = document.getElementById(par[1]);
-    if(!v || !bt) return;
-    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); bt.textContent='▶'; bt.setAttribute('aria-label','Reproducir el video'); }
-    bt.addEventListener('click', function(){ if(v.paused){ v.play(); bt.textContent='❚❚'; bt.setAttribute('aria-label','Pausar el video'); } else { v.pause(); bt.textContent='▶'; bt.setAttribute('aria-label','Reproducir el video'); } });
-  });
 })();
 </script>
 <script>
@@ -1358,14 +1367,20 @@
 
 
 
-  (function(){
-    var v=document.getElementById('reel'),b=document.getElementById('reel-btn'); if(!v||!b) return;
-    var pinta=function(){ var pausado=v.paused; b.textContent=pausado?'▶':'❚❚'; b.setAttribute('aria-label',pausado?'Reproducir el video':'Pausar el video'); };
-    v.addEventListener('play',pinta); v.addEventListener('pause',pinta);
-    if(matchMedia('(prefers-reduced-motion:reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); }
-    pinta();
-    b.addEventListener('click',function(){ if(v.paused){ var r=v.play(); if(r&&r.catch) r.catch(pinta); } else { v.pause(); } });
-  })();
+  // Visor: tocar un reel lo abre completo, con sonido y controles; el de la página sigue en silencio y en bucle.
+  (function(){ function iniciarVisor(){
+    var visor=document.getElementById('rvis'), vv=document.getElementById('rvis-v'); if(!visor||!vv) return;
+    var reducir=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    document.querySelectorAll('.reel video').forEach(function(v){ if(reducir){ v.removeAttribute('autoplay'); v.pause(); } });
+    function cerrar(){ vv.pause(); vv.removeAttribute('src'); vv.load(); if(visor.open) visor.close(); }
+    document.querySelectorAll('.reel-abrir').forEach(function(b){ b.addEventListener('click',function(){
+      vv.src=b.getAttribute('data-video'); vv.setAttribute('aria-label',b.getAttribute('aria-label'));
+      if(visor.showModal) visor.showModal(); else visor.setAttribute('open','');
+      var r=vv.play(); if(r&&r.catch) r.catch(function(){}); }); });
+    document.getElementById('rvis-cerrar').addEventListener('click',cerrar);
+    visor.addEventListener('close',function(){ vv.pause(); });
+    visor.addEventListener('click',function(e){ if(e.target===visor) cerrar(); });
+  } if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',iniciarVisor); else iniciarVisor(); })();
   // El menú marca la sección en la que estás.
   (function(){
     var enlaces=[].slice.call(document.querySelectorAll('.toc-bar a[href^="#"]')); if(!('IntersectionObserver' in window)) return;
@@ -1500,5 +1515,8 @@
   })();
 </script>
 
-</body>
+<dialog class="rvis" id="rvis" aria-label="Video completo">
+  <button class="rvis-cerrar" type="button" id="rvis-cerrar" aria-label="Cerrar el video"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <video id="rvis-v" controls playsinline preload="none"></video>
+</dialog></body>
 </html>
