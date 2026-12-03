@@ -305,7 +305,8 @@ def main():
     exp = json.loads(ruta.read_text(encoding="utf-8"))
     carpeta = Path(a.carpeta or cfg.get("carpeta") or ruta.parent / "paso-produccion").resolve()
     mesa = raiz_mesa(carpeta)
-    if mesa and carpeta != (mesa / "final").resolve():
+    # Una mesa con varios requerimientos lleva un paquete por clave en final/<CLAVE>/.
+    if mesa and carpeta != (mesa / "final").resolve() and carpeta.parent != (mesa / "final").resolve():
         print(f"El paquete está dentro de la mesa {mesa} pero no en su carpeta final/. "
               f"Muévelo a {mesa / 'final'} (convención de mesa-nueva) y vuelve a correr con --carpeta.")
         sys.exit(2)

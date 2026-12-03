@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
+    .v-tile { position: absolute; top: 250px; width: 310px; height: 200px; border-radius: 16px; padding: 18px 20px; background: #0f1622;
+      border: 1.5px solid rgba(53,224,208,.45); }
+    .v-tile.q { border-color: rgba(169,123,255,.6); }
+    .v-tile .l { font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .06em; color: #35e0d0; text-transform: uppercase; }
+    .v-tile.q .l { color: #a97bff; }
+    .v-tile .t { font-size: 28px; line-height: 1.3; color: #dbe3f1; margin-top: 12px; }
+    .v-chip { position: absolute; left: 520px; top: 560px; width: 880px; height: 80px; border-radius: 40px; display: flex; align-items: center; justify-content: center; gap: 16px;
+      background: #0f1622; border: 2px solid #35e0d0; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #e6ecf7;
+      box-shadow: 0 0 40px rgba(53,224,208,.18); }
+    .v-chip b { color: #35e0d0; }
+    .v-chip i { font-style: normal; color: #7688a4; }
+    .v-note { position: absolute; left: 1420px; top: 584px; font-family: "JetBrains Mono", monospace; font-size: 24px; color: #7688a4; }
+    .v-row { position: absolute; height: 32px; display: flex; align-items: center; gap: 5px; transform-origin: left center; }
+    .v-row .rl { width: 124px; font-family: "JetBrains Mono", monospace; font-size: 24px; color: #7688a4; }
+    .v-row .bar { width: 14px; height: 32px; border-radius: 3px; }
+    .v-title { position: absolute; left: 150px; right: 150px; top: 880px; height: 130px; display: flex; align-items: center;
+      font-weight: 900; font-size: 72px; letter-spacing: -.03em; line-height: 1; }
+    .v-title span { display: inline-block; margin-right: .26em; opacity: 0; }
+    .v-title .acc { color: #35e0d0; }
+  </style>
+  <div id="root" data-composition-id="vectores" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div class="v-tile" id="v-t0" style="left:151px"><div class="l">trozo 0 · síntesis</div><div class="t">Para facturar se usa APIFacturacion · backend</div></div>
+    <div class="v-tile" id="v-t1" style="left:478px"><div class="l">trozo 1 · hecho</div><div class="t">Cuando haya que facturar, se usa APIFacturacion…</div></div>
+    <div class="v-tile q" id="v-t2" style="left:805px"><div class="l">trozo 2 · pregunta</div><div class="t">¿Con qué API se factura?</div></div>
+    <div class="v-tile q" id="v-t3" style="left:1132px"><div class="l">trozo 3 · pregunta</div><div class="t">¿Cómo facturo una cita?</div></div>
+    <div class="v-tile q" id="v-t4" style="left:1459px"><div class="l">trozo 4 · pregunta</div><div class="t">¿Qué servicio emite la factura?</div></div>
+    <div class="v-chip" id="v-chip"><b>●</b> potion-multilingual-128M <i>· modelo local, en tu PC</i></div>
+    <div class="v-note" id="v-note">valores ilustrativos</div>
+    <div id="v-rows"></div>
+    <div class="v-title" id="v-tt1"><span>Cada</span><span>trozo</span><span>se</span><span>vuelve</span><span>números:</span><span class="acc">su</span><span class="acc">significado</span></div>
+    <div class="v-title" id="v-tt2"><span>El</span><span>modelo</span><span>corre</span><span>en</span><span>tu</span><span>PC,</span><span>sin</span><span>servidor</span><span>ni</span><span>API</span></div>
+  </div>
+  <script>
+    (function () {
+      let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+      const host = document.getElementById("v-rows");
+      const POS = [];
+      for (let i = 0; i < 5; i++) {
+        const x = i < 3 ? 150 : 990, y = 680 + (i < 3 ? i : i - 3) * 44;
+        POS.push([x, y]);
+        const row = document.createElement("div");
+        row.className = "v-row"; row.id = "v-r" + i; row.style.left = x + "px"; row.style.top = y + "px";
+        const l = document.createElement("span"); l.className = "rl"; l.textContent = "trozo " + i; row.appendChild(l);
+        for (let b = 0; b < 35; b++) {
+          const v = rnd() * 2 - 1, bar = document.createElement("i");
+          bar.className = "bar"; bar.style.background = v >= 0 ? "#35e0d0" : "#a97bff";
+          bar.style.opacity = (0.45 + Math.abs(v) * 0.55).toFixed(2);
+          bar.dataset.s = (0.12 + Math.abs(v) * 0.88).toFixed(3);
+          row.appendChild(bar);
+        }
+        host.appendChild(row);
+      }
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-chip", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 0.1);
+      tl.fromTo("#v-note", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.5);
+      for (let i = 0; i < 5; i++) tl.set("#v-r" + i, { opacity: 0 }, 0);
+      for (let i = 0; i < 5; i++) {
+        const t0 = 0.5 + i * 0.45;
+        const el = document.getElementById("v-t" + i);
+        const cx = parseFloat(el.style.left) + 155, cy = 350;
+        tl.to(el, { x: 960 - cx, y: 600 - cy, scale: 0.12, opacity: 0, duration: 0.45, ease: "power3.in" }, t0);
+        tl.fromTo("#v-chip", { boxShadow: "0 0 80px rgba(53,224,208,.55)" }, { boxShadow: "0 0 40px rgba(53,224,208,.18)", duration: 0.35, ease: "power2.out", immediateRender: false }, t0 + 0.42);
+        tl.set("#v-r" + i, { opacity: 1 }, t0 + 0.42);
+        tl.fromTo("#v-r" + i + " .bar", { scaleY: 0 }, { scaleY: (k, t) => parseFloat(t.dataset.s), duration: 0.35, stagger: 0.008, ease: "expo.out" }, t0 + 0.42);
+      }
+      tl.fromTo("#v-tt1 span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, 0.8);
+      tl.to("#v-tt1 span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, 3.6);
+      tl.fromTo("#v-tt2 span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, 3.9);
+      tl.to("#v-tt2 span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, 6.0);
+      tl.to("#v-chip, #v-note", { opacity: 0, duration: 0.3, ease: "power3.in" }, 5.3);
+      POS.forEach((p, i) => {
+        tl.to("#v-r" + i + " .rl", { opacity: 0, duration: 0.15 }, 5.4);
+        tl.to("#v-r" + i, { scaleX: 0.04, duration: 0.35, ease: "power3.in" }, 5.45 + i * 0.03);
+        tl.to("#v-r" + i, { x: 960 - p[0], y: 540 - p[1], opacity: 0, duration: 0.45, ease: "power3.in" }, 5.85 + i * 0.03);
+      });
+      window.__timelines["vectores"] = tl;
+    })();
+  </script>
+</template>

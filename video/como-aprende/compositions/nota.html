@@ -1,0 +1,74 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
+    .n-card { position: absolute; left: 360px; top: 70px; width: 1200px; height: 470px; border-radius: 20px;
+      background: linear-gradient(180deg, #121c2c, #0f1622); border: 1.5px solid rgba(53,224,208,.40);
+      box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 60px rgba(53,224,208,.10); }
+    .n-file { position: absolute; left: 400px; top: 86px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #7688a4; }
+    .n-b { position: absolute; left: 400px; width: 1120px; }
+    .n-fm { font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 1.45; color: #9fb0c8; }
+    .n-fm .k { color: #35e0d0; }
+    .n-p { font-size: 32px; line-height: 1.4; color: #c9d3e6; }
+    .n-p b { color: #e6ecf7; font-weight: 800; }
+    .n-cut { position: absolute; left: 380px; width: 1160px; height: 0; border-top: 3px dashed #35e0d0; transform-origin: left center; }
+    .n-qtag { position: absolute; left: 360px; top: 566px; width: 1200px; height: 70px; border-radius: 14px; display: flex; align-items: center; gap: 16px;
+      padding: 0 26px; background: rgba(169,123,255,.10); border: 1.5px solid rgba(169,123,255,.55); font-family: "JetBrains Mono", monospace; font-size: 28px; color: #d6c4ff; }
+    .n-qtag b { color: #a97bff; }
+    .n-tile { position: absolute; top: 250px; width: 310px; height: 200px; border-radius: 16px; padding: 18px 20px; background: #0f1622;
+      border: 1.5px solid rgba(53,224,208,.45); opacity: 0; }
+    .n-tile.q { border-color: rgba(169,123,255,.6); }
+    .n-tile .l { font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .06em; color: #35e0d0; text-transform: uppercase; }
+    .n-tile.q .l { color: #a97bff; }
+    .n-tile .t { font-size: 28px; line-height: 1.3; color: #dbe3f1; margin-top: 12px; }
+    .n-title { position: absolute; left: 150px; right: 150px; top: 860px; height: 130px; display: flex; align-items: center;
+      font-weight: 900; font-size: 76px; letter-spacing: -.03em; line-height: 1; }
+    .n-title span { display: inline-block; margin-right: .26em; opacity: 0; }
+    .n-title .acc { color: #35e0d0; } .n-title .vio { color: #a97bff; }
+  </style>
+  <div id="root" data-composition-id="nota" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div class="n-card" id="n-card"></div>
+    <div class="n-file" id="n-file">estado/hechos/H-20261203-01 — Para facturar se usa APIFacturacion.md</div>
+    <div class="n-b n-fm" id="n-b0" style="top:136px"><div>---</div><div><span class="k">id:</span> H-20261203-01</div><div><span class="k">titulo:</span> "Para facturar se usa APIFacturacion"</div><div><span class="k">tema:</span> backend</div><div>---</div></div>
+    <div class="n-cut" id="n-c0" style="top:356px"></div>
+    <div class="n-b n-p" id="n-b1" style="top:380px"><b>Hecho.</b> Cuando haya que facturar, se usa APIFacturacion: no hace falta clonar el proyecto ni buscar en el código.</div>
+    <div class="n-qtag" id="n-qtag"><b>+ 3</b> preguntas que la nota responde, escritas aparte</div>
+
+    <div class="n-tile" id="n-t0" style="left:151px"><div class="l">trozo 0 · síntesis</div><div class="t">Para facturar se usa APIFacturacion · backend</div></div>
+    <div class="n-tile" id="n-t1" style="left:478px"><div class="l">trozo 1 · hecho</div><div class="t">Cuando haya que facturar, se usa APIFacturacion…</div></div>
+    <div class="n-tile q" id="n-t2" style="left:805px"><div class="l">trozo 2 · pregunta</div><div class="t">¿Con qué API se factura?</div></div>
+    <div class="n-tile q" id="n-t3" style="left:1132px"><div class="l">trozo 3 · pregunta</div><div class="t">¿Cómo facturo una cita?</div></div>
+    <div class="n-tile q" id="n-t4" style="left:1459px"><div class="l">trozo 4 · pregunta</div><div class="t">¿Qué servicio emite la factura?</div></div>
+
+    <div class="n-title" id="n-tt1"><span>Lo</span><span>que</span><span>le</span><span>dijiste</span><span>queda</span><span>en</span><span>una</span><span>nota</span><span class="acc">.md</span></div>
+    <div class="n-title" id="n-tt2"><span>Se</span><span>parte</span><span>en</span><span class="acc">trozos</span><span>de</span><span>~900</span><span>caracteres</span></div>
+    <div class="n-title" id="n-tt3"><span>Más</span><span>las</span><span class="vio">preguntas</span><span>que</span><span>la</span><span>nota</span><span>responde</span></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const words = (sel, at, out) => {
+        tl.fromTo(sel + " span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, at);
+        tl.to(sel + " span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, out);
+      };
+      tl.fromTo("#n-card", { opacity: 0, scale: 0.94, filter: "blur(8px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0);
+      tl.fromTo("#n-file", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.25);
+      [0, 1].forEach((i) => tl.fromTo("#n-b" + i, { opacity: 0, y: 14, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 0.35 + i * 0.25));
+      tl.fromTo("#n-qtag", { opacity: 0, scaleX: 0.9 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "expo.out" }, 1.2);
+      words("#n-tt1", 0.6, 3.0);
+      // Corte y rejilla de trozos.
+      tl.fromTo("#n-c0", { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.4, ease: "power2.inOut" }, 3.0);
+      tl.to("#n-card, #n-file", { opacity: 0, duration: 0.35, ease: "power2.in" }, 3.4);
+      tl.to("#n-c0", { opacity: 0, duration: 0.25 }, 3.6);
+      const D = [[-249, 114], [78, -130]];
+      D.forEach((d, i) => {
+        tl.to("#n-b" + i, { x: d[0], y: d[1], scale: 0.3, opacity: 0, duration: 0.55, ease: "power3.inOut", transformOrigin: "left top" }, 3.7 + i * 0.1);
+        tl.fromTo("#n-t" + i, { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 4.1 + i * 0.1);
+      });
+      tl.to("#n-qtag", { y: -260, opacity: 0, scaleX: 0.6, duration: 0.5, ease: "power3.inOut" }, 4.3);
+      [2, 3, 4].forEach((n, k) => tl.fromTo("#n-t" + n, { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "expo.out" }, 4.6 + k * 0.1));
+      words("#n-tt2", 3.9, 5.7);
+      words("#n-tt3", 5.9, 7.7);
+      window.__timelines["nota"] = tl;
+    })();
+  </script>
+</template>

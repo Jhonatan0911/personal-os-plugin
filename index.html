@@ -522,7 +522,7 @@
       <div class="spot"></div>
     </div>
     <div class="brandmark" aria-hidden="true">🧭</div>
-    <div class="eyebrow h-seq" style="animation-delay:0.05s">Plugin para Claude Code <span class="ver">v4.27.0</span> <a class="new-pill" href="#novedades">Nuevo: el brief y la prioridad #1 desde la consola, y el correo se barre solo →</a></div>
+    <div class="eyebrow h-seq" style="animation-delay:0.05s">Plugin para Claude Code <span class="ver">v5.0.0</span> <a class="new-pill" href="#sec-aprende">Nuevo en la 5.0: el cerebro aprende lo que le dices y lo encuentra por significado →</a></div>
     <h1 class="h-seq" style="animation-delay:0.17s">Personal&nbsp;OS</h1>
     <p class="lede h-seq" style="animation-delay:0.29s">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams; arma tu timesheet y revisa tus PR. Y <b>aprende de tus errores</b> para acompañarte en todos tus proyectos. <b>24 skills para Claude Code.</b></p>
 
@@ -544,6 +544,7 @@
 
   <nav aria-label="Secciones" class="toc-bar">
     <ul class="toc">
+      <li><a href="#sec-aprende">Ahora aprende</a></li>
       <li><a href="#sec-equipo">Ahora tiene equipo</a></li>
 <li><a href="#sec-suena">Ahora sueña</a></li>
       <li><a href="#que">Qué hace</a></li>
@@ -559,8 +560,20 @@
   </nav>
 
 
+  <section aria-labelledby="aprende" class="suena" id="sec-aprende">
+    <div class="eyebrow">Lo nuevo · 5.0 «Cerebro real»</div>
+    <h2 id="aprende" class="suena-h eq-h">Ahora <span>aprende.</span></h2>
+    <p class="sec-sub">Lo que le dices queda en una nota, la nota se parte en trozos y cada trozo se vuelve un vector con un modelo que corre en tu PC. La próxima vez que preguntes, aunque sea con otras palabras, compara tu pregunta con <b>todo</b> lo que sabe en milisegundos y va <b>directo</b> a lo que coincide, sin volver a clonar ni a buscar en el código.</p>
+    <figure class="reel">
+      <video id="reel-aprende" src="assets/como-aprende.mp4" poster="assets/como-aprende.jpg" autoplay muted loop playsinline preload="metadata"
+        aria-label="Video: la primera vez Claude clona y busca en el código; le enseñas que para facturar se usa APIFacturacion; la próxima vez va directo"></video>
+      <button type="button" class="reel-btn" id="reel-aprende-btn" aria-label="Pausar el video">❚❚</button>
+    </figure>
+    <div class="tx"><details class="older"><summary>Leer lo que cuenta el video</summary><p class="prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La nota entra al cerebro junto a lo que ya sabe. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con todos los trozos y solo se encienden los más parecidos. Gana la nota que aprendió y la respuesta llega directa. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo.</p></details></div>
+  </section>
+
   <section aria-labelledby="equipo" class="suena" id="sec-equipo">
-    <div class="eyebrow">Lo nuevo · agentes con cara, oficio y memoria</div>
+    <div class="eyebrow">4.0 · agentes con cara, oficio y memoria</div>
     <h2 id="equipo" class="suena-h eq-h">Ahora tiene <span>equipo.</span></h2>
     <p class="sec-sub">Cada subagente de Claude Code tiene su <b>mascota</b>, su <b>ficha</b> (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> en Markdown que crece con cada trabajo. En la consola los ves trabajar de verdad, y en la <b>oficina 3D</b> tienen escritorio.</p>
     <figure class="reel">
@@ -600,7 +613,7 @@
   </section>
 
   <section aria-labelledby="suena" class="suena" id="sec-suena">
-    <div class="eyebrow">Lo nuevo · el sueño semanal</div>
+    <div class="eyebrow">3.17 · el sueño semanal</div>
     <h2 id="suena" class="suena-h">Ahora <span>sueña.</span></h2>
     <p class="sec-sub">Cada viernes el Personal OS repasa tu semana, junta los errores que se repiten y te propone la lección. Tú la apruebas, entra a tu <b>corteza</b> (tu banco de lecciones) y desde ahí te acompaña en <b>todos</b> tus proyectos: los de la empresa y los tuyos.</p>
     <figure class="reel">
@@ -1116,6 +1129,17 @@
     <h2 id="novedades">Novedades</h2>
     <p class="sec-sub">Lo último de cada versión.</p>
     <div class="chlog">
+      <h3>4.12 – 5.0 <span class="ver">cerebro real</span></h3>
+      <ul>
+        <li><b>Busca por significado</b>: cada nota se parte en trozos y cada trozo se vuelve un vector con un modelo local en tu CPU (sin servidor ni API). Lo que escribiste con otras palabras ahora aparece. <a href="#sec-aprende">Ver el video</a>.</li>
+        <li><b>Cada nota sabe qué preguntas responde</b>: una pasada escribe sus preguntas con otras palabras y entran como trozos propios, para que una pregunta corta encuentre la nota correcta.</li>
+        <li><b>El cerebro tiene grafo</b>: los enlaces entre notas, las menciones de IDs y el código (repositorios, procedimientos, tablas) son nodos que se recorren para decidir qué leer. Cada prompt trae sus notas.</li>
+        <li><b>Aprende solo</b>: la pasada nocturna destila la bitácora del día en hechos y el checkpoint deja lo aprendido del código, sin duplicar lo que ya tiene nota.</li>
+        <li><b>Modo agéntico</b>: el hilo planea y los agentes leen y ejecutan, con un testigo del contexto de cada petición.</li>
+        <li><b>En la nube y en el celular</b>: copia opcional en Supabase, cifrada en tu equipo antes de subir, y «Mi cerebro» en el celular para preguntarle desde cualquier parte.</li>
+      </ul>
+    </div>
+    <div class="chlog">
       <h3>4.8 – 4.11 <span class="ver">el día arranca en la consola</span></h3>
       <ul>
         <li><b>El brief, con un botón</b>: en la pestaña Hoy, «Generar brief» corre el brief del día en segundo plano (Jira, Outlook y Teams en solo lectura) con barra de progreso y reloj, y recarga la consola al terminar. Ya no hace falta abrir una sesión para empezar el día. <a href="#cerebro">Ver la consola</a>.</li>
@@ -1306,12 +1330,13 @@
   });
   var an = document.getElementById('eq-anat-m');
   if(an) an.appendChild(mascota({nombre:'revisor-de-codigo',grupo:'mios',oficio:'Revisor de código',color:'blue',accesorio:'lupa'}, true));
-  /* Botón de pausa del reel nuevo, igual que el de «Ahora sueña». */
-  var v = document.getElementById('reel-equipo'), bt = document.getElementById('reel-equipo-btn');
-  if(v && bt){
+  /* Botón de pausa de los reels nuevos, igual que el de «Ahora sueña». */
+  [['reel-equipo','reel-equipo-btn'],['reel-aprende','reel-aprende-btn']].forEach(function(par){
+    var v = document.getElementById(par[0]), bt = document.getElementById(par[1]);
+    if(!v || !bt) return;
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); bt.textContent='▶'; bt.setAttribute('aria-label','Reproducir el video'); }
     bt.addEventListener('click', function(){ if(v.paused){ v.play(); bt.textContent='❚❚'; bt.setAttribute('aria-label','Pausar el video'); } else { v.pause(); bt.textContent='▶'; bt.setAttribute('aria-label','Reproducir el video'); } });
-  }
+  });
 })();
 </script>
 <script>

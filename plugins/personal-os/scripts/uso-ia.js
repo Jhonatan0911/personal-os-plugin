@@ -30,7 +30,7 @@ const DIR = path.join(C.OS_HOME, '_uso');
 const INDICE = path.join(DIR, 'indice.json');
 const LIMITES = path.join(DIR, 'limites.json');
 const CPT = 3.6;                       // caracteres por token (aprox., español)
-const VERSION = 1;
+const VERSION = 2;                     // 2 (5.0.0): cada sesión guarda su `entrada` (cli / sdk-cli); obliga a reindexar
 
 const cfg = () => C.config() || {};
 const ZONA = () => cfg().zonaHoraria || 'America/Bogota';
@@ -58,6 +58,9 @@ function procesar(ix, estado, j) {
   const sid = j.sessionId; if (!sid) return;
   const s = ix.sesiones[sid] = ix.sesiones[sid] || { cwd: null, inicio: null, fin: null, titulo: '', textos: [], dias: {}, costo: 0, os: false };
   if (!s.cwd && j.cwd) s.cwd = j.cwd;
+  // Cómo nació la sesión: «cli» = la abrió el usuario; «sdk-cli» = un `claude -p` automático (el celular, el barrido
+  // de correo, las preguntas del cerebro). Las automáticas se separan al medir el ahorro (linea-base, --sin-auto).
+  if (!s.entrada && j.entrypoint && !j.isSidechain) s.entrada = String(j.entrypoint);
   if (j.type === 'ai-title' && j.aiTitle) s.titulo = String(j.aiTitle).slice(0, 120);
   if (j.type === 'cost-state' && typeof j.totalCostUSD === 'number') s.costo = Math.max(s.costo, j.totalCostUSD);
   if (j.isCompactSummary) estado.hook = 0;

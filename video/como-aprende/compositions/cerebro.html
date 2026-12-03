@@ -1,0 +1,179 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
+    #k-stage { position: absolute; inset: 0; }
+    #k-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+    #k-svg text { font-family: "JetBrains Mono", monospace; font-weight: 700; }
+    .k-count { position: absolute; left: 110px; top: 790px; width: 560px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #7688a4; line-height: 1.45; }
+    .k-count b { color: #e6ecf7; }
+    #k-cmp { color: #f6c760; }
+    .k-q { position: absolute; left: 610px; top: 40px; width: 540px; height: 84px; border-radius: 18px 18px 4px 18px; display: flex; align-items: center; padding: 0 52px;
+      background: #24304a; border: 2px solid #f6c760; box-shadow: 0 0 50px rgba(246,199,96,.18);
+      font-family: "JetBrains Mono", monospace; font-size: 30px; white-space: nowrap; }
+    #k-qtext { display: inline-block; color: #fbe3ac; }
+    .k-qv { position: absolute; left: 548px; top: 146px; height: 28px; display: flex; gap: 5px; align-items: center; }
+    .k-qv i { width: 14px; height: 28px; border-radius: 3px; background: #f6c760; }
+    .k-qvl { position: absolute; left: 1230px; top: 144px; font-family: "JetBrains Mono", monospace; font-size: 24px; color: #b49a5c; }
+    .k-win { position: absolute; left: 110px; top: 250px; width: 560px; padding: 22px 26px; border-radius: 18px; background: linear-gradient(180deg, #1a1810, #12110c);
+      border: 2px solid #f6c760; box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 50px rgba(246,199,96,.2); }
+    .k-win .m { font-family: "JetBrains Mono", monospace; font-size: 24px; letter-spacing: .04em; color: #f6c760; }
+    .k-win .h { font-weight: 800; font-size: 38px; line-height: 1.2; margin-top: 10px; color: #fff4d8; }
+    .k-win .s { font-family: "JetBrains Mono", monospace; font-size: 24px; color: #b49a5c; margin-top: 12px; }
+    .k-ans { position: absolute; left: 1360px; top: 290px; width: 460px; padding: 24px 28px; border-radius: 18px; background: #0f1622;
+      border: 2px solid #35e0d0; box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 50px rgba(53,224,208,.18); }
+    .k-ans .m { font-family: "JetBrains Mono", monospace; font-size: 28px; color: #7688a4; }
+    .k-ans .h { font-weight: 800; font-size: 40px; line-height: 1.2; margin-top: 10px; }
+    .k-ans .h b { color: #35e0d0; }
+    .k-ans .s { display: inline-block; margin-top: 16px; font-family: "JetBrains Mono", monospace; font-size: 24px; color: #35e0d0;
+      border: 1.5px solid rgba(53,224,208,.6); border-radius: 20px; padding: 4px 14px; }
+    .k-cap { position: absolute; left: 150px; right: 150px; top: 880px; height: 130px; display: flex; align-items: center;
+      font-weight: 900; font-size: 70px; letter-spacing: -.03em; line-height: 1; }
+    .k-cap span { display: inline-block; margin-right: .26em; opacity: 0; }
+    .k-cap .acc { color: #35e0d0; } .k-cap .amb { color: #f6c760; }
+    #k-q, #k-qv, #k-qvl, #k-win, #k-ans, #k-count { opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="cerebro" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div id="k-stage">
+      <svg id="k-svg" viewBox="0 0 1920 1080">
+        <defs>
+          <radialGradient id="k-halo"><stop offset="0" stop-color="#35e0d0" stop-opacity=".09"/><stop offset="1" stop-color="#35e0d0" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="k-brain"></g>
+        <g id="k-hits"></g>
+        <g id="k-new"></g>
+        <g id="k-sel"></g>
+        <line id="k-lead" x1="670" y1="330" x2="876" y2="380" stroke="#f6c760" stroke-width="2" opacity="0"/>
+      </svg>
+    </div>
+    <div class="k-count" id="k-count"><b>1.611</b> notas · <b>13.749</b> trozos<br/><span id="k-cmpl">comparados: <span id="k-cmp">0</span></span></div>
+    <div class="k-q" id="k-q"><span id="k-qtext">Factura la cita de hoy</span></div>
+    <div class="k-qv" id="k-qv"></div>
+    <div class="k-qvl" id="k-qvl">mismo modelo</div>
+    <div class="k-win" id="k-win"><div class="m">la nota que aprendió · trozo 3</div><div class="h">¿Cómo facturo una cita?</div><div class="s">la más parecida de todas</div></div>
+    <div class="k-ans" id="k-ans"><div class="m">Claude</div><div class="h">Uso <b>APIFacturacion</b>.</div><div class="s">sin clonar · sin buscar en el código</div></div>
+    <div class="k-cap" id="k-c1"><span>Queda</span><span>en</span><span>el</span><span class="acc">cerebro,</span><span>junto</span><span>a</span><span>lo</span><span>que</span><span>ya</span><span>sabe</span></div>
+    <div class="k-cap" id="k-c2"><span>La</span><span>próxima</span><span>vez</span><span>solo</span><span>dices</span><span class="amb">«factura»</span></div>
+    <div class="k-cap" id="k-c3"><span>Se</span><span>vuelve</span><span>vector</span><span>y</span><span>compara</span><span>con</span><span class="amb">todos</span><span>los</span><span>trozos</span></div>
+    <div class="k-cap" id="k-c4"><span>Se</span><span>enciende</span><span>solo</span><span>lo</span><span>que</span><span class="amb">coincide</span></div>
+    <div class="k-cap" id="k-c5"><span>Y</span><span>va</span><span class="acc">directo:</span><span>ya</span><span>lo</span><span>sabe</span></div>
+  </div>
+  <script>
+    (function () {
+      const NS = "http://www.w3.org/2000/svg";
+      const mk = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+      let sd = 23; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+      const X = 880, Y = 560, RX = 560, RY = 290;
+      const brain = document.getElementById("k-brain"), hits = document.getElementById("k-hits");
+      const gNew = document.getElementById("k-new"), gSel = document.getElementById("k-sel");
+      mk("ellipse", { cx: X, cy: Y, rx: RX * 1.18, ry: RY * 1.3, fill: "url(#k-halo)" }, brain);
+      mk("ellipse", { cx: X, cy: Y, rx: RX, ry: RY, fill: "none", stroke: "#78aadc", "stroke-opacity": ".2", "stroke-width": 2 }, brain);
+      const LOB = [["Método", 0, -0.04, "#35e0d0", 34], ["Arquitectura", -0.56, -0.36, "#7cc4ff", 30], ["Backend", 0.02, -0.6, "#4c9bff", 26],
+        ["Frontend", 0.56, -0.34, "#a97bff", 22], ["Seguridad", -0.64, 0.24, "#ff7a9a", 22], ["Datos", 0.64, 0.22, "#f6c760", 28],
+        ["Pruebas", -0.34, 0.6, "#7ee0a1", 14], ["Entorno", 0.02, 0.64, "#ff9a52", 20], ["Git", 0.38, 0.58, "#c4a7ff", 14]];
+      const gEdges = mk("g", { id: "k-edges" }, brain), N = [];
+      LOB.forEach((L, li) => {
+        const g = mk("g", { id: "k-lob" + li }, brain);
+        const lx = X + L[1] * RX, ly = Y + L[2] * RY;
+        for (let i = 0; i < L[4]; i++) {
+          if (li === 2 && i < 6) continue; // hueco para la nota nueva
+          const a = i * 2.39996, r = 15 * Math.sqrt(i + 0.6), x = lx + Math.cos(a) * r, y = ly + Math.sin(a) * r * 0.86, rr = 3.5 + rnd() * 3;
+          mk("circle", { cx: x, cy: y, r: rr * 2.4, fill: L[3], opacity: ".12" }, g);
+          mk("circle", { cx: x, cy: y, r: rr, fill: L[3] }, g);
+          N.push({ x, y, rr });
+        }
+        const t = li === 2
+          ? mk("text", { x: lx + 96, y: ly + 12, "text-anchor": "start", fill: L[3], "font-size": 26, opacity: ".85" }, g)
+          : mk("text", { x: lx, y: ly - 15 * Math.sqrt(L[4] + 0.6) - 16, "text-anchor": "middle", fill: L[3], "font-size": 26, opacity: ".85" }, g);
+        t.textContent = L[0];
+      });
+      for (let i = 0; i < 40; i++) {
+        const a = N[Math.floor(rnd() * N.length)], b = N[Math.floor(rnd() * N.length)]; if (a === b) continue;
+        const mx = (a.x + b.x) / 2 + (Y - (a.y + b.y) / 2) * 0.12, my = (a.y + b.y) / 2 + ((a.x + b.x) / 2 - X) * 0.12;
+        mk("path", { d: `M${a.x} ${a.y}Q${mx} ${my} ${b.x} ${b.y}`, fill: "none", stroke: "#6fb3ff", "stroke-opacity": ".14", "stroke-width": 1.4 }, gEdges);
+      }
+      // La nota nueva en Backend, con sus 5 trozos alrededor.
+      const NX = X + 0.02 * RX, NY = Y - 0.6 * RY;
+      const sats = [];
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + i * (2 * Math.PI / 5), sx = NX + Math.cos(a) * 26, sy = NY + Math.sin(a) * 26;
+        const s = mk("circle", { id: "k-s" + i, cx: 960, cy: 540, r: 5, fill: i < 2 ? "#35e0d0" : "#a97bff", opacity: 0 }, gNew);
+        s.dataset.x = sx; s.dataset.y = sy; sats.push(s);
+      }
+      mk("circle", { id: "k-nh", cx: NX, cy: NY, r: 14, fill: "#35e0d0", opacity: 0 }, gNew);
+      mk("circle", { id: "k-nd", cx: NX, cy: NY, r: 11, fill: "#e6fffb", stroke: "#35e0d0", "stroke-width": 3, opacity: 0 }, gNew);
+      const nl = mk("text", { id: "k-nl", x: NX, y: NY - 92, "text-anchor": "middle", fill: "#e6ecf7", "font-size": 30, opacity: 0 }, gNew);
+      nl.textContent = "APIFacturacion";
+      // Barrido: un destello por cada punto, cuando el radar pasa por él.
+      const OX = 880, OY = 175;
+      N.forEach((p) => { p.h = mk("circle", { cx: p.x, cy: p.y, r: p.rr + 3, fill: "#fff8e1", opacity: 0 }, hits); p.d = Math.hypot(p.x - OX, p.y - OY); });
+      mk("circle", { id: "k-ring", cx: OX, cy: OY, r: 10, fill: "none", stroke: "#f6c760", "stroke-width": 3, opacity: 0 }, hits);
+      // Las 10 más parecidas: la primera es la nota que aprendió.
+      const SEL = [-1, 120, 150, 70, 4, 40, 176, 44, 100, 22];
+      SEL.forEach((s, k) => {
+        const p = s < 0 ? { x: NX, y: NY } : N[s];
+        const ln = mk("path", { id: "k-ln" + k, d: `M${OX} ${OY}L${p.x} ${p.y}`, fill: "none", stroke: "#f6c760", "stroke-width": k === 0 ? 3.5 : 1.6, "stroke-opacity": k === 0 ? ".95" : ".45" }, gSel);
+        const len = ln.getTotalLength(); ln.setAttribute("stroke-dasharray", len); ln.setAttribute("stroke-dashoffset", len);
+        mk("circle", { id: "k-sh" + k, cx: p.x, cy: p.y, r: k === 0 ? 34 : 18, fill: "#f6c760", opacity: 0 }, gSel);
+        mk("circle", { id: "k-sd" + k, cx: p.x, cy: p.y, r: k === 0 ? 13 : 7, fill: "#ffe7a8", opacity: 0 }, gSel);
+      });
+      const qv = document.getElementById("k-qv");
+      for (let b = 0; b < 34; b++) { const v = rnd(); const i = document.createElement("i"); i.style.opacity = (0.4 + v * 0.6).toFixed(2); i.dataset.s = (0.15 + v * 0.85).toFixed(3); qv.appendChild(i); }
+
+      const tl = gsap.timeline({ paused: true });
+      const words = (sel, at, out) => {
+        tl.fromTo(sel + " span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, at);
+        tl.to(sel + " span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, out);
+      };
+      // 1. Los 5 trozos llegan a su nota, en el lóbulo Backend.
+      tl.fromTo("#k-brain", { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 0);
+      LOB.forEach((_, li) => tl.fromTo("#k-lob" + li, { opacity: 0.1 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.2 + li * 0.1));
+      sats.forEach((s, i) => {
+        tl.set(s, { opacity: 1 }, 0.15);
+        tl.to(s, { attr: { cx: s.dataset.x, cy: s.dataset.y }, duration: 0.8, ease: "power3.inOut" }, 0.2 + i * 0.06);
+      });
+      tl.fromTo("#k-nd", { opacity: 0, attr: { r: 2 } }, { opacity: 1, attr: { r: 11 }, duration: 0.4, ease: "expo.out" }, 1.05);
+      tl.fromTo("#k-nh", { opacity: 0.9, attr: { r: 14 } }, { opacity: 0, attr: { r: 150 }, duration: 1.1, ease: "power2.out", immediateRender: false }, 1.05);
+      tl.fromTo("#k-nl", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 1.2);
+      tl.fromTo("#k-count", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 1.4);
+      tl.set("#k-cmpl", { opacity: 0 }, 0);
+      words("#k-c1", 1.4, 3.9);
+      // 2. La próxima vez: «factura».
+      tl.fromTo("#k-q", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 4.0);
+      tl.fromTo("#k-qtext", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "steps(22)" }, 4.3);
+      tl.set("#k-qv", { opacity: 1 }, 5.3);
+      tl.fromTo("#k-qv i", { scaleY: 0 }, { scaleY: (k, t) => parseFloat(t.dataset.s), duration: 0.35, stagger: 0.012, ease: "expo.out" }, 5.3);
+      tl.fromTo("#k-qvl", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 5.6);
+      words("#k-c2", 4.2, 6.6);
+      // 3. Barrido por TODOS los trozos.
+      tl.set("#k-cmpl", { opacity: 1 }, 6.8);
+      tl.fromTo("#k-ring", { opacity: 0.95, attr: { r: 10 } }, { opacity: 0.15, attr: { r: 1000 }, duration: 1.7, ease: "none", immediateRender: false }, 6.8);
+      tl.to("#k-ring", { opacity: 0, duration: 0.2 }, 8.5);
+      N.forEach((p) => {
+        tl.fromTo(p.h, { opacity: 0 }, { keyframes: [{ opacity: 0.95, duration: 0.06 }, { opacity: 0, duration: 0.35, ease: "power2.out" }] }, 6.8 + (p.d / 1000) * 1.7);
+      });
+      const cnt = { v: 0 };
+      tl.to(cnt, { v: 13749, duration: 1.7, ease: "none", onUpdate: () => {
+        document.getElementById("k-cmp").textContent = Math.round(cnt.v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      } }, 6.8);
+      words("#k-c3", 6.9, 9.0);
+      // 4. Se atenúa todo y se encienden las 10 más parecidas.
+      tl.to("#k-brain, #k-new", { opacity: 0.16, duration: 0.6, ease: "power2.inOut" }, 8.6);
+      tl.to("#k-qv, #k-qvl", { opacity: 0.35, duration: 0.4 }, 8.6);
+      SEL.forEach((_, k) => {
+        const t = 8.9 + k * 0.1;
+        tl.to("#k-ln" + k, { attr: { "stroke-dashoffset": 0 }, duration: 0.45, ease: "power2.out" }, t);
+        tl.fromTo("#k-sd" + k, { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "expo.out" }, t + 0.35);
+        tl.fromTo("#k-sh" + k, { opacity: 0 }, { opacity: k === 0 ? 0.3 : 0.16, duration: 0.4, ease: "power2.out" }, t + 0.35);
+      });
+      words("#k-c4", 9.2, 11.1);
+      // 5. La que más coincide es la que aprendió, y responde directo.
+      tl.to("#k-sh0", { keyframes: [{ opacity: 0.7, attr: { r: 20 }, duration: 0.01 }, { opacity: 0.3, attr: { r: 60 }, duration: 0.8, ease: "power2.out" }] }, 10.2);
+      tl.fromTo("#k-win", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 10.3);
+      tl.fromTo("#k-lead", { opacity: 0 }, { opacity: 0.9, duration: 0.3 }, 10.5);
+      tl.fromTo("#k-ans", { opacity: 0, x: 24, scale: 0.96 }, { opacity: 1, x: 0, scale: 1, duration: 0.55, ease: "expo.out" }, 11.0);
+      words("#k-c5", 11.3, 13.4);
+      tl.to("#k-stage, #k-q, #k-qv, #k-qvl, #k-win, #k-ans, #k-count", { opacity: 0, filter: "blur(8px)", duration: 0.35, ease: "power3.in" }, 13.6);
+      window.__timelines["cerebro"] = tl;
+    })();
+  </script>
+</template>

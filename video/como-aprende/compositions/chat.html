@@ -1,0 +1,95 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
+    .c-win { position: absolute; left: 360px; top: 60px; width: 1200px; height: 770px; border-radius: 18px;
+      background: linear-gradient(180deg, #111a29, #0f1622); border: 1px solid rgba(120,150,200,.22); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+    .c-head { position: absolute; left: 360px; top: 60px; width: 1200px; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 26px;
+      border-bottom: 1px solid rgba(120,150,200,.14); font-family: "JetBrains Mono", monospace; font-size: 28px; color: #7688a4; }
+    .c-head i { width: 15px; height: 15px; border-radius: 50%; display: block; }
+    .c-head .t { margin-left: 14px; }
+    .c-state { position: absolute; left: 1210px; top: 74px; height: 38px; padding: 0 16px; border-radius: 20px; display: flex; align-items: center;
+      font-family: "JetBrains Mono", monospace; font-size: 28px; }
+    #c-s1 { color: #ff8a7a; border: 1.5px solid rgba(255,138,122,.6); }
+    #c-s2 { color: #35e0d0; border: 1.5px solid rgba(53,224,208,.6); opacity: 0; }
+    .c-user { position: absolute; right: 410px; padding: 16px 26px; border-radius: 18px 18px 4px 18px; background: #24304a; font-size: 32px; font-weight: 600; white-space: nowrap; }
+    .c-user span { display: inline-block; }
+    .c-ai { position: absolute; left: 410px; font-size: 30px; color: #c9d3e6; }
+    .c-ai b { color: #35e0d0; }
+    .c-tool { position: absolute; left: 410px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #9fb0c8; white-space: nowrap; }
+    .c-tool .k { color: #f6c760; font-weight: 700; margin-right: 14px; }
+    .c-tool .ok { color: #35e0d0; margin-left: 12px; }
+    .c-ans { position: absolute; left: 410px; top: 640px; font-size: 40px; font-weight: 800; }
+    .c-ans b { color: #35e0d0; }
+    .c-meter { position: absolute; left: 410px; top: 742px; width: 1100px; }
+    .c-meter .l { font-family: "JetBrains Mono", monospace; font-size: 24px; color: #7688a4; margin-bottom: 10px; }
+    .c-meter .tr { height: 14px; border-radius: 7px; background: rgba(120,150,200,.12); overflow: hidden; }
+    #c-fill { height: 14px; width: 100%; border-radius: 7px; background: linear-gradient(90deg, #f6c760, #ff6b5a); transform-origin: left center; }
+    .c-saved { display: inline-block; margin-left: 14px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #35e0d0;
+      border: 1.5px solid rgba(53,224,208,.6); border-radius: 20px; padding: 2px 14px; vertical-align: middle; }
+    .c-title { position: absolute; left: 150px; right: 150px; top: 870px; height: 130px; display: flex; align-items: center;
+      font-weight: 900; font-size: 76px; letter-spacing: -.03em; line-height: 1; }
+    .c-title span { display: inline-block; margin-right: .26em; opacity: 0; }
+    .c-title .acc { color: #35e0d0; } .c-title .red { color: #ff8a7a; }
+  </style>
+  <div id="root" data-composition-id="chat" data-width="1920" data-height="1080" data-layout-allow-overlap>
+    <div class="c-win" id="c-win"></div>
+    <div class="c-head" id="c-head"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="t">Claude Code</span></div>
+    <div class="c-state" id="c-s1">sin conocimiento</div>
+    <div class="c-state" id="c-s2">aprendiendo</div>
+
+    <div id="c-a">
+      <div class="c-user" id="c-u1" style="top:150px"><span id="c-u1t">¿Con qué se factura?</span></div>
+      <div class="c-ai" id="c-a1" style="top:250px">No lo sé todavía. Déjame clonar el proyecto y buscar…</div>
+      <div class="c-tool" id="c-k0" style="top:320px"><span class="k">Bash</span>git clone …/facturacion-backend<span class="ok">✓</span></div>
+      <div class="c-tool" id="c-k1" style="top:375px"><span class="k">Grep</span>"factur" en todo el repositorio<span class="ok">✓</span></div>
+      <div class="c-tool" id="c-k2" style="top:430px"><span class="k">Read</span>FacturaService.cs<span class="ok">✓</span></div>
+      <div class="c-tool" id="c-k3" style="top:485px"><span class="k">Read</span>appsettings.json<span class="ok">✓</span></div>
+      <div class="c-tool" id="c-k4" style="top:540px"><span class="k">Read</span>ClienteFacturacion.cs<span class="ok">✓</span></div>
+      <div class="c-ans" id="c-ans">Usa <b>APIFacturacion</b>.</div>
+      <div class="c-meter" id="c-meter"><div class="l">tiempo y tokens gastados</div><div class="tr"><div id="c-fill"></div></div></div>
+    </div>
+
+    <div class="c-user" id="c-u2" style="top:150px"><span id="c-u2t">Para facturar usa APIFacturacion.</span></div>
+    <div class="c-ai" id="c-a2" style="top:260px">Anotado: lo guardo en el cerebro. <span class="c-saved">→ nota .md</span></div>
+
+    <div class="c-title" id="c-t1"><span>La</span><span>primera</span><span>vez,</span><span class="red">no</span><span class="red">sabe</span><span class="red">nada</span></div>
+    <div class="c-title" id="c-t2"><span>Clona,</span><span>busca,</span><span>lee…</span><span>y</span><span>por</span><span>fin</span><span>responde</span></div>
+    <div class="c-title" id="c-t3"><span>Tú</span><span>se</span><span>lo</span><span>dices</span><span class="acc">una</span><span class="acc">vez</span></div>
+  </div>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const words = (sel, at, out) => {
+        tl.fromTo(sel + " span", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.13, stagger: 0.07, ease: "power2.out" }, at);
+        tl.to(sel + " span", { opacity: 0, filter: "blur(8px)", duration: 0.2, stagger: 0.03, ease: "power3.in" }, out);
+      };
+      const type = (sel, n, at, dur) => tl.fromTo(sel, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: dur, ease: "steps(" + n + ")" }, at);
+      tl.fromTo("#c-win", { scale: 0.985 }, { scale: 1, duration: 0.7, ease: "expo.out" }, 0);
+      // 1. Sin conocimiento: lo busca todo desde cero.
+      tl.fromTo("#c-u1", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 0.2);
+      type("#c-u1t", 20, 0.3, 0.8);
+      tl.fromTo("#c-a1", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 1.4);
+      tl.fromTo("#c-meter", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 2.0);
+      tl.fromTo("#c-fill", { scaleX: 0 }, { scaleX: 0.9, duration: 5.0, ease: "power1.in" }, 2.1);
+      for (let i = 0; i < 5; i++) {
+        const t0 = 2.2 + i * 0.95;
+        tl.fromTo("#c-k" + i, { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, t0);
+        tl.fromTo("#c-k" + i + " .ok", { opacity: 0 }, { opacity: 1, duration: 0.15 }, t0 + 0.7);
+      }
+      tl.fromTo("#c-ans", { opacity: 0, scale: 0.95 }, { opacity: 1, scale: 1, duration: 0.45, ease: "expo.out" }, 7.2);
+      words("#c-t1", 0.9, 3.9);
+      words("#c-t2", 4.2, 8.3);
+      // 2. Le enseñas una vez.
+      tl.to("#c-a", { opacity: 0, filter: "blur(6px)", duration: 0.35, ease: "power3.in" }, 8.6);
+      tl.to("#c-s1", { opacity: 0, duration: 0.25 }, 8.7);
+      tl.fromTo("#c-s2", { opacity: 0 }, { opacity: 1, duration: 0.3 }, 8.9);
+      tl.fromTo("#c-u2", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, ease: "expo.out" }, 9.0);
+      type("#c-u2t", 33, 9.1, 1.5);
+      tl.fromTo("#c-a2", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.4, ease: "expo.out" }, 11.0);
+      words("#c-t3", 9.4, 12.9);
+      tl.fromTo(".c-saved", { scale: 1 }, { keyframes: [{ scale: 1.15, duration: 0.15 }, { scale: 1, duration: 0.25 }] }, 11.9);
+      tl.to("#c-win, #c-head, #c-s2, #c-u2, #c-a2", { opacity: 0, scale: 0.97, filter: "blur(8px)", duration: 0.32, ease: "power3.in" }, 13.55);
+      window.__timelines["chat"] = tl;
+    })();
+  </script>
+</template>

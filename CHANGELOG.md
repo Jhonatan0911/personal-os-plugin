@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.0 · «Cerebro real»: el cerebro aprende lo que le dices y lo encuentra por significado
+
+Cierra el plan «Cerebro real» (4.12 a 4.33): grafo, búsqueda por significado con embeddings locales, preguntas por nota, hechos que se destilan solos, nodos de código, modo agéntico, copia cifrada en la nube y «Mi cerebro» en el celular. La medición de tokens del 08-09/12 queda como seguimiento.
+
+- **Landing · «Ahora aprende»:** video de 47 s hecho con HyperFrames (fuente editable en `video/como-aprende/`). La primera vez, sin conocimiento, Claude clona y busca en el código; se le enseña una vez («Para facturar usa APIFacturacion»); eso queda como nota, se parte en trozos y se vuelve vectores; la próxima vez la pregunta se compara con todos los trozos y va directo. Ejemplo ilustrativo, sin datos reales. La cabecera pasa a v5.0.0 y las Novedades resumen 4.12 – 5.0.
+- **Uso de IA:** cada sesión guarda cómo nació (`entrada`: `cli` la abrió el usuario, `sdk-cli` un `claude -p` automático como el celular, el barrido de correo o las preguntas del cerebro), para separar las automáticas al medir el ahorro. El índice sube a la versión 2 y se reindexa solo.
+- **paso-a-produccion:** en una mesa con varios requerimientos, el paquete puede ir en `final/<CLAVE>/` (antes exigía `final/` a secas).
+
 ## 4.33.1 · «Mi cerebro»: selector más chico y letra más compacta en el celular
 
 - El selector Pregunta/Nota es un segmento plano: sin borde por fuera ni por dentro, más bajo y en ~42 % del ancho a 390 px (antes más de la mitad).
