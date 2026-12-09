@@ -76,7 +76,7 @@ la skill `artifact-capabilities` y se declaran:
 | `sample` | La sugerencia de la IA en «Backlog sin dueño» |
 | `user` (perfil) | Saber quién es el dueño y en qué carril está quien mira |
 
-Las colecciones `plan`, `jira`, `cronogramas`, `sugerencias` y `backlog` usan la regla por defecto de la base.
+Las colecciones `plan`, `jira`, `cronogramas`, `sugerencias`, `backlog`, `etiquetas`, `notas` y `comentarios` usan la regla por defecto de la base (las tres últimas son las etiquetas y notas del equipo por issue: cualquiera que pueda interactuar etiqueta y comenta; nada de eso va a Jira salvo el comentario que se marque «También en Jira», con doble confirmación).
 
 **Tablero publicado antes de la pestaña ⚙ Configuración** (su declaración guardada no trae la regla `config`;
 se ve al leerlo con `Artifact` `read`): sin esa regla, cualquiera con permiso de interactuar podría cambiar la

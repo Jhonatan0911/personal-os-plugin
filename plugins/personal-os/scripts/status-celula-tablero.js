@@ -54,6 +54,7 @@ req(cfg.m365 && cfg.m365.servidor_mcp, 'm365.servidor_mcp');
 req(cfg.jornada && ['normal', 'viernes', 'efectiva_normal', 'efectiva_viernes', 'horas_por_dia_estimadas'].every(k => typeof cfg.jornada[k] === 'number'), 'jornada.{normal, viernes, efectiva_normal, efectiva_viernes, horas_por_dia_estimadas}');
 req(cfg.sla && ['revisar', 'certificar', 'publicar'].every(k => typeof cfg.sla[k] === 'number'), 'sla.{revisar, certificar, publicar}');
 req(cfg.ia && cfg.ia.contexto, 'ia.contexto');
+(cfg.dias_fuera || []).forEach((x, i) => req(x && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha || '') && String(x.motivo || '').trim(), `dias_fuera[${i}]: fecha AAAA-MM-DD y motivo (el motivo es obligatorio)`));
 req(org.nombre && org.pie && org.logo && org.logo.src, 'organizacion: nombre, pie, logo.src');
 req(Array.isArray(inv), 'inventario: debe ser una lista');
 if (faltan.length) { console.error('Configuración incompleta, falta:\n  - ' + faltan.join('\n  - ')); process.exit(1); }

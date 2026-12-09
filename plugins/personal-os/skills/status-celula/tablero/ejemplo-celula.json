@@ -75,12 +75,16 @@
     "proyectos_crear": [
       "CLI"
     ],
-    "transversal_fuera": []
+    "transversal_fuera": [],
+    "campo_sprint": "customfield_10020"
   },
   "m365": {
     "servidor_mcp": "Microsoft 365"
   },
   "festivos": [],
+  "dias_fuera": [
+    { "fecha": "2026-12-10", "motivo": "Sesión interna del equipo: cierre de año y metas" }
+  ],
   "jornada": {
     "normal": 8,
     "viernes": 8,

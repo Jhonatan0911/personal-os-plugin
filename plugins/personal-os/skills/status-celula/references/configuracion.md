@@ -87,12 +87,24 @@ y la `url` del tablero se quedan en `fuentes.yaml`: son del equipo del líder, n
 persona: `id`, `nm`, `rl`, `account_id`, `nombre_jira` exacto, `correo`, `dev`, `fuera`, `celula` = orden en
 la tabla de la célula, `analista` = orden en la de analistas, `rol_jira`, `solo_colas`), `jira` (`cloud`,
 `servidor_mcp`, `proyectos_cliente`, `proyecto_transversal`, `nombres`, `proyectos_crear`,
-`transversal_fuera`), `m365.servidor_mcp`, `festivos`, `jornada` (`normal`, `viernes`, `efectiva_*`,
+`transversal_fuera`, `campo_sprint` = campo Sprint de la instancia, por defecto `customfield_10020`, para la
+vista «Sprint activo»), `m365.servidor_mcp`, `festivos`, `dias_fuera` (días en que el equipo no trabaja en
+desarrollo aunque sean hábiles, por ejemplo una sesión interna: `[{fecha: "AAAA-MM-DD", motivo: "…"}]`, el
+**motivo es obligatorio** y el armador falla sin él; se editan en ⚙ Configuración · Calendario y el Gantt los
+cuenta como no hábiles), `jornada` (`normal`, `viernes`, `efectiva_*`,
 `horas_por_dia_estimadas`), `sla`, `clientes` (modo cliente), `ia` (contexto y frentes para la sugerencia del
 backlog), `estados` (opcional: nombres de las colas), `modulos` (opcional: `calendario`, `timesheets`,
 `bandeja`, `macros`, `cliente`, `backlog`, `frentes` en `false` quitan su pestaña o su lectura; todo está
 encendido por defecto) y lo del sprint. **El perfil de la empresa** es aparte
 porque lo comparten todos los líderes de la misma organización.
+
+**Al sumar un cliente (o un proyecto de Jira) se tocan todos los lugares que lo nombran**, no solo el de
+lectura (lección del 09/12/2026: el subtítulo quedó sin los clientes nuevos):
+`jira.proyectos_cliente`, `jira.proyectos_crear`, `jira.nombres`, `clientes` (con `nm`, `pr` y `re`),
+`pagina.subtitulo`, `ia.contexto`, `proyectos_propios` de `motor.json` y de `fuentes.yaml`, y el roster de
+`status-celula-jira.js`. Lo mismo al renombrar el tablero: `pagina.titulo`, `pagina.pie_uso`,
+`tablero_compartido.nombre` y el título del artifact al publicar. Antes de publicar, se busca el nombre viejo en
+la página generada: tiene que dar cero.
 
 La skill copia al JSON `capacidad_factor`, `sla_*`, `limite_wip`, `proyectos_propios`, `estados` (más
 `no_cierre` desde `jira.estados_que_parecen_cerrados`, salvo que `motor.json` ya traiga `estados.no_cierre`),

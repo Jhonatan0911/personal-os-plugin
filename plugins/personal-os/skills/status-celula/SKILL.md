@@ -291,9 +291,9 @@ reciente** (o de `equipo[].account_id`), nunca de memoria: uno equivocado deja l
 
 | Vista | Qué hace | Escribe en |
 |---|---|---|
-| Gantt | Carriles por persona, arrastrar y soltar, editor, carga del día, reuniones de Teams y «Ocupación de hoy» con lo que hace cada quien y el avance de sus globales (C-5-bis) | `plan`; Jira solo con confirmación |
-| Revisión 1 a 1 | Lo abierto de una persona en los proyectos configurados; indicadores que filtran; ficha con «Llevar hasta» | Jira, con confirmación |
-| Backlog sin dueño | Lo sin asignar, con sugerencia de la IA (responsable, prioridad, talla) | `sugerencias`, `backlog`; Jira con confirmación |
+| Gantt | Carriles por persona, arrastrar y soltar, estirar por el borde derecho, editor, carga del día, reuniones de Teams y «Ocupación de hoy» con lo que hace cada quien y el avance de sus globales (C-5-bis). Abre en ancho **Compacto** y con el panel de pendientes **oculto** («◨ Mostrar pendientes», se recuerda por navegador). Los **días fuera del equipo** (`dias_fuera`) se pintan como no hábiles con su motivo | `plan`; Jira solo con confirmación |
+| Revisión 1 a 1 | Lo abierto de una persona en los proyectos configurados; indicadores que filtran; filtro por **etiqueta**; ficha con «Llevar hasta» y el panel de **etiquetas y notas del equipo** | Jira, con confirmación; `notas`, `comentarios`, `etiquetas` |
+| Backlog sin dueño | Abre en **«Sprint activo»** (lo abierto de los sprints activos de los proyectos cliente, agrupado por sprint y luego «Fuera de sprint»; si todos son kanban pasa solo a «Sin asignar» y lo dice), luego «Sin asignar», «Asignadas a mí», «Ambas»; sugerencia de la IA (responsable, prioridad, talla); filtro y panel de etiquetas y notas | `sugerencias`, `backlog`, `notas`, `comentarios`, `etiquetas`; Jira con confirmación |
 | Bloqueos y frentes | La mesa (sección A) | — |
 | Indicadores de Jira | Las nueve columnas por proyecto, célula, analistas, externos y sin responsable | — |
 | Colas | Revisar, Certificar y Publicar con su SLA | — |
@@ -306,6 +306,18 @@ reciente** (o de `equipo[].account_id`), nunca de memoria: uno equivocado deja l
 
 Los movimientos del Gantt son **plan**, no Jira: «Cambios del plan» los lista y «Actualizar Jira y
 calendario» trae la foto en vivo con el conector de quien pulsa (la más reciente gana).
+
+**Etiquetas y notas del equipo** (ficha de cualquier issue y «Backlog sin dueño»): etiquetas base (Nuevo
+requerimiento, Pausado, Pendiente del cliente, Bloqueado, Duplicado, Revisar con el líder) y las que el equipo
+cree con nombre y color; comentarios con autor y hora. Viven en la base del tablero y **no tocan Jira**: un
+comentario solo va a Jira si se marca «También en Jira» (doble confirmación) o con «Pasar a Jira». Nada se
+guarda hasta «Guardar» (CO-045) y los cambios de otros llegan en vivo sin pisar lo que se escribe (CO-096).
+Las etiquetas se ven en las listas y filtran Revisión 1 a 1 y el backlog.
+
+**Cabecera en una línea:** título y subtítulo no se parten (el subtítulo se recorta con «…» y se lee completo
+al pasar el cursor); la línea de estado solo dice «Jira al … · Jira en vivo» y muestra el calendario o el plan
+compartido solo cuando hay un problema. **Modo oscuro grafito** (grises neutros, no azul marino) para leer
+mucha información sin cansar.
 
 ---
 

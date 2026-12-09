@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 
 <title>__TITULO__</title>
+<meta name="claude:search" content="Tablero de planeación de una célula de desarrollo: un Gantt por persona con la carga diaria, colas de revisión, certificación y publicación, bloqueos para la mesa de líderes y timesheets del equipo. Se arrastran tareas de Jira a los carriles, se priorizan y se ve quién tiene hueco. Parecido a un cronograma de proyecto o a un tablero de capacidad del equipo.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: panel de pendientes a la izquierda, Gantt por persona a la derecha (días hábiles en columnas, carga diaria debajo de cada carril). */
@@ -654,7 +655,7 @@ nav.vistas{padding:4px 4px 0 8px}
 .bar.angosta{padding:4px 12px 4px 6px}
 .bar.angosta.hecha{padding-right:6px}
 .bar.angosta .t{display:none}
-.bar .rz{width:8px;border-radius:0 5px 5px 0}
+.bar .rz{width:12px;border-radius:0 5px 5px 0;touch-action:none} .bar:hover .rz{background:rgba(255,255,255,.55)}
 .tbar{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:3px 6px}
 .tbar .k,.tbar .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sbar{padding:4px 8px;display:flex;flex-direction:column;justify-content:center}
@@ -677,6 +678,11 @@ nav.vistas{padding:4px 4px 0 8px}
    estado activo en Personas, Publicar con tono propio, hover y festivos visibles, 12 px mínimos ---- */
 header.top .toprow.band .sub{color:var(--band-soft);font-size:var(--fs-xs)}
 header.top .band .datos .sync{color:var(--band-soft)}
+/* cabecera en una línea: el subtítulo se recorta con «…» (completo al pasar el cursor) y la línea de estado no se parte */
+.band .brand,.band .brandtxt{min-width:0}
+header.top .toprow.band .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.band .datos{flex-wrap:nowrap;white-space:nowrap}
+.datos [hidden]{display:none!important}
 .hoyp b{font-size:20px;line-height:1.1}
 .btn.sm.on,.btn.sm[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:var(--on-brand)}
 :root{ --b-pub:#2E4A6B }
@@ -841,6 +847,91 @@ details.copc>summary::after{content:" ▾"}
 #cf-json{font-size:var(--fs-s);min-height:220px}
 #vistaConfig h3 small{font-weight:400}
 @media (max-width:640px){ .cf-bar{top:0} .cf-sec>summary{padding:10px} }
+/* ---- Etiquetas y notas del equipo (prefijo ano-): estilos propios, no dependen de .modal ni de .fjform ---- */
+.ano-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ano-chips:empty{display:none}
+.ano-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1;padding:4px 9px;border-radius:999px;font-weight:600;white-space:nowrap;
+  color:color-mix(in srgb,var(--ano-c) 78%,var(--ink));background:color-mix(in srgb,var(--ano-c) 13%,var(--card));border:1px solid color-mix(in srgb,var(--ano-c) 32%,transparent)}
+.ano-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ano-c);flex:none}
+.ano-n{display:inline-flex;align-items:center;font-size:11.5px;color:var(--muted);padding:3px 4px}
+.ano-box{display:flex;flex-direction:column;gap:12px;margin-bottom:14px;padding:14px 16px;border-radius:14px;
+  background:color-mix(in srgb,var(--panel) 55%,var(--card));border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.04)}
+.ano-tit{display:flex;flex-direction:column;gap:3px}
+.ano-tit b{font-size:14px;display:flex;align-items:center;gap:7px;color:var(--ink)}
+.ano-tit b::before{content:"🏷";font-size:14px}
+.ano-tit .mini{font-size:12px;line-height:1.45;color:var(--muted)}
+.ano-ets{display:flex;flex-wrap:wrap;gap:6px}
+.ano-box .ano-tg{font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 12px;line-height:1;border-radius:999px;
+  transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s}
+.ano-box .ano-tg:hover:not(:disabled){border-color:var(--ano-c);box-shadow:0 0 0 3px color-mix(in srgb,var(--ano-c) 14%,transparent)}
+.ano-box .ano-tg[aria-pressed="true"]{background:var(--ano-c);border-color:var(--ano-c);color:#fff}
+.ano-box .ano-tg[aria-pressed="true"]::before{background:#fff}
+.ano-box .ano-tg:disabled{cursor:default;opacity:.7}
+.ano-box .ano-tg:focus-visible,.ano-box button:focus-visible,.ano-box input:focus-visible,.ano-box textarea:focus-visible{outline:2px solid var(--action);outline-offset:2px}
+.ano-nueva{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 6px 6px 12px;border-radius:999px;background:var(--card);border:1px dashed var(--line)}
+.ano-box .ano-nnm{flex:1;min-width:130px;border:0;background:transparent;padding:4px 0;font:inherit;font-size:13px;color:var(--ink);outline:none;box-shadow:none}
+.ano-cols{display:inline-flex;gap:5px}
+.ano-box .ano-col{width:16px;height:16px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--ano-c);box-shadow:0 0 0 2px var(--card);transition:transform .12s}
+.ano-box .ano-col:hover{transform:scale(1.15)}
+.ano-box .ano-col[aria-pressed="true"]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ano-c)}
+.ano-nueva{padding:4px 4px 4px 14px}
+.ano-box .ano-crear{min-height:0;height:30px;margin:0;border-radius:999px;padding:0 14px;font-size:12.5px;font-weight:600;background:var(--panel);border:1px solid var(--line);color:var(--ink);cursor:pointer}
+.ano-box .ano-crear:hover:not(:disabled){border-color:var(--action);color:var(--action)}
+.ano-box .ano-txt{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;transition:border-color .15s,box-shadow .15s}
+.ano-box .ano-txt::placeholder{color:var(--soft)}
+.ano-box .ano-txt:focus{outline:none;border-color:var(--action);box-shadow:0 0 0 3px color-mix(in srgb,var(--action) 18%,transparent)}
+.ano-jl{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+/* interruptor en vez de casilla: se pinta solo con fondos, sin pseudo-elementos */
+.ano-box .ano-jira{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;margin:0;border:0;border-radius:999px;cursor:pointer;
+  background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 7.5px),color-mix(in srgb,var(--soft) 70%,var(--line));transition:background .18s}
+.ano-box .ano-jira:checked{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 7.5px),var(--action)}
+.ano-box .ano-jira:disabled{opacity:.5;cursor:default}
+.ano-foot{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.ano-foot .ano-est{margin-right:auto;font-size:12px;color:var(--muted)}
+.ano-box .ano-desc,.ano-box .ano-ok{min-height:0;height:36px;border-radius:10px;padding:0 18px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin:0;transition:background-color .15s,opacity .15s}
+.ano-box .ano-desc{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.ano-box .ano-desc:hover{color:var(--ink);border-color:var(--soft)}
+.ano-box .ano-ok{background:var(--action);border:1px solid var(--action);color:var(--on-brand)}
+.ano-box .ano-ok:hover:not(:disabled){filter:brightness(1.08)}
+.ano-box .ano-ok:disabled{opacity:.45;cursor:default}
+.ano-box .ano-ok.arm{background:var(--warn);border-color:var(--warn);color:#1a1205}
+.ano-hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:240px;overflow:auto}
+.ano-hist:has(li:not(.mini)){border-top:1px solid var(--line);padding-top:12px}
+.ano-hist li{padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.ano-hist li.mini{background:transparent;border:0;padding:0;font-size:12px;color:var(--soft)}
+.ano-hd{font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.ano-hd b{color:var(--ink)}
+.ano-hd .pill{border-radius:999px;padding:2px 8px;font-size:11px}
+.ano-hist .cbody{font-size:13px;line-height:1.5;color:var(--ink);white-space:pre-wrap}
+.ano-box .ano-lnk{border:0;background:none;padding:0;margin:0;font:inherit;font-size:12px;font-weight:600;color:var(--action);cursor:pointer}
+.ano-box .ano-lnk:hover{text-decoration:underline}
+.ano-fil{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;margin-left:8px;color:var(--muted)}
+.ano-fil select{border-radius:999px;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12.5px}
+.bl-sph{position:sticky;top:0;z-index:1;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding:6px 10px;border-radius:8px;margin:2px 0 4px;
+  background:color-mix(in srgb,var(--sprint,#6B3FA0) 14%,var(--card));color:var(--ink)}
+.bl-sph.fuera{background:var(--panel);color:var(--muted)}
+.bl-spb{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,#7C5CC4 16%,var(--card));color:color-mix(in srgb,#7C5CC4 75%,var(--ink))}
+
+/* ---- Modo oscuro grafito (09/12/2026): neutro y legible, sin el azul marino de fondo; va al final para mandar sobre los ajustes anteriores ---- */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121417; --panel:#191C20; --card:#1F2328; --line:#30353D; --ink:#E6E8EB; --muted:#A7AEB8; --soft:#747C87;
+  --brand:#DCE3EE; --deep:#DCE3EE; --action:#78A6F2; --mid:#8FB6F0; --on-brand:#0F1520; --brand-soft:#2A3038;
+  --crit:#EF8A84; --warn:#E8B25A; --ok:#74C7A0; --crit-bg:#3A2224; --warn-bg:#382E1E; --ok-bg:#1C3128; --today:#1F2733;
+  --bar-jira:#262B32; --sprint:#A7AEB8; --sprint-bg:#1F2328; --sprint-bg2:#1F2328; --teams:#8FB6F0; --teams-bg:#191C20; --teams-line:#8FB6F0;
+  --band:#171C24; --band-ink:#FFFFFF; --band-soft:#C3CBD8;
+  --b-plan:#3B70B4; --b-cli:#3A4252; --b-blk:#99651A; --b-cola:#59616E; --b-pub:#2E6650; --warn-text:#E8B25A }}
+:root[data-theme="dark"]{
+  --bg:#121417; --panel:#191C20; --card:#1F2328; --line:#30353D; --ink:#E6E8EB; --muted:#A7AEB8; --soft:#747C87;
+  --brand:#DCE3EE; --deep:#DCE3EE; --action:#78A6F2; --mid:#8FB6F0; --on-brand:#0F1520; --brand-soft:#2A3038;
+  --crit:#EF8A84; --warn:#E8B25A; --ok:#74C7A0; --crit-bg:#3A2224; --warn-bg:#382E1E; --ok-bg:#1C3128; --today:#1F2733;
+  --bar-jira:#262B32; --sprint:#A7AEB8; --sprint-bg:#1F2328; --sprint-bg2:#1F2328; --teams:#8FB6F0; --teams-bg:#191C20; --teams-line:#8FB6F0;
+  --band:#171C24; --band-ink:#FFFFFF; --band-soft:#C3CBD8;
+  --b-plan:#3B70B4; --b-cli:#3A4252; --b-blk:#99651A; --b-cola:#59616E; --b-pub:#2E6650; --warn-text:#E8B25A }
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dh,:root:not([data-theme="light"]) .revtbl th{background:#262A30;color:#E6E8EB}}
+:root[data-theme="dark"] .dh,:root[data-theme="dark"] .revtbl th{background:#262A30;color:#E6E8EB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ano-box{box-shadow:none}}
+:root[data-theme="dark"] .ano-box{box-shadow:none}
 </style>
 
 <button type="button" class="skip" id="saltarGantt">Saltar al cronograma</button>
@@ -854,7 +945,7 @@ details.copc>summary::after{content:" ▾"}
       </div>
     </div>
     <div class="actions">
-      <div class="datos"><span id="fotoAt">Jira sin actualizar</span><span class="sep">·</span><span id="calHead">Calendario sin leer</span><span class="sep">·</span><span id="sync" role="status">Conectando…</span><span class="sep">·</span><span id="jvivo" class="jvivo" hidden></span><span id="jstat"></span><button type="button" id="cobertura" class="cobw" hidden></button></div>
+      <div class="datos"><span id="fotoAt">Jira sin actualizar</span><span class="sep" id="sepCal" hidden>·</span><span id="calHead" hidden>Calendario sin leer</span><span class="sep" id="sepSync">·</span><span id="sync" role="status">Conectando…</span><span class="sep">·</span><span id="jvivo" class="jvivo" hidden></span><span id="jstat"></span><button type="button" id="cobertura" class="cobw" hidden></button></div>
       <button class="btn ghostb" id="verCambios">Cambios del plan</button>
       <button class="btn primary" id="btnTodo">Actualizar Jira y calendario</button>
     </div>
@@ -890,7 +981,7 @@ details.copc>summary::after{content:" ▾"}
       <button class="btn sm irhoy" id="gHoy" type="button" title="Llevar el Gantt al día de hoy">Ir a hoy</button>
       <div class="tgrp seg" role="group" aria-label="Personas"><span class="tl">Personas</span><button class="btn sm" id="gSoloDevs" type="button">Solo developers</button><button class="btn sm" id="gTodos" type="button">Todas</button><button class="btn sm" id="gNinguno" type="button">Recoger todas</button></div>
       <div class="tgrp"><label class="sw-l" title="Solo oculta los cuadros; las reuniones siguen sumando a la carga"><input type="checkbox" id="ftm" checked> Ver reuniones de Teams</label><label class="sw-l"><input type="checkbox" id="fhc"> Ocultar completadas</label></div>
-      <div class="tgrp"><label class="tl" for="zoom">Ancho</label><select class="btn sm" id="zoom"><option value="60">Compacto</option><option value="76" selected>Normal</option><option value="104">Amplio</option></select></div>
+      <div class="tgrp"><label class="tl" for="zoom">Ancho</label><select class="btn sm" id="zoom"><option value="60" selected>Compacto</option><option value="76">Normal</option><option value="104">Amplio</option></select></div>
       <div class="tgrp" id="miCal"></div>
       <span class="thint">Clic abre · arrastrar mueve · borde derecho alarga</span>
     </div>
@@ -947,8 +1038,14 @@ const INV = JSON.parse(document.getElementById("inv").textContent);
 const LANES = CFG.lanes.map(l=>Object.assign({id:l.id, nm:l.nm, rl:l.rl||""}, l.fuera?{fuera:true}:{}));
 const NOMBRE = Object.fromEntries(LANES.map(l=>[l.id,l.nm])); NOMBRE[""]="Sin responsable";
 // Roles de la célula (configuración): quién revisa (el líder) y quién certifica (la analista del cliente).
+// roles.lider admite una lista (dos líderes que comparten el tablero): manda el primero y, cuando se sabe quién
+// abrió la página, el conectado si está en la lista; sus colas de Revisar y Publicar pasan a su carril.
+const LIDERES = [].concat((CFG.roles||{}).lider||[]).filter(Boolean);
 const ROL = Object.assign({lider:(CFG.lanes.find(l=>l.rol==="lider")||CFG.lanes[0]||{}).id,
   certifica:(CFG.lanes.find(l=>l.analista)||{}).id}, CFG.roles||{});
+if(LIDERES.length) ROL.lider=LIDERES[0];
+function liderConectado(lane){ if(!lane||!LIDERES.includes(lane)||lane===ROL.lider) return false; const prev=ROL.lider; ROL.lider=lane;
+  Object.values(BASE).forEach(x=>{ if(x&&isCola(x.grupo)&&x.grupo!=="certificar"&&x.lane===prev) x.lane=lane; }); return true; }
 // Enlaces a Jira: jira.sitio de la configuración (p. ej. https://tu-sitio.atlassian.net).
 const JIRA_BROWSE = String((CFG.jira||{}).sitio||"").replace(/\/+$/,"")+"/browse/";
 // Reservas de capacidad de un sprint cuyas subtareas aún no existen: no cuentan en la carga ni se arrastran.
@@ -968,6 +1065,11 @@ const GRUPOS = [
 // Días hábiles de hoy a 8 semanas (con los festivos del país de la célula) + una columna para lo que va después.
 // Todo se cuenta en días hábiles: lunes a viernes sin festivos.
 const FESTIVOS = new Set(CFG.festivos||[]);
+// Días fuera del equipo (reunión interna, jornada de la empresa…): no tienen jornada, como un festivo, y muestran su motivo.
+// Un día sin motivo no cuenta: la validación de ⚙ Configuración lo exige.
+const DIAS_FUERA = Object.fromEntries((CFG.dias_fuera||[]).filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||"")&&String(x.motivo||"").trim()).map(x=>[x.fecha,String(x.motivo).trim()]));
+Object.keys(DIAS_FUERA).forEach(d=>FESTIVOS.add(d));
+const rotDia = d => DIAS_FUERA[d] ? "Equipo fuera: "+DIAS_FUERA[d] : "Festivo";
 const TODAY = iso(new Date());
 // El Gantt arranca el 1 del mes para que se vea lo completado; la capacidad y la carga se cuentan desde hoy.
 const DAYS = []; let LAST=""; (function(){ const d=new Date(); d.setHours(12,0,0,0); const fin=new Date(d.getTime()+56*86400000); d.setDate(1); while(d<=fin){ if(d.getDay()>0&&d.getDay()<6) DAYS.push(iso(d)); d.setDate(d.getDate()+1);} LAST=DAYS[DAYS.length-1]; const a=new Date(LAST+"T12:00:00"); a.setDate(a.getDate()+7); DAYS.push(iso(a)); })();
@@ -1115,7 +1217,9 @@ async function podarAhora(){ // barre las copias que coinciden con Jira; solo co
       else { cur.t=Date.now(); PLAN[k]=cur; await db.collection("plan").doc(safeId(k)).set(Object.assign({key:k},cur)); } }catch(e){} }
   if(n) render(); }
 function safeId(k){ return k.replace(/[^A-Za-z0-9_\-.~:@+]/g,"_"); }
-function setSync(t,c){ const s=document.getElementById("sync"); s.textContent=t; s.className="sync "+(c||""); }
+function setSync(t,c){ const s=document.getElementById("sync"); s.textContent=t; s.className="sync "+(c||"");
+  // la cabecera solo muestra el estado del plan cuando hay algo que decir (conectando o un error); «conectado» no ocupa espacio
+  const vacio=!t; s.hidden=vacio; const sp=document.getElementById("sepSync"); if(sp) sp.hidden=vacio; }
 
 // ---- Jira desde la página (con las credenciales de quien la usa; todo con confirmación) ----
 const CLOUD=CFG.jira.cloud;
@@ -1346,18 +1450,19 @@ function renderRev(){
   const kp=(f,n,t,c)=>`<button type="button" class="kp ${c||""} ${REV.filtro===f?"on":""}" data-revf="${f}" aria-pressed="${REV.filtro===f}"><b class="mono">${n}</b>${t}</button>`;
   html+=`<div class="revkpi">${kp("todas",s.total,"abiertas en Jira")}${kp("porhacer",s.porhacer,"por hacer")}${kp("encurso",s.encurso,"en curso")}${kp("revision",s.revision,"en revisión o certificación")}${kp("venc",s.venc,"vencidas","crit")}${kp("sinfecha",s.sinFecha,"sin fecha","warn")}${kp("sinest",s.sinEst,"sin estimar","warn")}${kp("futuro",s.futuro,"con fecha a futuro · "+h(s.futuroH)+" h","ok")}</div>
     <div class="revtop"><div class="hint">Lo verde es el trabajo asignado de verdad. Clic en un indicador para filtrar; clic en la fila para abrir la issue, decidir con la persona y pulsar «Actualizar en Jira».</div>
-    <div class="revf">${[["pausado","Pausadas"],["hechas","Ya actualizadas en esta revisión"]].map(([k,t])=>`<button class="chipf ${REV.filtro===k?"on":""}" data-revf="${k}">${t}</button>`).join("")}</div></div>`;
+    <div class="revf">${[["pausado","Pausadas"],["hechas","Ya actualizadas en esta revisión"]].map(([k,t])=>`<button class="chipf ${REV.filtro===k?"on":""}" data-revf="${k}">${t}</button>`).join("")}${anoFiltroSel("revEtq",REV.etq||"")}</div></div>`;
   let rows=REV.rows.slice(); const f=REV.filtro;
   if(f==="hechas") rows=rows.filter(x=>x.tocada);
   else { rows=rows.filter(x=>x.cat!=="done"&&x.lane===REV.lane);
     if(f==="venc") rows=rows.filter(x=>x.fin&&x.fin<TODAY); else if(f==="sinfecha") rows=rows.filter(x=>!x.fin);
     else if(f==="sinest") rows=rows.filter(x=>!x.est); else if(f==="futuro") rows=rows.filter(x=>x.cat!=="revision"&&!/pausad/i.test(x.estado)&&x.fin&&x.fin>=TODAY);
     else if(f==="pausado") rows=rows.filter(x=>/pausad/i.test(x.estado)); else if(f!=="todas") rows=rows.filter(x=>x.cat===f); }
+  if(REV.etq) rows=rows.filter(x=>anoPasa(x.key,REV.etq));
   rows.sort((a,b)=>((b.fin&&b.fin<TODAY)-(a.fin&&a.fin<TODAY))||String(a.fin||"9").localeCompare(String(b.fin||"9")));
   html+=`<div class="revtbl"><table><thead><tr><th>Issue</th><th>Estado</th><th>Etapa</th><th>Vence</th><th>Est.</th><th></th></tr></thead><tbody>`+
     (rows.length?rows.map(x=>{ const venc=x.fin&&x.fin<TODAY&&x.cat!=="done";
       return `<tr class="clk ${venc?"venc":""} ${x.tocada?"dec":""}" data-k="${esc(x.key)}" tabindex="0">
-        <td><span class="mono">${esc(x.key)}</span><div class="tt">${esc(x.titulo)}</div>${x.tocada?`<div class="nt">${esc(x.tocada)}</div>`:""}</td>
+        <td><span class="mono">${esc(x.key)}</span><div class="tt">${esc(x.titulo)}</div>${anoChips(x.key)}${x.tocada?`<div class="nt">${esc(x.tocada)}</div>`:""}</td>
         <td>${esc(x.estado)}</td><td><span class="pill ${CATCLS[x.cat]}">${CATNOM[x.cat]}</span></td>
         <td class="mono ${venc?"red":""}">${x.fin?fmt(x.fin):"sin fecha"}</td><td class="mono">${x.est?h(x.est)+" h":"—"}</td>
         <td><button class="btn sm" data-open="${esc(x.key)}">Abrir</button></td></tr>`; }).join(""):`<tr><td colspan="6" class="empty">Nada en este filtro.</td></tr>`)+
@@ -1368,6 +1473,7 @@ function wireRev(){
   if($("revLane")) $("revLane").onchange=e=>{ REV.lane=e.target.value; REV.rows=[]; REV.at=null; REV.err=""; renderRev(); if(MCP&&!REV.loading) cargarRev(); }; // al cambiar de persona se traen sus issues de una vez
   if($("revLoad")) $("revLoad").onclick=()=>{ if(!REV.loading) cargarRev(); };
   document.querySelectorAll("[data-revf]").forEach(b=>b.onclick=()=>{ REV.filtro=b.dataset.revf; renderRev(); });
+  if($("revEtq")) $("revEtq").onchange=e=>{ REV.etq=e.target.value; renderRev(); };
   document.querySelectorAll(".revtbl tr.clk").forEach(tr=>{ const k=tr.dataset.k;
     tr.onclick=()=>fichaJira(k); }); // Enter en la fila lo resuelve el manejador global (antes abría la ficha dos veces)
 }
@@ -1402,6 +1508,7 @@ async function fichaJira(k){
       <span class="pill">Est.: ${estH?h(estH)+" h":"sin estimar"}</span>${f.parent?`<span class="pill">Padre: ${esc(f.parent.key)} · ${esc(((f.parent.fields||{}).summary||"").slice(0,60))}</span>`:""}</div>
     <div class="fjgrid">
       <div class="fjcol">
+        <div id="fj-ano"></div>
         ${desc?`<details><summary>Descripción</summary><div class="cbody">${esc(desc.slice(0,1500))}</div></details>`:""}
         <div><b>Enlazadas</b>${links?`<ul class="fjl">${links}</ul>`:'<div class="mini">Ninguna</div>'}</div>
         ${subs?`<div><b>Subtareas</b><ul class="fjl">${subs}</ul></div>`:""}
@@ -1420,6 +1527,7 @@ async function fichaJira(k){
       </div></div></div></div>`;
   const close=()=>{ $("modalRoot").innerHTML=""; };
   $("ov").addEventListener("click",ev=>{ if(ev.target.id==="ov") close(); }); $("fj-no").onclick=()=>cerrarModal();
+  anoMontar($("fj-ano"),k);
   let otro=null;
   const orig={ini:f.customfield_10015||"", fin:f.duedate||"", est:estH===""?"":String(estH)};
   const plan=()=>{ const L=[], fields={}; let tr=null, hasta=null, nuevoLane=null, nuevoNom=null;
@@ -1468,6 +1576,91 @@ async function fichaJira(k){
     // Si cambió el estado, la ficha se vuelve a abrir con el estado nuevo y sus siguientes pasos.
     if(p.tr) fichaJira(k); else close();
   };
+}
+
+// ---- Etiquetas y notas del equipo por issue (base del tablero; Jira no se toca salvo que se pida comentario por comentario) ----
+// etiquetas: colección «etiquetas» (catálogo; las base vienen aquí) · notas: «notas» (etiquetas de cada issue) · comentarios: «comentarios» (uno por documento, para que dos personas no se pisen)
+const ANO_BASE=[{id:"nuevo-req",nm:"Nuevo requerimiento",c:"#2E6FD8"},{id:"pausado",nm:"Pausado",c:"#8A6D3B"},{id:"pend-cliente",nm:"Pendiente del cliente",c:"#B8860B"},{id:"bloqueado",nm:"Bloqueado",c:"#C0392B"},{id:"duplicado",nm:"Duplicado",c:"#7F8C8D"},{id:"revisar-lider",nm:"Revisar con el líder",c:"#6C3FB5"}];
+const ANO_COLORES=["#2E6FD8","#1E8E5A","#B8860B","#C0392B","#6C3FB5","#8A6D3B","#0E7C86","#7F8C8D"];
+let ANO_ET=ANO_BASE.slice(), ANO_NOTAS={}, ANO_COMS={}, ANO_DRAFT={};
+const ANO=k=>({etiquetas:((ANO_NOTAS[k]||{}).etiquetas||[]).filter(id=>ANO_ET.some(e=>e.id===id)), coms:(ANO_COMS[k]||[])});
+const anoEt=id=>ANO_ET.find(e=>e.id===id)||{id,nm:id,c:"#7F8C8D"};
+const anoFecha=s=>{ try{ return new Date(s).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}); }catch(e){ return ""; } };
+function anoChipsHtml(k){ const a=ANO(k); const n=a.coms.length;
+  return a.etiquetas.map(id=>{ const e=anoEt(id); return `<span class="ano-chip" style="--ano-c:${esc(e.c)}">${esc(e.nm)}</span>`; }).join("")+(n?`<span class="ano-n" title="${n} comentario${n>1?"s":""} del equipo en el tablero">💬 ${n}</span>`:""); }
+const anoChips=k=>`<span class="ano-chips" data-anochips="${esc(k)}">${anoChipsHtml(k)}</span>`;
+function anoFiltroSel(id,val){ return `<label class="ano-fil">Etiqueta <select id="${id}"><option value="">Todas</option>${ANO_ET.map(e=>`<option value="${esc(e.id)}" ${val===e.id?"selected":""}>${esc(e.nm)}</option>`).join("")}<option value="__con" ${val==="__con"?"selected":""}>Con comentarios del equipo</option></select></label>`; }
+const anoPasa=(k,f)=>!f||(f==="__con"?ANO(k).coms.length>0:ANO(k).etiquetas.includes(f));
+async function anoAutor(){ if(MI_LANE&&NOMBRE[MI_LANE]) return NOMBRE[MI_LANE]; const n=await nombreDe(MI_ID); return n||"Alguien del equipo"; }
+function anoDraft(k,reset){ if(!ANO_DRAFT[k]||reset) ANO_DRAFT[k]={ets:new Set(ANO(k).etiquetas), txt:"", jira:false, sucio:false}; return ANO_DRAFT[k]; }
+// Monta el panel en un contenedor: el área de escritura se arma una vez; etiquetas e historial se repintan solos cuando otro guarda (sin pisar lo que se escribe)
+function anoMontar(box,k){
+  if(!box) return; box.dataset.anok=k; const d=anoDraft(k);
+  const ro=!db||!canWrite;
+  box.innerHTML=`<div class="ano-box"><div class="ano-tit"><b>Etiquetas y notas del equipo</b><span class="mini">Se guardan en este tablero y las ve el equipo. No cambian Jira, salvo el comentario que marques «También en Jira».</span></div>
+    <div class="ano-ets" role="group" aria-label="Etiquetas"></div>
+    <div class="ano-nueva"><input class="ano-nnm" maxlength="30" placeholder="Nueva etiqueta" ${ro?"disabled":""}><span class="ano-cols">${ANO_COLORES.map((c,i)=>`<button type="button" class="ano-col" data-c="${c}" style="--ano-c:${c}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join("")}</span><button type="button" class="btn sm ano-crear" ${ro?"disabled":""}>Crear</button></div>
+    <textarea class="ano-txt" rows="2" placeholder="Comentario para el equipo (ej.: Lo revisé en el 1 a 1; queda pausado hasta que el cliente confirme)" ${ro?"disabled":""}>${esc(d.txt)}</textarea>
+    <label class="ano-jl"><input type="checkbox" class="ano-jira" ${d.jira?"checked":""} ${ro||!MCP?"disabled":""}> También publicarlo en Jira como comentario (con tu cuenta)</label>
+    <div class="ano-foot"><span class="ano-est mini" aria-live="polite">${ro?(db?"Solo lectura: no puedes guardar en este tablero.":"Sin base del tablero: no se puede guardar."):""}</span><button type="button" class="btn sm ano-desc" hidden>Descartar</button><button type="button" class="btn sm primary ano-ok" disabled>Guardar</button></div>
+    <ul class="ano-hist"></ul></div>`;
+  const q=s=>box.querySelector(s); let color=ANO_COLORES[0];
+  const marcar=()=>{ d.sucio=true; anoBotones(box); };
+  q(".ano-txt").addEventListener("input",e=>{ d.txt=e.target.value; marcar(); });
+  q(".ano-jira").addEventListener("change",e=>{ d.jira=e.target.checked; marcar(); });
+  box.querySelectorAll(".ano-col").forEach(b=>b.onclick=()=>{ color=b.dataset.c; box.querySelectorAll(".ano-col").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); });
+  const crear=async()=>{ const nm=q(".ano-nnm").value.trim().replace(/\s+/g," "); if(!nm||ro) return;
+    const ya=ANO_ET.find(e=>e.nm.toLowerCase()===nm.toLowerCase());
+    let id=ya?ya.id:(nm.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"etq")+"-"+Date.now().toString(36).slice(-3);
+    if(!ya){ const e={id,nm,c:color}; ANO_ET.push(e); try{ await db.collection("etiquetas").doc(safeId(id)).set(Object.assign({creada:new Date().toISOString(), por:MI_ID||""},e)); }catch(err){ q(".ano-est").textContent="No se pudo crear: "+(err&&err.message||"error"); return; } }
+    d.ets.add(id); q(".ano-nnm").value=""; marcar(); anoPintar(box); };
+  q(".ano-crear").onclick=crear; q(".ano-nnm").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); crear(); } });
+  q(".ano-desc").onclick=()=>{ anoDraft(k,true); anoMontar(box,k); };
+  q(".ano-ok").onclick=()=>anoGuardar(box);
+  anoPintar(box);
+}
+function anoBotones(box){ const k=box.dataset.anok, d=anoDraft(k); const ok=box.querySelector(".ano-ok"), de=box.querySelector(".ano-desc"); if(!ok) return;
+  const cambiaEt=[...d.ets].sort().join("|")!==ANO(k).etiquetas.slice().sort().join("|"); const hay=cambiaEt||!!d.txt.trim();
+  ok.disabled=!hay||!db||!canWrite; de.hidden=!d.sucio;
+  if(ok.dataset.arm!=="1") ok.textContent=d.txt.trim()&&d.jira?"Guardar y publicar en Jira":"Guardar"; }
+function anoPintar(box){ const k=box.dataset.anok; if(!k) return; const d=anoDraft(k); const ro=!db||!canWrite;
+  const et=box.querySelector(".ano-ets"); if(et){ et.innerHTML=ANO_ET.map(e=>`<button type="button" class="ano-chip ano-tg" style="--ano-c:${esc(e.c)}" data-et="${esc(e.id)}" aria-pressed="${d.ets.has(e.id)}" ${ro?"disabled":""}>${esc(e.nm)}</button>`).join("");
+    et.querySelectorAll("[data-et]").forEach(b=>b.onclick=()=>{ const id=b.dataset.et; d.ets.has(id)?d.ets.delete(id):d.ets.add(id); d.sucio=true; b.setAttribute("aria-pressed",String(d.ets.has(id))); anoBotones(box); }); }
+  const hi=box.querySelector(".ano-hist"); if(hi){ const cs=ANO(k).coms.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+    hi.innerHTML=cs.length?cs.map(c=>`<li><div class="ano-hd"><b>${esc(c.autor||"")}</b> · ${esc(anoFecha(c.at))} <span class="pill ${c.jira?"ok":""}">${c.jira?"También en Jira":"Interno"}</span>${!c.jira&&MCP&&canWrite?` <button type="button" class="ano-lnk ano-pj" data-id="${esc(c.id)}">Pasar a Jira</button>`:""}${!c.jira&&canWrite&&c.por&&c.por===MI_ID?` <button type="button" class="ano-lnk ano-del" data-id="${esc(c.id)}">Borrar</button>`:""}</div><div class="cbody">${esc(c.texto)}</div></li>`).join(""):'<li class="mini">Aún no hay comentarios del equipo en esta issue.</li>';
+    hi.querySelectorAll(".ano-pj").forEach(b=>b.onclick=()=>{ const c=ANO(k).coms.find(x=>x.id===b.dataset.id); if(!c) return;
+      confirmar("Publicar en Jira el comentario de "+(c.autor||""), [k+":", c.texto], async log=>{ await jcall("addCommentToJiraIssue",{issueIdOrKey:k, commentBody:c.texto, contentFormat:"markdown"}); log("Comentario agregado en "+k,true);
+        const nx=Object.assign({},c,{jira:true, jiraAt:new Date().toISOString()}); await db.collection("comentarios").doc(safeId(k+"__"+c.id)).set(nx); anoPonerCom(nx); }); });
+    hi.querySelectorAll(".ano-del").forEach(b=>b.onclick=async()=>{ if(b.dataset.arm!=="1"){ b.dataset.arm="1"; b.textContent="¿Borrar? Clic otra vez"; return; }
+      try{ await db.collection("comentarios").doc(safeId(k+"__"+b.dataset.id)).delete(); ANO_COMS[k]=(ANO_COMS[k]||[]).filter(x=>x.id!==b.dataset.id); anoRefrescar(k); }catch(e){ box.querySelector(".ano-est").textContent="No se pudo borrar: "+(e&&e.message||"error"); } }); }
+  anoBotones(box); }
+function anoPonerCom(c){ const L=(ANO_COMS[c.key]||[]).filter(x=>x.id!==c.id); L.push(c); ANO_COMS[c.key]=L; anoRefrescar(c.key); }
+async function anoGuardar(box){ const k=box.dataset.anok, d=anoDraft(k); const ok=box.querySelector(".ano-ok"), est=box.querySelector(".ano-est");
+  if(!db||!canWrite) return; const txt=d.txt.trim(); const aJira=!!(txt&&d.jira&&MCP);
+  // publicar en Jira se confirma en dos pasos, como toda escritura a Jira de la página
+  if(aJira&&ok.dataset.arm!=="1"){ ok.dataset.arm="1"; ok.textContent="Confirmar: guardar y comentar en "+k; ok.classList.add("arm"); return; }
+  ok.dataset.arm=""; ok.classList.remove("arm"); ok.disabled=true; ok.textContent="Guardando…"; est.textContent="";
+  try{
+    const ets=[...d.ets]; if(ets.join("|")!==ANO(k).etiquetas.join("|")){ const doc={key:k, etiquetas:ets, t:Date.now(), por:MI_ID||""};
+      if(ets.length) await db.collection("notas").doc(safeId(k)).set(doc); else await db.collection("notas").doc(safeId(k)).delete(); ANO_NOTAS[k]=doc; }
+    let aviso="Guardado en el tablero";
+    if(txt){ const c={key:k, id:Date.now().toString(36)+Math.random().toString(36).slice(2,6), autor:await anoAutor(), por:MI_ID||"", at:new Date().toISOString(), texto:txt, jira:false};
+      if(aJira){ try{ await jcall("addCommentToJiraIssue",{issueIdOrKey:k, commentBody:txt, contentFormat:"markdown"}); c.jira=true; c.jiraAt=new Date().toISOString(); aviso="Guardado y publicado en Jira"; }
+        catch(e){ aviso="Quedó solo en el tablero: Jira respondió «"+jiraErr(e)+"». Puedes reintentar con «Pasar a Jira»."; } }
+      await db.collection("comentarios").doc(safeId(k+"__"+c.id)).set(c); anoPonerCom(c); }
+    anoDraft(k,true); anoMontar(box,k); box.querySelector(".ano-est").textContent=aviso; anoRefrescar(k);
+  }catch(e){ ok.disabled=false; ok.textContent="Reintentar"; est.textContent="No se pudo guardar: "+(e&&e.message||"error"); }
+}
+// Repinta chips de las listas y los paneles abiertos; si alguien está escribiendo en un panel, conserva su borrador
+function anoRefrescar(k){
+  document.querySelectorAll("[data-anochips]").forEach(el=>{ if(!k||el.dataset.anochips===k) el.innerHTML=anoChipsHtml(el.dataset.anochips); });
+  document.querySelectorAll("[data-anok]").forEach(box=>{ const kk=box.dataset.anok; if(k&&kk!==k) return; const d=ANO_DRAFT[kk]; if(d&&!d.sucio) d.ets=new Set(ANO(kk).etiquetas); anoPintar(box); });
+}
+function suscribirNotas(){ if(!db) return;
+  db.collection("etiquetas").onSnapshot(s=>{ const extra=[]; s.docs.forEach(x=>{ const v=x.data(); if(v&&v.id&&v.nm&&!v.borrada) extra.push({id:v.id,nm:v.nm,c:v.c||"#7F8C8D"}); });
+    ANO_ET=ANO_BASE.concat(extra.filter(e=>!ANO_BASE.some(b=>b.id===e.id))); anoRefrescar(); }, ()=>{});
+  db.collection("notas").onSnapshot(s=>{ const nx={}; s.docs.forEach(x=>{ const v=x.data(); if(v&&v.key) nx[v.key]=v; }); ANO_NOTAS=nx; anoRefrescar(); }, ()=>{});
+  db.collection("comentarios").onSnapshot(s=>{ const nx={}; s.docs.forEach(x=>{ const v=x.data(); if(v&&v.key&&v.id) (nx[v.key]=nx[v.key]||[]).push(v); }); ANO_COMS=nx; anoRefrescar(); }, ()=>{});
 }
 
 // ---- Tablero de la célula (lo que era el status-celula): Estado, Status Jira, Colas, Timesheets, Frentes, Líder ----
@@ -1941,34 +2134,52 @@ function suscribirTablero(){
 const PRIO_J=['Crítica (Urgente y Prioritaria)','Alta (Prioritaria pero no Urgente)','Media (Urgente pero no Prioritaria)','Baja (No Urgente ni Prioritaria)','Sin Prioridad / En Evaluación'];
 const ACC_B={atender:"Atender",duplicado:"Duplicado",pedir_info:"Pedir información",no_es_desarrollo:"No es desarrollo",requerimiento:"Requerimiento nuevo",verificar_si_sigue:"Verificar si sigue"};
 const TALLA_B={XS:[1,1],S:[2,2],M:[3,4],L:[6,8],XL:[9,null]};
-let BL={alcance:"sinasignar", rows:[], loading:false, err:"", actual:null, at:null, det:{}, sug:{}, aplicadas:{}, sampleOk:null};
+// «Sprint activo» va primero: solo aplica a los proyectos con tablero scrum (los kanban no tienen sprint); si ninguno tiene sprint abierto, se pasa solo a «Sin asignar»
+const CAMPO_SPRINT=(CFG.jira&&CFG.jira.campo_sprint)||"customfield_10020";
+let BL={alcance:"sprint", rows:[], loading:false, err:"", actual:null, at:null, det:{}, sug:{}, aplicadas:{}, sampleOk:null, aviso:""};
+// el campo Sprint llega crudo (fields.customfield_10020) o agrupado (fields.customFields.Sprint.value) según el servidor de Jira
+function sprintActivo(f){ let v=f[CAMPO_SPRINT];
+  if(v==null&&f.customFields){ const c=Object.values(f.customFields).find(x=>x&&x.id===CAMPO_SPRINT); if(c) v=c.value; }
+  const L=(Array.isArray(v)?v:(v?[v]:[])).filter(s=>s&&typeof s==="object"&&String(s.state||"").toLowerCase()==="active");
+  return L.length?{nm:L[0].name||"Sprint", fin:String(L[0].endDate||"").slice(0,10)||null, ini:String(L[0].startDate||"").slice(0,10)||null}:null; }
 async function traerBacklog(){
   if(!MCP){ BL.err="Jira no está disponible en esta vista."; renderBacklog(); return; }
-  BL.loading=true; BL.err=""; renderBacklog();
-  const F=["summary","status","issuetype","priority","created","reporter","duedate","project","parent"];
+  BL.loading=true; BL.err=""; BL.aviso=""; renderBacklog();
+  const F=["summary","status","issuetype","priority","created","reporter","duedate","project","parent","assignee",CAMPO_SPRINT];
   const q=[];
-  if(BL.alcance!=="mias") q.push(`project in (${PROY_CLI_JQL}) AND assignee is EMPTY AND statusCategory != Done ORDER BY created DESC`);
-  if(BL.alcance!=="sinasignar") q.push(`assignee = "${ACC[ROL.lider]}" AND project in (${PROY_JQL}) AND statusCategory != Done AND issuetype not in ("Proyecto MACRO", "Seguimiento") ORDER BY created DESC`);
+  if(BL.alcance==="sprint") q.push(`project in (${PROY_CLI_JQL}) AND sprint in openSprints() AND statusCategory != Done ORDER BY rank`);
+  else { if(BL.alcance!=="mias") q.push(`project in (${PROY_CLI_JQL}) AND assignee is EMPTY AND statusCategory != Done ORDER BY created DESC`);
+    if(BL.alcance!=="sinasignar") q.push(`assignee = "${ACC[ROL.lider]}" AND project in (${PROY_JQL}) AND statusCategory != Done AND issuetype not in ("Proyecto MACRO", "Seguimiento") ORDER BY created DESC`); }
   const out=new Map();
   try{ for(const jql of q){ let token=null,n=0; do{ const inp={jql,fields:F,maxResults:100,responseContentFormat:"markdown"}; if(token) inp.nextPageToken=token;
       const p=await jcall("searchJiraIssuesUsingJql",inp); const iss=(p&&p.issues)||{};
       (iss.nodes||[]).forEach(x=>{ if(EV_FUERA_T.has(x.key)) return; const f=x.fields||{};
         out.set(x.key,{key:x.key,t:f.summary||"",tipo:(f.issuetype||{}).name||"",estado:(f.status||{}).name||"",prio:(f.priority||{}).name||"",cr:String(f.created||"").slice(0,10),
-          rep:(f.reporter||{}).displayName||"",f:f.duedate||null,pr:(f.project||{}).key||"",padre:f.parent?f.parent.key:"",mia:!!(f.assignee)}); });
+          rep:(f.reporter||{}).displayName||"",f:f.duedate||null,pr:(f.project||{}).key||"",padre:f.parent?f.parent.key:"",mia:!!(f.assignee),asg:(f.assignee||{}).displayName||"",sp:sprintActivo(f)}); });
       token=(iss.pageInfo&&iss.pageInfo.hasNextPage)?iss.pageInfo.endCursor:null; n++; } while(token&&n<6); }
     BL.rows=[...out.values()]; BL.at=new Date();
   }catch(e){ BL.err=jiraErr(e); }
-  BL.loading=false; if(!BL.actual||!BL.rows.some(r=>r.key===BL.actual)) BL.actual=(BL.rows.find(r=>!BL.aplicadas[r.key])||{}).key||null; renderBacklog();
+  BL.loading=false;
+  if(BL.alcance==="sprint"&&!BL.err&&!BL.rows.length){ BL.alcance="sinasignar"; BL.at=null; await traerBacklog(); BL.aviso="Ningún proyecto tiene un sprint abierto (sus tableros son kanban): se muestra «Sin asignar»."; renderBacklog(); return; }
+  // lo del sprint activo va primero en la cola, sin perder el orden de Jira dentro de cada grupo
+  BL.rows.sort((a,b)=>(b.sp?1:0)-(a.sp?1:0));
+  if(!BL.actual||!BL.rows.some(r=>r.key===BL.actual)) BL.actual=(BL.rows.find(r=>!BL.aplicadas[r.key])||{}).key||null; renderBacklog();
 }
+function blSprintTxt(rows){ const m=new Map(); rows.filter(r=>r.sp).forEach(r=>{ const k=r.sp.nm+"|"+r.pr; if(!m.has(k)) m.set(k,{nm:r.sp.nm, pr:r.pr, fin:r.sp.fin, n:0}); m.get(k).n++; });
+  return [...m.values()].map(s=>`${esc(s.nm)} · ${esc(s.pr)}${s.fin?" · hasta "+fmt(s.fin):""} · ${s.n}`).join(" — "); }
 function renderBacklog(){
-  const box=$("vistaBacklog"); const pend=BL.rows.filter(r=>!BL.aplicadas[r.key]);
-  box.innerHTML=`<div class="vhead"><h2>Backlog sin dueño · revisar una por una</h2><span class="corte">Fuente: Jira en vivo${BL.at?" · "+BL.at.toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):""}</span></div>
-    <div class="revtop"><div class="revf">${[["sinasignar","Sin asignar ("+PROY_CLI_TXT+")"],["mias","Asignadas a mí para repartir"],["ambas","Ambas"]].map(([k,t])=>`<button class="chipf ${BL.alcance===k?"on":""}" data-bla="${k}">${t}</button>`).join("")}</div>
+  const box=$("vistaBacklog"); const pend=BL.rows.filter(r=>!BL.aplicadas[r.key]&&anoPasa(r.key,BL.etq));
+  box.innerHTML=`<div class="vhead"><h2>${BL.alcance==="sprint"?"Sprint activo · revisar una por una":"Backlog sin dueño · revisar una por una"}</h2><span class="corte">Fuente: Jira en vivo${BL.at?" · "+BL.at.toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):""}</span></div>
+    <div class="revtop"><div class="revf">${[["sprint","Sprint activo"],["sinasignar","Sin asignar ("+PROY_CLI_TXT+")"],["mias","Asignadas a mí para repartir"],["ambas","Ambas"]].map(([k,t])=>`<button class="chipf ${BL.alcance===k?"on":""}" data-bla="${k}">${t}</button>`).join("")}${anoFiltroSel("blEtq",BL.etq||"")}</div>
       <button class="btn primary" id="blLoad">${BL.loading?"Consultando Jira…":(BL.at?"Volver a traer":"Traer de Jira")}</button>
       <span class="sync ${BL.err?"bad":""}">${esc(BL.err||(BL.at?pend.length+" por revisar · "+Object.keys(BL.aplicadas).length+" aplicadas en esta sesión":"Sin consultar"))}</span></div>
-    ${BL.rows.length?`<div class="blrev"><div class="blcola" id="blCola">${pend.map(r=>{ const s=BL.sug[r.key]; return `<button type="button" data-blk="${esc(r.key)}" aria-current="${r.key===BL.actual}"><span class="mono">${esc(r.key)}</span> <span class="mini">${esc(r.tipo)} · ${fmt(r.cr)}</span>${s?` <span class="pill">${esc(ACC_B[s.accion]||"")}</span>`:""}<div class="tt">${esc(r.t)}</div></button>`; }).join("")||'<div class="empty">Nada pendiente en este alcance.</div>'}</div>
+    ${BL.aviso?`<div class="hint">${esc(BL.aviso)}</div>`:""}${BL.rows.some(r=>r.sp)?`<div class="hint">Sprint abierto: ${blSprintTxt(BL.rows)}. Los proyectos con tablero kanban no tienen sprint y van después.</div>`:""}
+    ${BL.rows.length?`<div class="blrev"><div class="blcola" id="blCola">${pend.map((r,i)=>{ const s=BL.sug[r.key]; const prev=pend[i-1]; const hayS=pend.some(x=>x.sp);
+        const cab=hayS&&r.sp&&(!prev||!prev.sp||prev.sp.nm!==r.sp.nm)?`<div class="bl-sph">Sprint activo · ${esc(r.sp.nm)}${r.sp.fin?" · hasta "+fmt(r.sp.fin):""}</div>`:(hayS&&!r.sp&&(!prev||prev.sp)?`<div class="bl-sph fuera">Fuera de sprint</div>`:"");
+        return cab+`<button type="button" data-blk="${esc(r.key)}" aria-current="${r.key===BL.actual}"><span class="mono">${esc(r.key)}</span> <span class="mini">${esc(r.tipo)} · ${fmt(r.cr)}${r.asg?" · "+esc(r.asg):(BL.alcance==="sprint"?" · sin dueño":"")}</span>${r.sp&&!hayS?` <span class="bl-spb">${esc(r.sp.nm)}</span>`:""}${s?` <span class="pill">${esc(ACC_B[s.accion]||"")}</span>`:""}<div class="tt">${esc(r.t)}</div>${anoChips(r.key)}</button>`; }).join("")||'<div class="empty">Nada pendiente en este alcance.</div>'}</div>
       <div class="blficha" id="blFicha"></div></div>`:`<div class="empty">${BL.loading?"Trayendo el backlog…":"Elige el alcance y pulsa «Traer de Jira»."}</div>`}`;
   box.querySelectorAll("[data-bla]").forEach(b=>b.onclick=()=>{ BL.alcance=b.dataset.bla; BL.rows=[]; BL.at=null; renderBacklog(); });
+  if($("blEtq")) $("blEtq").onchange=e=>{ BL.etq=e.target.value; const p2=BL.rows.filter(r=>!BL.aplicadas[r.key]&&anoPasa(r.key,BL.etq)); if(!p2.some(r=>r.key===BL.actual)) BL.actual=(p2[0]||{}).key||null; renderBacklog(); };
   $("blLoad").onclick=()=>{ if(!BL.loading) traerBacklog(); };
   box.querySelectorAll("[data-blk]").forEach(b=>b.onclick=()=>{ BL.actual=b.dataset.blk; renderBacklog(); });
   if(BL.rows.length) fichaBacklog(BL.actual);
@@ -2019,7 +2230,7 @@ async function fichaBacklog(k){
       <div><b>Lo que dice la issue</b><div class="cbody">${esc(String(typeof f.description==="string"?f.description:"").slice(0,2500))||'<span class="mini">Sin descripción.</span>'}</div></div>
       <div><b>Enlazadas</b>${links?`<ul class="fjl">${links}</ul>`:'<div class="mini">Ninguna</div>'}</div>
       <div><b>Comentarios</b>${coms?`<ul class="fjl">${coms}</ul>`:'<div class="mini">Sin comentarios</div>'}</div></div>
-    <div class="fjcol"><div class="sugbox" id="blSug"></div>
+    <div class="fjcol"><div id="bl-ano"></div><div class="sugbox" id="blSug"></div>
       <div class="fjform"><b>Tu decisión</b>
         <label>Responsable<select id="bl-asg">${optsLane}</select></label>
         <div id="bl-otro" hidden><input id="bl-q" placeholder="Nombre en Jira"><button class="btn sm" id="bl-buscar">Buscar</button><div class="chk" id="bl-res"></div></div>
@@ -2033,6 +2244,7 @@ async function fichaBacklog(k){
         <div class="foot"><button class="btn" id="bl-sig">Siguiente sin aplicar</button><button class="btn primary" id="bl-ok" disabled>Aplicar en Jira</button></div>
       </div></div></div>`;
   wireFk(box);
+  anoMontar($("bl-ano"),k);
   pintarSug(k);
   let otro=null; const orig={fin:f.duedate||""};
   const plan=()=>{ const L=[], fields={}; let tr=null, hasta=null, lane=null, nom=null;
@@ -2387,7 +2599,7 @@ function renderCliente(){
     const u=sem[sem.length-1]; if(u&&u.k===k) u.n++; else sem.push({k,n:1,t:"Semana del "+fmt(k)}); }
   let g=`<div class="dh corner">Recurso</div>`+sem.map(s=>`<div class="wh" style="grid-column:span ${s.n}">${esc(s.n>1?s.t:"")}</div>`).join("");
   for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ g+=`<div class="dh after"><b>→</b>más</div>`; continue; } const dt=new Date(DAYS[i]+"T12:00:00");
-    g+=`<div class="dh ${i===t0?"today":""} ${FESTIVOS.has(DAYS[i])?"fest":""} ${dt.getDay()===1?"lun":""}"><b>${dt.getDate()}</b>${i===t0?"HOY":(FESTIVOS.has(DAYS[i])?"fest.":DNOM[dt.getDay()])}</div>`; }
+    g+=`<div class="dh ${i===t0?"today":""} ${FESTIVOS.has(DAYS[i])?"fest":""} ${dt.getDay()===1?"lun":""}"${FESTIVOS.has(DAYS[i])?` title="${esc(rotDia(DAYS[i]))}"`:""}><b>${dt.getDate()}</b>${i===t0?"HOY":(FESTIVOS.has(DAYS[i])?(DIAS_FUERA[DAYS[i]]?"fuera":"fest."):DNOM[dt.getDay()])}</div>`; }
   R.forEach(r=>{
     const segs=r.segs.sort((x,y)=>x.a-y.a||y.b-x.b), rows=[...new Set(segs.map(s=>s.macro.id))]; segs.forEach(s=>{ s.row=rows.indexOf(s.macro.id); });
     // el nombre va completo dentro de la tarjeta: si no cabe en una línea, la tarjeta (y su fila) crece hacia abajo
@@ -2401,7 +2613,7 @@ function renderCliente(){
       nvs.map((s,k)=>{ const nv=s.ap[r.id], b=s.fin>=0?nv.fin:AFTER;
         return `<div class="cbar nuevo" style="--c:${s.c};left:${(nv.ini-t0)*CW+2}px;top:${altoFilas+k*32+4}px;width:${(b-nv.ini+1)*CW-4}px;${cortesFest(nv.ini,b,CW)}"
           title="${esc(s.nm+" (nuevo, simulado) · "+h(nv.h)+" h de "+h(s.H)+" h\n"+fmt(DAYS[nv.ini])+" a "+(b>=AFTER?"después del "+fmt(LAST):fmt(DAYS[b])))}">${esc(s.nm)} · ${h(nv.h)} h</div>`; }).join("")+`</div>`;
-    g+=`<div class="load">`; for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ g+=`<div class="lc none">—</div>`; continue; } if(FESTIVOS.has(DAYS[i])){ g+=`<div class="lc none fest" title="Festivo">🎉</div>`; continue; }
+    g+=`<div class="load">`; for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ g+=`<div class="lc none">—</div>`; continue; } if(FESTIVOS.has(DAYS[i])){ g+=DIAS_FUERA[DAYS[i]]?`<div class="lc none fest" title="${esc(rotDia(DAYS[i]))}">fuera</div>`:`<div class="lc none fest" title="Festivo">🎉</div>`; continue; }
       const j=jornada(i), v=r.load[i], s=!!r.load.sin[i], p=Math.round(v/j*100), c=v===0&&!s?"none":(v>j*1.05?"over":(v>=j*0.85?"full":"lo"));
       g+=`<div class="lc ${c}${i===t0?" choyc":""}" title="${esc(fmt(DAYS[i])+" · "+p+" % ocupado ("+h(v)+" de "+h(j)+" h)"+(s?" · tiene tareas sin estimar":""))}">${v||s?p+(s?"+":""):"·"}</div>`; }
     g+=`</div>`; });
@@ -2637,14 +2849,16 @@ function renderGantt(){
   const bt=$("btnTodo"); if(bt&&!bt.disabled) bt.textContent=IS_OWNER?"Actualizar Jira y calendario":"Actualizar Jira";
   const chd=$("calHead"); if(chd){ const err=!!(CAL_MSG&&/no |falta|venció|permitir/i.test(CAL_MSG));
     const txt=CAL_MSG?CAL_MSG:(CAL.at?"Calendario al "+new Date(CAL.at).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):(IS_OWNER?"Calendario sin leer":"El calendario lo trae el líder"));
-    chd.textContent=txt.length>80?txt.slice(0,78)+"…":txt; chd.title=txt; chd.classList.toggle("err",err); }
+    chd.textContent=txt.length>80?txt.slice(0,78)+"…":txt; chd.title=txt; chd.classList.toggle("err",err);
+    // la fecha del calendario no va en la cabecera (sigue en la leyenda del Gantt); solo se muestra si hay un problema
+    chd.hidden=!err; const sc=$("sepCal"); if(sc) sc.hidden=!err; }
   const ca=$("calAt"); if(ca){ ca.textContent=CAL_MSG?"· "+CAL_MSG:(CAL.at?"· calendario leído el "+new Date(CAL.at).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):"· el líder lo trae con «Actualizar Jira y calendario»"); ca.style.color=/no |falta|venció|permitir/i.test(CAL_MSG)?"var(--crit)":""; }
   const colw=parseInt($("zoom").value,10); document.documentElement.style.setProperty("--colw",colw+"px");
   // fila de semanas (lunes a viernes) encima de los días
   const sem=[]; DAYS.forEach((d,i)=>{ if(i===AFTER){ sem.push({t:"Después",n:1}); return; } const dt=new Date(d+"T12:00:00"); const lun=new Date(dt); lun.setDate(dt.getDate()-((dt.getDay()+6)%7)); const k=iso(lun);
     const u=sem[sem.length-1]; if(u&&u.k===k) u.n++; else sem.push({k,n:1,t:"Semana del "+fmt(k)+(k<=TODAY&&TODAY<=iso(new Date(lun.getTime()+4*86400000))?" · esta semana":"")}); });
   let html=`<div class="dh corner">Persona</div>`+sem.map(s=>`<div class="wh" style="grid-column:span ${s.n}">${esc(s.t)}</div>`).join("")+DAYS.map((d,i)=>{ if(i===AFTER) return `<div class="dh after"><b>Más →</b>después</div>`;
-    const dt=new Date(d+"T12:00:00"); return `<div class="dh ${d===TODAY?"today":""} ${FESTIVOS.has(d)?"fest":""} ${dt.getDay()===1?"lun":""}" title="${FESTIVOS.has(d)?"Festivo":""}"><b>${dt.getDate()}</b>${FESTIVOS.has(d)?"🎉 festivo":DNOM[dt.getDay()]}</div>`; }).join("");
+    const dt=new Date(d+"T12:00:00"); return `<div class="dh ${d===TODAY?"today":""} ${FESTIVOS.has(d)?"fest":""} ${dt.getDay()===1?"lun":""}" title="${FESTIVOS.has(d)?esc(rotDia(d)):""}"><b>${dt.getDate()}</b>${FESTIVOS.has(d)?(DIAS_FUERA[d]?"fuera":"🎉 festivo"):DNOM[dt.getDay()]}</div>`; }).join("");
   const JREU=reunionesJira();
   const byLane={}; LANES.forEach(l=>byLane[l.id]=[]);
   allKeys().forEach(k=>{ const e=eff(k); const ln=e.soloVista?e.laneVista:e.lane; if(e.placed&&byLane[ln]) byLane[ln].push(e); });
@@ -2695,7 +2909,7 @@ function renderGantt(){
           title="${esc((PROB[e.key]?"⚠ "+PROB[e.key]+"\n":"")+e.key+" · "+e.titulo+" · "+(e.soloVista?"Entregada, en Jira: "+e.estado+" · "+fmt(e.ini)+"–"+fmt(e.fin2)+" (fechas de Jira, no suma carga)":e.completada?"Jira: "+e.estado+(e.redefinida?" (no es un cierre)":"")+" · cerrada el "+fmt(e.fin2):(e.est?h(e.est)+" h":"sin estimar")+" · "+fmt(e.ini)+"–"+fmt(e.fin2)+(e.fromJira?" (fecha de Jira)":"")))}">
           <span class="k">${PROB[e.key]?"⚠ ":""}${/^reuni/i.test(e.tipo||"")?TEAMS_SVG:""}${e.completada?(e.redefinida?"↺ ":"✓ "):(e.soloVista||e.entregada?"⧗ ":(e.grupo==="cliente"?"◆ ":""))}${esc(e.key.startsWith("L-")?"Lote":e.key)}${e.entregada?" · entregada el "+fmt(e.entregaDia)+" · vence "+fmt(e.fin2):""}${e.completada||e.soloVista?" · "+esc(e.estado):(e.prio?" · P"+e.prio:"")+(e.est?" · "+h(e.est)+" h":" · sin estimar")}</span><span class="t">${esc(e.titulo)}</span>${e.completada||e.soloVista?"":'<span class="rz"></span>'}</div>`; }).join("")+
       `</div></div>`;
-    html+=`<div class="load">`+DAYS.map((d,i)=>{ if(i===AFTER) return `<div class="lc none">—</div>`; if(FESTIVOS.has(d)) return `<div class="lc none fest" title="Festivo">🎉🎊</div>`; const j=jornada(i), v=load[i];
+    html+=`<div class="load">`+DAYS.map((d,i)=>{ if(i===AFTER) return `<div class="lc none">—</div>`; if(FESTIVOS.has(d)) return DIAS_FUERA[d]?`<div class="lc none fest" title="${esc(rotDia(d))}">fuera</div>`:`<div class="lc none fest" title="Festivo">🎉🎊</div>`; const j=jornada(i), v=load[i];
       const c=v===0&&!plus[i]?"none":(v>j*1.05?"over":(v>=j*0.85?"full":"lo"));
       const det=fmt(d)+": "+h(v)+" de "+h(j)+" h · le caben "+h(Math.max(0,j-v))+" h"; CARGA_DET[l.id+"|"+i]={t:det,l:quien[i].slice()};
       // la celda se puede tocar: abre el detalle de la carga del día (en el celular no hay tooltip)
@@ -2709,7 +2923,8 @@ let GANTT_HOY=false;
 function modoPlan(on){ const m=document.getElementById("vistaGantt"), b=document.getElementById("gPanel"); if(!m||!b) return;
   m.classList.toggle("sin-panel",on); b.setAttribute("aria-expanded",String(!on)); b.textContent=on?"◨ Mostrar pendientes":"◧ Ocultar pendientes";
   try{ localStorage.setItem("gantt-sin-panel",on?"1":"0"); }catch(_){} }
-setTimeout(()=>{ try{ if(localStorage.getItem("gantt-sin-panel")==="1") modoPlan(true); }catch(_){} },0);
+// por defecto el panel de pendientes arranca oculto; se ve abierto solo si quien abre la página lo dejó abierto
+setTimeout(()=>{ let v=null; try{ v=localStorage.getItem("gantt-sin-panel"); }catch(_){} modoPlan(v!=="0"); },0);
 // «Ir a hoy»: deja el día de hoy a dos columnas del borde, con lo de ayer y anteayer a la vista
 function irAHoy(){ const colw=parseInt($("zoom").value,10); const g=$("gscroll"); if(VISTA!=="gantt") setVista("gantt");
   const quieto=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2730,6 +2945,8 @@ document.addEventListener("pointerdown",ev=>{
   if(!card&&!bar) return;
   if(!canWrite){ if(bar||card) openEditor((bar||card).dataset.key); return; }
   const key=(card||bar).dataset.key; const e=eff(key);
+  // eff() no trae las columnas: sin ellas, estirar o mover una barra calculaba una fecha inválida y no hacía nada
+  if(e.ini){ e.a=dayIdx(e.ini); e.b=Math.max(e.a,dayIdx(e.fin2||e.ini)); }
   if(bar&&bar.classList.contains("hecha")){ if(ISKEY.test(key)) fichaJira(key); return; } // lo completado no se arrastra: se abre su ficha
   // con el dedo, el arrastre se arma solo tras mantener presionado 350 ms; así deslizar sigue desplazando la lista
   const tactil=ev.pointerType==="touch";
@@ -2858,7 +3075,7 @@ $("zoom").addEventListener("change",renderGantt);
 
 // ---- Editor ----
 function opts(sel){ return [`<option value="">Sin responsable</option>`].concat(LANES.map(l=>`<option value="${l.id}" ${l.id===sel?"selected":""}>${esc(l.nm)}</option>`)).join(""); }
-function dopts(sel){ return DAYS.map((d,i)=>`<option value="${d}" ${d===sel?"selected":""}>${i===AFTER?"Después del "+fmt(LAST):fmt(d)+" "+DNOM[new Date(d+"T12:00:00").getDay()]+(FESTIVOS.has(d)?" (festivo)":"")}</option>`).join(""); }
+function dopts(sel){ return DAYS.map((d,i)=>`<option value="${d}" ${d===sel?"selected":""}>${i===AFTER?"Después del "+fmt(LAST):fmt(d)+" "+DNOM[new Date(d+"T12:00:00").getDay()]+(FESTIVOS.has(d)?(DIAS_FUERA[d]?" (equipo fuera)":" (festivo)"):"")}</option>`).join(""); }
 function openEditor(key){
   const e=eff(key), p=PLAN[key]||{}; const lote=key.startsWith("L-");
   const url=e.url||(e.origen==="jira"?JIRA_BROWSE+e.key:"");
@@ -3069,7 +3286,7 @@ function cfValidar(C){ const e=[]; const c=C.celula||{}, o=C.organizacion||{}; c
     if(l.correo&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(l.correo)) e.push(`Equipo · ${n}: el correo no parece válido.`);
     ["celula","analista"].forEach(k=>{ if(l[k]!=null&&!num(l[k])) e.push(`Equipo · ${n}: el orden «${k}» debe ser un número.`); }); });
   req(c.nombres&&c.nombres.lider,"Equipo: falta el nombre corto del líder (para los textos).");
-  const r=c.roles||{}; [["lider","quien revisa (líder)"],["certifica","quien certifica"]].forEach(([k,t])=>{ if(r[k]&&!ids.has(r[k])) e.push(`Equipo: «${t}» apunta a alguien que ya no está en el equipo.`); });
+  const r=c.roles||{}; [["lider","quien revisa (líder)"],["certifica","quien certifica"]].forEach(([k,t])=>{ if([].concat(r[k]||[]).some(v=>v&&!ids.has(v))) e.push(`Equipo: «${t}» apunta a alguien que ya no está en el equipo.`); });
   if(c.revision_inicial&&!ids.has(c.revision_inicial)) e.push("Equipo: la persona con la que abre Revisión 1 a 1 ya no está en el equipo.");
   (c.carriles_movil||[]).forEach(id=>{ if(!ids.has(id)) e.push(`Equipo: «${id}» está en los carriles del celular pero ya no está en el equipo.`); });
   const j=c.jira||{};
@@ -3082,6 +3299,8 @@ function cfValidar(C){ const e=[]; const c=C.celula||{}, o=C.organizacion||{}; c
   const s=c.sla||{}; [["revisar","Revisar"],["certificar","Certificar"],["publicar","Publicar"]].forEach(([k,t])=>{ if(!(num(s[k])&&s[k]>=0)) e.push(`Calendario: el SLA de «${t}» debe ser un número de días.`); });
   req(c.ia&&c.ia.contexto,"Asistente: falta el contexto de la célula.");
   (c.festivos||[]).forEach(f=>{ if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||isNaN(new Date(f+"T12:00:00"))) e.push(`Calendario: «${f}» no es una fecha AAAA-MM-DD.`); });
+  (c.dias_fuera||[]).forEach((x,i)=>{ x=x||{}; if(!/^\d{4}-\d{2}-\d{2}$/.test(x.fecha||"")||isNaN(new Date(x.fecha+"T12:00:00"))) e.push(`Calendario: el día fuera n.º ${i+1} no tiene una fecha válida.`);
+    if(!String(x.motivo||"").trim()) e.push(`Calendario: el día fuera ${x.fecha||"n.º "+(i+1)} necesita un motivo.`); });
   Object.entries(c.clientes||{}).forEach(([k,v])=>{ if(!v||!v.nm) e.push(`Clientes · ${k}: falta el nombre.`); if(v&&v.re){ try{ new RegExp(v.re,"i"); }catch(_){ e.push(`Clientes · ${k}: el patrón de texto no es válido.`); } } });
   if(c.sprints!=null&&!Array.isArray(c.sprints)) e.push("Sprint: las reservas deben ser una lista.");
   req(o.nombre&&o.pie&&o.logo&&o.logo.src,"Organización: faltan el nombre, el pie o el logo.");
@@ -3158,7 +3377,9 @@ function renderConfig(forzar){ const box=$("vistaConfig"); if(!box) return;
       ${cfCampo("num","celula.sla.certificar","SLA Certificar (días hábiles)",{req:1})}
       ${cfCampo("num","celula.sla.publicar","SLA Publicar (días hábiles)",{req:1})}
       ${cfCampo("fechas","celula.festivos","Festivos (AAAA-MM-DD, uno por línea)",{filas:6})}
-    </div>`)}
+    </div>
+    <div class="cf-f"><span>Días fuera del equipo <small>(reunión interna, jornada de la empresa…): no se planea trabajo ese día y el cronograma muestra el motivo</small></span>
+    ${cfFilas("celula.dias_fuera",[{k:"fecha",lab:"Día",tipo:"date",req:1},{k:"motivo",lab:"Motivo",req:1,ph:"Reunión interna de fin de año y metas 2027"}],{fecha:"",motivo:""},{agregar:"Día fuera",vacio:"Ningún día fuera marcado.",titulo:x=>x.fecha?fmt(x.fecha)+(x.motivo?" · "+x.motivo:""):"Día fuera"})}</div>`)}
   ${sec("modulos","Pestañas y lecturas","guardar",`<div class="chk">${[["calendario","Calendario de Teams"],["timesheets","Timesheets"],["bandeja","Bandeja"],["macros","Macros y seguimiento"],["cliente","Modo cliente"],["backlog","Backlog sin dueño"],["frentes","Frentes"]].map(([k,t])=>cfCampo("mod","celula.modulos."+k,t)).join("")}</div>`)}
   ${sec("ia","Asistente del backlog","guardar",`<div class="cf-grid">
       ${cfCampo("txt","celula.ia.contexto","Contexto de la célula",{req:1,ancho:"ancho",ph:"una célula de desarrollo de software de …"})}
@@ -3269,6 +3490,7 @@ try{ const v=localStorage.getItem("planeacion-vista"); if(v&&VISTAS[v]&&!VISTAS_
 $("corte").textContent=CORTE;
 try{ PLAN=JSON.parse(localStorage.getItem(LS)||"{}")||{}; }catch(e){ PLAN={}; }
 render();
+{ const s0=document.querySelector(".band .sub"); if(s0) s0.title=s0.textContent; }
 setSync("Conectando…");
 if(!(window.claude&&window.claude.use)) setSync("Sin plan compartido: los cambios quedan en este navegador","bad");
 if(window.claude&&window.claude.use){
@@ -3282,12 +3504,13 @@ if(window.claude&&window.claude.use){
       const cb=document.querySelector('[data-vista="config"]'); if(cb) cb.hidden=!IS_OWNER; // la configuración solo la cambia el dueño
       if(VISTA==="config") renderConfig();
       if(u&&u.id){ MI_ID=await u.id(); const em=u.email?await u.email():null; MI_LANE=em?(CORREO_LANE[String(em).toLowerCase().split("@")[0]]||null):null;
-        if(!MI_LANE){ try{ const g=localStorage.getItem("gantt-soy"); if(g&&NOMBRE[g]) MI_LANE=g; }catch(_){} } } }catch(e){}
+        if(!MI_LANE){ try{ const g=localStorage.getItem("gantt-soy"); if(g&&NOMBRE[g]) MI_LANE=g; }catch(_){} }
+        if(liderConectado(MI_LANE)) render(); } }catch(e){}
     db.collection("plan").onSnapshot(snap=>{
       const next={}; snap.docs.forEach(s=>{ const v=s.data(); if(v&&v.key){ const c=Object.assign({},v); delete c.key; next[v.key]=c; } });
-      PLAN=next; PLAN_OK=true; render(); podarPlan(); setSync(canWrite?"Plan compartido":"Plan compartido · solo lectura", canWrite?"ok":"bad");
+      PLAN=next; PLAN_OK=true; render(); podarPlan(); setSync(canWrite?"":"Solo lectura", canWrite?"ok":"bad");
     }, err=>{ setSync("Se perdió la conexión con el plan compartido. Recarga la página.","bad"); });
-    suscribirTablero(); suscribirBacklog();
+    suscribirTablero(); suscribirBacklog(); suscribirNotas();
   });
 }
 };
@@ -3318,7 +3541,7 @@ function aplicar(docs){
   const p=cfg.pagina||{};
   document.title=p.titulo||document.title;
   const h1=document.querySelector(".band h1"); if(h1&&p.titulo) h1.textContent=p.titulo;
-  const sub=document.querySelector(".band .sub"); if(sub) sub.textContent=p.subtitulo||"";
+  const sub=document.querySelector(".band .sub"); if(sub){ sub.textContent=p.subtitulo||""; sub.title=sub.textContent; }
   if(imgLogo&&org.logo){ if(org.logo.src) imgLogo.setAttribute("src",org.logo.src); imgLogo.alt=org.logo.alt||org.nombre||"";
     if(org.logo.ancho) imgLogo.width=org.logo.ancho; if(org.logo.alto) imgLogo.height=org.logo.alto; }
   const pie=document.querySelectorAll("footer.pie span"); if(pie[0]) pie[0].textContent=org.pie||""; if(pie[1]) pie[1].textContent=p.pie_uso||"";
