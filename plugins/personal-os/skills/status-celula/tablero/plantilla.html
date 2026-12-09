@@ -2168,6 +2168,8 @@ async function traerBacklog(){
 function blSprintTxt(rows){ const m=new Map(); rows.filter(r=>r.sp).forEach(r=>{ const k=r.sp.nm+"|"+r.pr; if(!m.has(k)) m.set(k,{nm:r.sp.nm, pr:r.pr, fin:r.sp.fin, n:0}); m.get(k).n++; });
   return [...m.values()].map(s=>`${esc(s.nm)} · ${esc(s.pr)}${s.fin?" · hasta "+fmt(s.fin):""} · ${s.n}`).join(" — "); }
 function renderBacklog(){
+  // al redibujar (aplicar, filtrar, cambios de otros) la cola conserva su scroll y la página el suyo
+  const cola0=$("blCola"); const scrollCola=cola0?cola0.scrollTop:0, scrollPag=window.scrollY;
   const box=$("vistaBacklog"); const pend=BL.rows.filter(r=>!BL.aplicadas[r.key]&&anoPasa(r.key,BL.etq));
   box.innerHTML=`<div class="vhead"><h2>${BL.alcance==="sprint"?"Sprint activo · revisar una por una":"Backlog sin dueño · revisar una por una"}</h2><span class="corte">Fuente: Jira en vivo${BL.at?" · "+BL.at.toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}):""}</span></div>
     <div class="revtop"><div class="revf">${[["sprint","Sprint activo"],["sinasignar","Sin asignar ("+PROY_CLI_TXT+")"],["mias","Asignadas a mí para repartir"],["ambas","Ambas"]].map(([k,t])=>`<button class="chipf ${BL.alcance===k?"on":""}" data-bla="${k}">${t}</button>`).join("")}${anoFiltroSel("blEtq",BL.etq||"")}</div>
@@ -2181,7 +2183,13 @@ function renderBacklog(){
   box.querySelectorAll("[data-bla]").forEach(b=>b.onclick=()=>{ BL.alcance=b.dataset.bla; BL.rows=[]; BL.at=null; renderBacklog(); });
   if($("blEtq")) $("blEtq").onchange=e=>{ BL.etq=e.target.value; const p2=BL.rows.filter(r=>!BL.aplicadas[r.key]&&anoPasa(r.key,BL.etq)); if(!p2.some(r=>r.key===BL.actual)) BL.actual=(p2[0]||{}).key||null; renderBacklog(); };
   $("blLoad").onclick=()=>{ if(!BL.loading) traerBacklog(); };
-  box.querySelectorAll("[data-blk]").forEach(b=>b.onclick=()=>{ BL.actual=b.dataset.blk; renderBacklog(); });
+  // cambiar de tarjeta no redibuja la cola: solo marca la elegida y carga su ficha (antes la cola volvía arriba)
+  box.querySelectorAll("[data-blk]").forEach(b=>b.onclick=()=>{ BL.actual=b.dataset.blk; BL_SUCIO=false;
+    box.querySelectorAll("[data-blk]").forEach(x=>x.setAttribute("aria-current",String(x===b))); fichaBacklog(BL.actual); });
+  const cola=$("blCola"); if(cola){ cola.scrollTop=scrollCola;
+    // si la elegida quedó fuera de la vista (p. ej. «Siguiente sin aplicar»), se trae sin saltos
+    const sel=cola.querySelector('[aria-current="true"]'); if(sel){ const r=sel.getBoundingClientRect(), rc=cola.getBoundingClientRect(); if(r.top<rc.top||r.bottom>rc.bottom) sel.scrollIntoView({block:"nearest"}); } }
+  if(window.scrollY!==scrollPag) window.scrollTo(0,scrollPag);
   if(BL.rows.length) fichaBacklog(BL.actual);
 }
 async function detalleBl(k){
