@@ -324,6 +324,64 @@ const pedir = (ruta) => new Promise((res) => {
     const rep = leerCfg();
     v('os-setup repara un config con ejemplos', r2.status === 0 && conEjemplos(rep).length === 0 && fs.existsSync(rep.conocimiento.dir), conEjemplos(rep).join(', '));
     v('la reparación no borra lo del usuario', rep.owner === 'Persona de Prueba' && rep.zonaHoraria === 'America/Bogota');
+
+    // 6. Llevar el OS a otro equipo (5.2.0): --exportar en el origen, --importar en el destino. Cada equipo con su
+    // propio home (USERPROFILE/HOME) y su PERSONAL_OS_HOME temporales; el ~/.claude real no se toca.
+    const ORIG = path.join(T, 'origen-home'); const ORIG_OS = path.join(T, 'origen-os');
+    const DEST = path.join(T, 'destino-home'); const DEST_OS = path.join(T, 'destino-os');
+    [ORIG, ORIG_OS, DEST, DEST_OS, path.join(DEST, 'estado-os')].forEach((d) => fs.mkdirSync(d, { recursive: true }));
+    const envDe = (home, osHome) => Object.assign({}, env, { PERSONAL_OS_HOME: osHome, USERPROFILE: home, HOME: home });
+    const correrEn = (e, args) => spawnSync(process.execPath, [path.join(SCRIPTS, 'os-setup.js'), ...args], { env: e, encoding: 'utf8', input: '', timeout: 60000 });
+    const slash = (p) => p.replace(/\\/g, '/');
+    fs.writeFileSync(path.join(ORIG_OS, 'config.json'), JSON.stringify({
+      owner: 'Persona de Prueba', zonaHoraria: 'America/Bogota', festivos: ['2026-12-25'],
+      stateDir: slash(path.join(ORIG, 'estado-os')),
+      conocimiento: { dir: slash(path.join(ORIG, 'estado-os', 'conocimiento')), salida: '~/.claude/rules/conocimiento' },
+      busqueda: { fuentes: [path.join(ORIG, 'Documentos', 'equipo')] },   // con «\» en Windows
+      equipo: { rol: 'principal' },
+      jira: { api_token: 'no-debe-viajar', path: slash(path.join(ORIG, 'jira')) },
+      azure: { pat: 'no-debe-viajar', azurePat: 'no-debe-viajar', patrones: ['feature/*'] },
+      correo: { smtpPassword: 'no-debe-viajar', clientSecret: 'no-debe-viajar' },
+      cerebro: { llave_respaldo: 'no-debe-viajar', motor: 'local' },
+      externo: 'Z:/otra/unidad/no-se-toca',
+    }, null, 2));
+    const PORT = path.join(T, 'portatil.json');
+    const ex = correrEn(envDe(ORIG, ORIG_OS), ['--exportar', PORT]);
+    const pj = JSON.parse(fs.existsSync(PORT) ? fs.readFileSync(PORT, 'utf8') : '{}');
+    v('exportar termina bien y escribe el encabezado', ex.status === 0 && pj._personal_os_portatil === 1 && !!pj.exportado && slash(pj.home || '').toLowerCase() === slash(ORIG).toLowerCase(), ex.stdout + ex.stderr);
+    v('exportar quita los secretos (token, pat, password, secret, llave)', !/no-debe-viajar/.test(JSON.stringify(pj)) && /\(6\)/.test(ex.stdout), ex.stdout);
+    v('control: «path» y «patrones» no cuentan como secreto', pj.jira && pj.jira.path && pj.azure && Array.isArray(pj.azure.patrones), JSON.stringify(pj.azure));
+    v('exportar no lleva equipo.rol', !(pj.equipo && pj.equipo.rol), JSON.stringify(pj.equipo));
+
+    // Destino con un config.json previo: se respalda, no se pisa a ciegas.
+    fs.writeFileSync(path.join(DEST_OS, 'config.json'), JSON.stringify({ owner: 'Config previa del destino' }, null, 2));
+    const im = correrEn(envDe(DEST, DEST_OS), ['--importar', PORT]);
+    const ci = JSON.parse(fs.readFileSync(path.join(DEST_OS, 'config.json'), 'utf8'));
+    const resp = fs.readdirSync(DEST_OS).filter((f) => /^config\.antes-importar-\d{8}-\d{6}\.json$/.test(f));
+    v('importar termina bien', im.status === 0, im.stdout + im.stderr);
+    v('importar reescribe las rutas al home de este equipo (con / y con \\)',
+      slash(ci.stateDir).toLowerCase() === slash(path.join(DEST, 'estado-os')).toLowerCase()
+      && slash(ci.conocimiento.dir).toLowerCase() === slash(path.join(DEST, 'estado-os', 'conocimiento')).toLowerCase()
+      && ci.busqueda.fuentes[0].toLowerCase() === path.join(DEST, 'Documentos', 'equipo').toLowerCase()
+      && !JSON.stringify(ci).toLowerCase().includes(slash(ORIG).toLowerCase()), JSON.stringify(ci).slice(0, 300));
+    v('control: lo que no está bajo el home de origen no se toca', ci.externo === 'Z:/otra/unidad/no-se-toca' && ci.conocimiento.salida === '~/.claude/rules/conocimiento');
+    v('importar deja el rol worker por defecto y sin encabezado', ci.equipo && ci.equipo.rol === 'worker' && ci._personal_os_portatil === undefined && ci.home === undefined);
+    v('importar respalda el config.json previo', resp.length === 1 && JSON.parse(fs.readFileSync(path.join(DEST_OS, resp[0]), 'utf8')).owner === 'Config previa del destino', resp.join(', '));
+    v('importar escribe state.flag y exigencia.json', fs.existsSync(path.join(DEST_OS, 'state.flag')) && fs.existsSync(path.join(DEST_OS, 'exigencia.json')));
+    v('importar avisa de las rutas que no existen aquí', /no existen en este equipo/.test(im.stdout) && /Documentos/.test(im.stdout), im.stdout);
+    const im2 = correrEn(envDe(DEST, DEST_OS), ['--importar', PORT]);
+    v('importar es idempotente (sin cambios, sin otro respaldo)', im2.status === 0 && /ya era igual/.test(im2.stdout)
+      && fs.readdirSync(DEST_OS).filter((f) => /^config\.antes-importar-/.test(f)).length === 1, im2.stdout);
+    const OTRO = path.join(T, 'otro-estado');
+    const im3 = correrEn(envDe(DEST, DEST_OS), ['--importar', PORT, '--estado', OTRO, '--rol', 'principal']);
+    const c3 = JSON.parse(fs.readFileSync(path.join(DEST_OS, 'config.json'), 'utf8'));
+    v('--estado y --rol mandan sobre lo importado', im3.status === 0 && slash(c3.stateDir).toLowerCase() === slash(OTRO).toLowerCase()
+      && slash(c3.conocimiento.dir).toLowerCase() === slash(path.join(OTRO, 'conocimiento')).toLowerCase() && c3.equipo.rol === 'principal', im3.stdout + im3.stderr);
+    const antes = fs.readFileSync(path.join(DEST_OS, 'config.json'), 'utf8');
+    fs.writeFileSync(path.join(T, 'no-portatil.json'), JSON.stringify({ owner: 'x' }));
+    const mal = correrEn(envDe(DEST, DEST_OS), ['--importar', path.join(T, 'no-portatil.json')]);
+    v('control: un archivo sin encabezado se rechaza y no toca nada', mal.status !== 0 && /no es una exportación/.test(mal.stdout)
+      && fs.readFileSync(path.join(DEST_OS, 'config.json'), 'utf8') === antes, mal.stdout);
   } catch (e) {
     v('la prueba corre sin excepciones', false, e && e.stack);
   } finally {

@@ -6,6 +6,42 @@ Onboarding del Personal OS. Objetivo: dejar la carpeta de estado sembrada, la co
 el usuario sabiendo qué completar. Todas las preguntas van con **AskUserQuestion** (2-4 opciones, la
 recomendada primero; si es abierta, el usuario escribe en «Other»). Nada se pisa: el script es idempotente.
 
+0. **¿Equipo nuevo de alguien que ya lo usa?** Antes de cualquier otra cosa, pregunta en el modal
+   «¿Ya tienes un Personal OS en otro equipo?»:
+   - "Sí, traer mi configuración" (Recomendada si ya lo usas)
+   - "No, empezar de cero" → sigue con el paso 1.
+   Si trae su configuración, **no le vuelvas a preguntar nombre, zona, festivos, clientes ni timesheet**:
+   a. **Carpeta de estado.** Pregunta en el modal si su estado vive en un repo git privado. Si sí, pide la URL
+      (en «Other») y la ruta que tenía en el otro equipo, y clónalo en esa misma ruta (`git clone <url> "<ruta>"`;
+      si la carpeta ya existe y no está vacía, no la pises: pregúntale). Recuérdale **empujar antes el repo en el
+      equipo de origen**. Si no usa repo, crea la carpeta vacía: las notas bajan de la nube en el paso d.
+   b. **Config portátil.** En el equipo de origen, que corra él:
+      `node "<raíz del plugin>/scripts/os-setup.js" --exportar "<archivo>"`
+      y traiga el archivo **a mano** (USB, gestor de contraseñas o su propio correo; nunca por carpeta compartida
+      ni Git). Aquí: `node "<raíz del plugin>/scripts/os-setup.js" --importar "<archivo>" [--estado "<ruta>"] [--rol worker|principal]`.
+      `--rol` lo preguntas en el modal ("Worker: segundo equipo, sin vigías ni brief" recomendada si ya tiene un
+      principal; "Principal"); sin `--rol` queda worker. `--estado` solo si la ruta cambió. Si había un
+      `config.json`, queda respaldado como `config.antes-importar-<sello>.json`. Muéstrale el resumen y los avisos
+      de rutas que no existen en este equipo (son avisos: se crean, se clonan o se corrigen en `config.json`).
+   c. **Credenciales a mano** (nunca viajan en el archivo exportado, nunca se piden en el chat ni van en un
+      comando). Si usa el cerebro en la nube, dile que corra **él mismo** en su terminal (con `!` delante en Claude Code):
+      `python -I -c "import sys,getpass; sys.path.insert(0, r'<raíz del plugin>/scripts/lib'); import credenciales; credenciales.guardar('cerebro-supabase-pg', getpass.getpass('Cadena del cerebro: '))"`
+      (si su conexión registrada usa otra cuenta en «credencial», esa) y luego
+      `node "<raíz del plugin>/scripts/cerebro-nube.js" --llave-importar "<archivo de respaldo de la llave>"`.
+      Después: `node "<raíz del plugin>/scripts/cerebro-nube.js" --registrar` y `--resumen` (la huella de la llave
+      debe ser la del otro equipo). Si no usa la nube, salta c y d.
+   d. **Bajar el cerebro.** `node "<raíz del plugin>/scripts/cerebro-sync.js"` (simulación) y muéstrale qué
+      bajaría, qué subiría y qué chocaría; con su OK en el modal, `--aplicar`. Avísale que si el estado local es más
+      viejo que la nube pueden quedar archivos `.conflicto-…` para revisar a mano (por eso conviene empujar el
+      repo de estado antes de clonar).
+   e. **Regenerar reglas.** Organización:
+      `python -I "<raíz del plugin>/skills/reglas-organizacion/scripts/build.py" --config-dir "<carpeta de fuentes.yaml>" --estado "<stateDir>"`
+      (`--config-dir` es la carpeta que tiene `fuentes.yaml` y `reglas-empresa/registro.yaml`: la que sembró el
+      setup es `<stateDir>/config`; si su repo la tiene junto al estado, `<stateDir>/../config`. Búscala, no la
+      supongas. Si no hay `reglas-empresa/registro.yaml` en ninguna, no tiene reglas de organización: sáltalo). Corteza: `node "<raíz del plugin>/scripts/conocimiento-build.js"`.
+   f. **Salta los pasos 1, 2, 4, 5 y 6** (ya vienen en la config) y sigue con el **7** (servidor) en adelante.
+      El paso 3 tampoco se corre: `--importar` ya escribió `config.json`, `state.flag` y `exigencia.json`.
+
 1. **Carpeta de estado.** Pregunta dónde la quiere:
    - "En mi home (`~/.claude/personal-os/estado`)" — simple, privada, local. (Recomendada)
    - "En una carpeta o repo propio (le doy la ruta)" — para versionarla en git privado.

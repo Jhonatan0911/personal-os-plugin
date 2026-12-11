@@ -9,6 +9,16 @@
  *                    [--festivos 2026-01-01,2026-05-01,...]
  *   node os-setup.js --estado <ruta> --dry     → muestra lo que haría sin escribir
  *
+ * Llevar un Personal OS que ya existe a otro equipo (5.2.0):
+ *   node os-setup.js --exportar <archivo>      → en el equipo de origen: config.json portátil, sin secretos
+ *                                                ni equipo.rol, con su encabezado _personal_os_portatil
+ *   node os-setup.js --importar <archivo> [--estado <ruta>] [--rol worker|principal] [--dry]
+ *                                              → en el equipo nuevo: reescribe las rutas del home de origen al
+ *                                                de este equipo, respalda el config.json que hubiera como
+ *                                                config.antes-importar-<sello>.json y escribe el nuevo.
+ *   El archivo se lleva a mano (USB, gestor de contraseñas, correo propio): nunca por carpeta compartida ni Git.
+ *   Las credenciales (cadena del cerebro, llave de cifrado) NUNCA viajan en él: se cargan a mano en el destino.
+ *
  * Qué hace:
  *   1. Crea la carpeta de estado con riesgos/, compromisos/, decisiones/, alcances/, personas/,
  *      bitacora/, proyectos/, _datos/, handoff/, timesheet/ y config/ (con su README cada una).
@@ -71,10 +81,193 @@ function copiarArbol(origen, destino) {
   }
 }
 
+// ── Exportar / importar (5.2.0) ────────────────────────────────────────────────────────────────────────
+const os = require('os');
+const MARCA_PORTATIL = '_personal_os_portatil';
+const CABECERA = [MARCA_PORTATIL, 'exportado', 'desde', 'home'];
+
+/**
+ * ¿El nombre de la clave delata un secreto? token, secret, password, apikey, llave por subcadena; «pat» solo
+ * como palabra (azurePat, azure_pat, PAT), para no llevarse «path», «patron» o «patrones».
+ */
+function esClaveSecreta(k) {
+  const s = String(k);
+  if (/token|secret|password|api_?key|llave/i.test(s)) return true;
+  const palabras = s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9]+/).map((w) => w.toLowerCase());
+  return palabras.includes('pat');
+}
+
+/** Quita en sitio las claves secretas (recursivo) y devuelve sus rutas (a.b.c) para avisar. */
+function quitarSecretos(o, prefijo = '') {
+  const quitadas = [];
+  if (Array.isArray(o)) o.forEach((v, i) => quitadas.push(...quitarSecretos(v, `${prefijo}[${i}]`)));
+  else if (o && typeof o === 'object') {
+    for (const k of Object.keys(o)) {
+      const ruta = prefijo ? `${prefijo}.${k}` : k;
+      if (esClaveSecreta(k)) { delete o[k]; quitadas.push(ruta); } else quitadas.push(...quitarSecretos(o[k], ruta));
+    }
+  }
+  return quitadas;
+}
+
+const sinFinal = (p) => String(p || '').replace(/[\\/]+$/, '');
+/**
+ * Si `s` empieza por la carpeta `desde` (con / o con \, sin distinguir mayúsculas en Windows), la cambia por
+ * `hacia` escrita con el mismo separador que usaba `s`. Si no, devuelve null.
+ */
+function cambiarPrefijo(s, desde, hacia) {
+  if (typeof s !== 'string' || !desde) return null;
+  const d = sinFinal(desde).replace(/\\/g, '/');
+  const n = s.replace(/\\/g, '/');
+  const igual = /^[A-Za-z]:/.test(d) ? n.slice(0, d.length).toLowerCase() === d.toLowerCase() : n.slice(0, d.length) === d;
+  if (!igual || (n.length > d.length && n[d.length] !== '/')) return null;
+  // Destino POSIX: siempre «/». Destino Windows: el separador que ya usaba el valor.
+  const sep = !/^[A-Za-z]:/.test(hacia) ? '/' : (s.includes('\\') && !s.includes('/') ? '\\' : '/');
+  const base = sinFinal(hacia).replace(/[\\/]/g, sep);
+  return base + s.slice(d.length).replace(/[\\/]/g, sep);
+}
+
+/** Reescribe en sitio valores (y claves) que empiezan por `desde`. Devuelve cuántos cambió. */
+function reescribirRutas(o, desde, hacia) {
+  let n = 0;
+  if (Array.isArray(o)) {
+    for (let i = 0; i < o.length; i++) {
+      const r = cambiarPrefijo(o[i], desde, hacia);
+      if (r !== null) { if (r !== o[i]) n++; o[i] = r; } else if (o[i] && typeof o[i] === 'object') n += reescribirRutas(o[i], desde, hacia);
+    }
+  } else if (o && typeof o === 'object') {
+    for (const k of Object.keys(o)) {
+      let v = o[k];
+      const r = cambiarPrefijo(v, desde, hacia);
+      if (r !== null) { if (r !== v) n++; v = r; } else if (v && typeof v === 'object') n += reescribirRutas(v, desde, hacia);
+      const k2 = cambiarPrefijo(k, desde, hacia);
+      if (k2 !== null && k2 !== k) { delete o[k]; o[k2] = v; n++; } else o[k] = v;
+    }
+  }
+  return n;
+}
+
+/** Rutas absolutas (o ~/…) de la config que no existen en este equipo: aviso, no error. */
+function rutasAusentes(o, prefijo = '', fuera = []) {
+  const esRuta = (s) => typeof s === 'string' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(s) && !/\s{2}|\n/.test(s)
+    && (/^[A-Za-z]:[\\/]/.test(s) || /^~[\\/]/.test(s) || /^\/[^/]/.test(s));
+  if (Array.isArray(o)) o.forEach((v, i) => rutasAusentes(v, `${prefijo}[${i}]`, fuera));
+  else if (o && typeof o === 'object') for (const k of Object.keys(o)) rutasAusentes(o[k], prefijo ? `${prefijo}.${k}` : k, fuera);
+  else if (esRuta(o)) {
+    const abs = o.replace(/^~(?=[\\/])/, os.homedir());
+    if (!fs.existsSync(abs)) fuera.push(`${prefijo}: ${o}`);
+  }
+  return fuera;
+}
+
+const sello = (d = new Date()) => { const p = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
+
+function exportar(destinoArg) {
+  const rutaCfg = path.join(C.OS_HOME, 'config.json');
+  if (!fs.existsSync(rutaCfg)) throw new Error(`no hay ${rutaCfg.replace(/\\/g, '/')}: nada que exportar (en este equipo corre /os-setup primero)`);
+  const cfg = C.leerJson(rutaCfg, null);
+  if (!cfg || typeof cfg !== 'object') throw new Error(`${rutaCfg.replace(/\\/g, '/')} no se pudo leer como JSON: revísalo antes de exportar`);
+  const destino = path.resolve(destinoArg);
+  if (fs.existsSync(destino)) {
+    const previo = C.leerJson(destino, null);
+    if (!previo || previo[MARCA_PORTATIL] === undefined) throw new Error(`${destino.replace(/\\/g, '/')} ya existe y no es una exportación del Personal OS: elige otro nombre`);
+  }
+  for (const k of CABECERA) delete cfg[k];
+  const quitadas = quitarSecretos(cfg);
+  if (cfg.equipo && typeof cfg.equipo === 'object') { delete cfg.equipo.rol; if (!Object.keys(cfg.equipo).length) delete cfg.equipo; }
+  const salida = Object.assign({ [MARCA_PORTATIL]: 1, exportado: new Date().toISOString(), desde: os.hostname(), home: os.homedir() }, cfg);
+  if (!dry) {
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.writeFileSync(destino, JSON.stringify(salida, null, 2) + '\n', 'utf8');
+  }
+  console.log(`${dry ? '[dry] ' : ''}Config portátil ${dry ? 'se escribiría en' : 'escrita en'} ${destino.replace(/\\/g, '/')}`);
+  console.log(`  owner: ${cfg.owner || '(sin owner)'} · stateDir: ${cfg.stateDir || '(sin stateDir)'}`);
+  console.log(quitadas.length ? `  Claves con secretos quitadas (${quitadas.length}): ${quitadas.join(', ')}` : '  Sin claves de secretos que quitar.');
+  console.log('  equipo.rol no viaja: lo decide el equipo de destino (--rol al importar).');
+  console.log('\nLlévalo a mano (USB, gestor de contraseñas o tu propio correo); nunca por carpeta compartida ni Git.');
+  console.log('Las credenciales (cadena del cerebro, llave de cifrado) no van en este archivo: se cargan a mano en el destino.');
+}
+
+function importar(origenArg) {
+  const origen = path.resolve(origenArg);
+  const datos = C.leerJson(origen, null);
+  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) throw new Error(`${origen.replace(/\\/g, '/')} no existe o no es JSON`);
+  if (datos[MARCA_PORTATIL] !== 1) throw new Error(`${origen.replace(/\\/g, '/')} no es una exportación del Personal OS (falta "${MARCA_PORTATIL}": 1); créala con --exportar en el equipo de origen`);
+  const homeOrigen = typeof datos.home === 'string' ? datos.home : '';
+  const desde = datos.desde || '(equipo sin nombre)';
+  const cfg = Object.assign({}, datos);
+  for (const k of CABECERA) delete cfg[k];
+  // Por si el archivo se editó a mano: tampoco entra un secreto por aquí.
+  const quitadas = quitarSecretos(cfg);
+
+  const homeAqui = os.homedir();
+  const mismoHome = sinFinal(homeOrigen).replace(/\\/g, '/').toLowerCase() === sinFinal(homeAqui).replace(/\\/g, '/').toLowerCase();
+  const reescritas = homeOrigen && !mismoHome ? reescribirRutas(cfg, homeOrigen, homeAqui) : 0;
+  const estadoArg = C.arg('--estado', null);
+  let movidasEstado = 0;
+  if (estadoArg) {
+    const estado = path.resolve(estadoArg).replace(/\\/g, '/');
+    const previo = typeof cfg.stateDir === 'string' ? cfg.stateDir : '';
+    if (previo && sinFinal(previo).replace(/\\/g, '/').toLowerCase() !== estado.toLowerCase()) {
+      const guardado = previo; cfg.stateDir = '';
+      movidasEstado = reescribirRutas(cfg, guardado, estado);
+    }
+    cfg.stateDir = estado;
+  }
+  const rolArg = String(C.arg('--rol', '') || '').trim().toLowerCase();
+  if (rolArg && rolArg !== 'principal' && rolArg !== 'worker') throw new Error(`--rol ${rolArg}: debe ser principal o worker`);
+  cfg.equipo = (cfg.equipo && typeof cfg.equipo === 'object') ? cfg.equipo : {};
+  cfg.equipo.rol = rolArg || 'worker';
+
+  const rutaCfg = path.join(C.OS_HOME, 'config.json');
+  const texto = JSON.stringify(cfg, null, 2) + '\n';
+  const actual = C.leerTexto(rutaCfg, null);
+  let respaldo = null;
+  const igual = actual !== null && actual.replace(/\r\n/g, '\n') === texto;
+  if (!igual) {
+    if (actual !== null) {
+      respaldo = path.join(C.OS_HOME, `config.antes-importar-${sello()}.json`);
+      if (!dry) fs.copyFileSync(rutaCfg, respaldo);
+    }
+    if (!dry) { fs.mkdirSync(C.OS_HOME, { recursive: true }); fs.writeFileSync(rutaCfg, texto, 'utf8'); }
+  }
+  escribir(path.join(C.OS_HOME, 'state.flag'), 'active');
+  escribir(path.join(C.OS_HOME, 'exigencia.json'),
+    JSON.stringify({ nivel: 'estricto', actualizado: `${C.ahora().ymd}`, por: 'os-setup --importar' }, null, 2) + '\n');
+
+  const rel = (p) => String(p).replace(/\\/g, '/');
+  console.log(`${dry ? '[dry] ' : ''}Config importada desde ${desde} (exportada ${datos.exportado || 'sin fecha'})`);
+  console.log(`  owner:    ${cfg.owner || '(sin owner)'}`);
+  console.log(`  zona:     ${cfg.zonaHoraria || '(sin zona)'}`);
+  console.log(`  stateDir: ${cfg.stateDir || '(sin stateDir)'}${estadoArg ? ' (de --estado)' : ''}`);
+  console.log(`  rol:      ${cfg.equipo.rol}${rolArg ? '' : ' (por defecto al importar)'}`);
+  console.log(`  rutas:    ${reescritas} reescrita(s) de ${rel(homeOrigen) || '(home de origen desconocido)'} a ${rel(homeAqui)}${movidasEstado ? `; ${movidasEstado} movida(s) a la carpeta de estado nueva` : ''}`);
+  if (quitadas.length) console.log(`  secretos: ${quitadas.length} clave(s) quitadas del archivo: ${quitadas.join(', ')}`);
+  console.log(`  config.json: ${igual ? 'ya era igual, no se tocó' : (respaldo ? `escrito; el anterior quedó en ${rel(respaldo)}` : 'escrito (nuevo)')}`);
+  hecho.forEach((p) => console.log('  + ' + rel(p)));
+  respetado.forEach((p) => console.log('  = ' + rel(p) + ' (ya existía)'));
+  const ausentes = rutasAusentes(cfg);
+  if (ausentes.length) {
+    console.log(`\nAviso: ${ausentes.length} ruta(s) de la config no existen en este equipo (crea, clona o corrige en config.json):`);
+    ausentes.forEach((a) => console.log('  ? ' + rel(a)));
+  }
+  console.log('\nSiguiente: credenciales a mano (cadena del cerebro y llave), cerebro-sync y regenerar reglas (ver /os-setup, paso 0).');
+}
+
 try {
+  const exportarArg = C.arg('--exportar', null);
+  const importarArg = C.arg('--importar', null);
+  if (exportarArg && importarArg) throw new Error('--exportar y --importar no van juntos');
+  if (process.argv.includes('--exportar') && !exportarArg) throw new Error('--exportar necesita el archivo de salida');
+  if (process.argv.includes('--importar') && !importarArg) throw new Error('--importar necesita el archivo exportado');
+  if (exportarArg) { exportar(exportarArg); process.exit(0); }
+  if (importarArg) { importar(importarArg); process.exit(0); }
+
   const estadoArg = C.arg('--estado', null);
   if (!estadoArg) {
     console.log('Uso: node os-setup.js --estado <ruta absoluta> [--owner "Nombre"] [--zona America/Bogota] [--festivos AAAA-MM-DD,...] [--dry]');
+    console.log('     node os-setup.js --exportar <archivo>');
+    console.log('     node os-setup.js --importar <archivo> [--estado <ruta>] [--rol worker|principal] [--dry]');
     process.exit(1);
   }
   const estado = path.resolve(estadoArg);
