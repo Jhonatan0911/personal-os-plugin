@@ -206,6 +206,70 @@ const pedir = (ruta) => new Promise((res) => {
     v('motor local: la búsqueda por palabra da lo mismo que el grafo', JSON.stringify(Mx.crear().buscarPalabra('zanahoria', { tope: 3 }).map((x) => x.ruta))
       === JSON.stringify(Gx.relevantes('zanahoria', { tope: 3, minTerminos: 1 }).map((x) => x.ruta)) && /D-003/.test(JSON.stringify(Mx.crear().buscarPalabra('zanahoria'))));
 
+    // 2-nonies. Dos equipos (5.1.0), sin red: vigía de RAM (nivel sostenido, notificación solo al subir, aviso del
+    // prompt y testigo de latido), modo worker y derivar.js (rama válida, simulación que no escribe nada).
+    v('setup: equipo.rol principal y umbrales de RAM por defecto', (leerCfg().equipo || {}).rol === 'principal' && (leerCfg().ram || {}).rojo_pct === 8, JSON.stringify([leerCfg().equipo, leerCfg().ram]));
+    v('ram-vigia: autocomprobación', correr('ram-vigia.js', ['--probar']).status === 0);
+    const Rv = require(path.join(SCRIPTS, 'ram-vigia.js'));
+    const avisos = [];
+    const t0 = Date.parse('2026-01-05T15:00:00Z');
+    const unCiclo = (min, libreGb) => Rv.ciclo({ ahora: t0 + min * 60000, medir: () => ({ libre: libreGb * 1024 ** 3, total: 16 * 1024 ** 3 }),
+      procesos: async () => Rv.topProcesos([{ nombre: 'C:\\Programas\\editor.exe', kb: 3 * 1024 * 1024 }, { nombre: 'navegador.exe', kb: 1024 * 1024 }, { nombre: 'navegador.exe', kb: 1024 * 1024 }]),
+      notificar: (e) => { avisos.push(e.nivel); return true; } });
+    const ram1 = await unCiclo(0, 0.8), ram2 = await unCiclo(1, 0.8), ram3 = await unCiclo(2, 0.8), ram4 = await unCiclo(3, 0.8);
+    v('ram: un minuto en rojo no sube (sostenido 2 min)', ram1.estado.nivel === 'verde' && ram2.estado.nivel === 'verde', `${ram1.estado.nivel} ${ram2.estado.nivel}`);
+    v('ram: dos minutos en rojo = rojo y notifica una sola vez', ram3.estado.nivel === 'rojo' && ram4.estado.nivel === 'rojo' && JSON.stringify(avisos) === '["rojo"]', JSON.stringify(avisos));
+    const rj = JSON.parse(fs.readFileSync(path.join(HOME, '_hooks', 'ram.json'), 'utf8'));
+    v('ram.json: latido, nivel, GB y 5 procesos como máximo, sin rutas', rj.latido && rj.nivel === 'rojo' && rj.libre_gb === 0.8 && rj.total_gb === 16
+      && rj.procesos.length <= 5 && rj.procesos[0].nombre === 'editor.exe' && rj.procesos[1].mb === 2048 && rj.procesos.every((p) => !/[\\/:]/.test(p.nombre)), JSON.stringify(rj.procesos));
+    const aRojo = Rv.avisoPrompt(t0 + 3 * 60000 + 30000);
+    v('ram: en rojo con latido fresco el prompt propone derivar', /PC1 sin RAM \(0,8 GB libres\)/.test(aRojo) && /checkpoint/.test(aRojo) && /derivar\.js/.test(aRojo), aRojo);
+    v('ram: con el latido de hace 4 min no dice nada (ni rojo viejo ni testigo)', Rv.avisoPrompt(t0 + 7 * 60000) === '');
+    v('ram: con el latido de hace más de 5 min el testigo dice que no late', /VIGÍA DE RAM SIN LATIDO/.test(Rv.avisoPrompt(t0 + 9 * 60000)));
+    await unCiclo(4, 8);
+    v('ram: baja a verde en cuanto mejora y en verde el prompt calla', JSON.parse(fs.readFileSync(path.join(HOME, '_hooks', 'ram.json'), 'utf8')).nivel === 'verde'
+      && Rv.avisoPrompt(t0 + 4 * 60000 + 10000) === '' && JSON.stringify(avisos) === '["rojo"]');
+    // Modo worker: en otro proceso (el config de este está en caché).
+    const cfgW = leerCfg(); cfgW.equipo = { rol: 'worker' }; fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfgW, null, 2));
+    const siW = correr('session-init.js', [], ev);
+    v('worker: el arranque dice «equipo worker: vigías apagados»', /equipo worker: vigías apagados/.test(siW.stdout), siW.stdout.slice(-300));
+    await unCiclo(5, 0.8);   // el ciclo lee config.json fresco: en worker no mide
+    v('worker: el reloj de RAM no mide', (await Rv.ciclo({ medir: () => { throw new Error('no debía medir'); } })).omitido === 'equipo worker');
+    const phW = correr('prompt-hook.js', [], ev);
+    v('worker: el hook del prompt no trae RAM, correo ni hitos', phW.status === 0 && !/RAM|CORREO|HITOS/.test(phW.stdout), phW.stdout.slice(0, 300));
+    v('worker: los vigías de arranque (alcances, correo) callan', correr('alcances-scan.js', [], ev).stdout.trim() === '' && correr('correo-scan.js', [], ev).stdout.trim() === '');
+    cfgW.equipo = { rol: 'servidor' }; fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfgW, null, 2));
+    v('control: un rol desconocido se denuncia y cuenta como principal', /equipo\.rol = «servidor»/.test(correr('session-init.js', [], ev).stdout));
+    cfgW.equipo = { rol: 'principal' }; fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfgW, null, 2));
+    fs.rmSync(path.join(HOME, '_hooks', 'ram.json'), { force: true });   // el servidor de la prueba vuelve a empezar
+    // derivar.js
+    const Dv = require(path.join(SCRIPTS, 'derivar.js'));
+    v('derivar: feature/PROY-12-algo es válida y saca la clave', Dv.validarRama('feature/PROY-12-algo').clave === 'PROY-12');
+    v('derivar: bugfix y hotfix también', Dv.validarRama('bugfix/AB-1').ok && Dv.validarRama('hotfix/AB-2-x').ok);
+    v('derivar: las protegidas se detienen', ['develop', 'qa', 'staging', 'main', 'master'].every((r) => !Dv.validarRama(r).ok && /protegida/.test(Dv.validarRama(r).motivo)));
+    v('derivar: sin clave de Jira se detiene', !Dv.validarRama('feature/sin-clave').ok && !Dv.validarRama('feature/proy-12').ok && !Dv.validarRama('PROY-12').ok && !Dv.validarRama('HEAD').ok);
+    v('derivar: porcelain con renombre y espacios', JSON.stringify(Dv.parsearPorcelain(' M a.txt\0R  nuevo.txt\0viejo.txt\0?? con espacio.txt\0')) === '[{"xy":" M","ruta":"a.txt"},{"xy":"R ","ruta":"nuevo.txt"},{"xy":"??","ruta":"con espacio.txt"}]');
+    const hayGit = spawnSync('git', ['--version'], { encoding: 'utf8' }).status === 0;
+    if (!hayGit) v('derivar: prueba con repo temporal (requiere git)', false, 'git no está en el PATH');
+    else {
+      const G = (cwd, ...a) => spawnSync('git', ['-C', cwd, ...a], { encoding: 'utf8' });
+      const bare = path.join(T, 'remoto.git'), rep = path.join(T, 'repo-frente');
+      spawnSync('git', ['init', '-q', '--bare', bare]); fs.mkdirSync(rep);
+      G(rep, 'init', '-q', '-b', 'main'); G(rep, 'config', 'user.email', 'prueba@example.invalid'); G(rep, 'config', 'user.name', 'Prueba'); G(rep, 'config', 'commit.gpgsign', 'false');
+      fs.writeFileSync(path.join(rep, 'a.txt'), 'uno\n'); G(rep, 'add', 'a.txt'); G(rep, 'commit', '-qm', 'base'); G(rep, 'remote', 'add', 'origin', bare);
+      G(rep, 'checkout', '-qb', 'feature/PROY-7-prueba');
+      fs.writeFileSync(path.join(rep, 'a.txt'), 'dos\n'); fs.writeFileSync(path.join(rep, 'nuevo.txt'), 'n\n');
+      const bitDir = path.join(ESTADO, 'bitacora');
+      const fotoD = () => JSON.stringify([G(rep, 'status', '--porcelain').stdout, G(rep, 'rev-parse', 'HEAD').stdout, G(bare, 'branch', '--list').stdout,
+        fs.readdirSync(bitDir).map((f) => `${f}:${fs.statSync(path.join(bitDir, f)).size}`)]);
+      const antesD = fotoD();
+      const sd = correr('derivar.js', ['--repo', rep]);
+      v('derivar: la simulación lista los archivos y no escribe nada', /SIMULACIÓN/.test(sd.stdout) && /nuevo\.txt/.test(sd.stdout) && /WIP PROY-7: derivado al PC2/.test(sd.stdout) && fotoD() === antesD, sd.stdout + sd.stderr);
+      G(rep, 'checkout', '-q', 'main');
+      const pd = correr('derivar.js', ['--repo', rep, '--aplicar']);
+      v('derivar: en una rama protegida se detiene con --aplicar y no toca nada', pd.status === 2 && /protegida/.test(pd.stdout) && G(bare, 'branch', '--list').stdout.trim() === '', pd.stdout);
+    }
+
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],
       ['alcances-scan', correr('alcances-scan.js', [], ev).stdout], ['reglas-scan', correr('reglas-scan.js', [], ev).stdout],
       ['correo-scan', correr('correo-scan.js', [], ev).stdout]]) {
@@ -226,7 +290,12 @@ const pedir = (ruta) => new Promise((res) => {
     v('/ lleva a la consola', raiz.codigo === 302 && /consola\.html/.test(raiz.loc || ''), raiz.codigo);
     const app = await pedir(raiz.loc || '/estado/consola.html');
     v('la app trae Oficina y ⚙ Config (consola-app.js inyectado)', app.codigo === 200 && app.d.includes('consola-app.js'), app.codigo);
-    for (const r of ['/api/estado', '/api/config/agentes', '/api/config/skills', '/api/config/bd', '/api/config/paso-produccion', '/api/config/marcas', '/api/config/terminal', '/api/destilado/estado']) {
+    v('la app trae el banner de RAM (ram-consola.js inyectado y servido)', app.d.includes('ram-consola.js') && (await pedir('/plantillas/ram-consola.js')).codigo === 200);
+    // El reloj de RAM del servidor late a los 5 s de arrancar (equipo principal, sin notificar si está en verde).
+    let re = {};
+    for (let i = 0; i < 20 && !re.latido; i++) { await new Promise((ok) => setTimeout(ok, 1000)); re = JSON.parse((await pedir('/api/ram/estado')).d || '{}'); }
+    v('el reloj de RAM del servidor late y escribe ram.json', !!re.latido && re.rol === 'principal' && ['verde', 'amarillo', 'rojo'].includes(re.nivel) && re.total_gb > 0, JSON.stringify(re).slice(0, 200));
+    for (const r of ['/api/estado', '/api/config/agentes', '/api/config/skills', '/api/config/bd', '/api/config/paso-produccion', '/api/config/marcas', '/api/config/terminal', '/api/destilado/estado', '/api/ram/estado']) {
       const x = await pedir(r);
       v(`${r} responde`, x.codigo === 200, `${x.codigo} ${x.d.slice(0, 120)}`);
     }

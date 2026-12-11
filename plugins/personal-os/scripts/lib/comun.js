@@ -115,6 +115,19 @@ function flag() {
 }
 function activo() { return flag() === 'active'; }
 
+/*
+ * Rol de este equipo (5.1.0, plan «Dos equipos»): config.json → equipo.rol = "principal" (por defecto) | "worker".
+ * Un worker (el segundo PC, para builds y regresión) no corre los vigías de arranque (correo, compromisos, reglas,
+ * hitos), el barrido automático de correo y Teams, el brief ni el reloj de RAM: así no hay dos barridos ni dos
+ * bitácoras de vigías pisándose. Un valor que no es ninguno de los dos cuenta como principal y el arranque lo
+ * denuncia (rolInvalido), en vez de callarlo (CO-076).
+ */
+const ROLES = ['principal', 'worker'];
+function rolCrudo() { const e = config().equipo; return e && e.rol !== undefined && e.rol !== null ? String(e.rol).trim().toLowerCase() : ''; }
+function rolEquipo() { return rolCrudo() === 'worker' ? 'worker' : 'principal'; }
+function esWorker() { return rolEquipo() === 'worker'; }
+function rolInvalido() { const r = rolCrudo(); return r && !ROLES.includes(r) ? r : null; }
+
 /** Carpeta de estado: --estado <ruta> (pruebas) > config.json stateDir > null. */
 function stateDir() {
   const forzado = arg('--estado', null);
@@ -291,6 +304,7 @@ function marcasArchivo(ruta) {
 module.exports = {
   pesoImportadas, marcasNota, marcasArchivo,
   OS_HOME, PLUGIN_ROOT, SCRIPTS_DIR, leerTexto, leerJson, arg, config, flag, activo, stateDir, zona,
+  rolEquipo, esWorker, rolInvalido,
   ahora, hoyISO, diasEntre, diasHabiles, esHabil, festivos, sinTildes, comandoScript, pad,
   leerStdin, nombreCorto, eventoHook, ambitoDeCarpeta, ambitoSesion, sesionPersonal, alcancePersonal,
   LIMITE_CLAUDE_CODE, topeHook, salidaHook,

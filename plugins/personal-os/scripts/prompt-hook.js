@@ -11,6 +11,7 @@
  * Ahora un solo node lee el evento una vez y corre todo en proceso, en este orden:
  *   1. bitácora (prompt-logger)   — lo que no puede faltar va primero; si falla, se AVISA (testigo)
  *   2. correo (correo-scan)       — una línea solo si el buzón quedó sin vigilar
+ *   2-bis. RAM (ram-vigia)        — una línea en rojo (derivar al PC2) o si el vigía no late (5.1.0)
  *   3. reunión (reunion-detector) — recordatorio de issue si el prompt menciona una reunión
  *   3-bis. cerebro (cerebro-grafo) — punteros a las 3-4 notas más relevantes al prompt (4.18.0)
  *   4. hitos (alcances-scan)      — lo más pesado, al final y solo si queda presupuesto
@@ -55,6 +56,9 @@ try {
   if (process.env.PERSONAL_OS_ENCARGO === '1') tiempos.push('bitácora: omitida (encargo de un script)');
   else paso('bitácora', false, () => { require('./prompt-logger.js').registrar(evento); return ''; });
   paso('correo', true, () => require('./correo-scan.js').avisoPrompt(evento));
+  // Vigía de RAM (5.1.0): una línea solo en rojo con latido fresco (propone derivar al PC2) o si el reloj dejó de
+  // latir (CO-070). En verde, en pausa o en un equipo worker no dice nada. Lee un JSON: milisegundos.
+  paso('ram', true, () => require('./ram-vigia.js').avisoPrompt());
   // Testigo de contexto (4.19.0): una línea al cruzar 200 mil / 400 mil tokens por petición, una vez por umbral.
   paso('contexto', true, () => require('./contexto.js').aviso(evento));
   paso('reunión', true, () => require('./reunion-detector.js').aviso(evento));

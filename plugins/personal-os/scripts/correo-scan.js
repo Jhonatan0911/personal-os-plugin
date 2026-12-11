@@ -89,7 +89,7 @@ function novedadesPrompt(base, sesion) {
 /** Lo del hook de cada prompt ('' si no hay nada). La usa prompt-hook.js en proceso con el evento del prompt. */
 function avisoPrompt(evento) {
   const base = C.stateDir();
-  if (!base || !fs.existsSync(base) || !C.activo() || C.sesionPersonal()) return '';
+  if (!base || !fs.existsSync(base) || !C.activo() || C.sesionPersonal() || C.esWorker()) return '';
   const { problemas } = evaluar(base);
   let t = '';
   if (problemas.length) t += `📭 CORREO SIN VIGILAR: ${problemas.map((p) => p.texto).join(' ')} Díselo a ${C.nombreCorto()} en la primera línea.\n`;
@@ -115,6 +115,8 @@ if (require.main === module) {
   // El buzón vigilado es el de la empresa: en una sesión personal (proyectos propios, universidad) el
   // vigía calla del todo. La vigilancia sigue en las sesiones laborales y en la central (config → ambitos).
   if (!MARCAR && !JSON_OUT && C.sesionPersonal()) process.exit(0);
+  // En un equipo worker (5.1.0) el buzón lo vigila el principal: aquí el hook calla.
+  if (!MARCAR && !JSON_OUT && !C.arg('--estado', null) && C.esWorker()) process.exit(0);
 
   const ARCH = archivoBarrido(base);
   if (MARCAR) {

@@ -1250,7 +1250,8 @@ function lanzarTrabajo(id, o) {
   return Object.assign({}, T, { ok: true, mensaje: `${o.nombre} lanzado` });
 }
 
-const briefDisponible = () => !!accionesConfig().brief;
+// En un equipo worker (config.json → equipo.rol, 5.1.0) el brief no se genera: vive en el principal.
+const briefDisponible = () => !!accionesConfig().brief && !C.esWorker();
 function briefEstado() { return Object.assign({ disponible: briefDisponible() }, trabajo('brief')); }
 // el brief cruza Jira, Outlook y Teams: tarda
 const briefLanzar = () => Object.assign({ disponible: true }, lanzarTrabajo('brief', { nombre: 'el brief', trabajando: 'leyendo el estado y cruzando las fuentes…', tope: 40 * 60 * 1000 }));
@@ -1276,7 +1277,7 @@ function barridoLanzar(origen) {
 function barridoReloj() {
   try {
     const cfg = cfgBarrido();
-    if (!cfg.activo || !STATE || !accionesConfig().barrido || !C.activo()) return;
+    if (!cfg.activo || !STATE || !accionesConfig().barrido || !C.activo() || C.esWorker()) return;
     const a = C.ahora();
     if (!C.esHabil(a.ymd) || aMin(a.hm) < aMin(cfg.jornada[0]) || aMin(a.hm) > aMin(cfg.jornada[1])) return;
     if (trabajo('brief').en_curso || trabajo('barrido').en_curso) return;
@@ -1393,7 +1394,10 @@ const PROPIAS = {
   },
 };
 
+// Lo que en un equipo worker no se lanza ni a mano: vive en el principal (5.1.0, plan «Dos equipos»).
+const SOLO_PRINCIPAL = new Set(['brief', 'brief-consola', 'barrido', 'barrido-ahora']);
 async function ejecutar(id, cuerpo) {
+  if (SOLO_PRINCIPAL.has(id) && C.esWorker()) return { ok: false, mensaje: `«${id}» no corre en un equipo worker (config.json → equipo.rol): se hace en el principal` };
   if (PROPIAS[id]) return PROPIAS[id](cuerpo || {});
   const def = accionesConfig()[id];
   if (!def) return null;                                   // 404: no está en la lista
@@ -1414,7 +1418,8 @@ function consolaConApp(html) {
     + '<script src="/plantillas/aprendizaje.js" charset="utf-8"></script>'
     + '<script src="/plantillas/uso.js" charset="utf-8"></script>'
     + '<script src="/plantillas/timesheet-mandos.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/brief-consola.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/brief-consola.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/ram-consola.js" charset="utf-8"></script>';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1459,6 +1464,7 @@ const servidor = http.createServer((req, res) => {
     }
     if (ruta === '/api/brief/estado') return json(200, briefEstado());
     if (ruta === '/api/barrido/estado') { try { return json(200, barridoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
+    if (ruta === '/api/ram/estado') { try { return json(200, require('./ram-vigia.js').estadoConsola()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/destilado/estado') { try { return json(200, destiladoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/config/memoria') {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
@@ -1636,6 +1642,23 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   anotarLog(`arrancado ${VERSION} en ${url} desde ${__filename}`);
   // Reloj del barrido automático de correo y Teams: revisa cada minuto si toca (config.json → correo.barrido_auto).
   setTimeout(barridoReloj, 20000); setInterval(barridoReloj, 60000).unref();
+  // Reloj de RAM (5.1.0, plan «Dos equipos»): cada minuto mide la memoria y escribe _hooks/ram.json (config.json → ram).
+  // Solo en el equipo principal; notifica a Windows solo al subir de nivel. Nunca dos ciclos a la vez, y un mismo
+  // error se anota una vez, no cada minuto.
+  let ramCorriendo = false, ramUltimoError = '';
+  const ramReloj = async () => {
+    if (ramCorriendo) return;
+    ramCorriendo = true;
+    try {
+      const r = await require('./ram-vigia.js').ciclo();
+      if (r && r.estado && r.subio) anotarLog(`ram: sube a ${r.estado.nivel} · ${r.estado.libre_gb} GB libres de ${r.estado.total_gb}${r.notificado ? ' · notificado' : ''}`);
+      ramUltimoError = '';
+    } catch (e) {
+      if (e.message !== ramUltimoError) anotarLog(`ram: reloj falló · ${e && e.message}`);
+      ramUltimoError = e.message;
+    } finally { ramCorriendo = false; }
+  };
+  setTimeout(ramReloj, 5000); setInterval(ramReloj, 60000).unref();
   // Reloj del destilado nocturno de la bitácora (config.json → cerebro.destilar_auto): revisa cada 5 min.
   setTimeout(destiladoReloj, 30000); setInterval(destiladoReloj, 5 * 60000).unref();
   // Copia en la nube (4.28.0): con config.json → cerebro.nube_auto.activo, cada hora tras el grafo corre

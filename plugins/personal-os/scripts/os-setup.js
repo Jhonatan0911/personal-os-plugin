@@ -121,6 +121,13 @@ try {
   // Destilado nocturno de la bitácora (4.23.0): apagado por defecto; se completa sin pisar lo que ya haya.
   const ce = base.cerebro = (base.cerebro && typeof base.cerebro === 'object') ? base.cerebro : {};
   if (!ce.destilar_auto || typeof ce.destilar_auto !== 'object') ce.destilar_auto = { activo: false, hora: '22:00' };
+  // Rol del equipo y vigía de RAM (5.1.0): se completan sin pisar. `--rol worker` marca el segundo equipo.
+  const eq = base.equipo = (base.equipo && typeof base.equipo === 'object') ? base.equipo : {};
+  const rolArg = String(C.arg('--rol', '') || '').trim().toLowerCase();
+  if (rolArg === 'principal' || rolArg === 'worker') { eq.rol = rolArg; hecho.push(`config.json: equipo.rol = ${rolArg}`); }
+  else if (rolArg) throw new Error(`--rol ${rolArg}: debe ser principal o worker`);
+  if (!eq.rol) eq.rol = 'principal';
+  if (!base.ram || typeof base.ram !== 'object') base.ram = { activo: true, amarillo_pct: 15, rojo_pct: 8, sostenido_min: 2 };
   if (owner) base.owner = owner;
   if (zona) base.zonaHoraria = zona;
   if (festivos) base.festivos = Array.from(new Set([...(Array.isArray(base.festivos) ? base.festivos : []), ...festivos])).sort();

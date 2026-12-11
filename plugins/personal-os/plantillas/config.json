@@ -5,6 +5,8 @@
   "festivos": [],
   "bitacora": { "retencionDias": 30 },
   "cerebro": { "destilar_auto": { "activo": false, "hora": "22:00" } },
+  "equipo": { "_que_es": "principal = este equipo corre vigías, barrido de correo/Teams, brief y reloj de RAM; worker = segundo equipo de builds y regresión, sin nada de eso", "rol": "principal" },
+  "ram": { "_que_es": "Vigía de RAM del equipo principal (lo corre el servidor de la consola cada minuto). Sube de nivel solo si se sostiene sostenido_min minutos", "activo": true, "amarillo_pct": 15, "rojo_pct": 8, "sostenido_min": 2 },
   "ambitos": {
     "carpetas": {
       "laboral": ["/ruta/a/los/repos/de/la/empresa"],

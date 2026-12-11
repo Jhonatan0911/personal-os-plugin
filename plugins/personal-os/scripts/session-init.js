@@ -70,6 +70,17 @@ try {
     }
   } catch (e) { /* sin ámbito: comportamiento de siempre */ }
 
+  // Rol del equipo (5.1.0, plan «Dos equipos»): en un worker los vigías, el barrido y el brief no corren aquí.
+  try {
+    if (C.esWorker()) {
+      out += '\n\n**equipo worker: vigías apagados** (config.json → equipo.rol). Aquí no corren el barrido de correo/Teams, los '
+           + 'vigías de compromisos, reglas e hitos ni el brief: viven en el equipo principal. No generes el brief ni barras '
+           + 'correo desde este equipo; si te lo piden, di que se hace en el principal.';
+    }
+    const malo = C.rolInvalido();
+    if (malo) out += `\n\n⚠️ config.json → equipo.rol = «${malo}» no es "principal" ni "worker": se trata como principal. Avísalo en una línea.`;
+  } catch (e) { /* sin rol: principal */ }
+
   // Lecciones que el sueño semanal propuso para la corteza y esperan la aprobación del usuario.
   try {
     const dirCo = (cfg.conocimiento || {}).dir;

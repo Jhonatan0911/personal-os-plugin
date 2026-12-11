@@ -144,8 +144,11 @@ function main() {
     return;
   }
 
-  const hallazgos = [...despliegues(cfg), ...documentos(cfg, estado), ...registro(cfg)];
-  try { fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2)); } catch (_) { /* sin estado se vuelve a sembrar */ }
+  // En un equipo worker (5.1.0) el vigía lo corre el principal; el núcleo de reglas sí va, porque aplica al código
+  // que se construye y se prueba aquí. Con --json (a mano) corre igual.
+  const callar = !JSON_OUT && C.esWorker();
+  const hallazgos = callar ? [] : [...despliegues(cfg), ...documentos(cfg, estado), ...registro(cfg)];
+  if (!callar) { try { fs.writeFileSync(ESTADO, JSON.stringify(estado, null, 2)); } catch (_) { /* sin estado se vuelve a sembrar */ } }
 
   if (JSON_OUT) { console.log(JSON.stringify({ hallazgos }, null, 2)); return; }
   const bloques = [];

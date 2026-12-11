@@ -839,7 +839,7 @@ function urgencia(cuando) {
  */
 function hitosTexto() {
   const base = stateDir();
-  if (!base || !fs.existsSync(base) || !C.activo()) return '';
+  if (!base || !fs.existsSync(base) || !C.activo() || C.esWorker()) return '';
   const r = analizar(base, hoyISO());
   if (!r.hitos.length) return '';
   const hitos = r.hitos.map((h, i) => ({ h, i })).sort((a, b) => urgencia(a.h.cuando) - urgencia(b.h.cuando) || a.i - b.i);
@@ -861,6 +861,8 @@ if (require.main === module) try {
   if (!base || !fs.existsSync(base)) process.exit(0);
   // En los hooks se respeta la pausa (/os-off). A mano (--json, --estado) siempre corre.
   if (!FLAG_JSON && !arg('--estado', null) && !C.activo()) process.exit(0);
+  // En un equipo worker (5.1.0) los compromisos y los hitos los vigila el principal: el hook calla. A mano sí corre.
+  if (!FLAG_JSON && !arg('--estado', null) && C.esWorker()) process.exit(0);
   if (FLAG_HITOS) {
     const t = hitosTexto();
     if (t) process.stdout.write(t);
