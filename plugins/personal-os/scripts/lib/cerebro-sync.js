@@ -35,6 +35,8 @@ const RE_RAIZ = /^[a-z0-9_-]{1,40}$/i;
 const PROHIBIDO = /[\\:*?"<>|\x00-\x1f]/;
 
 const huella = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+/** Los bytes sin los \r de los finales \r\n, para comparar dos versiones que solo difieren en eso. */
+const sinCR = (bytes) => Buffer.from(Buffer.from(bytes).toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
 const ahoraSello = (d) => {
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
@@ -205,7 +207,10 @@ function sincronizar(o) {
     const datos = Cf.descifrar(llave, r.contenido, r.ruta);
     if (huella(datos) !== r.huella) throw new Error('el contenido descifrado no coincide con su huella');
     tocadas.add(r.ruta);
-    if ((!local && hb === undefined) || (local && hl === hb)) {
+    // Mismo texto salvo los finales de línea (p. ej. un clon de git con core.autocrlf=true en el equipo nuevo):
+    // no es un cambio de nadie; se toma la versión remota tal cual y no se arma un conflicto falso (5.2.1).
+    const soloFinDeLinea = !!local && sinCR(local).equals(sinCR(datos));
+    if ((!local && hb === undefined) || (local && hl === hb) || soloFinDeLinea) {
       if (aplicar) {
         // Justo antes de escribir se vuelve a leer: si el archivo cambió en este instante, no se pisa.
         const ya = leerBytes(abs);

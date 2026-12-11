@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.2.1 · El cerebro no arma conflictos por los finales de línea
+
+- **`cerebro-sync`:** una nota que en este equipo solo difiere de la nube en los finales de línea (CRLF frente a LF) ya no es conflicto: se toma la versión de la nube tal cual. Pasaba al traer el estado a un equipo nuevo clonando el repo con `core.autocrlf=true`: más de mil `.conflicto-…` falsos en la primera pasada. Un cambio real sigue siendo conflicto, como siempre.
+- **`/os-setup`, paso 0-a:** el repo de estado se clona con `git clone -c core.autocrlf=false`.
+- **Pruebas:** la prueba sin red suma un tercer equipo con las notas en CRLF (sin conflictos y quedan iguales a la nube) y el control de que un cambio real sí se marca.
+
 ## 5.2.0 · /os-setup lleva un Personal OS que ya existe a otro equipo
 
 - **`/os-setup`, paso 0:** antes de todo pregunta en el modal «¿Ya tienes un Personal OS en otro equipo?». Si sí, trae la configuración en vez de preguntar todo desde cero (antes, en un segundo equipo, volvía a pedir nombre, zona, festivos, clientes y timesheet y sembraba la plantilla con clientes de ejemplo): (a) clona el repo privado de estado en la misma ruta o deja la carpeta vacía para que las notas bajen de la nube; (b) exporta e importa la config portátil; (c) las credenciales se cargan a mano en el almacén del equipo nuevo (cadena del cerebro con `lib/credenciales.py` y `getpass`, llave con `cerebro-nube.js --llave-importar`), y luego `--registrar` y `--resumen`; (d) `cerebro-sync.js` en simulación y, con OK, `--aplicar`, con el aviso de los `.conflicto-…` si el estado local es más viejo que la nube; (e) regenera las reglas de la organización (`build.py` de reglas-organizacion) y la corteza (`conocimiento-build.js`); (f) salta los pasos 1, 2, 4, 5 y 6 y sigue con el servidor.

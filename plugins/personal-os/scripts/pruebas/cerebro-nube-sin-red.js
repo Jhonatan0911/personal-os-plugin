@@ -102,6 +102,16 @@ function probar(v, T) {
   r = A.sync();
   v('sync: lo que B editó baja a A (A no lo había tocado)', r.bajadas.length === 1 && A.leer('decisiones/N1.md').includes('editada en B'));
 
+  // equipo nuevo con las mismas notas pero en CRLF (clon de git con autocrlf): sin conflictos falsos (5.2.1)
+  const Cq = equipo('equipo-c');
+  ['N1', 'N2', 'N3'].forEach((n) => Cq.escribir(`decisiones/${n}.md`, A.leer(`decisiones/${n}.md`).replace(/\n/g, '\r\n')));
+  Cq.escribir('decisiones/N2.md', '# N2\r\nOtra versión de verdad en C.\r\n');
+  r = Cq.sync();
+  v('CRLF: lo que solo difiere en finales de línea no es conflicto y queda igual a la nube', r.conflictos.length === 1
+    && Cq.leer('decisiones/N1.md') === A.leer('decisiones/N1.md') && Cq.leer('decisiones/N3.md') === A.leer('decisiones/N3.md'), JSON.stringify(r.conflictos));
+  v('control: un cambio real en el equipo nuevo sí sigue siendo conflicto', r.conflictos.length === 1 && r.conflictos[0].ruta === 'estado/decisiones/N2.md'
+    && Cq.leer('decisiones/N2.md').includes('de verdad en C'));
+
   // conflicto: los dos editan N2
   A.escribir('decisiones/N2.md', '# N2\nVersión de A.\n');
   B.escribir('decisiones/N2.md', '# N2\nVersión de B.\n');

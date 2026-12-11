@@ -12,7 +12,8 @@ recomendada primero; si es abierta, el usuario escribe en «Other»). Nada se pi
    - "No, empezar de cero" → sigue con el paso 1.
    Si trae su configuración, **no le vuelvas a preguntar nombre, zona, festivos, clientes ni timesheet**:
    a. **Carpeta de estado.** Pregunta en el modal si su estado vive en un repo git privado. Si sí, pide la URL
-      (en «Other») y la ruta que tenía en el otro equipo, y clónalo en esa misma ruta (`git clone <url> "<ruta>"`;
+      (en «Other») y la ruta que tenía en el otro equipo, y clónalo en esa misma ruta con los finales de línea tal cual (`git clone -c core.autocrlf=false <url> "<ruta>"`:
+      con CRLF las notas no coinciden con las de la nube;
       si la carpeta ya existe y no está vacía, no la pises: pregúntale). Recuérdale **empujar antes el repo en el
       equipo de origen**. Si no usa repo, crea la carpeta vacía: las notas bajan de la nube en el paso d.
    b. **Config portátil.** En el equipo de origen, que corra él:
