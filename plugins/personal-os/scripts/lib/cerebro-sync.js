@@ -138,6 +138,66 @@ function notasLocales(raices, saltar = SALTAR_SYNC, filtros = FILTROS) {
 
 const msg = (e) => String((e && e.message) || e).slice(0, 300);
 
+/*
+ * Une dos versiones de una bitácora del día que crecieron por separado en dos equipos (5.3.1).
+ * Formato: un preámbulo (título, notas) y bloques que empiezan por una línea «## …», casi siempre «## HH:MM».
+ *   · El orden base es el de la remota; los bloques que solo tiene la local se insertan por su hora.
+ *   · Un bloque con el mismo encabezado en los dos lados une sus líneas: las de la remota y, al final, las que solo
+ *     tiene la local, en su orden. Lo mismo con el preámbulo.
+ *   · Un bloque sin hora en el encabezado (p. ej. «## Notas») toma la hora del bloque anterior para ordenarse.
+ * Devuelve el texto unido (con \n) o null si la comprobación final encuentra una línea de cualquiera de los dos
+ * lados que no quedó en la unión (entonces el llamador deja el conflicto de siempre).
+ */
+function unirBitacora(local, remota) {
+  const partir = (txt) => {
+    const lin = String(txt).replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
+    const pre = []; const bloques = []; let act = null; let hora = '';
+    for (const x of lin) {
+      if (/^## /.test(x)) {
+        const m = x.match(/^##\s+(\d{1,2}):(\d{2})\b/);
+        if (m) hora = m[1].padStart(2, '0') + ':' + m[2];
+        act = { cab: x.trimEnd(), hora, cuerpo: [] }; bloques.push(act);
+      } else if (act) act.cuerpo.push(x); else pre.push(x);
+    }
+    return { pre, bloques };
+  };
+  // a tal cual; de b, las líneas no vacías que a no tiene, en su orden, antes de las líneas en blanco del final de a
+  // (así se respeta el formato del archivo: con o sin línea en blanco antes del siguiente «## »).
+  const unirLineas = (a, b) => {
+    const ya = new Set(a.map((x) => x.trimEnd()));
+    const extra = b.filter((x) => x.trim() && !ya.has(x.trimEnd()));
+    if (!extra.length) return a.slice();
+    let fin = a.length; while (fin > 0 && !a[fin - 1].trim()) fin--;
+    return a.slice(0, fin).concat(extra, a.slice(fin));
+  };
+  // Los encabezados se emparejan por texto y por orden de aparición (el 2.º «## 10:00» de aquí con el 2.º de allá).
+  const clave = (lista) => { const n = new Map(); return lista.map((b) => { const k = n.get(b.cab) || 0; n.set(b.cab, k + 1); return `${b.cab}\u0000${k}`; }); };
+  const L = partir(local); const D = partir(remota);
+  const pre = unirLineas(D.pre, L.pre);
+  const bloques = D.bloques.map((b) => ({ cab: b.cab, hora: b.hora, cuerpo: b.cuerpo.slice() }));
+  const porClave = new Map(); clave(bloques).forEach((k, i) => porClave.set(k, bloques[i]));
+  const clavesL = clave(L.bloques);
+  L.bloques.forEach((b, j) => {
+    const igual = porClave.get(clavesL[j]);
+    if (igual) { igual.cuerpo = unirLineas(igual.cuerpo, b.cuerpo); return; }
+    // Bloque nuevo: va después del último bloque con hora menor o igual (estable: los de la remota primero).
+    let i = bloques.length;
+    if (b.hora) { i = 0; for (let k = 0; k < bloques.length; k++) if (!bloques[k].hora || bloques[k].hora <= b.hora) i = k + 1; }
+    const nuevo = { cab: b.cab, hora: b.hora, cuerpo: b.cuerpo.slice() };
+    // Si el bloque anterior no termina en blanco pero el archivo sí los usa, no se fuerza nada: se pega tal cual.
+    bloques.splice(i, 0, nuevo); porClave.set(clavesL[j], nuevo);
+  });
+  const salida = [...pre];
+  for (const b of bloques) salida.push(b.cab, ...b.cuerpo);
+  const texto = salida.join('\n').replace(/\n+$/, '') + '\n';
+  // Comprobación: ninguna línea no vacía de ninguno de los dos lados se pierde.
+  const quedan = new Set(texto.split('\n').map((x) => x.trimEnd()));
+  for (const t of [local, remota]) {
+    for (const x of String(t).replace(/\r\n/g, '\n').split('\n')) if (x.trim() && !quedan.has(x.trimEnd())) return null;
+  }
+  return texto;
+}
+
 /**
  * Una pasada de sincronización. Devuelve el resumen; no imprime.
  *   motor, raices {nombre: carpeta}, estado (de nuevoEstado / el archivo), llave (Buffer 32),
@@ -277,6 +337,21 @@ function sincronizar(o) {
         R.sin_cambio++;
         return;
       }
+      // Los dos anexaron cosas distintas (5.3.1): se unen por bloques «## HH:MM» sin perder ninguna línea. La unión
+      // se escribe aquí y sube en el paso 2; el otro equipo la baja como un anexo. Si no se puede probar que no se
+      // perdió nada, sigue el conflicto de siempre.
+      const unida = unirBitacora(l.toString('utf8'), d.toString('utf8'));
+      if (unida !== null) {
+        if (aplicar) {
+          const ya = leerBytes(abs);
+          if ((ya ? huella(ya) : null) !== hl) throw new Error('el archivo cambió mientras se sincronizaba; se reintenta en la próxima pasada');
+          escribirAtomico(abs, Buffer.from(unida, 'utf8'));
+          E.base[r.ruta] = r.huella;
+        }
+        tocadas.delete(r.ruta);   // la unión sube en el paso 2
+        R.bajadas.push({ ruta: r.ruta, equipo: r.dispositivo, nueva: false, anexo: true, unida: true });
+        return;
+      }
     }
     // Cambió aquí y allá (o se borró aquí y cambió allá): la remota queda al lado, nada se pisa.
     const conf = nombreConflicto(abs, r.dispositivo, ahora);
@@ -392,4 +467,4 @@ function sincronizar(o) {
   return R;
 }
 
-module.exports = { sincronizar, nuevoEstado, rutaAbs, rutaRel, huella, notasLocales, pasaFiltro, RE_CONFLICTO, SALTAR_SYNC, FILTROS };
+module.exports = { sincronizar, nuevoEstado, rutaAbs, rutaRel, huella, notasLocales, pasaFiltro, unirBitacora, RE_CONFLICTO, SALTAR_SYNC, FILTROS };

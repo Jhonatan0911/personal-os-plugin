@@ -247,7 +247,36 @@ function probarViaje53(v, D, k, embeber) {
   escribir(A.estadoDir, 'bitacora/2026-01-05.md', leer(A.estadoDir, 'bitacora/2026-01-05.md') + '## 11:00\n- de A\n');
   escribir(C3.estadoDir, 'bitacora/2026-01-05.md', leer(C3.estadoDir, 'bitacora/2026-01-05.md') + '## 11:05\n- de C\n');
   A.sync(); r = C3.sync();
-  v('5.3 · control: dos anexos distintos sí son conflicto y no se pisa nada', r.conflictos.some((x) => /bitacora/.test(x.ruta)) && leer(C3.estadoDir, 'bitacora/2026-01-05.md').includes('de C'), JSON.stringify(r.conflictos));
+  const bC = leer(C3.estadoDir, 'bitacora/2026-01-05.md');
+  v('5.3.1 · dos anexos distintos se unen por hora, sin conflicto', !r.conflictos.some((x) => /bitacora/.test(x.ruta))
+    && bC.indexOf('## 11:00') > 0 && bC.indexOf('## 11:00') < bC.indexOf('## 11:05') && bC.includes('- de A') && bC.includes('- de C')
+    && r.bajadas.some((x) => x.unida), JSON.stringify([r.conflictos, r.bajadas, bC]));
+  v('5.3.1 · la unión sube', r.subidas.some((x) => x.ruta === 'estado/bitacora/2026-01-05.md'), JSON.stringify(r.subidas));
+  r = A.sync();
+  v('5.3.1 · el otro equipo baja la unión como anexo, sin conflicto', leer(A.estadoDir, 'bitacora/2026-01-05.md') === bC && !r.conflictos.some((x) => /bitacora/.test(x.ruta)), JSON.stringify([r.conflictos, r.bajadas]));
+  r = C3.sync();
+  v('5.3.1 · una pasada más queda quieta (sin subir ni bajar la bitácora)', !r.subidas.concat(r.bajadas).some((x) => /bitacora/.test(x.ruta)) && !r.conflictos.length, JSON.stringify(r));
+  // Una nota que no es bitácora, cambiada en los dos lados, sigue siendo conflicto (la unión es solo para la bitácora).
+  escribir(A.estadoDir, 'riesgos/R-901 — prueba.md', '---\ntipo: riesgo\n---\nversión A\n'); A.sync(); C3.sync();
+  escribir(A.estadoDir, 'riesgos/R-901 — prueba.md', '---\ntipo: riesgo\n---\nversión A2\n');
+  escribir(C3.estadoDir, 'riesgos/R-901 — prueba.md', '---\ntipo: riesgo\n---\nversión C2\n');
+  A.sync(); r = C3.sync();
+  v('5.3.1 · control: una nota que no es bitácora, cambiada en los dos, sigue en conflicto', r.conflictos.some((x) => /R-901/.test(x.ruta)), JSON.stringify(r.conflictos));
+  // La función sola.
+  const U = S.unirBitacora;
+  const pre = '# Bitácora 2026-01-06\n\n';
+  const loc = pre + '## 08:00\n- Tú: a\n- OS: a1\n\n## 09:30\n- Tú: solo local\n';
+  const rem = pre + '## 08:00\n- Tú: a\n- OS: otra de la nube\n\n## 09:00\n- Tú: solo nube\n\n## 10:00\n- Tú: tarde\n';
+  const u = U(loc, rem);
+  v('5.3.1 · unir: el mismo bloque junta sus líneas (nube primero) y ninguna se pierde', u !== null && /## 08:00\n- Tú: a\n- OS: otra de la nube\n- OS: a1/.test(u), u);
+  v('5.3.1 · unir: el bloque nuevo entra por su hora', u.indexOf('## 09:00') < u.indexOf('## 09:30') && u.indexOf('## 09:30') < u.indexOf('## 10:00'), u);
+  v('5.3.1 · unir: con finales \\r\\n da lo mismo', U(loc.replace(/\n/g, '\r\n'), rem) === u);
+  v('5.3.1 · unir: unir dos veces no cambia nada (idempotente)', U(u, rem) === u && U(u, u) === u);
+  const pegado = '# B\n## 08:00\n- a\n## 09:00\n- b\n';
+  v('5.3.1 · unir: respeta el formato sin línea en blanco entre bloques', U(pegado, pegado) === pegado && U(pegado + '## 10:00\n- c\n', pegado) === pegado + '## 10:00\n- c\n');
+  const dup = '## 10:00\n- uno\n## 10:00\n- dos\n';
+  v('5.3.1 · unir: encabezados repetidos se emparejan por orden, sin mezclar sus líneas', U(dup, dup) === dup && U(dup + '- tres\n', dup) === dup + '- tres\n');
+  v('5.3.1 · unir: el preámbulo propio de cada lado se conserva', U('# B\nlínea local\n## 08:00\n- x\n', '# B\n## 08:00\n- x\n').includes('línea local'));
 
   probarEspejoHandoff(v, D);
 }
