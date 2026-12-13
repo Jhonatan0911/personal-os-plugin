@@ -78,7 +78,7 @@ const equipo = (nombre) => {
   fs.mkdirSync(raiz, { recursive: true });
   const e = { raices: { estado: raiz }, estado: S.nuevoEstado(nombre) };
   e.sync = (extra = {}) => S.sincronizar(Object.assign({ motor, raices: e.raices, estado: e.estado, llave, aplicar: true, embeber: M.embeber,
-    leerNota: G.leerNota, saltar: G.SALTAR, lote: 25, papelera: path.join(T, nombre, '_papelera') }, extra));
+    leerNota: G.leerNota, saltar: S.SALTAR_SYNC, lote: 25, papelera: path.join(T, nombre, '_papelera') }, extra));
   e.p = (rel) => path.join(raiz, ...rel.split('/'));
   e.leer = (rel) => { try { return fs.readFileSync(e.p(rel), 'utf8'); } catch (_) { return null; } };
   e.escribir = (rel, t) => { fs.mkdirSync(path.dirname(e.p(rel)), { recursive: true }); fs.writeFileSync(e.p(rel), t); };

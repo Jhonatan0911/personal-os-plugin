@@ -31,6 +31,36 @@ const crypto = require('crypto');
 const Cf = require('./cerebro-cifrado.js');
 
 const RE_CONFLICTO = /\.conflicto-[^/\\]+\.md$/i;
+
+/*
+ * Carpetas que la SINCRONIZACIÓN deja fuera (5.3.0). Hasta la 5.2 se usaba la lista del grafo (cerebro-grafo.js →
+ * SALTAR), que también excluye `bitacora` e `historial`; así el otro equipo y el celular no sabían en qué se quedó.
+ * Ahora son dos listas: el grafo sigue sin indexar la bitácora (es ruido para buscar), y la sync sí la lleva (la
+ * bitácora vieja vive en bitacora/_archivo y sigue fuera por `_archivo`).
+ * `historial` sigue fuera de la sync: guarda copias de versiones anteriores de notas que ya viajan, no es fuente de
+ * nada, y llevarlo multiplica conflictos sin dar contexto nuevo (la nota vigente es la que manda).
+ */
+const SALTAR_SYNC = /^(\.obsidian|\.git|node_modules|_vendor|_runtime|_archivo|whatsapp|correo|_datos|_propuestas|historial|_entrada)$/i;
+
+/*
+ * Filtros por raíz (5.3.0). `memoria` = ~/.claude/projects: de ahí SOLO viajan los .md de <proyecto>/memory/
+ * (la memoria persistente de Claude por proyecto). Las transcripciones (.jsonl), los resultados de herramientas y
+ * cualquier otra cosa de projects NUNCA se suben ni se bajan.
+ *   dir(relDir)   ¿se entra a esta carpeta?   ·   archivo(rel) ¿esta ruta (relativa a la raíz, con /) es una nota?
+ */
+const FILTROS = {
+  memoria: {
+    dir: (rel) => { const p = rel.split('/'); return p.length === 1 || p[1].toLowerCase() === 'memory'; },
+    archivo: (rel) => /^[^/]+\/memory\/(?:[^/]+\/)*[^/]+\.md$/i.test(rel),
+  },
+};
+/** ¿La ruta del motor («<raíz>/<rel>») pasa el filtro de su raíz? Las raíces sin filtro aceptan todo. */
+function pasaFiltro(ruta, filtros = FILTROS) {
+  const s = String(ruta || '');
+  const i = s.indexOf('/');
+  const f = filtros[s.slice(0, i)];
+  return !f || f.archivo(s.slice(i + 1));
+}
 const RE_RAIZ = /^[a-z0-9_-]{1,40}$/i;
 const PROHIBIDO = /[\\:*?"<>|\x00-\x1f]/;
 
@@ -89,18 +119,20 @@ function nombreConflicto(abs, equipo, cuando) {
   return n;
 }
 
-/** Todas las notas .md de las raíces (sin las carpetas que el grafo deja fuera ni los archivos de conflicto). */
-function notasLocales(raices, saltar) {
+/** Todas las notas .md de las raíces (sin las carpetas de `saltar`, lo que el filtro de su raíz no admite ni los conflictos). */
+function notasLocales(raices, saltar = SALTAR_SYNC, filtros = FILTROS) {
   const out = [];
-  const recorrer = (dir) => {
+  const recorrer = (dir, rel, f) => {
     let ents = [];
     try { ents = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return; }
     for (const e of ents) {
       const p = path.join(dir, e.name);
-      if (e.isDirectory()) { if (!saltar.test(e.name)) recorrer(p); } else if (/\.md$/i.test(e.name) && !RE_CONFLICTO.test(e.name)) out.push(p);
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) { if (!saltar.test(e.name) && (!f || f.dir(r))) recorrer(p, r, f); }
+      else if (/\.md$/i.test(e.name) && !RE_CONFLICTO.test(e.name) && (!f || f.archivo(r))) out.push(p);
     }
   };
-  for (const r of Object.values(raices)) recorrer(path.resolve(r));
+  for (const [n, r] of Object.entries(raices)) recorrer(path.resolve(r), '', filtros[n]);
   return out;
 }
 
@@ -115,7 +147,8 @@ const msg = (e) => String((e && e.message) || e).slice(0, 300);
 function sincronizar(o) {
   const { motor, raices, llave, embeber, aplicar = false, confirmarBorrados = false, guardarEstado = () => {}, ahora = new Date() } = o;
   const lote = Math.max(1, Math.min(Number(o.lote) || 25, 200));
-  const saltar = o.saltar || /^(\.obsidian|\.git|node_modules)$/i;
+  const saltar = o.saltar || SALTAR_SYNC;
+  const filtros = o.filtros || FILTROS;
   const leerNota = o.leerNota || (() => ({ titulo: '', tipo: '', refs: [] }));
   const papelera = o.papelera || path.join(os.tmpdir(), 'cerebro-papelera');
 
@@ -183,6 +216,8 @@ function sincronizar(o) {
   const procesarRemoto = (r) => {
     const hb = E.base[r.ruta];
     if (!r.borrada && hb === r.huella) { R.sin_cambio++; return; }   // ya está (incluye lo que subió este equipo)
+    // Lo que el filtro de su raíz no admite (p. ej. algo de projects fuera de */memory/) nunca se escribe aquí.
+    if (!pasaFiltro(r.ruta, filtros)) { R.fuera_de_filtro = (R.fuera_de_filtro || 0) + 1; return; }
     const abs = rutaAbs(raices, r.ruta);
     const local = leerBytes(abs);
     const hl = local ? huella(local) : null;
@@ -222,6 +257,27 @@ function sincronizar(o) {
       R.bajadas.push({ ruta: r.ruta, equipo: r.dispositivo, nueva: !local });
       return;
     }
+    // Bitácora (5.3.0): es de solo anexar. Si una versión es la otra más líneas al final, no hay conflicto real:
+    // la remota más larga se baja; si la de aquí es la más larga, se toma la remota como base y la de aquí sube.
+    if (local && /^[^/]+\/bitacora\//i.test(r.ruta)) {
+      const l = sinCR(local), d = sinCR(datos);
+      if (d.length > l.length && d.subarray(0, l.length).equals(l)) {
+        if (aplicar) {
+          const ya = leerBytes(abs);
+          if ((ya ? huella(ya) : null) !== hl) throw new Error('el archivo cambió mientras se sincronizaba; se reintenta en la próxima pasada');
+          escribirAtomico(abs, datos);
+          E.base[r.ruta] = r.huella;
+        }
+        R.bajadas.push({ ruta: r.ruta, equipo: r.dispositivo, nueva: false, anexo: true });
+        return;
+      }
+      if (l.length > d.length && l.subarray(0, d.length).equals(d)) {
+        if (aplicar) E.base[r.ruta] = r.huella;
+        tocadas.delete(r.ruta);   // la de aquí sube en el paso 2 sobre la versión remota
+        R.sin_cambio++;
+        return;
+      }
+    }
     // Cambió aquí y allá (o se borró aquí y cambió allá): la remota queda al lado, nada se pisa.
     const conf = nombreConflicto(abs, r.dispositivo, ahora);
     const rel = rutaRel(raices, conf);
@@ -257,7 +313,7 @@ function sincronizar(o) {
   // ---- 2. subir
   const vivos = new Set();
   const candidatos = [];
-  for (const abs of notasLocales(raices, saltar)) {
+  for (const abs of notasLocales(raices, saltar, filtros)) {
     const ruta = rutaRel(raices, abs);
     if (!ruta) continue;
     vivos.add(ruta);
@@ -336,4 +392,4 @@ function sincronizar(o) {
   return R;
 }
 
-module.exports = { sincronizar, nuevoEstado, rutaAbs, rutaRel, huella, notasLocales, RE_CONFLICTO };
+module.exports = { sincronizar, nuevoEstado, rutaAbs, rutaRel, huella, notasLocales, pasaFiltro, RE_CONFLICTO, SALTAR_SYNC, FILTROS };

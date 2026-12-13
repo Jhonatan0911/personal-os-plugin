@@ -170,6 +170,138 @@ function probar(v, T) {
   v('control: una ruta remota que sale de su raíz se rechaza y no se escribe', r.fallos.some((x) => /ruta inválida/.test(x.error)) && !fs.existsSync(path.join(D, 'fuera.md')) && !fs.existsSync(path.join(D, 'equipo-b', 'fuera.md')));
   motor._notas.delete('estado/../../fuera.md');
   v('control: los archivos de conflicto nunca suben', !Object.keys(A.estado.base).some((x) => S.RE_CONFLICTO.test(x)));
+
+  probarViaje53(v, D, k, embeber, lanza);
+}
+
+/*
+ * 5.3.0 · Lo que viaja por el cerebro: la bitácora (el grafo la sigue dejando fuera), la memoria de Claude
+ * (solo los .md de <proyecto>/memory/ en ~/.claude/projects; los .jsonl nunca) y el espejo del handoff (retomar elige el más nuevo).
+ */
+function probarViaje53(v, D, k, embeber) {
+  const M = require(path.join(SCRIPTS, 'lib', 'cerebro-motores.js'));
+  const S = require(path.join(SCRIPTS, 'lib', 'cerebro-sync.js'));
+  const G = require(path.join(SCRIPTS, 'cerebro-grafo.js'));
+  const motor = M.motorMemoria();
+  motor.inicializar({ dim: 3 });
+  const escribir = (base, rel, t) => { const p = path.join(base, ...rel.split('/')); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); return p; };
+  const leer = (base, rel) => { try { return fs.readFileSync(path.join(base, ...rel.split('/')), 'utf8'); } catch (_) { return null; } };
+  const equipo = (nombre) => {
+    const e = { estadoDir: path.join(D, `v53-${nombre}`, 'estado'), memDir: path.join(D, `v53-${nombre}`, 'projects'), estado: S.nuevoEstado(nombre) };
+    fs.mkdirSync(e.estadoDir, { recursive: true }); fs.mkdirSync(e.memDir, { recursive: true });
+    e.raices = { estado: e.estadoDir, memoria: e.memDir };
+    e.sync = (extra = {}) => S.sincronizar(Object.assign({ motor, raices: e.raices, estado: e.estado, llave: k, embeber, aplicar: true,
+      papelera: path.join(D, `v53-${nombre}`, '_papelera'), lote: 25 }, extra));   // sin `saltar`: la de la sync por defecto
+    return e;
+  };
+
+  // ---- listas separadas
+  v('5.3 · el grafo sigue dejando fuera la bitácora', G.SALTAR.test('bitacora'));
+  v('5.3 · la sync ya no la deja fuera', !S.SALTAR_SYNC.test('bitacora'));
+  v('5.3 · control: la sync sigue sin .git, _archivo, historial, correo ni _datos', ['.git', '_archivo', 'historial', 'correo', '_datos', 'node_modules', 'whatsapp', '_propuestas', '_entrada'].every((x) => S.SALTAR_SYNC.test(x)));
+
+  // ---- bitácora y memoria suben; lo demás no
+  const A = equipo('a'), B = equipo('b');
+  escribir(A.estadoDir, 'bitacora/2026-01-05.md', '## 09:00\n- arranque\n');
+  escribir(A.estadoDir, 'bitacora/_archivo/2025-12-01.md', '## viejo\n');
+  escribir(A.estadoDir, 'historial/copia.md', 'copia vieja\n');
+  escribir(A.memDir, 'C--Proyecto-uno/memory/MEMORY.md', '# Índice\n- [Nota](nota.md)\n');
+  escribir(A.memDir, 'C--Proyecto-uno/memory/temas/nota.md', 'Nota de memoria sintética.\n');
+  escribir(A.memDir, 'C--Proyecto-uno/abc123.jsonl', '{"transcripcion":"NO-DEBE-VIAJAR"}\n');
+  escribir(A.memDir, 'C--Proyecto-uno/abc123/subagents/x.md', 'NO-DEBE-VIAJAR\n');
+  escribir(A.memDir, 'C--Proyecto-uno/suelta.md', 'NO-DEBE-VIAJAR\n');
+  escribir(A.memDir, 'C--Proyecto-uno/abc123/memory/x.md', 'NO-DEBE-VIAJAR (memory en tercer nivel)\n');
+  let r = A.sync();
+  const sub = r.subidas.map((x) => x.ruta).sort();
+  v('5.3 · suben la bitácora del día y los memory/*.md (también en subcarpetas)', JSON.stringify(sub) === JSON.stringify(['estado/bitacora/2026-01-05.md',
+    'memoria/C--Proyecto-uno/memory/MEMORY.md', 'memoria/C--Proyecto-uno/memory/temas/nota.md']), JSON.stringify(sub));
+  v('5.3 · control: nada de .jsonl, subagentes, .md sueltos de projects, _archivo ni historial en el motor',
+    !Array.from(motor._notas.keys()).some((x) => /jsonl|subagents|suelta|_archivo|historial|abc123/.test(x)), JSON.stringify(Array.from(motor._notas.keys())));
+  v('5.3 · filtro de memoria: positivos y negativos', S.pasaFiltro('memoria/C--x/memory/MEMORY.md') && S.pasaFiltro('memoria/C--x/memory/a/b.md')
+    && !S.pasaFiltro('memoria/C--x/a.md') && !S.pasaFiltro('memoria/C--x/s/memory/a.md') && !S.pasaFiltro('memoria/C--x/memory/a.jsonl') && S.pasaFiltro('estado/cualquier/cosa.md'));
+
+  // ---- B: primer encuentro con su propia memoria distinta → conflicto, no se borra nada
+  escribir(B.memDir, 'C--Proyecto-uno/memory/MEMORY.md', '# Índice de B\n- [Otra](otra.md)\n');
+  escribir(B.memDir, 'C--Proyecto-uno/abc999.jsonl', '{"de":"B"}\n');
+  r = B.sync();
+  const confB = fs.readdirSync(path.join(B.memDir, 'C--Proyecto-uno', 'memory')).filter((n) => S.RE_CONFLICTO.test(n));
+  v('5.3 · B baja la bitácora y la nota de memoria', leer(B.estadoDir, 'bitacora/2026-01-05.md') === '## 09:00\n- arranque\n' && leer(B.memDir, 'C--Proyecto-uno/memory/temas/nota.md') !== null);
+  v('5.3 · primer encuentro: el MEMORY.md de B se conserva y el de A queda al lado como conflicto', leer(B.memDir, 'C--Proyecto-uno/memory/MEMORY.md').includes('de B')
+    && confB.length === 1 && r.conflictos.length === 1, JSON.stringify(r.conflictos));
+  v('5.3 · el .jsonl de B sigue ahí y no subió', leer(B.memDir, 'C--Proyecto-uno/abc999.jsonl') !== null && !motor._notas.has('memoria/C--Proyecto-uno/abc999.jsonl'));
+  // una ruta remota fuera del filtro no se escribe aunque alguien la suba
+  motor._notas.set('memoria/C--Proyecto-uno/colada.md', { ruta: 'memoria/C--Proyecto-uno/colada.md', huella: 'h', contenido: Cf().cifrar(k, 'x', 'memoria/C--Proyecto-uno/colada.md'),
+    titulo: '', tipo: '', borrada: false, version: 99999, dispositivo: 'otro' });
+  r = B.sync();
+  v('5.3 · control: una nota remota fuera de */memory/ no se escribe en projects', leer(B.memDir, 'C--Proyecto-uno/colada.md') === null && r.fallos.length === 0, JSON.stringify(r.fallos));
+  motor._notas.delete('memoria/C--Proyecto-uno/colada.md');
+
+  // ---- bitácora: un anexo al final no es conflicto; dos anexos distintos sí
+  const C3 = equipo('c');
+  escribir(C3.estadoDir, 'bitacora/2026-01-05.md', '## 09:00\n- arranque\n## 10:00\n- más en C\n');
+  r = C3.sync();
+  v('5.3 · bitácora: la de aquí extiende la de la nube → sin conflicto y sube', r.conflictos.filter((x) => /bitacora/.test(x.ruta)).length === 0
+    && r.subidas.some((x) => x.ruta === 'estado/bitacora/2026-01-05.md'), JSON.stringify([r.conflictos, r.subidas]));
+  r = A.sync();
+  v('5.3 · bitácora: A baja el anexo de C', leer(A.estadoDir, 'bitacora/2026-01-05.md').includes('más en C'), JSON.stringify(r.bajadas));
+  escribir(A.estadoDir, 'bitacora/2026-01-05.md', leer(A.estadoDir, 'bitacora/2026-01-05.md') + '## 11:00\n- de A\n');
+  escribir(C3.estadoDir, 'bitacora/2026-01-05.md', leer(C3.estadoDir, 'bitacora/2026-01-05.md') + '## 11:05\n- de C\n');
+  A.sync(); r = C3.sync();
+  v('5.3 · control: dos anexos distintos sí son conflicto y no se pisa nada', r.conflictos.some((x) => /bitacora/.test(x.ruta)) && leer(C3.estadoDir, 'bitacora/2026-01-05.md').includes('de C'), JSON.stringify(r.conflictos));
+
+  probarEspejoHandoff(v, D);
+}
+const Cf = () => require(path.join(SCRIPTS, 'lib', 'cerebro-cifrado.js'));
+
+/** handoff.js espejo / elegir con un home propio (config.json → stateDir) y procesos aparte. */
+function probarEspejoHandoff(v, D) {
+  const { spawnSync } = require('child_process');
+  const H = path.join(D, 'v53-home'), E = path.join(D, 'v53-estado');
+  fs.mkdirSync(H, { recursive: true }); fs.mkdirSync(E, { recursive: true });
+  fs.writeFileSync(path.join(H, 'config.json'), JSON.stringify({ stateDir: E, zonaHoraria: 'America/Bogota' }));
+  const hf = (cwd, ...a) => spawnSync(process.execPath, [path.join(SCRIPTS, 'handoff.js'), ...a], { cwd, encoding: 'utf8', env: Object.assign({}, process.env, { PERSONAL_OS_HOME: H }) });
+  const P = path.join(D, 'Proyecto X_Mesa');
+  fs.mkdirSync(P, { recursive: true });
+  fs.writeFileSync(path.join(P, 'HANDOFF.md'), '# HANDOFF — X\n> Actualizado: 2026-01-05 10:00\n\n## Siguiente paso sugerido\nSeguir con la prueba.\n');
+  let r = hf(P, 'espejo', '--root', P);
+  const dirH = path.join(E, 'handoffs');
+  const archivos = fs.existsSync(dirH) ? fs.readdirSync(dirH) : [];
+  const esp = archivos.length === 1 ? path.join(dirH, archivos[0]) : null;
+  v('5.3 · espejo: un archivo en <estado>/handoffs con clave limpia', r.status === 0 && esp && /^[a-z0-9-]+-proyecto-x-mesa\.md$/.test(archivos[0]), r.stdout + r.stderr + archivos.join(','));
+  const txt = esp ? fs.readFileSync(esp, 'utf8') : '';
+  v('5.3 · espejo: frontmatter ruta_origen, equipo, actualizado con zona y el cuerpo', /^---\nruta_origen: ".*Proyecto X_Mesa"\nequipo: ".+"\nactualizado: "\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}-05:00"\n---\n# HANDOFF — X/.test(txt), txt.slice(0, 300));
+  const elegir = (cwd, ...a) => JSON.parse(hf(cwd, 'elegir', '--json', ...a).stdout);
+  v('5.3 · elegir: con el mismo contenido, el local', elegir(P, '--root', P).usar === 'local');
+  // otro equipo escribió el espejo después
+  const futuro = new Date(Date.now() + 3600000).toISOString().replace(/\.\d+Z$/, '-00:00').replace(/-00:00$/, '+00:00');
+  fs.writeFileSync(esp, `---\nruta_origen: "x"\nequipo: "equipo-dos"\nactualizado: "${futuro}"\n---\n# HANDOFF — X\nVersión del otro equipo.\n`);
+  let x = elegir(P, '--root', P);
+  v('5.3 · elegir: el espejo más nuevo gana y lo dice', x.usar === 'espejo' && /retomado del cerebro, escrito en equipo-dos a las/.test(x.motivo), JSON.stringify(x));
+  r = hf(P, 'espejo', '--root', P);
+  v('5.3 · espejo: no pisa un espejo más nuevo y distinto (sale 3)', r.status === 3 && /AVISO/.test(r.stdout) && fs.readFileSync(esp, 'utf8').includes('otro equipo'), r.stdout);
+  // control negativo: el local es más nuevo
+  fs.writeFileSync(esp, `---\nruta_origen: "x"\nequipo: "equipo-dos"\nactualizado: "2020-01-01T00:00:00-05:00"\n---\n# HANDOFF — X\nVersión vieja del otro equipo.\n`);
+  x = elegir(P, '--root', P);
+  v('5.3 · control: un local más nuevo no lo pisa el espejo', x.usar === 'local' && /más nuevo/.test(x.motivo), JSON.stringify(x));
+  r = hf(P, 'espejo', '--root', P);
+  v('5.3 · espejo: reemplaza un espejo más viejo', r.status === 0 && fs.readFileSync(esp, 'utf8').includes('Seguir con la prueba'), r.stdout);
+  fs.unlinkSync(path.join(P, 'HANDOFF.md'));
+  x = elegir(P, '--root', P);
+  v('5.3 · elegir: sin handoff local, el espejo', x.usar === 'espejo' && /no hay handoff local/.test(x.motivo), JSON.stringify(x));
+  // multi-frente: set deja el espejo del frente; --estado del frente no se confunde con la carpeta de estado
+  const R = path.join(D, 'raiz-multi');
+  fs.mkdirSync(R, { recursive: true });
+  hf(R, 'init', '--root', R);
+  fs.writeFileSync(path.join(R, 'handoff', 'fr-uno.md'), '# HANDOFF · Uno\n> Frente fr-uno · personal\n');
+  r = hf(R, 'set', '--root', R, '--slug', 'fr-uno', '--titulo', 'Uno', '--ambito', 'personal', '--estado', 'texto-de-estado', '--siguiente', 'algo');
+  const claveR = fs.readdirSync(dirH).find((n) => /raiz-multi$/.test(n));
+  const espF = claveR ? path.join(dirH, claveR, 'fr-uno.md') : '';
+  v('5.3 · multi-frente: set deja handoffs/<clave>/<frente>.md con «frente»', r.status === 0 && espF && fs.existsSync(espF) && /frente: "fr-uno"/.test(fs.readFileSync(espF, 'utf8')), r.stdout + r.stderr);
+  v('5.3 · control: --estado del frente no se toma como carpeta', !fs.existsSync(path.join(R, 'texto-de-estado')) && !fs.existsSync(path.join(R, 'texto-de-estado', 'handoffs')));
+  fs.writeFileSync(path.join(dirH, claveR, 'fr-dos.md'), `---\nequipo: "equipo-dos"\nactualizado: "${futuro}"\nfrente: "fr-dos"\n---\n# HANDOFF · Dos\n`);
+  const lista = elegir(R, '--root', R);
+  v('5.3 · elegir en multi-frente suma el frente que solo está en el cerebro', Array.isArray(lista) && lista.some((f) => f.frente === 'fr-dos' && f.usar === 'espejo')
+    && lista.some((f) => f.frente === 'fr-uno' && f.usar === 'local'), JSON.stringify(lista));
 }
 
 module.exports = { probar };

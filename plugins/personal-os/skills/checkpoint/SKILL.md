@@ -44,6 +44,15 @@ esa línea de conocimiento en vez de releer el código (el grafo del cerebro cre
 - Muéstralos en el chat y **pide el OK con el modal de preguntas** (todos, algunos o ninguno). Con el
   OK, repite con `--aplicar`. Sin OK no se escribe nada.
 
+## Espejo en el cerebro (los dos modos)
+El handoff vive en la raíz del proyecto, que no viaja entre equipos. Desde la 5.3.0 queda una copia en
+`<estado>/handoffs/<clave>.md` (multi-frente: `<estado>/handoffs/<clave>/<frente>.md`; el home es `home`), que la
+sincronización con la nube lleva al otro equipo y al celular.
+- **Antes de editar** el handoff, corre `handoff.js elegir --root <raíz>` (`--slug <frente>` en multi-frente). Si
+  dice `usar ESPEJO`, otro equipo lo escribió después: parte de ese archivo (une lo que falte del local), no del local.
+- **Después de escribirlo**: en modo simple corre `handoff.js espejo --root <raíz>`; en multi-frente lo hace solo
+  `handoff.js set`. Si responde `AVISO` (sale 3), el espejo es más nuevo y distinto: no se pisó; léelo, une y repite.
+
 ## 3. Modo simple — generar/actualizar `HANDOFF.md` en la raíz
 Es una ACTUALIZACIÓN, no una reescritura: conserva las notas previas útiles y mueve lo viejo al
 historial si estorba. Plantilla (créala si no existe):

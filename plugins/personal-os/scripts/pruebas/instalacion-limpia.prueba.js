@@ -268,6 +268,14 @@ const pedir = (ruta) => new Promise((res) => {
       G(rep, 'checkout', '-q', 'main');
       const pd = correr('derivar.js', ['--repo', rep, '--aplicar']);
       v('derivar: en una rama protegida se detiene con --aplicar y no toca nada', pd.status === 2 && /protegida/.test(pd.stdout) && G(bare, 'branch', '--list').stdout.trim() === '', pd.stdout);
+      // probar-en-worker.js (5.3.0): sin alias configurado se detiene con 2 y dice cómo; con --alias simula sin conectarse.
+      const plantillaEq = (JSON.parse(fs.readFileSync(path.join(SCRIPTS, '..', 'plantillas', 'config.json'), 'utf8')).equipo || {});
+      v('plantilla: equipo.worker.ssh vacío y con _que_es', (plantillaEq.worker || {}).ssh === '' && !!(plantillaEq.worker || {})._que_es, JSON.stringify(plantillaEq));
+      const pwSin = correr('probar-en-worker.js', ['--repo', rep, '--simular']);
+      v('probar-en-worker: sin alias sale 2 y dice cómo configurarlo', pwSin.status === 2 && /equipo.*worker.*ssh/.test(pwSin.stdout), pwSin.stdout + pwSin.stderr);
+      const pwSim = correr('probar-en-worker.js', ['--repo', rep, '--alias', 'pc-prueba', '--simular']);
+      v('probar-en-worker: --simular no se conecta ni crea logs (el repo con cambios sin commit detiene en el paso 0)', pwSim.status === 2 && /sin commit/.test(pwSim.stdout) && /SIMULACIÓN/.test(pwSim.stdout)
+        && !fs.existsSync(path.join(HOME, '_worker')), pwSim.stdout + pwSim.stderr);
     }
 
     for (const [nombre, salida] of [['session-init', si.stdout], ['prompt-hook', ph.stdout],

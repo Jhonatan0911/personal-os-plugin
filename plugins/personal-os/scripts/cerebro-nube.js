@@ -18,6 +18,7 @@
  *     python   el Python de un venv con psycopg (p. ej. python -m venv <dir> y pip install "psycopg[binary]")
  *     esquema  por defecto "cerebro"; conexion por defecto "cerebro" (la de ⚙ Config · Bases de datos)
  *     raices   { nombre: carpeta } que se sincronizan; por defecto estado (stateDir) y conocimiento (la corteza)
+ *   memoria_claude: { activo, dir }   tercera raíz «memoria» (5.3.0): los .md de <proyecto>/memory/ en ~/.claude/projects
  * La cadena de conexión vive en el almacén de credenciales del sistema (cuenta cerebro-supabase-pg, o la que diga
  * la conexión registrada en su campo «credencial»); la llave de cifrado, en la cuenta cerebro-llave-cifrado.
  * Nada de eso se imprime.
@@ -34,14 +35,31 @@ const tiene = (f) => process.argv.includes(f);
 const cfgCerebro = () => (C.config().cerebro || {});
 const cfgNube = () => (cfgCerebro().nube || {});
 
+/*
+ * Memoria de Claude (5.3.0): tercera raíz, `memoria` = ~/.claude/projects (config.json → cerebro.memoria_claude.dir).
+ * De ahí solo viajan los .md de <proyecto>/memory/ (el filtro vive en lib/cerebro-sync.js → FILTROS.memoria); las
+ * transcripciones .jsonl nunca. Las carpetas de proyecto se llaman por la ruta codificada, así que dos equipos con
+ * las mismas rutas comparten la ruta relativa. Se apaga con cerebro.memoria_claude.activo = false.
+ */
+function dirMemoriaClaude() {
+  const m = cfgCerebro().memoria_claude || {};
+  if (m.activo === false) return null;
+  const crudo = String(m.dir || '~/.claude/projects');
+  const dir = path.resolve(crudo.replace(/^~(?=$|[\\/])/, require('os').homedir()));
+  return fs.existsSync(dir) ? dir : null;
+}
+
 function raicesConfig() {
   const r = cfgNube().raices;
-  if (r && typeof r === 'object' && Object.keys(r).length) return r;
   const out = {};
-  const est = C.stateDir();
-  if (est) out.estado = est;
-  const cor = (C.config().conocimiento || {}).dir;
-  if (cor) out.conocimiento = cor;
+  if (r && typeof r === 'object' && Object.keys(r).length) Object.assign(out, r);
+  else {
+    const est = C.stateDir();
+    if (est) out.estado = est;
+    const cor = (C.config().conocimiento || {}).dir;
+    if (cor) out.conocimiento = cor;
+  }
+  if (!out.memoria) { const mem = dirMemoriaClaude(); if (mem) out.memoria = mem; }
   return out;
 }
 
@@ -150,7 +168,7 @@ function sync() {
     const estado = leerEstado(esquema);
     if (aplicar && !fs.existsSync(rutaEstado(esquema))) guardarEstado(esquema, estado);
     return S.sincronizar({ motor, raices: raicesConfig(), estado, llave, aplicar, embeber: M.embeber, leerNota: G.leerNota,
-      saltar: G.SALTAR, lote: Number(C.arg('--lote', cfgNube().lote || 25)), confirmarBorrados: tiene('--confirmar-borrados'),
+      saltar: S.SALTAR_SYNC, lote: Number(C.arg('--lote', cfgNube().lote || 25)), confirmarBorrados: tiene('--confirmar-borrados'),
       guardarEstado: (e) => guardarEstado(esquema, e), papelera: path.join(C.OS_HOME, '_papelera-cerebro') });
   };
   const t0 = Date.now();
@@ -233,4 +251,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { raicesConfig, registrar, sync, main };
+module.exports = { raicesConfig, dirMemoriaClaude, registrar, sync, main };

@@ -27,7 +27,8 @@ Raíz = `git rev-parse --show-toplevel` si es repo; si no, el directorio de trab
 Si existe `<raíz>/handoff/_indice.json`:
 
 1. **No leas ningún archivo de frente todavía** ni vuelques todos los temas.
-   Corre `handoff.js list --root <raíz>`.
+   Corre `handoff.js list --root <raíz>` y `handoff.js elegir --root <raíz>`: este último suma los frentes que
+   solo existen en el cerebro (los abrió el otro equipo) y marca los que tienen un espejo más nuevo.
 2. Si el mensaje del usuario **ya dice el tema** (una clave de issue, el nombre de un frente o un tema
    reconocible), corre `handoff.js match --root <raíz> "<su mensaje>"`; con un solo candidato claro, salta
    la pregunta y ve al paso 4.
@@ -38,7 +39,8 @@ Si existe `<raíz>/handoff/_indice.json`:
    Luego **pregunta con la herramienta `AskUserQuestion`** «¿De qué vamos a hablar hoy?», con los 2-4
    frentes más recientes como opciones (el más reciente primero; el usuario escribe otro en «Other»).
    **Detente** hasta tener la respuesta: no leas ningún frente antes.
-4. Con la respuesta, corre `match` sobre ella y **lee solo `<raíz>/handoff/<slug>.md`** del frente elegido
+4. Con la respuesta, corre `match` sobre ella y **lee solo `<raíz>/handoff/<slug>.md`** (o su espejo, si
+   `elegir --slug <slug>` dice `usar ESPEJO`) del frente elegido
    (o de los 2-3 que nombre). Si no encaja con ninguno, dilo y propón crear el frente nuevo en el próximo
    checkpoint. Luego sigue con los pasos 2-6 de abajo aplicados a ese frente.
 5. Si a mitad de la conversación el usuario cambia de tema a otro frente, vuelve a correr `match` y lee ese
@@ -47,9 +49,14 @@ Si existe `<raíz>/handoff/_indice.json`:
 Si no existe `handoff/_indice.json`, es **modo simple**: sigue desde el paso 1.
 
 ## 1. Detectar la raíz y leer el handoff
-- Lee **`HANDOFF.md`** en la raíz: es la fuente principal (estado, última sesión, gotchas, pendientes,
-  cómo levantar y el siguiente paso sugerido).
-- Si NO existe: dilo con claridad («no hay handoff; reconstruyo desde git y la documentación») y al final
+- **Primero decide qué archivo leer:** `handoff.js elegir --root <raíz>` (en multi-frente, con `--slug <frente>`
+  en el paso 0.4). Compara el handoff local con su espejo en el cerebro (`<estado>/handoffs/…`, que llega del otro
+  equipo por la sincronización) y dice cuál leer. Si dice `usar ESPEJO`, lee ese archivo y **dilo en la primera
+  línea del status** con el motivo que trae («retomado del cerebro, escrito en <equipo> a las <hora>»). No copies
+  el espejo sobre el local: eso lo hace el próximo checkpoint. Un local más nuevo siempre gana.
+- Lee **`HANDOFF.md`** en la raíz (o el espejo, según lo anterior): es la fuente principal (estado, última
+  sesión, gotchas, pendientes, cómo levantar y el siguiente paso sugerido).
+- Si NO existe ninguno de los dos: dilo con claridad («no hay handoff; reconstruyo desde git y la documentación») y al final
   sugiere cerrar este tramo con el checkpoint para que exista la próxima vez.
 
 ## 2. Completar con el contexto del repo

@@ -4,8 +4,10 @@
   "zonaHoraria": "America/Bogota",
   "festivos": [],
   "bitacora": { "retencionDias": 30 },
-  "cerebro": { "destilar_auto": { "activo": false, "hora": "22:00" } },
-  "equipo": { "_que_es": "principal = este equipo corre vigías, barrido de correo/Teams, brief y reloj de RAM; worker = segundo equipo de builds y regresión, sin nada de eso", "rol": "principal" },
+  "cerebro": { "destilar_auto": { "activo": false, "hora": "22:00" },
+    "memoria_claude": { "_que_es": "Tercera raíz de la sincronización con la nube («memoria»): solo los .md de <dir>/*/memory/ (la memoria de Claude por proyecto); las transcripciones .jsonl nunca viajan. activo = false la apaga", "activo": true, "dir": "~/.claude/projects" } },
+  "equipo": { "_que_es": "principal = este equipo corre vigías, barrido de correo/Teams, brief y reloj de RAM; worker = segundo equipo de builds y regresión, sin nada de eso", "rol": "principal",
+    "worker": { "_que_es": "Alias de ~/.ssh/config con el que este equipo llega al worker por OpenSSH (lo usa probar-en-worker.js / /probar-en-pc2); vacío = sin worker", "ssh": "" } },
   "ram": { "_que_es": "Vigía de RAM del equipo principal (lo corre el servidor de la consola cada minuto). Sube de nivel solo si se sostiene sostenido_min minutos", "activo": true, "amarillo_pct": 15, "rojo_pct": 8, "sostenido_min": 2 },
   "ambitos": {
     "carpetas": {
