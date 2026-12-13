@@ -1256,6 +1256,28 @@ function briefEstado() { return Object.assign({ disponible: briefDisponible() },
 // el brief cruza Jira, Outlook y Teams: tarda
 const briefLanzar = () => Object.assign({ disponible: true }, lanzarTrabajo('brief', { nombre: 'el brief', trabajando: 'leyendo el estado y cruzando las fuentes…', tope: 40 * 60 * 1000 }));
 
+// Sueño desde la pestaña Aprendizaje (13/12/2026): la acción `sueno` de config.json → servidor.acciones corre como
+// trabajo de fondo, uno a la vez (CO-104), y su resultado real (código de salida + última línea) queda consultable.
+// «Último sueño»: la primera línea de su log dice cuándo empezó; la fecha del archivo, cuándo terminó; _validacion.txt
+// si sus propuestas pasaron la revisión. Las horas salen con zona (CO-019).
+const suenoDisponible = () => !!accionesConfig().sueno && !C.esWorker();
+function ultimoSueno() {
+  const log = path.join(C.OS_HOME, 'last_bitacora_semanal.log');
+  let st; try { st = fs.statSync(log); } catch (_) { return null; }
+  const cabeza = (C.leerTexto(log, '') || '').replace(/^﻿/, '').split(/\r?\n/)[0] || '';
+  const m = cabeza.match(/^\[(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})\]\s*sueno semanal\s*(\S+)?/);
+  const inicio = m ? new Date(m[1]) : null;          // hora local del equipo, sin zona en el log
+  let validacion = '';
+  try { const d = require('./corteza-aprender.js').dirCorteza(); if (d) validacion = (C.leerTexto(path.join(d, '_propuestas', '_validacion.txt'), '') || '').replace(/^﻿/, '').split(/\r?\n/)[0].trim(); } catch (_) { /* sin corteza */ }
+  return { inicio: inicio && !isNaN(inicio) ? inicio.toISOString() : null, fin: st.mtime.toISOString(), semana: m && m[2] ? m[2] : null,
+    validacion: validacion ? (/^FALLA/i.test(validacion) ? 'falla' : 'ok') : null };
+}
+function suenoEstado() { return Object.assign({ disponible: suenoDisponible(), ultimo: ultimoSueno() }, trabajo('sueno')); }
+// Claude resume la semana y propone lecciones: tarda varios minutos
+const suenoLanzar = () => suenoDisponible()
+  ? Object.assign({ disponible: true }, lanzarTrabajo('sueno', { nombre: 'el sueño', trabajando: 'repasando la semana y escribiendo lecciones…', tope: 45 * 60 * 1000 }))
+  : { ok: false, disponible: false, mensaje: C.esWorker() ? 'el sueño corre en el equipo principal' : 'no hay acción «sueno» en config.json → servidor.acciones' };
+
 // ------------------------------------------------------------------ barrido automático de correo y Teams
 // config.json → correo.barrido_auto = { activo, cada_min, modelo }. El servidor corre la acción `barrido` cada `cada_min`
 // minutos en días hábiles y dentro de `correo.jornada`, contados desde el último barrido registrado (correo/barrido.json):
@@ -1353,6 +1375,9 @@ function prioridadFijar(b) {
 
 const PROPIAS = {
   'brief-consola': () => briefLanzar(),
+  // Mandos y la pestaña Aprendizaje lanzan el mismo trabajo: nunca dos sueños a la vez (CO-104).
+  'sueno': () => suenoLanzar(),
+  'sueno-lanzar': () => suenoLanzar(),
   'barrido-ahora': () => barridoLanzar('consola'),
   'prioridad-fijar': (b) => prioridadFijar(b),
   'os-flag': (b) => {
@@ -1395,7 +1420,7 @@ const PROPIAS = {
 };
 
 // Lo que en un equipo worker no se lanza ni a mano: vive en el principal (5.1.0, plan «Dos equipos»).
-const SOLO_PRINCIPAL = new Set(['brief', 'brief-consola', 'barrido', 'barrido-ahora']);
+const SOLO_PRINCIPAL = new Set(['brief', 'brief-consola', 'barrido', 'barrido-ahora', 'sueno', 'sueno-lanzar']);
 async function ejecutar(id, cuerpo) {
   if (SOLO_PRINCIPAL.has(id) && C.esWorker()) return { ok: false, mensaje: `«${id}» no corre en un equipo worker (config.json → equipo.rol): se hace en el principal` };
   if (PROPIAS[id]) return PROPIAS[id](cuerpo || {});
@@ -1463,6 +1488,7 @@ const servidor = http.createServer((req, res) => {
       try { return json(200, estado()); } catch (e) { return json(500, { error: String(e && e.message) }); }
     }
     if (ruta === '/api/brief/estado') return json(200, briefEstado());
+    if (ruta === '/api/sueno/estado') { try { return json(200, suenoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/barrido/estado') { try { return json(200, barridoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/ram/estado') { try { return json(200, require('./ram-vigia.js').estadoConsola()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/destilado/estado') { try { return json(200, destiladoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
@@ -1488,7 +1514,7 @@ const servidor = http.createServer((req, res) => {
       return;
     }
     if (ruta === '/api/aprendizaje') {
-      try { return json(200, require('./corteza-aprender.js').listar()); } catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+      try { return json(200, Object.assign(require('./corteza-aprender.js').listar(), { sueno: suenoEstado() })); } catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
     }
     if (ruta === '/api/config/actividad') {
       try { return json(200, actividad()); } catch (e) { return json(500, { error: String(e && e.message) }); }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.3.2 · Las lecciones del sueño entran sin pisar la nota que amplían, y se puede soñar desde Aprendizaje
+
+- **Normalización de las propuestas (`corteza-aprender.js --normalizar`, y sola en `listar` y antes de `decidir`):** el sueño es un modelo y a veces escribe `**Regla (se suma a CO-0xx).**`, `**Regla (amplía CO-0xx).**` o `**Casos nuevos.**`. Ahora se llevan a la forma canónica (`**Regla.** Se suma a CO-0xx: …`, `**Caso de origen.**` y `ajusta: CO-0xx` en el frontmatter). Antes, esas propuestas no pasaban `conocimiento-build.js --check` y, peor, `decidir` no las reconocía como agregado y **reemplazaba la nota vigente con el fragmento**. Es idempotente y respeta el fin de línea del archivo.
+- **Botón «Soñar» en la pestaña Aprendizaje:** lanza la acción `sueno` de `config.json → servidor.acciones` como trabajo de fondo, uno a la vez (también desde Mandos), con confirmación. Se ve aunque no haya ninguna lección, y la cabecera dice cuándo fue el último sueño, de qué semana y si sus lecciones pasaron la revisión. Nuevo `GET /api/sueno/estado`; `/api/aprendizaje` suma `sueno`. Con respuestas sin aplicar, al terminar no se recarga la lista.
+- **Pruebas:** `corteza-aprender.prueba.js` (14 controles): las variantes del sueño se normalizan, lo que ya está en forma y un archivo roto no se tocan, se respeta CRLF, es idempotente y al aplicar el ajuste la regla vigente se conserva, se suma lo nuevo y la versión anterior queda en `_historial`.
+
 ## 5.3.1 · La bitácora de dos equipos se une sola
 
 - **Cerebro en la nube:** si dos equipos escriben la bitácora del mismo día entre una sincronización y la siguiente, ya no queda un archivo `.conflicto`: se unen por bloques `## HH:MM`. Los bloques que solo tiene un lado entran por su hora; un mismo bloque junta las líneas de los dos; los encabezados repetidos se emparejan por orden y se respeta el formato del archivo. Antes de escribir se comprueba que no se perdió ninguna línea de ninguno de los dos lados; si falta alguna, queda el conflicto de siempre. La unión sube y el otro equipo la baja como un anexo. Solo aplica a la bitácora: cualquier otra nota cambiada en los dos lados sigue en conflicto.

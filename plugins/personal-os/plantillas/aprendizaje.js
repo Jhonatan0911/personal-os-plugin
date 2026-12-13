@@ -24,6 +24,7 @@
 .apr-hud>*{pointer-events:auto}
 .apr-cnt{font-family:var(--mono);font-size:12px;color:var(--muted-2)}
 .apr-cnt b{color:var(--r1);font-weight:600}
+.apr-sueno .bad{color:var(--r3)}.apr-sueno .ok{color:var(--ok,#3ee08f)}
 .apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center}
 .apr-btn{appearance:none;font:600 12.5px var(--sans);background:rgba(15,22,34,.85);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
 .apr-btn:hover{border-color:var(--synapse)}.apr-btn.prim{background:var(--synapse);border-color:var(--synapse);color:#04201d}
@@ -95,7 +96,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const lblEsp = el("label", { className: "apr-chk" }, chkEsp, el("span"));
   const bFin = el("button", { type: "button", className: "apr-btn prim", textContent: "Finalizar lección" });
   const bSalir = el("button", { type: "button", className: "apr-btn", textContent: "Descartar respuestas" });
-  const hud = el("div", { className: "apr-hud" }, cnt, el("div", { className: "apr-esp" }, lblEsp, bSalir, bFin));
+  // Soñar (13/12/2026): lanza el sueño semanal a mano, haya o no lecciones, y dice cuándo fue el último.
+  const bSonar = el("button", { type: "button", className: "apr-btn", textContent: "☾ Soñar", title: "Repasa la semana y propone lecciones nuevas" });
+  const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
+  const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
     <div class="it"><span class="ic" style="color:var(--ok,#3ee08f);border-color:var(--ok,#3ee08f)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--r1);border-color:var(--r1)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
@@ -142,10 +146,59 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
       const b0 = leerBorrador(); if (b0 && typeof b0.espera === "boolean") chkEsp.checked = b0.espera;
       S.datos = j; S.titulos = Object.fromEntries(j.corteza.map((n) => [n.id, n.titulo]));
+      pintarSueno(j.sueno);
       armarCola(); colocar(); pintar();
     } catch (e) { S.datos = null; vacio.innerHTML = `<h2>No pude leer las propuestas</h2><p>${esc(e.message)}</p>`; vacio.hidden = false; deck.hidden = btns.hidden = true; }
     S.cargando = false;
   }
+
+  // ------------------------------------------------------------ sueño
+  // El servidor corre uno a la vez (CO-104); aquí el botón se apaga mientras corre y se sigue su estado.
+  const fechaHora = (iso) => { try { return new Date(iso).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (_) { return iso; } };
+  const horaCorta = (iso) => { try { return new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+  let sigueSueno = null;
+  function pintarSueno(s) {
+    pintarInfoSueno(s);
+    // Sin lecciones, el botón grande del centro también refleja si está soñando.
+    if (S.datos && !S.cola.length && !S.cargando) pintar();
+  }
+  function pintarInfoSueno(s) {
+    S.sueno = s || null;
+    bSonar.hidden = !(s && s.disponible);
+    bSonar.disabled = Boolean(s && s.en_curso);
+    bSonar.textContent = s && s.en_curso ? "☾ Soñando…" : "☾ Soñar";
+    if (!s) { infoSueno.innerHTML = ""; return; }
+    if (s.en_curso) { infoSueno.innerHTML = `soñando desde las ${esc(horaCorta(s.desde))}: repasa la semana y escribe lecciones (tarda unos minutos)`; seguirSueno(); return; }
+    const u = s.ultimo;
+    if (!u) { infoSueno.innerHTML = "todavía no ha soñado en este equipo"; return; }
+    const val = u.validacion === "falla" ? ' · <span class="bad">⚠ sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
+    infoSueno.innerHTML = `último sueño: <b>${esc(fechaHora(u.fin))}</b>${u.semana ? ` (semana ${esc(u.semana)})` : ""}${val}`;
+  }
+  function seguirSueno() {
+    if (sigueSueno) return;
+    sigueSueno = setInterval(async () => {
+      let s; try { const r = await fetch("/api/sueno/estado"); s = await r.json(); } catch (_) { return; }
+      if (s.en_curso) return pintarSueno(s);
+      clearInterval(sigueSueno); sigueSueno = null;
+      linea(s.mensaje || (s.ok ? "el sueño terminó" : "el sueño falló"), s.ok ? "ok" : "error");
+      // Con respuestas sin aplicar no se recarga la lista: se perderían de la vista. Las nuevas llegan al finalizar.
+      if (pendientes()) { pintarSueno(s); linea("el sueño terminó: finaliza la lección para ver sus lecciones nuevas", s.ok ? "ok" : "error"); }
+      else cargar();
+    }, 5000);
+  }
+  async function sonar() {
+    if (S.sueno && S.sueno.en_curso) return;
+    if (!(await confirmar("Soñar ahora", "Claude repasa la bitácora de esta semana, la resume y propone lo que aprendió. Corre en segundo plano unos minutos y no toca Jira, correo ni Teams. ¿Lo lanzo?", "Sí, soñar"))) return;
+    bSonar.disabled = true; bSonar.textContent = "☾ Soñando…";
+    try {
+      const r = await fetch("/api/accion/sueno-lanzar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: "{}" });
+      const j = await r.json();
+      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
+      linea(j.mensaje || "el sueño lanzado", "trab");
+      pintarSueno(Object.assign({}, S.sueno, j, { en_curso: true, disponible: true }));
+    } catch (e) { linea("no pude lanzar el sueño: " + e.message, "error"); pintarSueno(S.sueno); }
+  }
+  bSonar.addEventListener("click", sonar);
   function armarCola() {
     const p = (S.datos && S.datos.propuestas) || [];
     const n = p.filter((x) => x.enEspera).length;
@@ -190,6 +243,12 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     if (sinNada) {
       const u = S.datos && S.datos.ultimaRevision;
       vacio.innerHTML = `<h2>No hay lecciones nuevas</h2><p>El sueño revisa la semana y propone lo que aprendió; cuando deje propuestas aparecerán aquí.${u ? ` Última revisión a mano: ${esc(u)}.` : ""}</p>`;
+      // Sin lecciones, el botón de soñar va también aquí, a la vista.
+      const sz = S.sueno;
+      if (sz && sz.disponible) {
+        const b = el("button", { type: "button", className: "apr-btn prim", textContent: sz.en_curso ? "☾ Soñando…" : "☾ Soñar ahora", disabled: Boolean(sz.en_curso) });
+        b.addEventListener("click", sonar); vacio.append(b);
+      }
       return;
     }
     if (!quedan.length) {

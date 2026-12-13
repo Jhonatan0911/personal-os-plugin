@@ -123,11 +123,47 @@ function revisiones(dirP) {
   return { decididas, ultima };
 }
 
+// El sueño es un modelo: aunque el encargo pida «**Regla.**» literal, a veces escribe «**Regla (se suma a CO-006).**»
+// o «**Casos nuevos.**». Sin normalizar, el validador rechaza la propuesta y, peor, decidir() no la reconoce como
+// agregado y REEMPLAZARÍA la nota vigente con el fragmento (13/12/2026, CO-085: se corrige en el mecanismo).
+// Lo calculable lo hace el código (CO-077): estas variantes se llevan a la forma canónica antes de validar o aplicar.
+function normalizarTexto(texto) {
+  const crlf = /\r\n/.test(texto);
+  let t = String(texto).replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(t);
+  if (!m) return null;
+  let fm = m[1].split('\n'), cuerpo = m[2];
+  const propone = campo(fm, 'propone') || '';
+  const objetivo = /^ajustar/i.test(propone) ? (campo(fm, 'ajusta') || (propone.match(/CO-\d+/) || [])[0] || null) : null;
+  // «**Regla (se suma a CO-006).**», «**Regla (amplía CO-167).**», «**Ajuste a CO-018.**» → «**Regla.** Se suma a CO-006: …»
+  cuerpo = cuerpo.replace(/^\*\*(?:Regla\s*\(([^)]*)\)|Ajuste(?:\s+propuesto)?(?:\s+a)?\s*(CO-\d+)?[^*]*?)\.\*\*[ \t]*/m, (todo, dentro, coAjuste) => {
+    const co = (String(dentro || '').match(/CO-\d+/) || [])[0] || coAjuste || objetivo;
+    const resto = cuerpo.slice(cuerpo.indexOf(todo) + todo.length);
+    return co && objetivo && !ES_AGREGADO.test(resto) ? `**Regla.** Se suma a ${co}: ` : '**Regla.** ';
+  });
+  cuerpo = cuerpo.replace(/^\*\*(?:Casos? nuevos?|Casos de origen)\.\*\*/gm, '**Caso de origen.**');
+  if (objetivo && !campo(fm, 'ajusta')) fm = poner(fm, 'ajusta', objetivo, 'propone');
+  let nuevo = '---\n' + fm.join('\n') + '\n---\n' + cuerpo;
+  if (crlf) nuevo = nuevo.replace(/\n/g, '\r\n');
+  return nuevo;
+}
+/** Normaliza en disco las propuestas de _propuestas/. Devuelve los nombres que cambió (idempotente). */
+function normalizar(dirP) {
+  const cambiadas = [];
+  for (const r of notasDe(dirP)) {
+    let viejo; try { viejo = fs.readFileSync(r, 'utf8'); } catch (_) { continue; }
+    const nuevo = normalizarTexto(viejo);
+    if (nuevo != null && nuevo !== viejo) { fs.writeFileSync(r, nuevo, 'utf8'); cambiadas.push(path.basename(r)); }
+  }
+  return cambiadas;
+}
+
 /** Lo que pinta la pestaña: las propuestas sin decidir y los títulos de la corteza vigente. */
 function listar(opts = {}) {
   const dir = dirCorteza(opts.dir);
   if (!dir) return { ok: false, mensaje: 'no hay carpeta de corteza (config.json → conocimiento.dir)', propuestas: [], corteza: [] };
   const dirP = path.join(dir, '_propuestas');
+  try { normalizar(dirP); } catch (_) { /* lectura: si no se puede escribir, se lista igual */ }
   const { decididas, ultima } = revisiones(dirP);
   const propuestas = [];
   for (const r of notasDe(dirP)) {
@@ -155,6 +191,8 @@ function decidir(decisiones, opts = {}) {
   if (!dir) return { ok: false, mensaje: 'no hay carpeta de corteza (config.json → conocimiento.dir)' };
   const dirP = path.join(dir, '_propuestas'), HIST = path.join(dir, '_historial'), ORIG = path.join(dirP, '_originales'), DESC = path.join(dirP, '_descartadas');
   const props = {}, vigentes = {};
+  // Antes de aplicar: una propuesta con «**Regla (se suma a …).**» sin normalizar reemplazaría la nota vigente.
+  if (!opts.simular) normalizar(dirP);
   for (const r of notasDe(dirP)) { try { const n = leer(r); if (n.id) props[n.id] = n; } catch (_) { /* se informa si la piden */ } }
   for (const r of notasDe(dir)) { try { const n = leer(r); if (n.id) vigentes[n.id] = n; } catch (_) { /* idem */ } }
   // Se valida todo antes de tocar un archivo: id con forma, propuesta existente y decisión de la lista.
@@ -237,11 +275,17 @@ function decidir(decisiones, opts = {}) {
   };
 }
 
-module.exports = { listar, decidir, dirCorteza, fusionar, leer };
+module.exports = { listar, decidir, dirCorteza, fusionar, leer, normalizar, normalizarTexto };
 
 if (require.main === module) {
   const dir = C.arg('--dir', null);
-  if (process.argv.includes('--listar')) {
+  if (process.argv.includes('--normalizar')) {
+    // Lo llama el sueño después de escribir y antes de validar. --dir apunta a la carpeta de la corteza.
+    const d = dirCorteza(dir);
+    if (!d) { console.error('no hay carpeta de corteza'); process.exit(2); }
+    const c = normalizar(path.join(d, '_propuestas'));
+    console.log(c.length ? `normalizadas ${c.length}: ${c.join(', ')}` : 'propuestas ya en forma');
+  } else if (process.argv.includes('--listar')) {
     const r = listar({ dir });
     console.log(JSON.stringify({ ...r, propuestas: r.propuestas.map((p) => `${p.id}${p.enEspera ? ' (en espera)' : ''} · ${p.titulo}`) }, null, 2));
   } else if (process.argv.includes('--decidir')) {
