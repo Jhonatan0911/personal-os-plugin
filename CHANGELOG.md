@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.3.3 · El último sueño se dice solo con su fecha
+
+- **Pestaña Aprendizaje:** la cabecera muestra «último sueño: <fecha y hora>» sin el código de semana ISO, que no le decía nada a quien lo lee.
+
 ## 5.3.2 · Las lecciones del sueño entran sin pisar la nota que amplían, y se puede soñar desde Aprendizaje
 
 - **Normalización de las propuestas (`corteza-aprender.js --normalizar`, y sola en `listar` y antes de `decidir`):** el sueño es un modelo y a veces escribe `**Regla (se suma a CO-0xx).**`, `**Regla (amplía CO-0xx).**` o `**Casos nuevos.**`. Ahora se llevan a la forma canónica (`**Regla.** Se suma a CO-0xx: …`, `**Caso de origen.**` y `ajusta: CO-0xx` en el frontmatter). Antes, esas propuestas no pasaban `conocimiento-build.js --check` y, peor, `decidir` no las reconocía como agregado y **reemplazaba la nota vigente con el fragmento**. Es idempotente y respeta el fin de línea del archivo.

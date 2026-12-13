@@ -172,7 +172,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const u = s.ultimo;
     if (!u) { infoSueno.innerHTML = "todavía no ha soñado en este equipo"; return; }
     const val = u.validacion === "falla" ? ' · <span class="bad">⚠ sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
-    infoSueno.innerHTML = `último sueño: <b>${esc(fechaHora(u.fin))}</b>${u.semana ? ` (semana ${esc(u.semana)})` : ""}${val}`;
+    infoSueno.innerHTML = `último sueño: <b>${esc(fechaHora(u.fin))}</b>${val}`;
   }
   function seguirSueno() {
     if (sigueSueno) return;
