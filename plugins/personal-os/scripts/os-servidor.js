@@ -1671,10 +1671,16 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     const script = path.join(__dirname, 'cerebro-nube.js');
     if (!fs.existsSync(script)) return;
     nubeCorriendo = true;
-    execFile(process.execPath, [script, '--sync', '--aplicar'], { windowsHide: true, timeout: 45 * 60000, maxBuffer: 8 * 1024 * 1024 }, (e, so) => {
+    execFile(process.execPath, [script, '--sync', '--aplicar'], { windowsHide: true, timeout: 45 * 60000, maxBuffer: 8 * 1024 * 1024 }, (e, so, se) => {
       nubeCorriendo = false;
       const lineas = String(so || '').trim().split('\n').filter(Boolean);
-      anotarLog(e ? `nube: falló · ${e.message.split('\n')[0]}` : `nube: ${lineas.slice(-3).join(' · ')}`);
+      if (!e) { anotarLog(`nube: ${lineas.slice(-3).join(' · ')}`); return; }
+      // La causa va en el log (CO-070): el error de execFile solo trae «Command failed» y el comando. Se anotan el
+      // código de salida, la salida de error y los FALLOS que imprimió la pasada (nunca credenciales: el script no las imprime).
+      const err = String(se || '').trim().split('\n').filter(Boolean).slice(-4);
+      const fallos = lineas.filter((l) => /FALLOS|^\s*·.*(sube|baja|lote|cifr|motor)/i.test(l)).slice(0, 6);
+      const motivo = [...err, ...fallos, ...lineas.slice(-2)].map((l) => l.trim().slice(0, 300)).filter((l, i, a) => l && a.indexOf(l) === i);
+      anotarLog(`nube: falló (código ${e.code === undefined ? '?' : e.code}${e.killed ? ', cortado por tiempo' : ''}) · ${motivo.join(' · ') || e.message.split('\n')[0]}`);
     });
   };
   // El cerebro en el celular (4.29.0): con config.json → movil.activo, cada `cada_seg` (10 por defecto) recoge del

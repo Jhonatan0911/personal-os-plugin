@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.2.2 · El log dice por qué falló la sincronización del cerebro
+
+- **Servidor de la consola:** cuando la pasada horaria de `cerebro-nube.js --sync --aplicar` falla, el log ya no queda en «Command failed»: anota el código de salida, si se cortó por tiempo, las últimas líneas de la salida de error y los FALLOS que imprimió la pasada. Nació de un equipo que dejó de sincronizar solo durante horas sin que el log dijera la causa.
+
 ## 5.2.1 · El cerebro no arma conflictos por los finales de línea
 
 - **`cerebro-sync`:** una nota que en este equipo solo difiere de la nube en los finales de línea (CRLF frente a LF) ya no es conflicto: se toma la versión de la nube tal cual. Pasaba al traer el estado a un equipo nuevo clonando el repo con `core.autocrlf=true`: más de mil `.conflicto-…` falsos en la primera pasada. Un cambio real sigue siendo conflicto, como siempre.
