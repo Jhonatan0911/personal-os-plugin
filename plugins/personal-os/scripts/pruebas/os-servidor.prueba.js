@@ -205,6 +205,18 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
     v('quitar una descubierta no borra su archivo', fs.existsSync(BD_ARCH));
     v('revelar de algo ya quitado: 400', (await post('revelar', { id: c.id })).codigo === 400);
   }
+  // ---- bot de Telegram: estado sin token, validación y candados (no guarda nada en el almacén)
+  {
+    const v = (nombre, ok, det) => { if (!ok) fallos++; console.log(`${ok ? 'OK   ' : 'FALLO'} telegram: ${nombre}${det ? ` (${det})` : ''}`); };
+    const post = (acc, obj, cab) => pedir({ metodo: 'POST', ruta: `/api/config/telegram/${acc}`, cab: cab || T(), cuerpo: JSON.stringify(obj) });
+    const g = await pedir({ ruta: '/api/config/telegram' });
+    let d = {}; try { d = JSON.parse(g.d); } catch (_) { /* falla abajo */ }
+    v('GET dice si hay token sin devolverlo', g.codigo === 200 && typeof d.token === 'boolean' && Array.isArray(d.chats) && !/\d{6,12}:[A-Za-z0-9_-]{30,}/.test(g.d), String(g.codigo));
+    v('token sin el token de la consola: 403', (await post('token', { token: '1' }, Object.assign({ Origin: O }, J))).codigo === 403);
+    const rt = await post('token', { token: 'esto-no-es-un-token' });
+    v('token con forma inválida: 400 y no se guarda', rt.codigo === 400 && JSON.parse(rt.d).ok === false);
+    v('revocar con id inválido: 400', (await post('revocar', { id: 'abc' })).codigo === 400);
+  }
   // ---- paso a producción: qué se genera (escribe SOLO en la copia temporal)
   const PP = '/api/config/paso-produccion';
   const leerPP = async () => JSON.parse((await pedir({ ruta: PP })).d);

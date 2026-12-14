@@ -1543,6 +1543,11 @@ const servidor = http.createServer((req, res) => {
         (e) => json(500, { error: String(e && e.message).slice(0, 300) }));
       return;
     }
+    if (ruta === '/api/config/telegram') {
+      // Dice si hay token, pero nunca lo devuelve.
+      try { return json(200, Object.assign(require('./telegram.js').estadoConsola(), { desde: INICIO })); }
+      catch (e) { return json(500, { error: String(e && e.message).slice(0, 300) }); }
+    }
     if (ruta === '/api/config/marcas/imagen') {
       try {
         const b = marcasImagen(String(url.searchParams.get('marca') || ''), String(url.searchParams.get('tipo') || ''));
@@ -1619,6 +1624,23 @@ const servidor = http.createServer((req, res) => {
     }
     if (ruta === '/api/config/movil/revocar') {
       try { const r = await require('./cerebro-movil.js').revocarConsola((cuerpo || {}).id); anotarLog(`celular: dispositivo ${r ? 'desconectado' : 'ya estaba inactivo'} desde la consola`); return json(200, { ok: true, revocado: r }); }
+      catch (e) { return json(400, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
+    if (ruta === '/api/config/telegram/token') {
+      // El token va al almacén de credenciales; nunca al log ni a la respuesta.
+      try {
+        const r = require('./telegram.js').guardarToken((cuerpo || {}).token);
+        if (r.ok) { anotarLog('telegram: token del bot guardado desde la consola'); require('./telegram.js').bot({ log: anotarLog }).olvidarToken(); }
+        return json(r.ok ? 200 : 400, r);
+      } catch (e) { return json(500, { ok: false, mensaje: 'no se pudo guardar (' + String(e && e.code || 'error') + ')' }); }
+    }
+    if (ruta === '/api/config/telegram/codigo') {
+      // El código de un solo uso viaja solo en esta respuesta, nunca al log.
+      try { return json(200, Object.assign({ ok: true }, require('./telegram.js').codigoNuevo())); }
+      catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
+    if (ruta === '/api/config/telegram/revocar') {
+      try { const r = require('./telegram.js').revocar((cuerpo || {}).id); anotarLog(`telegram: chat ${r ? 'sacado de la lista' : 'ya no estaba emparejado'} desde la consola`); return json(200, { ok: true, revocado: r }); }
       catch (e) { return json(400, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
     }
     if (ruta === '/api/config/paso-produccion') {
@@ -1731,6 +1753,26 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
   };
   const movilSeg = Math.max(5, Number((C.config().movil || {}).cada_seg) || 10);
   setTimeout(movilReloj, 15000); setInterval(movilReloj, movilSeg * 1000).unref();
+  // Bot de Telegram: con config.json → telegram.activo, consulta getUpdates (long polling de 25 s) una vez tras otra.
+  // Si una consulta falla, espera al siguiente tic (10 s) en vez de reintentar en bucle; un mismo error se anota una
+  // vez. Las preguntas y las tareas de los PC corren aparte: no frenan la siguiente consulta.
+  let tgCorriendo = false, tgUltimoError = '';
+  const telegramReloj = async () => {
+    const cfgT = C.config().telegram || {};
+    if (cfgT.activo !== true || tgCorriendo || !C.activo()) return;
+    tgCorriendo = true;
+    let seguir = false;
+    try {
+      const r = await require('./telegram.js').bot({ log: anotarLog }).ciclo();
+      r.trabajos.catch(() => {});
+      tgUltimoError = ''; seguir = true;
+    } catch (e) {
+      if (e.message !== tgUltimoError) anotarLog(`telegram: falló la consulta · ${e.message}`);
+      tgUltimoError = e.message;
+    } finally { tgCorriendo = false; }
+    if (seguir) setImmediate(telegramReloj);
+  };
+  setTimeout(telegramReloj, 15000); setInterval(telegramReloj, 10000).unref();
   // Grafo del cerebro (4.13.0): se pone al día cada hora en un proceso aparte (node:sqlite no bloquea al servidor).
   const grafoReloj = () => {
     if (!C.activo()) return;

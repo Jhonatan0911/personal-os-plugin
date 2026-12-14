@@ -82,6 +82,7 @@ function filtrarSalida(texto) {
     .replace(/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}/g, tapar)          // JWT
     .replace(/\b(sk|pk|rk)[-_](live|test|ant|proj)?[-_]?[A-Za-z0-9_-]{16,}/g, tapar)           // llaves de API
     .replace(/\b(ghp|gho|github_pat|glpat|xox[abp]|sb_secret|AKIA)[A-Za-z0-9_-]{10,}/g, tapar)
+    .replace(/\b\d{6,12}:[A-Za-z0-9_-]{30,}/g, tapar)                                            // token de bot de Telegram
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:[^\s@]+@\S+/gi, tapar)                         // usuario:clave@host
     .replace(/\b(password|passwd|pwd|contrase(ñ|n)a|token|secret|clave)\s*[:=]\s*\S+/gi, tapar)
     .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g, tapar)
@@ -264,9 +265,8 @@ async function buscarNotas(pregunta, c = cfg()) {
   return notas;
 }
 
-const INSTRUCCIONES = [
-  'Eres el asistente del cerebro personal del usuario y le respondes en su celular.',
-  'Responde en español, breve, claro y humano (máximo 8 líneas), como un colega que sabe del tema.',
+// Reglas sobre cómo usar las notas: las comparten el celular y el bot de Telegram (que cambia solo el tono y el largo).
+const REGLAS_NOTAS = [
   'Usa SOLO la información de las notas que siguen. Si no alcanza para responder, dilo sin inventar y sugiere qué buscar.',
   'Cada nota trae su fecha. Si dos notas dicen cosas distintas, manda la más reciente: la bitácora de hoy y el handoff son lo último que pasó; una nota vieja puede estar superada.',
   'Si lo que respondes sale de una nota de hace varios días, dilo con su fecha.',
@@ -274,6 +274,11 @@ const INSTRUCCIONES = [
   'No incluyas contraseñas, tokens, cadenas de conexión ni datos personales de pacientes aunque aparezcan.',
   'No menciones rutas de archivos ni pongas una lista de fuentes.',
   'Termina con una última línea aparte, exactamente así: USADAS: <números de las notas que usaste, separados por coma> (o USADAS: ninguna).',
+];
+const INSTRUCCIONES = [
+  'Eres el asistente del cerebro personal del usuario y le respondes en su celular.',
+  'Responde en español, breve, claro y humano (máximo 8 líneas), como un colega que sabe del tema.',
+  ...REGLAS_NOTAS,
 ].join('\n');
 
 /** Separa la línea USADAS del texto y devuelve los índices (base 0) de las notas que el modelo dice haber usado. */
@@ -291,10 +296,17 @@ function rutaClaude(c = cfg()) {
   return 'claude';
 }
 
-async function redactar(pregunta, notas, c = cfg()) {
+/**
+ * Redacta la respuesta con el Claude del usuario. o = { instrucciones, conversacion: [{ pregunta, respuesta }] }:
+ * otro tono o largo (Telegram) y los turnos previos del chat, para que «dame ahora las tablas» se entienda.
+ */
+async function redactar(pregunta, notas, c = cfg(), o = {}) {
   if (!notas.length) return 'No encontré nada en tu cerebro sobre eso. Prueba con otras palabras (el nombre del proceso, de la tabla o del cliente).';
   const bloques = notas.map((n, i) => `<nota n="${i + 1}" titulo="${n.titulo.replace(/"/g, "'")}"${n.fecha ? ` fecha="${n.fecha}"` : ''}>\n${n.texto}\n</nota>`).join('\n\n');
-  const prompt = `${INSTRUCCIONES}\nHoy es ${C.hoyISO()}.\n\n${bloques}\n\nPregunta: ${pregunta}`;
+  const previa = (o.conversacion || []).filter((t) => t && t.pregunta)
+    .map((t) => `Usuario: ${t.pregunta}\nTú: ${t.respuesta || ''}`).join('\n');
+  const conversacion = previa ? `<conversacion_previa>\n${previa}\n</conversacion_previa>\n\n` : '';
+  const prompt = `${o.instrucciones || INSTRUCCIONES}\nHoy es ${C.hoyISO()}.\n\n${conversacion}${bloques}\n\nPregunta: ${pregunta}`;
   const modelo = String(c.modelo || 'sonnet').replace(/[^a-z0-9.\-[\]]/gi, '');
   // Hooks apagados (si no, la bitácora anota el encargo como prompt del usuario) y sin herramientas: solo redacta.
   const so = await correr(rutaClaude(c), ['-p', '--model', modelo, '--tools', '', '--settings', '{"disableAllHooks": true}'],
@@ -314,7 +326,7 @@ async function responderPregunta(pregunta, deps = {}) {
 }
 
 // ------------------------------------------------------------------ notas desde el celular
-function guardarNota(texto, { dir = C.stateDir(), ahora = C.ahora() } = {}) {
+function guardarNota(texto, { dir = C.stateDir(), ahora = C.ahora(), origen = 'desde el celular' } = {}) {
   if (!dir) throw new Error('no hay carpeta de estado configurada');
   const carpeta = path.join(dir, 'capturas');
   fs.mkdirSync(carpeta, { recursive: true });
@@ -324,7 +336,7 @@ function guardarNota(texto, { dir = C.stateDir(), ahora = C.ahora() } = {}) {
   if (!fs.existsSync(archivo)) {
     fs.writeFileSync(archivo, `---\ntipo: capturas\nfecha: ${ahora.ymd}\n---\n\n# Capturas del ${ahora.ymd}\n\n`, 'utf8');
   }
-  fs.appendFileSync(archivo, `- ${ahora.hm} · ${limpio} _(desde el celular)_\n`, 'utf8');
+  fs.appendFileSync(archivo, `- ${ahora.hm} · ${limpio} _(${String(origen).replace(/[_\r\n]/g, ' ')})_\n`, 'utf8');
   return archivo;
 }
 
@@ -506,7 +518,8 @@ async function main() {
 }
 
 module.exports = { ciclo, responderPregunta, filtrarSalida, separarUsadas, parsearOsBuscar, terminoPrincipal, excluida, guardarNota, leerNota, fechaNota, bitacoraReciente, handoffsDelTema,
-  enlaceEmparejar, clienteSupabase, credenciales, cfg, estadoConsola, codigoConsola, revocarConsola, validarPublicable, guardarPublicable };
+  enlaceEmparejar, clienteSupabase, credenciales, cfg, estadoConsola, codigoConsola, revocarConsola, validarPublicable, guardarPublicable,
+  buscarNotas, redactar, rutaClaude, correr, REGLAS_NOTAS, INSTRUCCIONES };
 
 if (require.main === module) {
   main().catch((e) => { console.error(`Error: ${e.message}`); process.exit(1); });

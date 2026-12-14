@@ -202,6 +202,9 @@ const pedir = (ruta) => new Promise((res) => {
     // trabajador contra un buzón falso. Va en su propio proceso porque es asíncrona.
     const mv = spawnSync(process.execPath, [path.join(__dirname, 'movil-sin-red.js')], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 60000 });
     v('celular: pruebas sin red en verde', mv.status === 0, (mv.stdout || '').split('\n').filter((l) => /FALLO/.test(l)).join(' | ') || mv.stderr);
+    // Bot de Telegram, sin red: API falsa, claude falso y ssh simulado. Su propio proceso y su propia carpeta temporal.
+    const tgp = spawnSync(process.execPath, [path.join(__dirname, 'telegram.prueba.js')], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 120000 });
+    v('telegram: pruebas sin red en verde', tgp.status === 0, (tgp.stdout || '').split('\n').filter((l) => /FALLO/.test(l)).join(' | ') || tgp.stderr);
     const Mx = require(path.join(SCRIPTS, 'lib', 'cerebro-motores.js'));
     v('motor local: la búsqueda por palabra da lo mismo que el grafo', JSON.stringify(Mx.crear().buscarPalabra('zanahoria', { tope: 3 }).map((x) => x.ruta))
       === JSON.stringify(Gx.relevantes('zanahoria', { tope: 3, minTerminos: 1 }).map((x) => x.ruta)) && /D-003/.test(JSON.stringify(Mx.crear().buscarPalabra('zanahoria'))));

@@ -1,0 +1,329 @@
+#!/usr/bin/env node
+'use strict';
+/*
+ * Pruebas SIN RED del bot de Telegram: API de Telegram falsa (en memoria y un servidor http local para el cliente),
+ * claude falso y ssh simulado (un script de Node que hace de los dos). Cada control tiene su caso que debe pasar y
+ * el que debe fallar. Datos inventados; nada del estado real ni del almacén de credenciales.
+ *   node scripts/pruebas/telegram.prueba.js
+ * Sale con código 1 si algún control falla.
+ */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const http = require('http');
+
+const SCRIPTS = path.resolve(__dirname, '..');
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'pos-telegram-'));
+const HOME = path.join(T, 'home');
+const ESTADO = path.join(T, 'estado');
+const CARPETA = path.join(T, 'personal-os');
+for (const d of [HOME, ESTADO, CARPETA]) fs.mkdirSync(d, { recursive: true });
+fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify({ stateDir: ESTADO, zonaHoraria: 'America/Bogota', telegram: { activo: true, tope_min: 30 } }));
+process.env.PERSONAL_OS_HOME = HOME;
+const LOG_FALSO = path.join(T, 'falso.log');
+process.env.POS_FALSO_LOG = LOG_FALSO;
+
+const TG = require(path.join(SCRIPTS, 'telegram.js'));
+const M = require(path.join(SCRIPTS, 'cerebro-movil.js'));
+
+let fallos = 0, total = 0;
+const v = (n, ok, d) => { total++; if (!ok) fallos++; console.log(`${ok ? 'OK   ' : 'FALLO'} ${n}${ok || d === undefined ? '' : ' · ' + String(d).slice(0, 400)}`); };
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ------------------------------------------------------------------ claude y ssh falsos (un solo script)
+const FALSO = path.join(T, 'falso.js');
+fs.writeFileSync(FALSO, `
+const fs = require('fs');
+const modo = process.argv[2];
+let args = process.argv.slice(3), alias = null, script = null;
+if (modo === '--ssh') {
+  alias = args[0];
+  const remoto = args[1] || '';
+  const k = /^taskkill \\/PID (\\d+) \\/T \\/F$/.exec(remoto);
+  if (k) {
+    fs.appendFileSync(process.env.POS_FALSO_LOG, JSON.stringify({ kill: Number(k[1]), alias }) + '\\n');
+    try { process.kill(Number(k[1])); } catch (_) {}
+    process.exit(0);
+  }
+  script = Buffer.from(/-EncodedCommand (\\S+)$/.exec(remoto)[1], 'base64').toString('utf16le');
+  process.stdout.write('POS_PID=' + process.pid + '\\r\\n');
+  args = [];
+  const re = /'((?:[^']|'')*)'/g; const linea = script.split('\\n').find((l) => l.startsWith('$tarea |')) || '';
+  let m; while ((m = re.exec(linea))) args.push(m[1].replace(/''/g, "'"));
+}
+let entrada = '';
+process.stdin.setEncoding('utf8');
+process.stdin.on('data', (d) => { entrada += d; });
+process.stdin.on('end', () => {
+  const i = args.indexOf('--resume');
+  const resume = i >= 0 ? args[i + 1] : '';
+  fs.appendFileSync(process.env.POS_FALSO_LOG, JSON.stringify({ modo, alias, args, cwd: process.cwd(), encargo: process.env.PERSONAL_OS_ENCARGO, entrada, script }) + '\\n');
+  if (entrada.includes('DORMIR')) { setTimeout(() => {}, 120000); return; }
+  let result;
+  if (entrada.includes('LARGO')) result = 'x '.repeat(3000) + 'FINAL-DEL-RESULTADO';
+  else if (entrada.includes('SECRETO')) result = 'la llave es sk-ant-api03-' + 'A'.repeat(30);
+  else result = 'hecho: ' + entrada.trim() + ' | resume=' + resume;
+  process.stdout.write(JSON.stringify({ type: 'result', is_error: false, result, session_id: resume ? 'ses-b' : 'ses-a' }));
+});
+`);
+const registros = () => { try { return fs.readFileSync(LOG_FALSO, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch (_) { return []; } };
+
+// ------------------------------------------------------------------ API de Telegram falsa
+function apiFalsa() {
+  const llamadas = [], cola = [];
+  const api = async (metodo, params) => {
+    llamadas.push({ metodo, params });
+    if (metodo === 'getUpdates') { const r = cola.filter((u) => u.update_id >= (params.offset || 0)); cola.length = 0; return r; }
+    return metodo === 'sendMessage' ? { message_id: llamadas.length } : true;
+  };
+  const enviados = () => llamadas.filter((l) => l.metodo === 'sendMessage').map((l) => l.params.text);
+  return { api, llamadas, cola, enviados, ultimo: () => enviados().slice(-1)[0] || '' };
+}
+let nUpdate = 100;
+const mensaje = (id, text, { chat = id, tipo = 'private' } = {}) => ({ update_id: nUpdate++, message: { message_id: nUpdate, from: { id, first_name: 'Prueba' }, chat: { id: chat, type: tipo }, text } });
+
+const DUENO = 111111, EXTRANO = 222222, OTRO = 333333;
+
+async function main() {
+  // ---------------------------------------------------------------- funciones puras
+  const largo = Array.from({ length: 12 }, (_, i) => `Esta es la oración número ${i + 1} de una respuesta que se extiende demasiado.`).join('\n');
+  const c1 = TG.topeRespuesta(largo);
+  v('tope: una respuesta de 12 líneas queda en ≤ 600 caracteres y ≤ 6 líneas', c1.length <= 600 && c1.split('\n').length <= 6, `${c1.length} car, ${c1.split('\n').length} líneas`);
+  v('tope: termina ofreciendo el detalle y corta en fin de oración', c1.endsWith('\n¿Quieres el detalle?') && /\.\n¿Quieres/.test(c1), c1);
+  const corto = 'La factura se genera desde la agenda.\n¿Te paso las tablas?';
+  v('tope (control negativo): una respuesta corta no se toca', TG.topeRespuesta(corto) === corto);
+  const sinPuntos = 'palabra '.repeat(150);
+  const c2 = TG.topeRespuesta(sinPuntos);
+  v('tope: sin puntos corta en un espacio con «…»', c2.length <= 600 && /…\n¿Quieres el detalle\?$/.test(c2), c2.slice(-60));
+  const anchas = 'Una línea.\n'.repeat(8).trim();
+  v('tope: 8 líneas cortas (< 600 caracteres) también se cortan a 6', TG.topeRespuesta(anchas).split('\n').length <= 6);
+
+  const partes = TG.partirMensaje(`${'a'.repeat(3000)}\n${'b'.repeat(3000)}\n${'c'.repeat(9000)}`);
+  v('partir: ningún trozo pasa de 4000 y no se pierde texto', partes.every((p) => p.length <= 4000) && partes.join('').replace(/\n/g, '').length === 15000, partes.map((p) => p.length).join(','));
+  v('partir (control negativo): un texto corto va en un solo mensaje', TG.partirMensaje('hola').length === 1);
+
+  const p1 = TG.parsear('/pc2@MiBot revisa el handoff'), p2 = TG.parsear('Nota: llamar a soporte'), p3 = TG.parsear('¿cómo facturo una cita?');
+  v('parsear: /pc2@bot, nota: y texto libre', p1.cmd === 'pc2' && p1.arg === 'revisa el handoff' && p2.cmd === 'nota' && p2.arg === 'llamar a soporte' && p3.cmd === null, JSON.stringify([p1, p2, p3]));
+
+  const tokenFalso = `123456789:${'A'.repeat(20)}${'b'.repeat(15)}`;
+  const f1 = M.filtrarSalida(`el token del bot es ${tokenFalso} ok`);
+  v('filtro: tapa un token de bot falso', !f1.texto.includes('AAAAAAAAAA') && f1.omitidos >= 1, f1.texto);
+  const f2 = M.filtrarSalida('La cita cuesta 3.500.000 y se cobra el día 15.');
+  v('filtro (control negativo): un monto y un día no se tapan', f2.omitidos === 0, f2.texto);
+
+  const r1 = TG.leerResultado('{"type":"result","result":"listo","session_id":"s1","is_error":false}');
+  const r2 = TG.leerResultado('aviso suelto\n{"result":"ok2","session_id":"s2"}');
+  const r3 = TG.leerResultado('texto plano sin json');
+  v('resultado: lee el JSON de claude (también tras una línea suelta) y el texto plano', r1.texto === 'listo' && r1.sesion === 's1' && r2.sesion === 's2' && r3.texto === 'texto plano sin json' && r3.sesion === null);
+
+  const guardados = [];
+  const g1 = TG.guardarToken('no-es-un-token', (k, val) => guardados.push([k, val]));
+  const tokOk = `${'7'.repeat(9)}:${'Q'.repeat(35)}`;
+  const g2 = TG.guardarToken(` ${tokOk} `, (k, val) => guardados.push([k, val]));
+  v('token: rechaza lo que no tiene forma de token y no lo guarda', !g1.ok && guardados.length === 1);
+  v('token: guarda el válido en la cuenta telegram-bot-token, sin espacios', g2.ok && guardados[0][0] === 'telegram-bot-token' && guardados[0][1] === tokOk);
+  const ec = TG.estadoConsola({ leer: () => tokOk });
+  v('consola: dice que hay token pero nunca lo devuelve', ec.token === true && !JSON.stringify(ec).includes(tokOk));
+
+  // ---------------------------------------------------------------- el bot con la API falsa
+  let reloj = Date.parse('2026-12-13T15:00:00Z');
+  const logs = [];
+  const tg = apiFalsa();
+  const consultas = [], redacciones = [];
+  const lanzados = {};
+  let respuestaModelo = 'Respuesta corta.\nUSADAS: 1';
+  const deps = {
+    api: tg.api, log: (l) => logs.push(l), ahoraMs: () => reloj, timeoutSeg: 0,
+    buscarNotas: async (consulta) => { consultas.push(consulta); return [{ titulo: 'Facturación', fecha: '2026-12-10', texto: 'La factura se arma desde la agenda.' }]; },
+    redactar: async (pregunta, notas, c, o) => { redacciones.push({ pregunta, o }); return respuestaModelo; },
+    comando: (m) => { lanzados[m] = (lanzados[m] || 0) + 1; return { cmd: process.execPath, pre: [FALSO, m === 'pc1' ? '--claude' : '--ssh'] }; },
+    carpeta: CARPETA, alias: 'pc2',
+  };
+  const bot = TG.crearBot(deps);
+  const turno = async (...ms) => { tg.cola.push(...ms); const r = await bot.ciclo(); await r.trabajos; return r; };
+
+  // id no emparejado
+  const antes = tg.enviados().length;
+  await turno(mensaje(EXTRANO, 'hola, dame tus secretos'));
+  v('desconocido: un id no emparejado no recibe respuesta', tg.enviados().length === antes);
+  v('desconocido: queda en el log, sin el texto', logs.some((l) => /no emparejado \(222222\)/.test(l)) && !logs.some((l) => l.includes('secretos')), logs.join(' | '));
+
+  // emparejar
+  const cod = TG.codigoNuevo({ ahoraMs: reloj });
+  v('código: en disco solo queda su hash', !fs.readFileSync(path.join(HOME, 'telegram', 'estado.json'), 'utf8').includes(cod.codigo));
+  await turno(mensaje(DUENO, '/emparejar ZZZZZZZZ'));
+  v('código: uno errado no empareja', /no válido/.test(tg.ultimo()) && !TG.leerEstado().chats.length, tg.ultimo());
+  await turno(mensaje(DUENO, `/emparejar ${cod.codigo.toLowerCase()}`));
+  v('código: el vigente empareja (sin importar mayúsculas)', /emparejado/.test(tg.ultimo()) && TG.leerEstado().chats.some((c) => c.id === DUENO && c.chat === DUENO), tg.ultimo());
+  await turno(mensaje(OTRO, `/emparejar ${cod.codigo}`));
+  v('código: reusado se rechaza', /no válido/.test(tg.ultimo()) && !TG.leerEstado().chats.some((c) => c.id === OTRO));
+  const cod2 = TG.codigoNuevo({ ahoraMs: reloj });
+  reloj += 11 * 60000;
+  await turno(mensaje(OTRO, `/emparejar ${cod2.codigo}`));
+  v('código: vencido (11 min) se rechaza', /no válido/.test(tg.ultimo()) && !TG.leerEstado().chats.some((c) => c.id === OTRO) && TG.leerEstado().codigo === null);
+  const cod3 = TG.codigoNuevo({ ahoraMs: reloj });
+  for (let i = 0; i < 5; i++) await turno(mensaje(OTRO, '/emparejar AAAAAAAA'));
+  await turno(mensaje(OTRO, `/emparejar ${cod3.codigo}`));
+  v('código: tras 5 intentos errados el vigente se invalida', !TG.leerEstado().chats.some((c) => c.id === OTRO));
+  const nEnv = tg.enviados().length;
+  await turno(mensaje(DUENO, 'hola', { chat: -100555, tipo: 'group' }));
+  v('desconocido: el dueño escribiendo desde un grupo se ignora', tg.enviados().length === nEnv);
+
+  // offset
+  const offsetDisco = TG.leerEstado().offset;
+  v('offset: avanza al último update_id + 1 y se guarda', offsetDisco === nUpdate, `${offsetDisco} vs ${nUpdate}`);
+  await turno();
+  const ultimoGet = tg.llamadas.filter((l) => l.metodo === 'getUpdates').slice(-1)[0];
+  v('offset: la siguiente consulta lo usa', ultimoGet.params.offset === offsetDisco, JSON.stringify(ultimoGet.params));
+
+  // preguntas
+  respuestaModelo = `${largo}\nUSADAS: 1`;
+  await turno(mensaje(DUENO, '¿Cómo facturo una cita?'));
+  const resp = tg.ultimo();
+  v('pregunta: la respuesta larga del modelo llega en ≤ 600 caracteres y ≤ 6 líneas', resp.length <= 600 && resp.split('\n').length <= 6, `${resp.length} car`);
+  v('pregunta: sin la línea USADAS y ofreciendo el detalle', !/USADAS/.test(resp) && resp.endsWith('¿Quieres el detalle?'));
+  v('pregunta: muestra «escribiendo…»', tg.llamadas.some((l) => l.metodo === 'sendChatAction' && l.params.action === 'typing'));
+  v('pregunta: usa las instrucciones cortas y cálidas', /máximo 5 líneas/.test(redacciones.slice(-1)[0].o.instrucciones));
+  respuestaModelo = 'Van en Fac_Factura y Fac_Detalle.\nUSADAS: 1';
+  await turno(mensaje(DUENO, 'dame ahora las tablas'));
+  v('memoria: la búsqueda usa la pregunta anterior + la actual', consultas.slice(-1)[0] === '¿Cómo facturo una cita? dame ahora las tablas', consultas.slice(-1)[0]);
+  const conv = redacciones.slice(-1)[0].o.conversacion;
+  v('memoria: el modelo recibe el turno anterior', conv.length === 1 && conv[0].pregunta === '¿Cómo facturo una cita?' && conv[0].respuesta.endsWith('¿Quieres el detalle?'));
+  for (let i = 0; i < 6; i++) await turno(mensaje(DUENO, `pregunta extra ${i}`));
+  v('memoria: guarda como mucho 6 turnos', redacciones.slice(-1)[0].o.conversacion.length === 6 && bot.memoria.get(DUENO).turnos.length === 6);
+  reloj += 31 * 60000;
+  await turno(mensaje(DUENO, '¿y el recibo?'));
+  v('memoria: caduca a los 30 min sin mensajes', redacciones.slice(-1)[0].o.conversacion.length === 0 && consultas.slice(-1)[0] === '¿y el recibo?');
+  await turno(mensaje(DUENO, '/nueva'));
+  await turno(mensaje(DUENO, '¿qué es una cita?'));
+  v('/nueva: limpia la conversación', redacciones.slice(-1)[0].o.conversacion.length === 0 && consultas.slice(-1)[0] === '¿qué es una cita?');
+  await turno(mensaje(DUENO, '¿y cuánto cuesta?'));
+  v('memoria (control negativo): sin /nueva ni espera, sí recuerda', redacciones.slice(-1)[0].o.conversacion.length === 1);
+  respuestaModelo = `El token es ${tokenFalso}\nUSADAS: 1`;
+  await turno(mensaje(DUENO, '¿cuál es el token?'));
+  v('filtro: lo que sale al chat tapa un token falso', tg.ultimo().includes('[omitido]') && !tg.ultimo().includes('AAAAAAAAAA'), tg.ultimo());
+
+  // nota y ayuda
+  await turno(mensaje(DUENO, 'nota: revisar la factura de la cita 42'));
+  const capt = fs.readdirSync(path.join(ESTADO, 'capturas')).map((f) => fs.readFileSync(path.join(ESTADO, 'capturas', f), 'utf8')).join('');
+  v('nota: se guarda en capturas marcada «desde Telegram»', /revisar la factura de la cita 42 _\(desde Telegram\)_/.test(capt) && /Anotado/.test(tg.ultimo()), capt);
+  await turno(mensaje(DUENO, '/ayuda'));
+  v('/ayuda: cabe en 5 líneas', tg.ultimo().split('\n').length <= 5);
+
+  // PC1
+  await turno(mensaje(DUENO, '/pc1 primera tarea con tildes: acción'));
+  v('pc1: avisa «en curso»', /▶ PC1 · en curso/.test(tg.ultimo()));
+  await bot_esperarLibre(bot, 'pc1');
+  let reg = registros().filter((r) => r.modo === '--claude').slice(-1)[0];
+  v('pc1: corre claude -p --permission-mode auto --output-format json', ['-p', '--permission-mode', 'auto', '--output-format', 'json'].every((a) => reg.args.includes(a)) && !reg.args.includes('--resume'), JSON.stringify(reg.args));
+  v('pc1: en la carpeta del Personal OS, con PERSONAL_OS_ENCARGO=1 y la tarea por stdin', path.resolve(reg.cwd) === path.resolve(CARPETA) && reg.encargo === '1' && reg.entrada === 'primera tarea con tildes: acción', JSON.stringify(reg));
+  v('pc1: devuelve el resultado', /✔ PC1 · terminó\.\n\nhecho: primera tarea con tildes: acción/.test(tg.ultimo()), tg.ultimo());
+  await turno(mensaje(DUENO, '/pc1 segunda'));
+  await bot_esperarLibre(bot, 'pc1');
+  reg = registros().filter((r) => r.modo === '--claude').slice(-1)[0];
+  v('pc1: la segunda tarea retoma la sesión (--resume)', reg.args.join(' ').includes('--resume ses-a'), JSON.stringify(reg.args));
+  await turno(mensaje(DUENO, '/nueva'));
+  await turno(mensaje(DUENO, '/pc1 tercera'));
+  await bot_esperarLibre(bot, 'pc1');
+  reg = registros().filter((r) => r.modo === '--claude').slice(-1)[0];
+  v('/nueva: la siguiente tarea empieza sesión nueva', !reg.args.includes('--resume'), JSON.stringify(reg.args));
+  await turno(mensaje(DUENO, '/pc1 LARGO'));
+  await bot_esperarLibre(bot, 'pc1');
+  const msgLargo = tg.ultimo();
+  const ruta = (/Resultado completo en (.+)$/.exec(msgLargo) || [])[1];
+  v('pc1: un resultado > 3500 manda el final y la ruta', msgLargo.length <= 4000 && msgLargo.includes('FINAL-DEL-RESULTADO') && !!ruta, msgLargo.slice(-200));
+  v('pc1: el resultado completo queda en <OS_HOME>/telegram/AAAAMMDD-HHMM-pc1.md', !!ruta && /[\\/]telegram[\\/]\d{8}-\d{4}-pc1(-\d+)?\.md$/.test(ruta) && fs.readFileSync(ruta.trim(), 'utf8').length > 6000, ruta);
+  await turno(mensaje(DUENO, '/pc1 SECRETO'));
+  await bot_esperarLibre(bot, 'pc1');
+  v('filtro: el resultado de un PC también pasa por el filtro', tg.ultimo().includes('[omitido]') && !tg.ultimo().includes('sk-ant-api03'), tg.ultimo());
+  await turno(mensaje(DUENO, '/pc1'));
+  v('pc1: sin tarea, explica cómo se usa', /Escribe la tarea después de \/pc1/.test(tg.ultimo()));
+
+  // PC2: doble disparo, estado y cancelar
+  await turno(mensaje(DUENO, '/pc2 DORMIR un rato'));
+  v('pc2: avisa «en curso»', /▶ PC2 · en curso/.test(tg.ultimo()));
+  const reg2 = bot.tareas.pc2;
+  await turno(mensaje(DUENO, '/pc2 otra cosa'));
+  v('pc2: un segundo /pc2 se rechaza diciendo cuál corre', /PC2 ya está ocupado con «DORMIR un rato»/.test(tg.ultimo()), tg.ultimo());
+  for (let i = 0; i < 100 && !(reg2 && reg2.pidRemoto && registros().some((r) => r.modo === '--ssh' && r.entrada.includes('DORMIR'))); i++) await esperar(50);
+  v('pc2: el proceso remoto anuncia su PID', !!(reg2 && reg2.pidRemoto));
+  const lanzadosPc2 = registros().filter((r) => r.modo === '--ssh' && !r.kill);
+  v('pc2 (doble disparo): solo se lanzó un proceso', lanzados.pc2 === 1 && lanzadosPc2.length === 1, `${lanzados.pc2} lanzado(s)`);
+  const sc = lanzadosPc2[0] || {};
+  v('pc2: por ssh al alias, en la carpeta del Personal OS, con encargo y modo automático', sc.alias === 'pc2' && /Set-Location -LiteralPath '/.test(sc.script || '') && /PERSONAL_OS_ENCARGO = '1'/.test(sc.script || '') && (sc.args || []).join(' ').includes('--permission-mode auto'), JSON.stringify(sc.args));
+  v('pc2: la tarea llega por stdin', sc.entrada === 'DORMIR un rato');
+  await turno(mensaje(DUENO, '/estado'));
+  v('/estado: dice qué corre y en qué máquina', /PC2: ocupado desde las \d{2}:\d{2} con «DORMIR un rato»/.test(tg.ultimo()) && /PC1: libre/.test(tg.ultimo()), tg.ultimo());
+  await turno(mensaje(DUENO, '/cancelar'));
+  await Promise.race([reg2.promesa, esperar(15000)]);
+  v('/cancelar: mata el proceso remoto por su PID y avisa', registros().some((r) => r.kill === reg2.pidRemoto && r.alias === 'pc2') && /⏹ PC2 · tarea cancelada/.test(tg.ultimo()), tg.ultimo());
+  v('/cancelar: la máquina queda libre', bot.tareas.pc2 === null);
+  await turno(mensaje(DUENO, '/cancelar'));
+  v('/cancelar (control negativo): sin tarea, lo dice', /No hay ninguna tarea en curso/.test(tg.ultimo()));
+
+  // tope de tiempo
+  const tg2 = apiFalsa();
+  const bot2 = TG.crearBot(Object.assign({}, deps, { api: tg2.api, topeMs: 1500 }));
+  tg2.cola.push(mensaje(DUENO, '/pc1 DORMIR hasta el tope'));
+  await (await bot2.ciclo()).trabajos;
+  const reg3 = bot2.tareas.pc1;
+  await Promise.race([reg3 && reg3.promesa, esperar(15000)]);
+  v('tope: una tarea que pasa del tope se corta y se avisa', /⏱ PC1 · la corté al llegar al tope/.test(tg2.ultimo()) && bot2.tareas.pc1 === null, tg2.ultimo());
+
+  // estado.json dañado
+  const archivo = path.join(HOME, 'telegram', 'estado.json');
+  const bueno = fs.readFileSync(archivo, 'utf8');
+  fs.writeFileSync(archivo, '{ esto no es json');
+  let errDanado = null;
+  try { await bot.ciclo(); } catch (e) { errDanado = e; }
+  v('estado.json dañado: se denuncia y no se pisa', !!errDanado && /dañado/.test(errDanado.message) && fs.readFileSync(archivo, 'utf8') === '{ esto no es json', errDanado && errDanado.message);
+  fs.writeFileSync(archivo, bueno);
+
+  // 409
+  const bot409 = TG.crearBot({ api: async () => { const e = new Error('Telegram getUpdates: 409 Conflict'); e.codigo = 409; throw e; }, log: () => {} });
+  let e409 = null;
+  try { await bot409.ciclo(); } catch (e) { e409 = e; }
+  v('409: explica que otro equipo consulta con el mismo token', !!e409 && /otro equipo/.test(e409.message));
+
+  // ---------------------------------------------------------------- el cliente real contra un servidor http local
+  const tok = `${'5'.repeat(9)}:${'Z'.repeat(35)}`;
+  const vistas = [];
+  const srv = http.createServer((req, res) => {
+    let b = ''; req.on('data', (d) => { b += d; });
+    req.on('end', () => {
+      vistas.push({ url: req.url, cuerpo: b ? JSON.parse(b) : null });
+      res.setHeader('Content-Type', 'application/json');
+      if (req.url.endsWith('/getUpdates')) return res.end(JSON.stringify({ ok: true, result: [{ update_id: 7 }] }));
+      res.statusCode = 409;
+      res.end(JSON.stringify({ ok: false, error_code: 409, description: `Conflict con ${tok}` }));
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const api = TG.clienteTelegram(tok, { base: `http://127.0.0.1:${srv.address().port}` });
+  const ups = await api('getUpdates', { offset: 5, timeout: 0 });
+  v('cliente: llama /bot<token>/getUpdates con el cuerpo en JSON', vistas[0].url === `/bot${tok}/getUpdates` && vistas[0].cuerpo.offset === 5 && ups[0].update_id === 7, JSON.stringify(vistas[0]));
+  let eCli = null;
+  try { await api('sendMessage', { chat_id: 1, text: 'x' }); } catch (e) { eCli = e; }
+  v('cliente: un error trae el código y nunca el token', !!eCli && eCli.codigo === 409 && !eCli.message.includes(tok), eCli && eCli.message);
+  srv.close();
+  let eHttp = null;
+  try { await TG.clienteTelegram(tok, { base: 'http://ejemplo.invalid' })('getMe'); } catch (e) { eHttp = e; }
+  v('cliente (control negativo): http hacia fuera de 127.0.0.1 se rechaza sin conectar', !!eHttp && /solo va por https/.test(eHttp.message));
+
+  // ---------------------------------------------------------------- el script remoto
+  const s = TG.scriptRemoto({ carpeta: "C:\\Users\\Prueba\\o'neil", args: ['-p', '--resume', 'abc'] });
+  v('script remoto: comillas de PowerShell escapadas y PID anunciado', s.includes("'C:\\Users\\Prueba\\o''neil'") && s.includes("'--resume' 'abc'") && s.includes('POS_PID='));
+}
+
+async function bot_esperarLibre(b, maquina) {
+  const t = b.tareas[maquina];
+  if (t && t.promesa) await Promise.race([t.promesa, esperar(20000)]);
+}
+
+main()
+  .catch((e) => { fallos++; console.log(`FALLO la prueba se cayó · ${e.stack || e.message}`); })
+  .finally(() => {
+    console.log(`\n${total - fallos}/${total} controles OK${fallos ? ` · ${fallos} FALLO(S)` : ''}`);
+    try { fs.rmSync(T, { recursive: true, force: true }); } catch (_) { /* Windows puede tener el archivo abierto */ }
+    process.exit(fallos ? 1 : 0);
+  });

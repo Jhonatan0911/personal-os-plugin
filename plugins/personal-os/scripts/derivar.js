@@ -190,7 +190,7 @@ function derivar(o) {
   return { codigo: pasos.every((p) => p.ok) ? 0 : 1, pasos };
 }
 
-module.exports = { validarRama, parsearPorcelain, derivar, RAMA_OK, PROTEGIDAS };
+module.exports = { validarRama, parsearPorcelain, derivar, repoOS, RAMA_OK, PROTEGIDAS };
 
 if (require.main === module) {
   const aplicar = process.argv.includes('--aplicar');

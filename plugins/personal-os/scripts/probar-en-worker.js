@@ -436,7 +436,7 @@ function argsMultiples(nombre, argv = process.argv) {
 }
 
 module.exports = { probar, formatear, paso0, detectar, cifrasDotnet, cifrasJest, filtrarClixml, limpiar, marcas, argsMultiples,
-  psSincronizar, psComando, ejecutorSsh, TIEMPOS };
+  psSincronizar, psComando, ejecutorSsh, TIEMPOS, ALIAS_OK, comillasPs, aliasDeConfig };
 
 if (require.main === module) {
   const res = probar({ repos: argsMultiples('--repo'), alias: C.arg('--alias', null), sinNpmCi: process.argv.includes('--sin-npm-ci'), simular: process.argv.includes('--simular') });
