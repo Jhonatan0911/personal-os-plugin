@@ -53,6 +53,7 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.ico': 'image/x-icon', '.md': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary',
+  '.woff2': 'font/woff2',
 };
 
 // ------------------------------------------------------------------ modos que no levantan servidor
@@ -1426,7 +1427,151 @@ async function ejecutar(id, cuerpo) {
   if (PROPIAS[id]) return PROPIAS[id](cuerpo || {});
   const def = accionesConfig()[id];
   if (!def) return null;                                   // 404: no está en la lista
+  // Un brief o un barrido que ya corre como trabajo de fondo no se lanza dos veces por la acción directa (CO-104).
+  if ((id === 'brief' || id === 'barrido') && trabajo(id).en_curso) {
+    return Object.assign({}, trabajo(id), { ok: true, mensaje: `${id === 'brief' ? 'el brief' : 'el barrido'} ya está corriendo` });
+  }
   return correr(def.cmd, def.esperar !== false);
+}
+
+// ------------------------------------------------------------------ salud del sistema (solo lectura)
+// Último resultado real de cada reloj de fondo. Vive en memoria: al reiniciar el servidor arranca vacío y la
+// pantalla lo dice («aún no corre desde que arrancó») en vez de inventar un valor.
+const RELOJES = {};
+function marcarReloj(id, ok, mensaje) {
+  const r = RELOJES[id] || (RELOJES[id] = { ultimo_ok: null, ultimo_intento: null, error: '', error_en: null, mensaje: '' });
+  const t = new Date().toISOString(), m = String(mensaje || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  r.ultimo_intento = t; r.mensaje = m;
+  if (ok) { r.ultimo_ok = t; r.error = ''; r.error_en = null; } else { r.error = m || 'falló'; r.error_en = t; }
+}
+
+/** Fecha de modificación (ISO) de un archivo, o null si no existe. */
+const mtimeIso = (ruta) => { try { return fs.statSync(ruta).mtime.toISOString(); } catch (_) { return null; } };
+const esDeHoy = (iso) => !!iso && C.ahora(new Date(iso)).ymd === C.ahora().ymd;
+
+/** Estado de un reloj registrado: ok · caido · pendiente (aún no corre desde el arranque). */
+function estadoReloj(id, extra) {
+  const r = RELOJES[id];
+  if (!r) return Object.assign({ estado: 'pendiente', ultimo_ok: null, detalle: 'aún no corre desde que arrancó el servidor' }, extra || {});
+  const caido = !!r.error_en && (!r.ultimo_ok || Date.parse(r.error_en) >= Date.parse(r.ultimo_ok));
+  return Object.assign({ estado: caido ? 'caido' : 'ok', ultimo_ok: r.ultimo_ok, desde: caido ? r.error_en : null,
+    detalle: caido ? r.error : (r.mensaje || 'última vuelta bien') }, extra || {});
+}
+
+/** Estado de un trabajo de fondo (brief, barrido, destilado, sueño) a partir de su registro. */
+function estadoTrabajo(T, apagado, ultimoOk) {
+  if (apagado) return { estado: 'apagado', ultimo_ok: ultimoOk || null, detalle: apagado };
+  if (T.en_curso) return { estado: 'ok', en_curso: true, ultimo_ok: ultimoOk || null, desde: T.desde, detalle: T.mensaje || 'en curso' };
+  if (T.ok === false) return { estado: 'caido', ultimo_ok: ultimoOk || null, desde: T.termino, detalle: T.mensaje || 'falló' };
+  return { estado: 'ok', ultimo_ok: ultimoOk || (T.ok ? T.termino : null), detalle: T.ok ? (T.mensaje || 'terminó bien') : 'sin corridas desde que arrancó el servidor' };
+}
+
+function saludSistema() {
+  const cfg = C.config(), comps = [];
+  const add = (grupo, id, nombre, e, accion) => comps.push(Object.assign({ grupo, id, nombre }, e, accion ? { accion } : {}));
+  // ---- Núcleo
+  add('nucleo', 'servidor', 'Servidor local', { estado: 'ok', ultimo_ok: new Date().toISOString(), desde: INICIO,
+    detalle: `v${VERSION} · pid ${process.pid} · ${Math.round(process.memoryUsage().rss / 1048576)} MB`, version: VERSION, huella: HUELLA });
+  const vPlugin = (C.leerJson(path.join(C.PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), null) || {}).version || null;
+  const vLocal = (C.leerJson(path.join(C.OS_HOME, 'plugin-version.json'), null) || {}).version || null;
+  const distintas = [VERSION, vPlugin, vLocal].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).length > 1;
+  add('nucleo', 'version', 'Versión', { estado: distintas ? 'degradado' : 'ok', ultimo_ok: null, servidor: VERSION, plugin: vPlugin, local: vLocal,
+    detalle: `servidor ${VERSION}${vPlugin ? ` · plugin ${vPlugin}` : ''}${vLocal ? ` · instalación local ${vLocal}` : ''}${distintas ? ' · no coinciden: sincroniza o reinicia el servidor' : ''}` });
+  add('nucleo', 'os', 'Korteza activo', C.activo() ? { estado: 'ok', ultimo_ok: null, detalle: 'activo en todas las sesiones' }
+    : { estado: 'apagado', ultimo_ok: null, detalle: 'en pausa (state.flag): no lee el estado al abrir sesión' });
+  try {
+    const r = require('./ram-vigia.js').estadoConsola();
+    const sinLatido = r.edad_s != null && r.edad_s > r.sin_latido_s;
+    add('nucleo', 'ram', 'Vigía de RAM', !r.activo ? { estado: 'apagado', ultimo_ok: r.latido || null, detalle: r.rol === 'worker' ? 'equipo worker: no aplica' : 'apagado en config.json → ram' }
+      : sinLatido ? { estado: 'caido', ultimo_ok: r.latido || null, desde: r.latido || null, detalle: `sin latido hace ${Math.round(r.edad_s / 60)} min` }
+      : { estado: r.nivel === 'rojo' ? 'caido' : r.nivel === 'amarillo' ? 'degradado' : 'ok', ultimo_ok: r.latido || null,
+        detalle: r.libre_gb != null ? `${r.libre_gb} GB libres de ${r.total_gb} · nivel ${r.nivel || 'verde'}` : `nivel ${r.nivel || 'sin dato'}` });
+  } catch (e) { add('nucleo', 'ram', 'Vigía de RAM', { estado: 'caido', ultimo_ok: null, detalle: String(e && e.message).slice(0, 200) }); }
+  // ---- Datos
+  const datos = STATE ? mtimeIso(path.join(STATE, '_datos', 'datos.js')) : null;
+  add('datos', 'consola', 'Datos de la consola', !datos ? { estado: 'caido', ultimo_ok: null, detalle: 'sin construir: corre /consola' }
+    : { estado: esDeHoy(datos) ? 'ok' : 'degradado', ultimo_ok: datos, detalle: esDeHoy(datos) ? 'construidos hoy' : 'no son de hoy: reconstruye la consola' },
+    { id: 'consola-build', etiqueta: 'Reconstruir' });
+  const tab = STATE ? mtimeIso(path.join(STATE, 'tablero.md')) : null;
+  add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'no existe: genera el brief' }
+    : { estado: esDeHoy(tab) ? 'ok' : 'degradado', ultimo_ok: tab, detalle: esDeHoy(tab) ? 'de hoy' : 'no es de hoy' });
+  // ---- Trabajos
+  add('trabajos', 'brief', 'Brief', estadoTrabajo(trabajo('brief'), briefDisponible() ? null : (C.esWorker() ? 'corre en el equipo principal' : 'sin acción «brief» en config.json → servidor.acciones'), tab),
+    briefDisponible() ? { id: 'brief-consola', etiqueta: 'Generar brief', trabajo: 'brief' } : null);
+  const b = barridoEstado();
+  const eb = estadoTrabajo(trabajo('barrido'), !b.disponible ? 'sin acción «barrido» en config.json → servidor.acciones' : !b.activo ? 'barrido automático apagado (config.json → correo.barrido_auto)' : null, b.ultimo_barrido);
+  if (eb.estado === 'ok' && b.activo && b.ultimo_barrido && Date.now() - Date.parse(b.ultimo_barrido) > b.cada_min * 3 * 60000) {
+    const a = C.ahora(), jor = cfgBarrido().jornada;
+    if (C.esHabil(a.ymd) && aMin(a.hm) >= aMin(jor[0]) && aMin(a.hm) <= aMin(jor[1])) Object.assign(eb, { estado: 'degradado', detalle: `el último barrido tiene más de ${b.cada_min * 3} min` });
+  }
+  add('trabajos', 'barrido', 'Barrido de correo y Teams', Object.assign(eb, { proximo: b.proximo, cada_min: b.cada_min }),
+    b.disponible && !C.esWorker() ? { id: 'barrido-ahora', etiqueta: 'Barrer ahora', trabajo: 'barrido' } : null);
+  const d = destiladoEstado();
+  const ed = estadoTrabajo(trabajo('destilado'), !d.activo ? 'apagado por defecto (config.json → cerebro.destilar_auto)' : null, d.ultimo_iso);
+  if (ed.estado === 'ok' && d.error) Object.assign(ed, { estado: 'caido', detalle: d.error });
+  add('trabajos', 'destilado', 'Destilado nocturno', Object.assign(ed, { hora: d.hora }));
+  const s = suenoEstado();
+  const es = estadoTrabajo(trabajo('sueno'), s.disponible ? null : (C.esWorker() ? 'corre en el equipo principal' : 'sin acción «sueno» en config.json → servidor.acciones'), s.ultimo && s.ultimo.fin);
+  if (es.estado === 'ok' && s.ultimo && s.ultimo.validacion === 'falla') Object.assign(es, { estado: 'degradado', detalle: 'el último sueño no pasó la validación' });
+  add('trabajos', 'sueno', 'Sueño semanal', es, s.disponible ? { id: 'sueno-lanzar', etiqueta: 'Soñar', trabajo: 'sueno', confirmar: 'Claude repasa la semana y propone lecciones; tarda varios minutos.' } : null);
+  // ---- Cerebro (relojes del servidor)
+  const cer = cfg.cerebro || {};
+  add('cerebro', 'grafo', 'Grafo del cerebro', estadoReloj('grafo', { cada: 'cada hora' }));
+  add('cerebro', 'nube', 'Copia en la nube', (cer.nube_auto || {}).activo === true ? estadoReloj('nube', { cada: 'cada hora, tras el grafo' })
+    : { estado: 'apagado', ultimo_ok: null, detalle: 'opcional y apagada (config.json → cerebro.nube_auto)' });
+  const py = (cer.embeddings || {}).python;
+  add('cerebro', 'vectores', 'Vectores (búsqueda por significado)', py && fs.existsSync(py) ? estadoReloj('vectores', { cada: 'tras el grafo' })
+    : { estado: 'apagado', ultimo_ok: null, detalle: 'sin config.json → cerebro.embeddings.python' });
+  const ultP = C.leerJson(path.join(C.OS_HOME, '_preguntas', 'ultima.json'), null);
+  add('cerebro', 'preguntas', 'Preguntas por nota', (cer.preguntas || {}).auto === true
+    ? estadoReloj('preguntas', { ultimo_ok: (RELOJES.preguntas && RELOJES.preguntas.ultimo_ok) || (ultP && ultP.cuando) || null })
+    : { estado: 'apagado', ultimo_ok: (ultP && ultP.cuando) || null, detalle: 'apagada (config.json → cerebro.preguntas.auto)' });
+  // ---- Canales
+  let tg = null; try { tg = require('./telegram.js').estadoConsola(); } catch (e) { tg = { error: String(e && e.message) }; }
+  add('canales', 'telegram', 'Bot de Telegram', !tg.activo ? { estado: 'apagado', ultimo_ok: null, detalle: 'apagado (config.json → telegram.activo)' }
+    : !tg.token ? { estado: 'caido', ultimo_ok: null, detalle: 'falta el token del bot' }
+    : estadoReloj('telegram', { chats: (tg.chats || []).length }));
+  if ((cfg.movil || {}).activo === true) {
+    add('canales', 'movil', 'Celular «Mi cerebro» (retirado de la consola)', MOVIL_VIVO.error ? { estado: 'caido', ultimo_ok: MOVIL_VIVO.ciclo, desde: MOVIL_VIVO.errorEn, detalle: MOVIL_VIVO.error }
+      : MOVIL_VIVO.ciclo ? { estado: 'degradado', ultimo_ok: MOVIL_VIVO.ciclo, detalle: 'sigue respondiendo, pero el celular se reemplazó por Telegram: apágalo en config.json → movil.activo' }
+      : { estado: 'pendiente', ultimo_ok: null, detalle: 'aún no corre desde que arrancó el servidor' });
+  }
+  // ---- Sesiones: hooks vivos y hook de actividad de agentes
+  if (STATE) {
+    const hoy = C.hoyISO(), bit = path.join(STATE, 'bitacora', `${hoy}.md`);
+    const txt = C.leerTexto(bit, null);
+    const horas = txt ? (txt.match(/^## (\d{2}:\d{2})/gm) || []).map((x) => x.slice(3)) : [];
+    add('sesiones', 'hooks', 'Hooks de sesión (bitácora de hoy)', horas.length
+      ? { estado: 'ok', ultimo_ok: mtimeIso(bit), detalle: `${horas.length} encabezado(s) hoy · el último a las ${horas[horas.length - 1]}` }
+      : { estado: 'degradado', ultimo_ok: null, detalle: txt === null ? 'la bitácora de hoy no existe: sin sesiones hoy o los hooks no corrieron' : 'la bitácora de hoy no tiene encabezados ## HH:MM: ¿se cayeron los hooks?' });
+    let ultimo = null;
+    try {
+      const dir = path.join(STATE, '_runtime');
+      const f = fs.readdirSync(dir).filter((x) => /^agentes-\d{4}-\d{2}-\d{2}\.jsonl$/.test(x)).sort().pop();
+      if (f) ultimo = mtimeIso(path.join(dir, f));
+    } catch (_) { /* sin _runtime */ }
+    const hookEnPlugin = /agente-log\.js/.test(C.leerTexto(path.join(C.PLUGIN_ROOT, 'hooks', 'hooks.json'), '') || '');
+    add('sesiones', 'agentes', 'Actividad de agentes (hook)', ultimo ? { estado: 'ok', ultimo_ok: ultimo, detalle: 'el hook registra el inicio y el fin de cada subagente' }
+      : { estado: hookEnPlugin ? 'pendiente' : 'degradado', ultimo_ok: null, detalle: hookEnPlugin ? 'aún sin eventos: aparecen al correr el primer subagente' : 'el hook agente-log.js no está registrado' });
+  }
+  const orden = { caido: 0, degradado: 1, pendiente: 2, ok: 3, apagado: 4 };
+  const peor = comps.reduce((a, c) => (orden[c.estado] < orden[a] ? c.estado : a), 'ok');
+  return { generado: new Date().toISOString(), estado: peor === 'pendiente' || peor === 'apagado' ? 'ok' : peor,
+    avisos: comps.filter((c) => c.estado === 'caido' || c.estado === 'degradado').length, componentes: comps };
+}
+
+/** Enciende o apaga el bot de Telegram: escribe config.json → telegram.activo y lo aplica sin reiniciar. */
+function telegramActivo(b) {
+  if (typeof b.activo !== 'boolean') return { ok: false, mensaje: 'falta activo: true|false' };
+  const ruta = path.join(C.OS_HOME, 'config.json');
+  let crudo; try { crudo = fs.readFileSync(ruta, 'utf8').replace(/^﻿/, ''); } catch (_) { return { ok: false, mensaje: 'no hay config.json' }; }
+  let j; try { j = JSON.parse(crudo); } catch (_) { return { ok: false, mensaje: 'config.json no se puede leer: corrígelo a mano antes de cambiarlo aquí' }; }
+  j.telegram = Object.assign({}, j.telegram || {}, { activo: b.activo });
+  const tmp = ruta + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(j, null, 2) + '\n', 'utf8'); fs.renameSync(tmp, ruta);
+  const vivo = C.config(); vivo.telegram = Object.assign({}, vivo.telegram || {}, { activo: b.activo });   // el reloj lo lee en su próximo tic
+  anotarLog(`telegram: ${b.activo ? 'encendido' : 'apagado'} desde la consola`);
+  return { ok: true, activo: b.activo, mensaje: b.activo ? 'bot encendido: empieza a escuchar en unos segundos' : 'bot apagado: deja de escuchar' };
 }
 
 // ------------------------------------------------------------------ servidor
@@ -1444,7 +1589,10 @@ function consolaConApp(html) {
     + '<script src="/plantillas/uso.js" charset="utf-8"></script>'
     + '<script src="/plantillas/timesheet-mandos.js" charset="utf-8"></script>'
     + '<script src="/plantillas/brief-consola.js" charset="utf-8"></script>'
-    + '<script src="/plantillas/ram-consola.js" charset="utf-8"></script>';
+    + '<script src="/plantillas/ram-consola.js" charset="utf-8"></script>'
+    + '<script src="/plantillas/salud.js" charset="utf-8"></script>'
+    // Fuentes de la marca empaquetadas en el plugin: solo con el servidor (abierta con doble clic usa las del sistema).
+    + '<link rel="stylesheet" href="/plantillas/fuentes/fonts.css">';
   const ancla = /(<script src="_datos\/datos\.js"[^>]*><\/script>)/;
   return ancla.test(html) ? html.replace(ancla, `$1\n${inyeccion}`) : html.replace(/<\/body>/i, `${inyeccion}</body>`);
 }
@@ -1492,6 +1640,7 @@ const servidor = http.createServer((req, res) => {
     if (ruta === '/api/barrido/estado') { try { return json(200, barridoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/ram/estado') { try { return json(200, require('./ram-vigia.js').estadoConsola()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
     if (ruta === '/api/destilado/estado') { try { return json(200, destiladoEstado()); } catch (e) { return json(500, { error: String(e && e.message) }); } }
+    if (ruta === '/api/salud/sistema') { try { return json(200, saludSistema()); } catch (e) { return json(500, { error: String(e && e.message).slice(0, 300) }); } }
     if (ruta === '/api/config/memoria') {
       const n = url.searchParams.get('agente') || '', r = url.searchParams.get('ruta');
       if (r) { const t = leerMemoria(n, r); return t === null ? json(404, { error: 'no existe' }) : json(200, { ruta: r, contenido: t }); }
@@ -1559,12 +1708,15 @@ const servidor = http.createServer((req, res) => {
       return;
     }
     if (ruta.startsWith('/estado/') && STATE) {
-      const r = estatico(STATE, ruta.slice('/estado'.length));
+      let r = estatico(STATE, ruta.slice('/estado'.length));
+      // La oficina 3D viene en el plugin; una copia propia en la carpeta de estado manda sobre la del plugin.
+      if (r.codigo === 404 && ruta === '/estado/oficina.html') r = estatico(PLANTILLAS, '/oficina.html');
       return r.codigo === 200 ? enviar(200, r.tipo, r.cuerpo) : enviar(r.codigo, 'text/plain', String(r.codigo));
     }
-    // La oficina 3D (en la carpeta de estado) importa three.js por rutas absolutas /_vendor/...
-    if (ruta.startsWith('/_vendor/') && STATE) {
-      const r = estatico(STATE, ruta);
+    // La oficina 3D importa three.js por rutas absolutas /_vendor/...: primero la carpeta de estado, luego el plugin.
+    if (ruta.startsWith('/_vendor/')) {
+      let r = STATE ? estatico(STATE, ruta) : { codigo: 404 };
+      if (r.codigo === 404) r = estatico(PLANTILLAS, ruta);
       return r.codigo === 200 ? enviar(200, r.tipo, r.cuerpo, { 'Cache-Control': 'max-age=86400' }) : enviar(r.codigo, 'text/plain', String(r.codigo));
     }
     if (ruta.startsWith('/plantillas/')) {
@@ -1642,6 +1794,10 @@ const servidor = http.createServer((req, res) => {
     if (ruta === '/api/config/telegram/revocar') {
       try { const r = require('./telegram.js').revocar((cuerpo || {}).id); anotarLog(`telegram: chat ${r ? 'sacado de la lista' : 'ya no estaba emparejado'} desde la consola`); return json(200, { ok: true, revocado: r }); }
       catch (e) { return json(400, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
+    }
+    if (ruta === '/api/config/telegram/activo') {
+      try { const r = telegramActivo(cuerpo || {}); return json(r.ok ? 200 : 400, r); }
+      catch (e) { return json(500, { ok: false, mensaje: String(e && e.message).slice(0, 300) }); }
     }
     if (ruta === '/api/config/paso-produccion') {
       try { const r = guardarPasoProduccion(cuerpo); return json(r.ok ? 200 : 400, r); }
@@ -1722,12 +1878,13 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     execFile(process.execPath, [script, '--sync', '--aplicar'], { windowsHide: true, timeout: 45 * 60000, maxBuffer: 8 * 1024 * 1024 }, (e, so, se) => {
       nubeCorriendo = false;
       const lineas = String(so || '').trim().split('\n').filter(Boolean);
-      if (!e) { anotarLog(`nube: ${lineas.slice(-3).join(' · ')}`); return; }
+      if (!e) { anotarLog(`nube: ${lineas.slice(-3).join(' · ')}`); marcarReloj('nube', true, lineas.slice(-1)[0] || 'sincronizada'); return; }
       // La causa va en el log (CO-070): el error de execFile solo trae «Command failed» y el comando. Se anotan el
       // código de salida, la salida de error y los FALLOS que imprimió la pasada (nunca credenciales: el script no las imprime).
       const err = String(se || '').trim().split('\n').filter(Boolean).slice(-4);
       const fallos = lineas.filter((l) => /FALLOS|^\s*·.*(sube|baja|lote|cifr|motor)/i.test(l)).slice(0, 6);
       const motivo = [...err, ...fallos, ...lineas.slice(-2)].map((l) => l.trim().slice(0, 300)).filter((l, i, a) => l && a.indexOf(l) === i);
+      marcarReloj('nube', false, `falló (código ${e.code === undefined ? '?' : e.code}) · ${motivo[0] || e.message.split('\n')[0]}`);
       anotarLog(`nube: falló (código ${e.code === undefined ? '?' : e.code}${e.killed ? ', cortado por tiempo' : ''}) · ${motivo.join(' · ') || e.message.split('\n')[0]}`);
     });
   };
@@ -1765,9 +1922,10 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     try {
       const r = await require('./telegram.js').bot({ log: anotarLog }).ciclo();
       r.trabajos.catch(() => {});
-      tgUltimoError = ''; seguir = true;
+      tgUltimoError = ''; seguir = true; marcarReloj('telegram', true, 'escuchando');
     } catch (e) {
       if (e.message !== tgUltimoError) anotarLog(`telegram: falló la consulta · ${e.message}`);
+      marcarReloj('telegram', false, e.message);
       tgUltimoError = e.message;
     } finally { tgCorriendo = false; }
     if (seguir) setImmediate(telegramReloj);
@@ -1778,12 +1936,14 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     if (!C.activo()) return;
     execFile(process.execPath, [path.join(__dirname, 'cerebro-grafo.js')], { windowsHide: true, timeout: 120000 }, (err, so) => {
       anotarLog(err ? `grafo: falló · ${err.message}` : `grafo: ${String(so).trim()}`);
+      marcarReloj('grafo', !err, err ? err.message : String(so).trim().split('\n').pop());
       nubeSync();
       // Vectores (4.15.0): después del grafo, porque trocean sus notas. Solo si config.json → cerebro.embeddings.python.
       const py = ((C.config().cerebro || {}).embeddings || {}).python;
       if (err || !py || !fs.existsSync(py)) return;
       execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--indexar'], { windowsHide: true, timeout: 600000 }, (e2, so2) => {
         anotarLog(e2 ? `vectores: falló · ${e2.message}` : `vectores: ${String(so2).trim()}`);
+        marcarReloj('vectores', !e2, e2 ? e2.message : String(so2).trim().split('\n').pop());
         // Pasada de preguntas (4.17.0): las notas nuevas o cambiadas reciben sus preguntas para que la búsqueda no se
         // degrade. Solo con config.json → cerebro.preguntas.auto, en día hábil y en jornada, cada `cada_horas`
         // (24 por defecto) desde la última (_preguntas/ultima.json). Claude corre sin herramientas: solo redacta.
@@ -1795,7 +1955,8 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
         const cada = Math.max(1, Number(cp.cada_horas) || 24) * 3600000;
         if (ult && ult.cuando && Date.now() - Date.parse(ult.cuando) < cada) return;
         execFile(py, ['-I', path.join(__dirname, 'cerebro-vectores.py'), '--pasada-preguntas'], { windowsHide: true, timeout: 1500000 },
-          (e3, so3) => anotarLog(e3 ? `preguntas: falló · ${e3.message}` : `preguntas: ${String(so3).trim().split('\n').pop()}`));
+          (e3, so3) => { anotarLog(e3 ? `preguntas: falló · ${e3.message}` : `preguntas: ${String(so3).trim().split('\n').pop()}`);
+            marcarReloj('preguntas', !e3, e3 ? e3.message : String(so3).trim().split('\n').pop()); });
       });
     });
   };

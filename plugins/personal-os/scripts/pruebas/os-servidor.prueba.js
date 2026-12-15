@@ -89,7 +89,8 @@ const credLeer = (cuenta) => require('child_process').spawnSync(process.platform
 const credBorrar = (cuenta) => require('child_process').spawnSync(process.platform === 'win32' ? 'python' : 'python3', [CRED_PY, 'borrar', cuenta],
   { env: Object.assign({}, process.env, { PERSONAL_OS_CRED_SERVICIO: CRED_SERV }) });
   srv.stderr.on('data', (d) => process.stderr.write('[srv] ' + d));
-  await new Promise((r) => setTimeout(r, 900));
+  // Espera a que el servidor responda (hasta 15 s): en un equipo lento arranca en más de un segundo.
+  for (let i = 0; i < 150; i++) { if ((await pedir({ ruta: '/salud' })).codigo === 200) break; await new Promise((r) => setTimeout(r, 100)); }
   const pag = await pedir({ ruta: '/estado/consola.html' });
   const token = (pag.d.match(/OS_TOKEN\s*=\s*"([0-9a-f]+)"/) || [])[1];
   const O = `http://127.0.0.1:${P}`;
@@ -255,6 +256,76 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
   const ahora = fs.readFileSync(FUENTES);
   ver('pp: conserva BOM y fin de línea', ahora.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf])) === bom
     && ahora.toString('utf8').includes('\r\n') === ORIGINAL.toString('utf8').includes('\r\n'));
+
+  // ---- Korteza 6: salud del sistema (solo lectura), consola nueva, oficina y fuentes empaquetadas
+  {
+    const ESTADOS = ['ok', 'degradado', 'caido', 'apagado', 'pendiente'];
+    const s = await pedir({ ruta: '/api/salud/sistema' });
+    let j = null; try { j = JSON.parse(s.d); } catch (_) { /* se reporta abajo */ }
+    const ids = j && Array.isArray(j.componentes) ? j.componentes.map((c) => c.id) : [];
+    ver('salud: GET responde 200 con componentes', s.codigo === 200 && ids.length > 0, `${s.codigo} · ${ids.join(',')}`);
+    ver('salud: trae servidor, versión, trabajos, relojes del cerebro y Telegram',
+      ['servidor', 'version', 'os', 'ram', 'consola', 'brief', 'barrido', 'destilado', 'sueno', 'grafo', 'nube', 'vectores', 'preguntas', 'telegram'].every((k) => ids.includes(k)));
+    ver('salud: cada estado es uno de los permitidos', !!j && j.componentes.every((c) => ESTADOS.includes(c.estado)) && ['ok', 'degradado', 'caido'].includes(j.estado));
+    ver('salud: nunca trae un token de bot', !/\d{6,12}:[A-Za-z0-9_-]{30,}/.test(s.d));
+    ver('salud: POST no existe (es solo lectura)', (await pedir({ metodo: 'POST', ruta: '/api/salud/sistema', cab: T(), cuerpo: '{}' })).codigo === 404);
+    ver('consola: inyecta salud.js y las fuentes empaquetadas', pag.d.includes('/plantillas/salud.js') && pag.d.includes('/plantillas/fuentes/fonts.css'));
+    ver('consola: salud.js se sirve', (await pedir({ ruta: '/plantillas/salud.js' })).codigo === 200);
+    const f = await new Promise((ok) => http.get({ host: '127.0.0.1', port: P, path: '/plantillas/fuentes/inter-400-700-latin.woff2', headers: { Host: `127.0.0.1:${P}` } },
+      (res) => { res.resume(); ok(res); }).on('error', () => ok({ statusCode: 0, headers: {} })));
+    ver('fuentes: woff2 empaquetada con su tipo', f.statusCode === 200 && /font\/woff2/.test(f.headers['content-type'] || ''));
+    ver('oficina: /estado/oficina.html responde (la del plugin si no hay copia propia)', (await pedir({ ruta: '/estado/oficina.html' })).codigo === 200);
+    ver('oficina: three.js empaquetado', (await pedir({ ruta: '/_vendor/three/three.module.js' })).codigo === 200);
+    ver('telegram: encender sin booleano se rechaza sin escribir', (await pedir({ metodo: 'POST', ruta: '/api/config/telegram/activo', cab: T(), cuerpo: '{"activo":"si"}' })).codigo === 400);
+  }
+
+  // ---- Korteza 6: candado de Brief y Barrido y encendido de Telegram, en un servidor aparte con su propio config.json
+  {
+    const HOME2 = path.join(TMP, 'home-candado'); fs.mkdirSync(HOME2, { recursive: true });
+    const lento = [process.execPath, '-e', 'setTimeout(()=>{},3000)'];
+    const EST2 = path.join(TMP, 'estado-candado'); fs.mkdirSync(EST2, { recursive: true });
+    fs.copyFileSync(path.join(__dirname, '..', '..', 'plantillas', 'consola.html'), path.join(EST2, 'consola.html'));
+    fs.writeFileSync(path.join(HOME2, 'config.json'), JSON.stringify({ stateDir: EST2.replace(/\\/g, '/'), servidor: { acciones: {
+      brief: { etiqueta: 'Brief', cmd: lento }, barrido: { etiqueta: 'Barrido', cmd: lento } } }, telegram: { activo: false } }, null, 2));
+    const P2 = P + 1;
+    const srv2 = spawn(process.execPath, [SRV, '--puerto', String(P2)], { stdio: ['ignore', 'pipe', 'pipe'],
+      env: Object.assign({}, process.env, { PERSONAL_OS_HOME: HOME2, PERSONAL_OS_CRED_SERVICIO: CRED_SERV + '-k6' }) });
+    const pedir2 = (o) => new Promise((ok) => {
+      const req = http.request({ host: '127.0.0.1', port: P2, method: o.metodo || 'GET', path: o.ruta, headers: Object.assign({ Host: `127.0.0.1:${P2}` }, o.cab || {}) }, (res) => {
+        let d = ''; res.on('data', (x) => { d += x; }); res.on('end', () => ok({ codigo: res.statusCode, d }));
+      });
+      req.on('error', (e) => ok({ codigo: 0, d: e.message })); if (o.cuerpo) req.write(o.cuerpo); req.end();
+    });
+    for (let i = 0; i < 150; i++) { if ((await pedir2({ ruta: '/salud' })).codigo === 200) break; await new Promise((r) => setTimeout(r, 100)); }
+    const pag2 = await pedir2({ ruta: '/estado/consola.html' });
+    const tok2 = (pag2.d.match(/OS_TOKEN\s*=\s*"([0-9a-f]+)"/) || [])[1] || null;
+    const O2 = `http://127.0.0.1:${P2}`;
+    const T2 = () => ({ Origin: O2, 'X-OS-Token': tok2 || 'x', 'Content-Type': 'application/json' });
+    ver('candado: el servidor de prueba sirve la consola con su token', !!tok2, `${pag2.codigo}`);
+    if (tok2) {
+      const a1 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/brief-consola', cab: T2(), cuerpo: '{}' })).d);
+      const a2 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/brief-consola', cab: T2(), cuerpo: '{}' })).d);
+      ver('candado: el primer «Generar brief» lanza el trabajo', a1.ok === true && a1.en_curso === true, a1.mensaje);
+      ver('candado: el segundo clic devuelve el que ya corre', a2.en_curso === true && /ya está corriendo/.test(a2.mensaje), a2.mensaje);
+      const a3 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/brief', cab: T2(), cuerpo: '{}' })).d);
+      ver('candado: la acción directa «brief» no lanza un segundo brief', /ya está corriendo/.test(a3.mensaje || ''), a3.mensaje);
+      const sal = JSON.parse((await pedir2({ ruta: '/api/salud/sistema' })).d);
+      const br = sal.componentes.find((c) => c.id === 'brief');
+      ver('salud: el brief en curso se ve en curso', !!br && br.en_curso === true);
+      const b1 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/barrido-ahora', cab: T2(), cuerpo: '{}' })).d);
+      const b2 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/barrido', cab: T2(), cuerpo: '{}' })).d);
+      ver('candado: «Barrer ahora» lanza y la acción directa no lanza otro', b1.en_curso === true && /ya está corriendo/.test(b2.mensaje || ''), `${b1.mensaje} · ${b2.mensaje}`);
+      const t1 = await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/activo', cab: T2(), cuerpo: '{"activo":true}' });
+      const cfg1 = JSON.parse(fs.readFileSync(path.join(HOME2, 'config.json'), 'utf8'));
+      const tg1 = JSON.parse((await pedir2({ ruta: '/api/salud/sistema' })).d).componentes.find((c) => c.id === 'telegram');
+      ver('telegram: encender escribe config.json y conserva lo demás', t1.codigo === 200 && cfg1.telegram.activo === true && !!cfg1.servidor.acciones.brief);
+      ver('telegram: encendido sin token se ve caído (falta el token)', tg1 && tg1.estado === 'caido' && /token/.test(tg1.detalle), tg1 && tg1.detalle);
+      await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/activo', cab: T2(), cuerpo: '{"activo":false}' });
+      const tg2 = JSON.parse((await pedir2({ ruta: '/api/salud/sistema' })).d).componentes.find((c) => c.id === 'telegram');
+      ver('telegram: apagado se ve apagado', tg2 && tg2.estado === 'apagado');
+    }
+    srv2.kill();
+  }
 
   srv.kill();
   try { fs.unlinkSync(path.join(OS_HOME, `_servidor-${P}.json`)); } catch (_) { /* ya no estaba */ }

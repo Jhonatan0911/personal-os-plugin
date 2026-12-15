@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi oficina · Korteza</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  OFICINA 3D DE SUBAGENTES.
+
+  Se sirve SIEMPRE por el servidor del Personal OS (`os-servidor.js`, http://127.0.0.1:7318) y la
+  consola la abre embebida con ?embebida=1. No funciona con doble clic: three.js solo se distribuye
+  como módulos ES y el navegador los bloquea por file://.
+
+  Muestra a LOS MISMOS agentes que la consola (/api/config/agentes) con la identidad de
+  /plantillas/identidad-agente.js: residentes (míos y Personal OS) siempre en su escritorio;
+  visitantes solo mientras corren (/api/config/actividad, sondeo de 5 s con la página visible).
+
+  TODO es procedural: geometría + texturas dibujadas en <canvas> al arrancar. Ni un solo archivo de
+  modelo, imagen o fuente externa. No es purismo: aquí se ven riesgos con datos de clientes de salud,
+  así que esta vista es local y nada puede salir a la red.
+
+  Lo que hace que NO parezca cartón pintado, por orden de importancia:
+    1. Mapa de entorno (RoomEnvironment + PMREM) -> los materiales tienen algo que reflejar. Sin esto
+       cualquier PBR se ve plano por muy bien que estén los colores.
+    2. Tone mapping ACES + exposición -> rango dinámico de foto, no de pintura.
+    3. Geometría redondeada (RoundedBoxGeometry) -> los cantos vivos son lo que delata a una caja.
+    4. Texturas con grano (madera, yeso, tela, alfombra) -> ninguna superficie de color liso.
+-->
+<style>
+  /* Paleta clara y natural, a juego con la escena: hueso, salvia, madera. */
+  :root{
+    --papel:#f4f2ec; --tarjeta:#fbfaf6; --tinta:#2b3038; --suave:#6b7480; --tenue:#9aa2ac;
+    --linea:#e2ded3; --acento:#6fa08c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--papel);color:var(--tinta);
+    font:14px/1.5 ui-sans-serif,system-ui,"Segoe UI",sans-serif;overflow:hidden}
+  /* El canvas NO pasa por debajo del panel: si lo hiciera, la sala de juntas quedaría escondida
+     detrás de él y los clics caerían en un sitio distinto del que se ve. */
+  /* Un <canvas> es elemento reemplazado: left/right NO lo estiran (se queda en 300×150). Por eso
+     ancho y alto van explícitos. */
+  #lienzo{position:fixed;top:0;left:0;width:calc(100vw - 322px);height:100vh;display:block}
+  @media (max-width:900px){ #lienzo{width:100vw} #panel{display:none} }
+  header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:10px 16px;background:linear-gradient(#f4f2ecf2,#f4f2ec00);pointer-events:none}
+  header h1{margin:0;font-size:15px;letter-spacing:.2px;font-weight:650}
+  header .sub{color:var(--tenue);font-size:12px}
+  .chip{pointer-events:auto;background:var(--tarjeta);border:1px solid var(--linea);border-radius:999px;
+    padding:5px 11px;font-size:12px;color:var(--suave);cursor:pointer;
+    box-shadow:0 1px 2px #2b303810;transition:border-color .15s,color .15s}
+  .chip:hover{border-color:#c9d3cb}
+  .chip[aria-pressed=true]{color:#25604f;border-color:#8fbfaa;background:#eaf4ef}
+  .grupo{pointer-events:auto;display:flex;gap:5px;margin-left:6px;flex-wrap:wrap}
+  #panel{position:fixed;right:14px;top:52px;width:296px;max-height:calc(100% - 76px);overflow:auto;
+    z-index:5;background:#fbfaf6f2;border:1px solid var(--linea);border-radius:14px;padding:13px;
+    box-shadow:0 6px 22px #2b303814}
+  #panel h2{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--tenue)}
+  #panel h2.sig{margin-top:14px}
+  .ag{display:flex;gap:9px;padding:8px 0;border-top:1px solid #ece8dd}
+  .ag:first-of-type{border-top:0}
+  .ag .pip{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;box-shadow:0 0 0 2px #ffffffcc}
+  .ag .n{font-weight:620;font-size:12.5px}
+  .ag .m{color:var(--tenue);font-size:11.5px}
+  .vacio{color:var(--suave);font-size:12.5px;padding:6px 0}
+  #avisos{margin-top:10px;padding-top:9px;border-top:1px solid var(--linea);color:#9a7b28;font-size:11.5px}
+  #avisos:empty{display:none}
+  footer{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:9px 16px;color:var(--tenue);
+    font-size:11.5px;background:linear-gradient(#f4f2ec00,#f4f2ecf2);pointer-events:none}
+  #ayuda{position:fixed;left:14px;bottom:34px;z-index:5;color:var(--suave);font-size:11.5px;
+    background:#fbfaf6e6;border:1px solid var(--linea);border-radius:10px;padding:7px 11px;pointer-events:none}
+  #ayuda b{color:var(--tinta);font-weight:620}
+  /* Etiqueta que sigue al puntero: convierte "se puede pulsar" en algo visible sin explicarlo. */
+  #pista{position:fixed;z-index:7;display:none;pointer-events:none;background:#2b3038ee;color:#f7f5ee;
+    border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:600;box-shadow:0 3px 10px #2b303826}
+  kbd{background:#eeebe1;border:1px solid var(--linea);border-radius:4px;padding:0 4px;font:inherit;color:var(--suave)}
+  #error{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#f4f2ecf7;padding:32px}
+  #error h2{color:#b1495c;margin:0 0 10px}
+  pre{background:#fbfaf6;border:1px solid var(--linea);padding:12px;border-radius:10px;overflow:auto;color:var(--suave)}
+
+  /* MODO EMBEBIDO (?embebida=1, dentro del iframe de la consola): la consola ya pone el título y el
+     contexto; aquí solo quedan los controles mínimos flotando sobre la escena. */
+  body.embebida header{background:none;padding:8px 10px;gap:6px}
+  body.embebida header h1, body.embebida header .sub, body.embebida #panel,
+  body.embebida footer, body.embebida #ayuda{display:none}
+  body.embebida .grupo{margin-left:0}
+  body.embebida .chip{background:#fbfaf6e6;padding:4px 10px}
+  body.embebida #lienzo{width:100vw}
+</style>
+</head>
+<body>
+<script>
+  // Antes de pintar nada: en el iframe de la consola no se muestra la cabecera propia.
+  if (new URLSearchParams(location.search).has('embebida')) document.body.classList.add('embebida');
+</script>
+<canvas id="lienzo"></canvas>
+
+<header>
+  <h1>Mi oficina</h1>
+  <span class="sub" id="reloj"></span>
+  <span class="grupo">
+    <button class="chip vista" data-vista="todo" aria-pressed="true">todo</button>
+    <button class="chip vista" data-vista="principal" aria-pressed="false">principal</button>
+    <button class="chip vista" data-vista="developers" aria-pressed="false">developers</button>
+    <button class="chip vista" data-vista="juntas" aria-pressed="false">juntas</button>
+    <button class="chip vista" data-vista="descanso" aria-pressed="false">descanso</button>
+  </span>
+  <span style="flex:1"></span>
+  <button class="chip" id="btnParedes" aria-pressed="true" title="Las paredes se desvanecen solas cuando estorban la vista">paredes</button>
+  <button class="chip" id="btnEtiquetas" aria-pressed="true">etiquetas</button>
+</header>
+
+<aside id="panel">
+  <h2>En su escritorio</h2>
+  <div id="lista"></div>
+  <h2 class="sig">De visita</h2>
+  <div id="visitas"></div>
+  <div id="avisos"></div>
+</aside>
+
+<div id="ayuda">
+  <b>Arrastra</b> para girar la oficina · <b>rueda</b> para acercar ·
+  <b>clic en una sala</b> para enfocarla · <kbd>Esc</kbd> para volver
+</div>
+
+<div id="pista"></div>
+
+<footer id="pie"></footer>
+
+<div id="fallo" style="position:fixed;left:14px;bottom:80px;z-index:8;display:none;max-width:min(680px,92vw);
+  background:#fdeef0;border:1px solid #e8b5be;color:#8f2f42;border-radius:10px;padding:10px 13px;
+  font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap"></div>
+
+<div id="error"><div class="caja" style="max-width:620px">
+  <h2>Esto no se abre con doble clic</h2>
+  <p>La oficina necesita el servidor local del Personal OS: three.js solo se distribuye como módulos ES y
+     el navegador los bloquea por <code>file://</code>. Arráncalo así:</p>
+  <pre>node automation/os-servidor.js</pre>
+  <p style="color:#9aa2ac">Luego entra a <code>http://127.0.0.1:7318/estado/oficina.html</code> (o ábrela desde la consola).</p>
+</div></div>
+
+<script>
+  if (location.protocol === 'file:') document.getElementById('error').style.display = 'grid';
+
+  // ---- Registro de fallos -----------------------------------------------------
+  // /api/log exige el token de la consola. Solo existe cuando la oficina vive dentro de su iframe
+  // (misma origen); abierta sola no hay token y el fallo se queda en pantalla y en la consola.
+  window.__ofiLog = function (m) {
+    let token = null;
+    try { token = window.parent && window.parent.OS_TOKEN; } catch (_) { token = null; }
+    if (!token) return;
+    try {
+      fetch('/api/log', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-OS-Token': token },
+        body: JSON.stringify({ m: '[oficina] ' + m }) }).catch(() => {});
+    } catch (_) {}
+  };
+  // Un error dentro de un bloque de módulo ES mata el módulo COMPLETO en silencio: la escena no se
+  // dibuja y los botones se quedan sin listener, así que parece que "no hace nada".
+  window.__ofiFallo = function (etiqueta, detalle) {
+    const caja = document.getElementById('fallo');
+    caja.style.display = 'block';
+    caja.textContent = etiqueta + ': ' + detalle;
+    console.error('[oficina]', etiqueta, detalle);
+    window.__ofiLog(etiqueta + ' :: ' + detalle);
+  };
+  // capture:true es OBLIGATORIO: los fallos al CARGAR un recurso (un módulo que da 404) se disparan
+  // sobre el elemento y no burbujean.
+  addEventListener('error', (e) => {
+    const el = e.target;
+    if (el && el !== window && (el.src || el.href)) {
+      window.__ofiFallo('no se pudo cargar un recurso', (el.src || el.href) + ' — ¿existe el archivo? ¿está en el import map?');
+      return;
+    }
+    window.__ofiFallo('error', (e.message || 'sin mensaje') + ' @ ' + (e.filename || '?') + ':' + (e.lineno || '?'));
+  }, true);
+  addEventListener('unhandledrejection', (e) => {
+    window.__ofiFallo('promesa rechazada', String((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
+  });
+  setTimeout(() => {
+    if (!window.__ofiArranco) {
+      window.__ofiFallo('el módulo no arrancó en 6s',
+        'Causas típicas: el import map no resolvió, o el navegador no tiene WebGL.');
+    }
+  }, 6000);
+</script>
+<!-- Identidad visual de cada agente: la MISMA que usa la consola (familia, cuerpo, ojos, accesorio…). -->
+<script src="/plantillas/identidad-agente.js"></script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "/_vendor/three/three.module.js",
+  "three/addons/geometries/RoundedBoxGeometry.js": "/_vendor/three/RoundedBoxGeometry.js",
+  "three/addons/environments/RoomEnvironment.js": "/_vendor/three/RoomEnvironment.js"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+// OrbitControls YA NO SE USA: la navegación libre se quitó a propósito (ver el bloque de cámara).
+// El archivo sigue vendorizado por si algún día se quiere volver, pero no se importa.
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ===================================================================== paleta
+
+const P = {
+  cielo:    0xeef1ea,   // fondo: hueso con un velo de salvia
+  suelo:    0xd9c9ad,   // roble claro
+  alfombra: 0xe8e4d6,
+  pared:    0xf3f0e7,   // yeso cálido
+  rodapie:  0xe4dfd1,
+  mesaTapa: 0xe5d7bd,   // madera clara
+  metal:    0xb9bcc0,
+  plastico: 0x3a4048,   // carcasas de monitor y teclado
+  tela:     0xc8d3c4,   // salvia pastel
+  maceta:   0xd7b49a,   // terracota suave
+  hoja:     0x7fa878,
+  hojaClara:0x9ec495,
+  bola:     0xfdf6e3,
+  neta:     0xf7f5ee,
+};
+
+// ===================================================================== escena y render
+
+const lienzo = document.getElementById('lienzo');
+const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// Sin tone mapping los blancos se queman y todo se ve "de dibujo". ACES da rango de foto.
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const escena = new THREE.Scene();
+escena.background = new THREE.Color(P.cielo);
+escena.fog = new THREE.Fog(P.cielo, 44, 96);
+
+const camara = new THREE.PerspectiveCamera(46, 1, 0.1, 300);
+
+/**
+ * CÁMARA FIJA, SIN NAVEGACIÓN LIBRE.
+ *
+ * Sin OrbitControls: girar, desplazar y hacer zoom a mano era la
+ * fuente principal de frustración —"la navegación es complicada, no sé cómo arrastrar"— y para
+ * mirar una oficina no hace falta pilotar una cámara. Ahora hay una sola vista, siempre desde
+ * arriba, y el único gesto es CLIC en una zona para enfocarla. No hay nada que aprender.
+ *
+ * La inclinación no es un picado perfecto a propósito: con 90° la escena se aplana y se pierden los
+ * monitores, las plantas y los muñecos, que es justo lo que hace que se vea en 3D. Con este ángulo
+ * sigue leyéndose "desde arriba" pero se conserva el volumen.
+ */
+/**
+ * CÁMARA "CUBO DE RUBIK".
+ *
+ * Ni cámara libre ni cámara clavada: la oficina se queda SIEMPRE centrada y tú la giras alrededor.
+ * Eso resuelve las dos quejas de golpe — no hay que aprender a desplazarse, y es imposible salirse
+ * de la oficina o quedarse mirando un vacío, porque no existe el desplazamiento lateral.
+ *
+ * Tres límites deliberados:
+ *   · El giro vertical va de 20° a 88°. No se puede pasar por debajo del suelo (no hay nada que ver)
+ *     ni llegar al cenital exacto (a 90° la escena se aplana y se pierden los muñecos).
+ *   · El giro horizontal es libre: 360° alrededor.
+ *   · El zoom solo ACERCA. El encaje exacto es el tope, así que nunca aparece espacio en blanco.
+ */
+const LIM_PITCH = { min: (20 * Math.PI) / 180, max: (88 * Math.PI) / 180 };
+const LIM_ZOOM = { min: 0.42, max: 1.0 };   // 1 = la caja llena el encuadre; menos = más cerca
+
+let yaw = 0;                            // 0 = mirando desde el sur (+Z)
+let pitch = (68 * Math.PI) / 180;
+let zoom = 1;
+let centroFoco = new THREE.Vector3(0, 1.2, 2.5);
+let cajaFoco = new THREE.Box3(new THREE.Vector3(-11, 0, -7), new THREE.Vector3(11, 2.9, 12));
+
+const dirCamara = () => new THREE.Vector3(
+  Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+
+/**
+ * Distancia mínima para que una caja quepa ENTERA en el encuadre desde una dirección dada.
+ *
+ * Proyecta las ocho esquinas en los ejes de la cámara y resuelve la distancia que hace que ninguna
+ * se salga. Es exacto para cualquier ángulo, que es imprescindible aquí: al girar 90° la profundidad
+ * de la oficina pasa a ser su anchura, y una distancia fija dejaría medio local fuera o un desierto
+ * de espacio blanco. Un ajuste por esfera envolvente sería más simple pero desperdicia mucho sitio
+ * con una planta tan alargada.
+ */
+function distanciaParaEncajar(caja, dir, margen = 1.04) {
+  const arriba = new THREE.Vector3(0, 1, 0);
+  const derecha = new THREE.Vector3().crossVectors(arriba, dir).normalize();
+  // Si se mira casi en vertical, `derecha` degenera: se elige un eje cualquiera del plano.
+  if (!isFinite(derecha.x) || derecha.lengthSq() < 1e-6) derecha.set(1, 0, 0);
+  const alto = new THREE.Vector3().crossVectors(dir, derecha).normalize();
+  const tanV = Math.tan((camara.fov * Math.PI) / 360) / margen;
+  const tanH = tanV * camara.aspect;
+  const centro = caja.getCenter(new THREE.Vector3());
+  let d = 0;
+  for (let i = 0; i < 8; i++) {
+    const esquina = new THREE.Vector3(
+      i & 1 ? caja.max.x : caja.min.x,
+      i & 2 ? caja.max.y : caja.min.y,
+      i & 4 ? caja.max.z : caja.min.z).sub(centro);
+    const a = esquina.dot(dir);                        // cuánto se adelanta hacia la cámara
+    const h = Math.abs(esquina.dot(derecha));
+    const v = Math.abs(esquina.dot(alto));
+    d = Math.max(d, a + h / tanH, a + v / tanV);
+  }
+  return d;
+}
+
+function colocarCamara() {
+  const dir = dirCamara();
+  const dist = distanciaParaEncajar(cajaFoco, dir) * zoom;
+  camara.position.copy(centroFoco).addScaledVector(dir, dist);
+  camara.lookAt(centroFoco);
+}
+
+// EL ingrediente que más cambia el resultado: un entorno que reflejar. Con `scene.environment` los
+// materiales PBR tienen información de luz alrededor; sin él, el metal parece plástico gris y la
+// madera parece cartulina. RoomEnvironment lo genera en memoria, sin descargar ningún HDR.
+const pmrem = new THREE.PMREMGenerator(renderer);
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
+escena.environmentIntensity = 0.85;
+
+escena.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c2, 0.42));
+const sol = new THREE.DirectionalLight(0xfff6e8, 1.5);
+sol.position.set(11, 19, 9);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.bias = -0.0004;
+sol.shadow.normalBias = 0.02;
+Object.assign(sol.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 70 });
+sol.shadow.camera.updateProjectionMatrix();
+escena.add(sol);
+// Relleno frío desde el lado opuesto: quita los negros muertos en las sombras.
+const relleno = new THREE.DirectionalLight(0xdfe8ff, 0.35);
+relleno.position.set(-12, 9, -8);
+escena.add(relleno);
+
+// ===================================================================== texturas procedurales
+
+/** Crea una textura dibujada a mano en un canvas. Nada se descarga. */
+function textura(w, h, dibujar, repetir) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  dibujar(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  if (repetir) t.repeat.set(repetir[0], repetir[1]);
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+
+const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+
+/** Madera: vetas onduladas y nudos. Es la textura que más "aterriza" la escena. */
+function texMadera(base, fuerza = 0.1) {
+  return textura(512, 512, (g, w, h) => {
+    g.fillStyle = hex(base); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 190; i++) {
+      const y = Math.random() * h;
+      const alfa = 0.03 + Math.random() * fuerza;
+      g.strokeStyle = `rgba(96,72,44,${alfa})`;
+      g.lineWidth = 0.6 + Math.random() * 2.4;
+      g.beginPath();
+      for (let x = 0; x <= w; x += 12) {
+        const yy = y + Math.sin((x / w) * Math.PI * (1 + Math.random() * 2)) * 5 + Math.sin(x * 0.05) * 2;
+        x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy);
+      }
+      g.stroke();
+    }
+    for (let i = 0; i < 5; i++) {   // nudos
+      const x = Math.random() * w, y = Math.random() * h, r = 5 + Math.random() * 12;
+      const grad = g.createRadialGradient(x, y, 1, x, y, r);
+      grad.addColorStop(0, 'rgba(88,64,36,.34)'); grad.addColorStop(1, 'rgba(88,64,36,0)');
+      g.fillStyle = grad; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+  });
+}
+
+/** Yeso: grano finísimo. Una pared de color liso se ve falsa al instante. */
+function texYeso(base) {
+  return textura(256, 256, (g, w, h) => {
+    g.fillStyle = hex(base); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = `rgba(${Math.random() > .5 ? '255,255,255' : '120,112,96'},${Math.random() * .05})`;
+      g.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
+    }
+  }, [3, 2]);
+}
+
+/** Alfombra: bucle de fibra en dos direcciones. */
+function texAlfombra(base) {
+  return textura(256, 256, (g, w, h) => {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4200; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      g.strokeStyle = `rgba(255,255,255,${Math.random() * .10})`;
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 2.5, y + 2.5); g.stroke();
+      g.strokeStyle = `rgba(60,58,48,${Math.random() * .07})`;
+      g.beginPath(); g.moveTo(x, y + 2); g.lineTo(x + 2.5, y - .5); g.stroke();
+    }
+  }, [8, 8]);
+}
+
+/** Tela de tapicería: trama cruzada visible de cerca. */
+function texTela(base) {
+  return textura(128, 128, (g, w, h) => {
+    g.fillStyle = hex(base); g.fillRect(0, 0, w, h);
+    for (let i = 0; i < w; i += 4) {
+      g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(i, 0, 2, h);
+      g.fillStyle = 'rgba(40,44,40,.06)'; g.fillRect(0, i, w, 2);
+    }
+  }, [4, 4]);
+}
+
+/**
+ * Pantalla de monitor. Cada puesto muestra algo distinto, porque un monitor con un rectángulo azul
+ * es justo lo que hace que una escena parezca de juguete.
+ */
+function texPantalla(tipo, acento) {
+  return textura(512, 320, (g, w, h) => {
+    g.fillStyle = '#1e2430'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#161b25'; g.fillRect(0, 0, w, 26);          // barra de título
+    for (let i = 0; i < 3; i++) {
+      g.fillStyle = ['#e0736f', '#e3c377', '#8ccfa6'][i];
+      g.beginPath(); g.arc(16 + i * 15, 13, 4.5, 0, 7); g.fill();
+    }
+    const linea = (x, y, largo, color) => { g.fillStyle = color; g.fillRect(x, y, largo, 6); };
+
+    if (tipo === 'codigo') {
+      g.fillStyle = '#131822'; g.fillRect(0, 26, 46, h - 26);   // números de línea
+      for (let i = 0; i < 26; i++) {
+        const y = 38 + i * 10.5;
+        g.fillStyle = '#3d4759'; g.fillRect(12, y, 16, 5);
+        const sangria = 54 + (i % 4) * 14;
+        linea(sangria, y, 30 + Math.random() * 40, '#7fa9dd');
+        linea(sangria + 40 + Math.random() * 30, y, 26 + Math.random() * 70, '#9ec495');
+        if (i % 5 === 2) linea(sangria + 130, y, 40, '#e3c377');
+      }
+    } else if (tipo === 'kanban') {
+      for (let c = 0; c < 3; c++) {
+        const x = 20 + c * 160;
+        g.fillStyle = '#242c3a'; g.fillRect(x, 40, 145, h - 60);
+        linea(x + 10, 50, 60, acento);
+        for (let t = 0; t < 3 + c; t++) {
+          g.fillStyle = '#2f3949'; g.fillRect(x + 10, 68 + t * 42, 125, 34);
+          linea(x + 18, 78 + t * 42, 80 + Math.random() * 30, '#59657a');
+          linea(x + 18, 90 + t * 42, 40, acento);
+        }
+      }
+    } else if (tipo === 'tabla') {
+      for (let r = 0; r < 12; r++) {
+        g.fillStyle = r % 2 ? '#232b38' : '#1f2632';
+        g.fillRect(14, 40 + r * 22, w - 28, 20);
+        for (let c = 0; c < 5; c++) linea(24 + c * 92, 47 + r * 22, 40 + Math.random() * 34, r === 0 ? acento : '#5b6678');
+      }
+    } else if (tipo === 'grafica') {
+      g.strokeStyle = '#39424f'; g.lineWidth = 1;
+      for (let i = 0; i < 5; i++) { const y = 60 + i * 48; g.beginPath(); g.moveTo(24, y); g.lineTo(w - 24, y); g.stroke(); }
+      g.strokeStyle = acento; g.lineWidth = 3.5; g.beginPath();
+      for (let x = 24; x < w - 24; x += 12) {
+        const y = 200 - Math.sin(x * 0.021) * 62 - Math.random() * 14;
+        x === 24 ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+      g.fillStyle = acento + '33';
+      for (let i = 0; i < 6; i++) g.fillRect(40 + i * 74, 240, 46, -30 - Math.random() * 50);
+    } else {   // correo
+      for (let i = 0; i < 9; i++) {
+        const y = 42 + i * 30;
+        g.fillStyle = i === 0 ? '#2c3546' : '#232b38';   // el primero, resaltado como "no leído"
+        g.fillRect(14, y, w - 28, 26);
+        g.fillStyle = acento; g.beginPath(); g.arc(30, y + 13, 8, 0, 7); g.fill();
+        linea(48, y + 6, 90 + Math.random() * 50, '#6e7a8d');
+        linea(48, y + 16, 190 + Math.random() * 90, '#4a5464');
+      }
+    }
+    // Brillo del cristal: una diagonal suave. Es el detalle que hace leer "pantalla" y no "cartel".
+    const gr = g.createLinearGradient(0, 0, w, h);
+    gr.addColorStop(0, 'rgba(255,255,255,.09)');
+    gr.addColorStop(.45, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+}
+
+// Materiales base. `envMapIntensity` alto en lo pulido: es lo que da la sensación de material real.
+const MAT = {
+  suelo: new THREE.MeshStandardMaterial({ map: texMadera(P.suelo, .09), roughness: .62, metalness: .02, envMapIntensity: .5 }),
+  pared: new THREE.MeshStandardMaterial({ map: texYeso(P.pared), roughness: .95, metalness: 0, side: THREE.DoubleSide, transparent: true }),
+  rodapie: new THREE.MeshStandardMaterial({ color: P.rodapie, roughness: .55, metalness: .02, envMapIntensity: .5 }),
+  mesa: new THREE.MeshStandardMaterial({ map: texMadera(P.mesaTapa, .07), roughness: .42, metalness: .03, envMapIntensity: .9 }),
+  metal: new THREE.MeshStandardMaterial({ color: P.metal, roughness: .3, metalness: .85, envMapIntensity: 1.2 }),
+  plastico: new THREE.MeshStandardMaterial({ color: P.plastico, roughness: .48, metalness: .1, envMapIntensity: .8 }),
+  goma: new THREE.MeshStandardMaterial({ color: 0x2a2e34, roughness: .9 }),
+  maceta: new THREE.MeshStandardMaterial({ color: P.maceta, roughness: .8, envMapIntensity: .5 }),
+  tierra: new THREE.MeshStandardMaterial({ color: 0x4a3b2e, roughness: 1 }),
+  hoja: new THREE.MeshStandardMaterial({ color: P.hoja, roughness: .62, envMapIntensity: .4 }),
+  hojaClara: new THREE.MeshStandardMaterial({ color: P.hojaClara, roughness: .62, envMapIntensity: .4 }),
+  neta: new THREE.MeshStandardMaterial({ color: P.neta, roughness: .7, transparent: true, opacity: .55 }),
+  bola: new THREE.MeshStandardMaterial({ color: P.bola, roughness: .35, envMapIntensity: .8 }),
+  papel: new THREE.MeshStandardMaterial({ color: 0xfbf8f0, roughness: .85 }),
+  taza: new THREE.MeshStandardMaterial({ color: 0xf7f3e9, roughness: .25, envMapIntensity: 1.4 }),
+};
+
+const geoRedonda = (w, h, d, r = 0.05, s = 4) => new RoundedBoxGeometry(w, h, d, s, r);
+
+/** Etiqueta flotante. Fondo claro y tinta oscura, a juego con la oficina luminosa. */
+function etiqueta(texto, color = '#2b3038', escala = 1) {
+  const pad = 10, fs = 34;
+  const c = document.createElement('canvas');
+  let g = c.getContext('2d');
+  g.font = `640 ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  c.width = Math.ceil(g.measureText(texto).width) + pad * 2;
+  c.height = fs + pad * 2;
+  g = c.getContext('2d');
+  g.font = `640 ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  g.fillStyle = 'rgba(251,250,246,.92)';
+  g.roundRect(0, 0, c.width, c.height, 14); g.fill();
+  g.strokeStyle = 'rgba(43,48,56,.10)'; g.lineWidth = 2;
+  g.roundRect(1, 1, c.width - 2, c.height - 2, 13); g.stroke();
+  g.fillStyle = color; g.textBaseline = 'middle';
+  g.fillText(texto, pad, c.height / 2 + 1);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set((c.width / c.height) * 0.40 * escala, 0.40 * escala, 1);
+  return sp;
+}
+
+// ===================================================================== decorado
+
+const SUELO = { minX: -11, maxX: 11, minZ: -7, maxZ: 12 };
+const ALTO_PARED = 2.9;
+// Cara superior del cojín del sofá: base a 0.30 + alto 0.34 = 0.47, más el cojín de 0.18 -> 0.62.
+// Se declara aquí porque la animación de dormir la necesita para APOYAR el cuerpo, no hundirlo.
+const ALTO_COJIN = 0.62;
+
+const suelo = new THREE.Mesh(
+  new THREE.PlaneGeometry(SUELO.maxX - SUELO.minX, SUELO.maxZ - SUELO.minZ), MAT.suelo);
+suelo.rotation.x = -Math.PI / 2;
+suelo.position.set((SUELO.minX + SUELO.maxX) / 2, 0, (SUELO.minZ + SUELO.maxZ) / 2);
+suelo.receiveShadow = true;
+MAT.suelo.map.repeat.set(6, 5);
+escena.add(suelo);
+
+const paredes = [];   // {malla, normal, centro} para desvanecer las que estorban
+
+/**
+ * Tramo de pared con rodapié. `normal` apunta hacia dentro de la sala; con eso se decide luego si
+ * la pared está tapando la vista y hay que desvanecerla.
+ */
+function pared(x1, z1, x2, z2, normal) {
+  const largo = Math.hypot(x2 - x1, z2 - z1);
+  if (largo < 0.05) return;
+  const g = new THREE.Group();
+  g.position.set((x1 + x2) / 2, 0, (z1 + z2) / 2);
+  g.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+
+  const m = MAT.pared.clone();
+  m.map = MAT.pared.map.clone();
+  m.map.needsUpdate = true;
+  m.map.repeat.set(Math.max(1, largo / 4), 1);
+  const malla = new THREE.Mesh(geoRedonda(0.14, ALTO_PARED, largo, 0.02), m);
+  malla.position.y = ALTO_PARED / 2;
+  malla.castShadow = true; malla.receiveShadow = true;
+  g.add(malla);
+
+  const rod = new THREE.Mesh(geoRedonda(0.19, 0.13, largo, 0.02), MAT.rodapie);
+  rod.position.y = 0.065; g.add(rod);
+  // Moldura superior: dos líneas horizontales bastan para que no parezca un tabique de cartón.
+  const cor = new THREE.Mesh(geoRedonda(0.18, 0.07, largo, 0.02), MAT.rodapie);
+  cor.position.y = ALTO_PARED - 0.05; g.add(cor);
+
+  escena.add(g);
+  paredes.push({ grupo: g, malla, material: m,
+    normal: new THREE.Vector3(normal.x, 0, normal.z).normalize(),
+    centro: new THREE.Vector3((x1 + x2) / 2, ALTO_PARED / 2, (z1 + z2) / 2) });
+}
+
+/** Pared con un hueco de puerta. Se construye como dos tramos. */
+function paredConPuerta(x1, z1, x2, z2, normal, puertas) {
+  const largo = Math.hypot(x2 - x1, z2 - z1);
+  const ux = (x2 - x1) / largo, uz = (z2 - z1) / largo;
+  let cursor = 0;
+  for (const [desde, hasta] of puertas.sort((a, b) => a[0] - b[0])) {
+    if (desde > cursor) pared(x1 + ux * cursor, z1 + uz * cursor, x1 + ux * desde, z1 + uz * desde, normal);
+    cursor = hasta;
+  }
+  if (cursor < largo) pared(x1 + ux * cursor, z1 + uz * cursor, x2, z2, normal);
+}
+
+/** Alfombra de sala, con su nombre. Redonda en la zona de descanso: rompe la cuadrícula. */
+const ALFOMBRAS = new Map();   // clave de zona -> material, para resaltar al pasar el ratón
+
+function alfombra(clave, nombre, x1, z1, x2, z2, color, redonda = false) {
+  const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  const m = new THREE.MeshStandardMaterial({ map: texAlfombra(color), roughness: .98, envMapIntensity: .2 });
+  ALFOMBRAS.set(clave, m);
+  const geo = redonda
+    ? new THREE.CircleGeometry(Math.min(x2 - x1, z2 - z1) / 2, 48)
+    : new THREE.PlaneGeometry(x2 - x1, z2 - z1);
+  const a = new THREE.Mesh(geo, m);
+  a.rotation.x = -Math.PI / 2;
+  a.position.set(cx, 0.012, cz);
+  a.receiveShadow = true;
+  escena.add(a);
+  const l = etiqueta(nombre, '#6b7480', 1.15);
+  l.position.set(x1 + 1.9, 1.0, z1 + 0.5);
+  escena.add(l);
+}
+
+/** Monitor completo: base, columna, carcasa redondeada y pantalla con contenido. */
+function monitor(tipoPantalla, acento, ancho = 1.15) {
+  const g = new THREE.Group();
+  const alto = ancho * 0.62;
+  const carcasa = new THREE.Mesh(geoRedonda(ancho + .06, alto + .06, .055, .022), MAT.plastico);
+  carcasa.castShadow = true; g.add(carcasa);
+  const tex = texPantalla(tipoPantalla, acento);
+  const pantalla = new THREE.Mesh(new THREE.PlaneGeometry(ancho - .05, alto - .05),
+    new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex,
+      emissiveIntensity: .55, roughness: .18, metalness: 0 }));
+  pantalla.position.z = .031; g.add(pantalla);
+  const cuello = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, alto * .5, 16), MAT.metal);
+  cuello.position.y = -alto / 2 - alto * .22; g.add(cuello);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(.19, .22, .028, 28), MAT.metal);
+  base.position.y = -alto / 2 - alto * .47; base.castShadow = true; g.add(base);
+  // Luz de la pantalla sobre el escritorio: el toque que la hace parecer encendida de verdad.
+  const luz = new THREE.PointLight(new THREE.Color(acento), .35, 2.4, 2);
+  luz.position.set(0, 0, .5); g.add(luz);
+  return { grupo: g, alto, luz };
+}
+
+/** Teclado con teclas de verdad (una rejilla de cajitas). */
+function teclado() {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(geoRedonda(.62, .028, .21, .012), MAT.plastico);
+  base.castShadow = true; g.add(base);
+  const tecla = geoRedonda(.036, .016, .034, .006, 2);
+  const matTecla = new THREE.MeshStandardMaterial({ color: 0x596170, roughness: .55, envMapIntensity: .6 });
+  for (let f = 0; f < 4; f++) {
+    for (let c = 0; c < 14; c++) {
+      const t = new THREE.Mesh(tecla, matTecla);
+      t.position.set(-.28 + c * .0425, .022, -.07 + f * .042);
+      g.add(t);
+    }
+  }
+  return g;
+}
+
+function raton() {
+  const g = new THREE.Group();
+  const cuerpo = new THREE.Mesh(new THREE.SphereGeometry(.055, 20, 14), MAT.plastico);
+  cuerpo.scale.set(1, .62, 1.5); cuerpo.castShadow = true; g.add(cuerpo);
+  return g;
+}
+
+/** Silla de oficina: asiento y respaldo redondeados, columna, cruceta de 5 brazos y ruedas. */
+function silla(color) {
+  const g = new THREE.Group();
+  const m = new THREE.MeshStandardMaterial({ map: texTela(new THREE.Color(color).getHex()), roughness: .88, envMapIntensity: .3 });
+  const asiento = new THREE.Mesh(geoRedonda(.52, .1, .5, .05), m);
+  asiento.position.y = .47; asiento.castShadow = true; g.add(asiento);
+  const respaldo = new THREE.Mesh(geoRedonda(.5, .62, .09, .045), m);
+  respaldo.position.set(0, .8, -.23); respaldo.rotation.x = -.13; respaldo.castShadow = true; g.add(respaldo);
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .34, 14), MAT.metal);
+  col.position.y = .27; g.add(col);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const brazo = new THREE.Mesh(geoRedonda(.055, .04, .3, .018), MAT.plastico);
+    brazo.position.set(Math.sin(a) * .16, .1, Math.cos(a) * .16);
+    brazo.rotation.y = a; g.add(brazo);
+    const rueda = new THREE.Mesh(new THREE.TorusGeometry(.04, .018, 8, 14), MAT.goma);
+    rueda.position.set(Math.sin(a) * .30, .045, Math.cos(a) * .30);
+    rueda.rotation.y = a + Math.PI / 2; g.add(rueda);
+  }
+  return g;
+}
+
+/** Planta de interior: maceta cónica, tierra y hojas en dos tonos. La "naturaleza" de la oficina. */
+function planta(x, z, escala = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z); g.scale.setScalar(escala);
+  const maceta = new THREE.Mesh(new THREE.CylinderGeometry(.24, .18, .42, 24, 1), MAT.maceta);
+  maceta.position.y = .21; maceta.castShadow = true; g.add(maceta);
+  const borde = new THREE.Mesh(new THREE.TorusGeometry(.24, .028, 10, 26), MAT.maceta);
+  borde.position.y = .42; borde.rotation.x = Math.PI / 2; g.add(borde);
+  const tierra = new THREE.Mesh(new THREE.CylinderGeometry(.215, .215, .04, 20), MAT.tierra);
+  tierra.position.y = .41; g.add(tierra);
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + Math.random();
+    const alto = .5 + Math.random() * .7;
+    const hoja = new THREE.Mesh(new THREE.SphereGeometry(.15, 12, 9), i % 2 ? MAT.hoja : MAT.hojaClara);
+    hoja.scale.set(.42, 1, .16);
+    hoja.position.set(Math.sin(a) * .16, .45 + alto * .5, Math.cos(a) * .16);
+    hoja.rotation.set(Math.cos(a) * .5, -a, Math.sin(a) * .5);
+    hoja.scale.multiplyScalar(alto * 1.5);
+    hoja.castShadow = true;
+    g.add(hoja);
+  }
+  escena.add(g);
+}
+
+/** Escritorio completo con su silla, monitor, teclado, ratón y taza. Devuelve dónde se planta el agente. */
+function escritorio(x, z, color, tipoPantalla) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  const tapa = new THREE.Mesh(geoRedonda(2.1, .07, 1.05, .028), MAT.mesa);
+  tapa.position.y = .74; tapa.castShadow = true; tapa.receiveShadow = true; g.add(tapa);
+  for (const dx of [-.96, .96]) {
+    const pataH = new THREE.Mesh(geoRedonda(.06, .72, .9, .02), MAT.metal);
+    pataH.position.set(dx, .37, 0); pataH.castShadow = true; g.add(pataH);
+    const pie = new THREE.Mesh(geoRedonda(.1, .035, 1.0, .015), MAT.metal);
+    pie.position.set(dx, .02, 0); g.add(pie);
+  }
+  const trav = new THREE.Mesh(new THREE.CylinderGeometry(.032, .032, 1.85, 12), MAT.metal);
+  trav.rotation.z = Math.PI / 2; trav.position.set(0, .3, -.3); g.add(trav);
+
+  const mon = monitor(tipoPantalla, color);
+  mon.grupo.position.set(0, .74 + mon.alto / 2 + mon.alto * .49, -.28);
+  g.add(mon.grupo);
+
+  const kb = teclado(); kb.position.set(0, .775, .18); g.add(kb);
+  const mo = raton(); mo.position.set(.45, .785, .16); g.add(mo);
+  const taza = new THREE.Mesh(new THREE.CylinderGeometry(.055, .048, .1, 18), MAT.taza);
+  taza.position.set(-.7, .825, .22); taza.castShadow = true; g.add(taza);
+  const asa = new THREE.Mesh(new THREE.TorusGeometry(.036, .009, 8, 14), MAT.taza);
+  asa.position.set(-.64, .825, .22); asa.rotation.y = Math.PI / 2; g.add(asa);
+
+  const sil = silla(color); sil.position.set(0, 0, .72); sil.rotation.y = Math.PI; g.add(sil);
+
+  escena.add(g);
+  // El agente se planta DETRÁS de la silla (z + 1.6), no encima. La silla ocupa hasta z + 1.22 y
+  // antes el muñeco se ponía en z + 1.15: se metía dentro del respaldo.
+  // La mascota se planta AL LADO del escritorio (a su derecha), no detrás de la silla: desde la
+  // cámara, que mira desde el sur, así se le ve la cara en vez de la espalda.
+  return { x, z, lado: { x: x + 1.6, z: z + .5 }, grupo: g, luz: mon.luz };
+}
+
+function mesaPingPong(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const t = new THREE.Mesh(geoRedonda(2.6, .07, 1.5, .022),
+    new THREE.MeshStandardMaterial({ color: 0x6f9f88, roughness: .45, envMapIntensity: .8 }));
+  t.position.y = .76; t.castShadow = true; t.receiveShadow = true; g.add(t);
+  const linea = new THREE.Mesh(new THREE.PlaneGeometry(2.5, .03), MAT.papel);
+  linea.rotation.x = -Math.PI / 2; linea.position.set(0, .797, 0); g.add(linea);
+  const red = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .17), MAT.neta);
+  red.position.y = .875; red.rotation.y = Math.PI / 2; g.add(red);
+  for (const dx of [-1.15, 1.15]) for (const dz of [-.6, .6]) {
+    const p = new THREE.Mesh(geoRedonda(.07, .76, .07, .02), MAT.metal);
+    p.position.set(dx, .38, dz); g.add(p);
+  }
+  for (const [dx, rot] of [[-1.55, .5], [1.55, -.5]]) {   // palas apoyadas
+    const pala = new THREE.Mesh(new THREE.CylinderGeometry(.15, .15, .022, 22), MAT.goma);
+    pala.rotation.set(Math.PI / 2, 0, rot); pala.position.set(dx, .81, .2); g.add(pala);
+    const mango = new THREE.Mesh(geoRedonda(.05, .2, .03, .014), MAT.mesa);
+    mango.position.set(dx + (dx < 0 ? .1 : -.1), .81, .35); g.add(mango);
+  }
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(.065, 16, 12), MAT.bola);
+  bola.castShadow = true; bola.visible = false; g.add(bola);
+  escena.add(g);
+  return { grupo: g, bola, x, z,
+    lados: [{ x: x - 1.95, z, mirarA: { x, z } }, { x: x + 1.95, z, mirarA: { x, z } }] };
+}
+
+function sofa(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const m = new THREE.MeshStandardMaterial({ map: texTela(P.tela), roughness: .92, envMapIntensity: .3 });
+  // ANCHO 4.0 y no 3.0. Dimensionado con números, no a ojo: la forma más larga (Stumble Guys) mide
+  // 1.64 tumbada al tamaño máximo de 1.45×, y hay DOS plazas. Con 3.0 el cuerpo salía por el
+  // reposabrazos, y con 3.6 los dos durmientes se solapaban entre ellos. Cabe en la sala de
+  // descanso, que va de x=-11 a x=-4.5.
+  const ANCHO = 4.0, BRAZO_DX = 1.87, PLAZA_DX = .9;
+  const base = new THREE.Mesh(geoRedonda(ANCHO, .34, 1.15, .1), m);
+  base.position.y = .3; base.castShadow = true; base.receiveShadow = true; g.add(base);
+  for (const dx of [-PLAZA_DX, PLAZA_DX]) {   // cojines de asiento, uno por plaza
+    const c = new THREE.Mesh(geoRedonda(1.8, .18, 1.0, .08), m);
+    c.position.set(dx, .53, .04); c.castShadow = true; g.add(c);
+  }
+  const resp = new THREE.Mesh(geoRedonda(ANCHO, .72, .24, .1), m);
+  resp.position.set(0, .68, -.46); resp.castShadow = true; g.add(resp);
+  for (const dx of [-BRAZO_DX, BRAZO_DX]) {
+    const b = new THREE.Mesh(geoRedonda(.26, .5, 1.15, .1), m);
+    b.position.set(dx, .48, 0); b.castShadow = true; g.add(b);
+  }
+  for (const dx of [-1.35, 1.35]) {   // cojines decorativos
+    const c = new THREE.Mesh(geoRedonda(.42, .42, .16, .09),
+      new THREE.MeshStandardMaterial({ map: texTela(0xe6c9b8), roughness: .9 }));
+    c.position.set(dx, .72, -.3); c.rotation.z = dx > 0 ? .2 : -.2; c.castShadow = true; g.add(c);
+  }
+  for (const [dx, dz] of [[-1.9, .45], [1.9, .45], [-1.9, -.45], [1.9, -.45]]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.045, .035, .16, 12), MAT.mesa);
+    p.position.set(dx, .08, dz); g.add(p);
+  }
+  escena.add(g);
+  // `mirarA` justo DELANTE de la plaza fuerza rumbo 0, y con rumbo 0 el cuerpo tumbado queda
+  // alineado con el eje X, o sea a lo largo del sofá. Sin esto conservaba la orientación de la
+  // última caminata y podía acostarse atravesado, con la cabeza dentro del respaldo.
+  return { grupo: g, plazas: [
+    { x: x - PLAZA_DX, z: z + .1, mirarA: { x: x - PLAZA_DX, z: z + 3 } },
+    { x: x + PLAZA_DX, z: z + .1, mirarA: { x: x + PLAZA_DX, z: z + 3 } },
+  ] };
+}
+
+function maquinaCafe(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const mueble = new THREE.Mesh(geoRedonda(1.0, .9, .6, .04), MAT.mesa);
+  mueble.position.y = .45; mueble.castShadow = true; g.add(mueble);
+  const cuerpo = new THREE.Mesh(geoRedonda(.52, .62, .44, .05), MAT.plastico);
+  cuerpo.position.y = 1.21; cuerpo.castShadow = true; g.add(cuerpo);
+  const grupoCafe = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .1, 14), MAT.metal);
+  grupoCafe.position.set(0, 1.02, .18); g.add(grupoCafe);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(.3, .1),
+    new THREE.MeshStandardMaterial({ color: 0x2a3038, emissive: 0xe9a274, emissiveIntensity: .9 }));
+  panel.position.set(0, 1.4, .225); g.add(panel);
+  for (let i = 0; i < 3; i++) {   // tazas apiladas
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.05, .043, .09, 16), MAT.taza);
+    t.position.set(.33, .95 + i * .09, 0); g.add(t);
+  }
+  escena.add(g);
+  return { x, z: z + 1.0, mirarA: { x, z } };
+}
+
+// ===================================================================== mascotas
+
+/**
+ * MASCOTAS 3D POR FAMILIA.
+ *
+ * La identidad NO se decide aquí: sale de window.IdentidadAgente.identidad(agente), el mismo archivo
+ * que usa la consola para sus mascotas SVG (CO-006). Aquí solo se traduce a geometría:
+ *   cuerpo   0 redondo · 1 gota · 2 cápsula · 3 campana · 4 hexágono · 5 orgánico
+ *   remate   0 orejas · 1 antena · 2 mechón · 3 nada
+ *   ojo/boca 3 variantes cada uno · emblema en el pecho · accesorio con primitivas
+ * Misma familia = mismo cuerpo, color base y emblema; varían ojos, boca, accesorio y matiz.
+ *
+ * Liviano: la geometría de cada cuerpo se construye UNA vez y la comparten todos los de su familia;
+ * los materiales se cachean por color. Las piezas pequeñas usan una esfera unitaria escalada.
+ */
+
+const MOV = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1;
+const EJE_Z = new THREE.Vector3(0, 0, 1);
+const TALLA = 1.4;   // las mascotas miden ~1 a escala 1: junto a un escritorio de 2 m se perdían
+
+const MATF = {
+  oscuro: new THREE.MeshStandardMaterial({ color: 0x232a33, roughness: .3, envMapIntensity: .8 }),
+  blanco: new THREE.MeshStandardMaterial({ color: 0xfdfcf7, roughness: .2, envMapIntensity: 1.1 }),
+  brillo: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  mejilla: new THREE.MeshStandardMaterial({ color: 0xff8fa6, roughness: .6, transparent: true, opacity: .72, depthWrite: false }),
+  lengua: new THREE.MeshStandardMaterial({ color: 0xe86a7c, roughness: .5 }),
+  marco: new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: .35, metalness: .3 }),
+  oro: new THREE.MeshStandardMaterial({ color: 0xd8b25a, roughness: .3, metalness: .8, envMapIntensity: 1.2 }),
+  vidrio: new THREE.MeshStandardMaterial({ color: 0xcfe6f2, roughness: .05, transparent: true, opacity: .4,
+    envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false }),
+  madera: new THREE.MeshStandardMaterial({ color: 0xa47a52, roughness: .6 }),
+  casco: new THREE.MeshStandardMaterial({ color: 0xf2c94c, roughness: .35, envMapIntensity: .9 }),
+  boina: new THREE.MeshStandardMaterial({ color: 0x9c3b4a, roughness: .85 }),
+  pluma: new THREE.MeshStandardMaterial({ color: 0xf4efe4, roughness: .7 }),
+  escudo: new THREE.MeshStandardMaterial({ color: 0x4c7fd0, roughness: .4, metalness: .2, envMapIntensity: 1 }),
+  rojo: new THREE.MeshStandardMaterial({ color: 0xd9534f, roughness: .4 }),
+  bolita: new THREE.MeshStandardMaterial({ color: 0xfff1c2, emissive: 0xffd27a, emissiveIntensity: .45, roughness: .3 }),
+};
+
+const cacheMat = new Map();
+function matCuerpo(color) {
+  let m = cacheMat.get(color);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness: .38, metalness: .04, envMapIntensity: 1 });
+    cacheMat.set(color, m);
+  }
+  return m;
+}
+function matPie(color) {
+  const k = 'pie' + color;
+  let m = cacheMat.get(k);
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color: new THREE.Color(color).multiplyScalar(.7), roughness: .5, envMapIntensity: .8 });
+    cacheMat.set(k, m);
+  }
+  return m;
+}
+
+/** Forma de escudo para el accesorio. */
+function geoEscudo() {
+  const s = new THREE.Shape();
+  s.moveTo(-.1, .12); s.lineTo(.1, .12); s.lineTo(.1, .02);
+  s.quadraticCurveTo(.09, -.09, 0, -.14); s.quadraticCurveTo(-.09, -.09, -.1, .02); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: .022, bevelEnabled: true, bevelSize: .01, bevelThickness: .01, bevelSegments: 2 });
+  g.center();
+  return g;
+}
+
+const GEO = {
+  esfera: new THREE.SphereGeometry(1, 22, 16),
+  sonrisa: new THREE.TorusGeometry(.062, .014, 8, 20, Math.PI),
+  bocaAbierta: new THREE.CircleGeometry(.068, 20, Math.PI, Math.PI),
+  ceja: new RoundedBoxGeometry(.095, .022, .02, 2, .008),
+  aro: new THREE.TorusGeometry(.082, .012, 8, 24),
+  palo: new THREE.CylinderGeometry(.012, .012, 1, 8),
+  cono: new THREE.ConeGeometry(.05, .2, 12),
+  lazo: new THREE.ConeGeometry(.05, .09, 16),
+  emblema: new THREE.PlaneGeometry(.17, .17),
+  disco: new THREE.CircleGeometry(.075, 22),
+  cupula: new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+  ala: new THREE.CylinderGeometry(1, 1, .025, 28),
+  copa: new THREE.CylinderGeometry(.07, .07, .06, 20),
+  moneda: new THREE.CylinderGeometry(.075, .075, .025, 24),
+  aguja: new THREE.ConeGeometry(.016, .11, 4),
+  tabla: new RoundedBoxGeometry(.2, .27, .018, 2, .008),
+  hoja: new THREE.PlaneGeometry(.16, .2),
+  clip: new RoundedBoxGeometry(.08, .035, .02, 2, .008),
+  escudo: geoEscudo(),
+};
+
+/** Promedia las normales de los vértices que comparten posición: suaviza un poliedro no indexado. */
+function suavizarNormales(geo) {
+  geo.computeVertexNormals();
+  const pos = geo.attributes.position, nor = geo.attributes.normal, grupos = new Map();
+  for (let i = 0; i < pos.count; i++) {
+    const k = pos.getX(i).toFixed(4) + ',' + pos.getY(i).toFixed(4) + ',' + pos.getZ(i).toFixed(4);
+    let a = grupos.get(k);
+    if (!a) { a = [0, 0, 0, []]; grupos.set(k, a); }
+    a[0] += nor.getX(i); a[1] += nor.getY(i); a[2] += nor.getZ(i); a[3].push(i);
+  }
+  for (const a of grupos.values()) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    for (const i of a[3]) nor.setXYZ(i, a[0] / l, a[1] / l, a[2] / l);
+  }
+  nor.needsUpdate = true;
+}
+
+/** Cuerpos: cada uno devuelve sus partes {geo, y}. Todos apoyan en ~0.07 y miden 0.7–0.95. */
+const CUERPOS = [
+  // 0 redondo: esfera algo achatada
+  () => { const g = new THREE.SphereGeometry(.37, 36, 26); g.scale(1, .88, .96); return [{ geo: g, y: .41 }]; },
+  // 1 gota: esfera + punta
+  () => [{ geo: new THREE.SphereGeometry(.35, 36, 26), y: .42 },
+         { geo: new THREE.ConeGeometry(.25, .36, 36, 1, true), y: .84 }],
+  // 2 cápsula
+  () => [{ geo: new THREE.CapsuleGeometry(.29, .36, 10, 32), y: .55 }],
+  // 3 campana (torno)
+  () => {
+    const pts = [[0, .07], [.3, .07], [.38, .1], [.4, .16], [.36, .27], [.3, .4], [.27, .53], [.25, .63],
+      [.21, .72], [.13, .79], [0, .81]].map(([r, y]) => new THREE.Vector2(r, y));
+    const perfil = new THREE.SplineCurve(pts).getPoints(48).map((p) => new THREE.Vector2(Math.max(0, p.x), p.y));
+    return [{ geo: new THREE.LatheGeometry(perfil, 40), y: 0 }];
+  },
+  // 4 hexágono redondeado (extruido hacia arriba, cara plana al frente)
+  () => {
+    const s = new THREE.Shape(), R = .32, k = .22, v = [];
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; v.push(new THREE.Vector2(Math.cos(a) * R, Math.sin(a) * R)); }
+    for (let i = 0; i < 6; i++) {
+      const p = v[i], a = p.clone().lerp(v[(i + 5) % 6], k), b = p.clone().lerp(v[(i + 1) % 6], k);
+      if (i === 0) s.moveTo(a.x, a.y); else s.lineTo(a.x, a.y);
+      s.quadraticCurveTo(p.x, p.y, b.x, b.y);
+    }
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: .5, bevelEnabled: true, bevelThickness: .09, bevelSize: .07,
+      bevelSegments: 5, curveSegments: 8 });
+    g.rotateX(-Math.PI / 2);
+    return [{ geo: g, y: .16 }];
+  },
+  // 5 orgánico: icosaedro deformado y suavizado
+  () => {
+    const g = new THREE.IcosahedronGeometry(.36, 4);
+    const p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).normalize();
+      const d = 1 + .07 * Math.sin(v.x * 3.1 + 1.3) * Math.sin(v.y * 2.7 + .4) + .05 * Math.sin(v.z * 4.3 + v.x * 2.1);
+      v.multiplyScalar(.36 * d);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.scale(1, .95, 1);
+    suavizarNormales(g);
+    return [{ geo: g, y: .44 }];
+  },
+];
+
+/**
+ * Geometría + anclas de un cuerpo, cacheadas. Las anclas (dónde van ojos, boca, emblema, orejas…)
+ * se MIDEN con rayos contra la superficie real, no se ponen a ojo: así los rasgos quedan pegados a
+ * la piel en los seis cuerpos sin ajustar números por forma.
+ */
+const cacheCuerpo = new Map();
+function cuerpoBase(tipo) {
+  if (cacheCuerpo.has(tipo)) return cacheCuerpo.get(tipo);
+  const partes = (CUERPOS[tipo] || CUERPOS[0])();
+  const tmp = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const grupo = new THREE.Group();
+  for (const p of partes) { const m = new THREE.Mesh(p.geo, tmp); m.position.y = p.y; grupo.add(m); }
+  grupo.updateMatrixWorld(true);
+  const caja = new THREE.Box3().setFromObject(grupo);
+  const base = caja.min.y, alto = caja.max.y - caja.min.y;
+  const ray = new THREE.Raycaster();
+  const frente = (x, y) => {
+    ray.set(new THREE.Vector3(x, y, 3), new THREE.Vector3(0, 0, -1));
+    const h = ray.intersectObject(grupo, true)[0];
+    if (!h) return { p: new THREE.Vector3(x, y, .3), n: EJE_Z.clone() };
+    const n = h.face.normal.clone().transformDirection(h.object.matrixWorld);
+    if (n.z < 0) n.negate();
+    return { p: h.point.clone(), n };
+  };
+  const arriba = (x, z) => {
+    ray.set(new THREE.Vector3(x, 3, z), new THREE.Vector3(0, -1, 0));
+    const h = ray.intersectObject(grupo, true)[0];
+    return h ? h.point.y : caja.max.y;
+  };
+  const lado = (y) => {
+    ray.set(new THREE.Vector3(3, y, 0), new THREE.Vector3(-1, 0, 0));
+    const h = ray.intersectObject(grupo, true)[0];
+    return h ? h.point.x : .3;
+  };
+  const fr = tipo === 1 ? [.55, .42, .22] : [.6, .46, .25];
+  const yO = base + alto * fr[0], yB = base + alto * fr[1], yE = base + alto * fr[2];
+  const cima = caja.max.y, ladoY = base + alto * .36;
+  const A = {
+    base, alto, cima,
+    ojoI: frente(-.12, yO), ojoD: frente(.12, yO),
+    mejI: frente(-.2, yO - .075), mejD: frente(.2, yO - .075),
+    boca: frente(0, yB), cuello: frente(0, yB - .1), emblema: frente(0, yE),
+    orejaI: new THREE.Vector3(-.19, arriba(-.19, 0), 0), orejaD: new THREE.Vector3(.19, arriba(.19, 0), 0),
+    ladoY, ladoX: lado(ladoY), anchoOjo: lado(yO), anchoCima: lado(cima - .12),
+  };
+  tmp.dispose();
+  const r = { partes, A };
+  cacheCuerpo.set(tipo, r);
+  return r;
+}
+
+/** Emblema del pecho, dibujado en canvas una vez por tipo. */
+const cacheEmblema = new Map();
+function matEmblema(tipo) {
+  if (cacheEmblema.has(tipo)) return cacheEmblema.get(tipo);
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  if (tipo === 'sinapsis') {
+    g.fillStyle = '#10323a'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill();
+    g.strokeStyle = '#bff7ef'; g.fillStyle = '#bff7ef'; g.lineWidth = 7; g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / 3, x = 64 + Math.cos(a) * 40, y = 64 + Math.sin(a) * 40;
+      g.beginPath(); g.moveTo(64, 64); g.lineTo(x, y); g.stroke();
+      g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
+    }
+    g.fillStyle = '#35e0d0'; g.beginPath(); g.arc(64, 64, 17, 0, 7); g.fill();
+  } else if (tipo === 'estrella') {
+    g.fillStyle = '#fff4ea';
+    g.translate(64, 64);
+    for (let i = 0; i < 4; i++) {
+      g.save(); g.rotate(i * Math.PI / 2);
+      g.beginPath(); g.ellipse(0, -30, 11, 30, 0, 0, 7); g.fill();
+      g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, 13, 0, 7); g.fill();
+  } else {   // 'g'
+    g.fillStyle = '#2a2420'; g.beginPath(); g.roundRect(6, 6, 116, 116, 24); g.fill();
+    g.strokeStyle = '#f6c76088'; g.lineWidth = 4; g.beginPath(); g.roundRect(10, 10, 108, 108, 20); g.stroke();
+    g.fillStyle = '#f6c760'; g.font = '800 84px ui-sans-serif, system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('G', 64, 70);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .45, envMapIntensity: .6 });
+  cacheEmblema.set(tipo, m);
+  return m;
+}
+
+/** ✓ flotante compartido: «terminó hace poco». */
+const matCheck = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3fa673'; g.beginPath(); g.arc(32, 32, 29, 0, 7); g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(18, 33); g.lineTo(28, 43); g.lineTo(46, 22); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false });
+})();
+
+function bola(mat, sx, sy = sx, sz = sx) {
+  const m = new THREE.Mesh(GEO.esfera, mat); m.scale.set(sx, sy, sz); return m;
+}
+/** Pega una pieza sobre la piel: en el punto del ancla, salida hacia fuera y mirando según la normal. */
+function pegar(padre, ancla, sobresale, hijo) {
+  hijo.position.copy(ancla.p).addScaledVector(ancla.n, sobresale);
+  hijo.quaternion.setFromUnitVectors(EJE_Z, ancla.n);
+  padre.add(hijo);
+  return hijo;
+}
+
+function ponerRemate(piv, A, tipo, mat, matP) {
+  if (tipo === 0) {            // dos orejas
+    for (const o of [A.orejaI, A.orejaD]) {
+      const e = bola(mat, .095, .105, .075); e.position.set(o.x, o.y + .02, 0); piv.add(e);
+      const d = bola(MATF.mejilla, .05, .06, .02); d.position.set(o.x, o.y + .03, .062); piv.add(d);
+    }
+  } else if (tipo === 1) {     // antena con bolita
+    const p = new THREE.Mesh(GEO.palo, MATF.marco); p.scale.y = .2; p.position.y = A.cima + .08; piv.add(p);
+    const b = bola(MATF.bolita, .055); b.position.y = A.cima + .2; piv.add(b);
+  } else if (tipo === 2) {     // mechón
+    [-1, 0, 1].forEach((k) => {
+      const c = new THREE.Mesh(GEO.cono, matP);
+      c.position.set(k * .06, A.cima + .04, -.02); c.rotation.set(-.15, 0, -k * .45); piv.add(c);
+    });
+  }
+}
+
+function ponerAccesorio(piv, A, tipo) {
+  if (tipo === 'gafas') {
+    for (const an of [A.ojoI, A.ojoD]) pegar(piv, an, .03, new THREE.Mesh(GEO.aro, MATF.marco));
+    const puente = new THREE.Mesh(GEO.palo, MATF.marco);
+    puente.scale.y = .08; puente.rotation.z = Math.PI / 2;
+    puente.position.copy(A.ojoI.p).add(A.ojoD.p).multiplyScalar(.5); puente.position.z += .035;
+    piv.add(puente);
+  } else if (tipo === 'lupa') {
+    const l = new THREE.Group(); l.position.set(A.ladoX + .1, A.ladoY + .14, .14); l.rotation.z = -.45;
+    const mango = new THREE.Mesh(GEO.palo, MATF.madera); mango.scale.set(1.6, .16, 1.6); mango.position.y = -.16; l.add(mango);
+    l.add(new THREE.Mesh(GEO.aro, MATF.oro));
+    l.add(new THREE.Mesh(GEO.disco, MATF.vidrio));
+    piv.add(l);
+  } else if (tipo === 'pluma') {
+    const p = new THREE.Group(); p.position.set(A.orejaI.x + .02, A.orejaI.y + .1, -.04); p.rotation.set(-.2, 0, .55);
+    p.add(bola(MATF.pluma, .045, .16, .012));
+    const eje = new THREE.Mesh(GEO.palo, MATF.madera); eje.scale.set(.5, .34, .5); eje.position.y = -.04; p.add(eje);
+    piv.add(p);
+  } else if (tipo === 'casco') {
+    const r = A.anchoCima + .05;
+    const c = new THREE.Mesh(GEO.cupula, MATF.casco); c.scale.setScalar(r); c.position.y = A.cima - .1; piv.add(c);
+    const ala = new THREE.Mesh(GEO.ala, MATF.casco); ala.scale.set(r * 1.25, 1, r * 1.25);
+    ala.position.set(0, A.cima - .1, .02); piv.add(ala);
+  } else if (tipo === 'boina') {
+    const r = A.anchoCima + .06;
+    const b = bola(MATF.boina, r, .075, r); b.position.set(.03, A.cima - .01, 0); b.rotation.z = -.22; piv.add(b);
+    const t = new THREE.Mesh(GEO.palo, MATF.boina); t.scale.set(1.3, .05, 1.3); t.position.set(.02, A.cima + .07, 0); piv.add(t);
+  } else if (tipo === 'auriculares') {
+    const y = A.ojoI.p.y, R = A.anchoOjo + .03;
+    const banda = new THREE.Mesh(new THREE.TorusGeometry(R, .02, 8, 28, Math.PI), MATF.marco);
+    banda.scale.y = Math.max(1, (A.cima + .05 - y) / R); banda.position.y = y; piv.add(banda);
+    for (const l of [-1, 1]) {
+      const c = new THREE.Mesh(GEO.copa, MATF.escudo); c.rotation.z = Math.PI / 2; c.position.set(l * R, y, 0); piv.add(c);
+    }
+  } else if (tipo === 'escudo') {
+    const s = new THREE.Mesh(GEO.escudo, MATF.escudo);
+    s.position.set(-(A.ladoX + .08), A.ladoY + .08, .12); s.rotation.y = -.35; piv.add(s);
+    const tachon = bola(MATF.oro, .028); tachon.position.copy(s.position); tachon.position.z += .03; piv.add(tachon);
+  } else if (tipo === 'portapapeles') {
+    const p = new THREE.Group(); p.position.set(A.ladoX + .08, A.ladoY + .1, .15); p.rotation.set(-.2, -.4, -.1);
+    p.add(new THREE.Mesh(GEO.tabla, MATF.madera));
+    const hoja = new THREE.Mesh(GEO.hoja, MAT.papel); hoja.position.z = .011; p.add(hoja);
+    const clip = new THREE.Mesh(GEO.clip, MAT.metal); clip.position.set(0, .125, .014); p.add(clip);
+    piv.add(p);
+  } else if (tipo === 'corbatin') {
+    const c = new THREE.Group(); pegar(piv, A.cuello, .015, c);
+    for (const l of [-1, 1]) {
+      const t = new THREE.Mesh(GEO.lazo, MATF.rojo);
+      t.rotation.z = l * Math.PI / 2; t.position.x = l * .045; t.scale.z = .5; c.add(t);
+    }
+    c.add(bola(MATF.rojo, .022));
+  } else if (tipo === 'brujula') {
+    const b = new THREE.Group(); b.position.set(A.ladoX + .08, A.ladoY + .06, .15); b.rotation.set(-.3, -.3, 0);
+    const caja = new THREE.Mesh(GEO.moneda, MATF.oro); caja.rotation.x = Math.PI / 2; b.add(caja);
+    const cara = new THREE.Mesh(GEO.disco, MATF.blanco); cara.scale.setScalar(.85); cara.position.z = .014; b.add(cara);
+    const aguja = new THREE.Mesh(GEO.aguja, MATF.rojo); aguja.scale.z = .3; aguja.position.z = .018; aguja.rotation.z = .5; b.add(aguja);
+    piv.add(b);
+  }
+}
+
+/**
+ * Construye la mascota de un agente. El cuerpo cuelga de un `pivote` (respira, se inclina, rebota);
+ * la etiqueta y el ✓ cuelgan del grupo para no moverse con él.
+ */
+function crearMascota(ident, nombre) {
+  const { partes, A } = cuerpoBase(ident.cuerpo);
+  const mat = matCuerpo(ident.color), matP = matPie(ident.color);
+  // `talla` agranda la mascota sin tocar el pivote (que la animación reescala para respirar).
+  const g = new THREE.Group(), talla = new THREE.Group(), piv = new THREE.Group();
+  talla.scale.setScalar(TALLA); talla.add(piv); g.add(talla);
+  for (const p of partes) {
+    const m = new THREE.Mesh(p.geo, mat); m.position.y = p.y; m.castShadow = true; piv.add(m);
+  }
+
+  // Ojos (3 variantes)
+  for (const [lado, ancla] of [[-1, A.ojoI], [1, A.ojoD]]) {
+    const o = new THREE.Group(); pegar(piv, ancla, .004, o);
+    if (ident.ojo === 0) {          // redondos con brillo
+      o.add(bola(MATF.blanco, .07, .078, .035));
+      const p = bola(MATF.oscuro, .043, .05, .03); p.position.z = .022; o.add(p);
+      const b = bola(MATF.brillo, .014); b.position.set(.014, .02, .05); o.add(b);
+    } else if (ident.ojo === 1) {   // ovalados
+      const p = bola(MATF.oscuro, .043, .066, .03); p.position.z = .01; o.add(p);
+      const b = bola(MATF.brillo, .013); b.position.set(.012, .026, .035); o.add(b);
+    } else {                        // con cejas
+      const p = bola(MATF.oscuro, .046, .05, .03); p.position.z = .01; o.add(p);
+      const b = bola(MATF.brillo, .013); b.position.set(.013, .018, .035); o.add(b);
+      const c = new THREE.Mesh(GEO.ceja, MATF.oscuro); c.position.set(0, .088, .012); c.rotation.z = lado * .18; o.add(c);
+    }
+  }
+  // Boca (3 variantes)
+  const boca = new THREE.Group(); pegar(piv, A.boca, .005, boca);
+  if (ident.boca === 0) {
+    const s = new THREE.Mesh(GEO.sonrisa, MATF.oscuro); s.rotation.z = Math.PI; s.position.y = .03; boca.add(s);
+  } else if (ident.boca === 1) {
+    boca.add(bola(MATF.oscuro, .032, .038, .015));
+  } else {
+    const d = new THREE.Mesh(GEO.bocaAbierta, MATF.oscuro); d.position.set(0, .025, .004); boca.add(d);
+    const l = bola(MATF.lengua, .03, .018, .01); l.position.set(0, -.022, .009); boca.add(l);
+  }
+  // Mejillas
+  pegar(piv, A.mejI, .003, bola(MATF.mejilla, .05, .03, .012));
+  pegar(piv, A.mejD, .003, bola(MATF.mejilla, .05, .03, .012));
+  // Emblema de familia
+  if (ident.emblema) pegar(piv, A.emblema, .012, new THREE.Mesh(GEO.emblema, matEmblema(ident.emblema)));
+  // Manitas y pies
+  const manos = [];
+  for (const l of [-1, 1]) {
+    const m = bola(mat, .075, .07, .075); m.position.set(l * (A.ladoX + .035), A.ladoY, .04);
+    m.userData.base = m.position.clone(); piv.add(m); manos.push(m);
+  }
+  const pies = [];
+  for (const l of [-1, 1]) {
+    const p = bola(matP, .1, .055, .13); p.position.set(l * .13, .055, .07); piv.add(p); pies.push(p);
+  }
+  ponerRemate(piv, A, ident.remate, mat, matP);
+  ponerAccesorio(piv, A, ident.accesorio);
+
+  const cimaTotal = A.cima + (ident.remate === 1 ? .24 : 0) + (ident.accesorio === 'casco' || ident.accesorio === 'boina' ? .1 : 0);
+  const nom = etiqueta(nombre, '#2b3038', .8);
+  nom.position.y = cimaTotal * TALLA + .3; nom.visible = etiquetasVisibles; g.add(nom);
+  const check = new THREE.Sprite(matCheck);
+  check.scale.set(.3, .3, 1); check.position.set(.5, cimaTotal * TALLA + .08, 0); check.visible = false; g.add(check);
+  check.userData.y = check.position.y;
+
+  escena.add(g);
+  return { grupo: g, pivote: piv, manos, pies, nom, check, ident,
+           fase: (ident.semilla % 628) / 100, rumbo: 0, caminando: false };
+}
+// ===================================================================== construir
+
+const ESCRITORIOS = new Map();   // nombre del residente -> escritorio (lado, luz)
+const DEV = [];                  // plazas de la sala developers {sitio, ocupante, luz}
+const SILLAS = [];               // plazas de la sala de juntas {sitio, ocupante}
+let PINGPONG = null, SOFA = null, CAFE = null;
+
+const PANTALLAS = ['codigo', 'kanban', 'tabla', 'grafica', 'correo'];
+
+/**
+ * Construye la oficina. Los escritorios de la sala principal son de los RESIDENTES (familias `mios`
+ * y `os`), uno por agente, en orden alfabético: la asignación es estable entre recargas.
+ */
+function construirOficina(residentes) {
+  alfombra('principal', 'Oficina principal', -10.4, -6.4, 10.4, 2.2, '#e9ecec');
+  alfombra('developers', 'Developers', -4.4, 5.0, 4.4, 11.4, '#e6eee6');
+  alfombra('juntas', 'Sala de juntas', 5.2, 4.4, 10.4, 10.4, '#ece8f0');
+  alfombra('descanso', 'Descanso', -10.4, 4.2, -4.6, 11.4, '#f2ece2', true);
+
+  // --- Paredes: perímetro con ventanales insinuados por los huecos, y tabiques con puerta.
+  pared(SUELO.minX, SUELO.minZ, SUELO.maxX, SUELO.minZ, { x: 0, z: 1 });                 // fondo
+  paredConPuerta(SUELO.minX, SUELO.minZ, SUELO.minX, SUELO.maxZ, { x: 1, z: 0 }, [[9, 12]]);
+  paredConPuerta(SUELO.maxX, SUELO.minZ, SUELO.maxX, SUELO.maxZ, { x: -1, z: 0 }, [[9, 12]]);
+  paredConPuerta(SUELO.minX, SUELO.maxZ, SUELO.maxX, SUELO.maxZ, { x: 0, z: -1 }, [[7, 10], [13, 16]]);
+  paredConPuerta(SUELO.minX, 3.2, SUELO.maxX, 3.2, { x: 0, z: 1 }, [[4.3, 6.3], [9.4, 12.4], [16.6, 18.6]]);
+  paredConPuerta(-4.5, 3.2, -4.5, SUELO.maxZ, { x: 1, z: 0 }, [[4.5, 6.5]]);   // descanso
+  paredConPuerta(4.9, 3.2, 4.9, 10.6, { x: -1, z: 0 }, [[4.2, 6.2]]);          // juntas
+
+  // --- Sala principal: un escritorio por residente. 4 columnas (5 si son más de 8).
+  const n = residentes.length;
+  const cols = n > 8 ? 5 : 4, paso = cols === 5 ? 3.8 : 4;
+  const filas = Math.max(2, Math.ceil(n / cols));
+  residentes.forEach((r, i) => {
+    const c = i % cols, f = Math.floor(i / cols);
+    const x = (c - (cols - 1) / 2) * paso;
+    const z = filas === 2 ? [-4, 0][f] : -4.6 + f * (5.2 / (filas - 1));
+    ESCRITORIOS.set(r.agente.nombre, escritorio(x, z, r.ident.color, PANTALLAS[r.ident.semilla % PANTALLAS.length]));
+  });
+
+  // --- Developers: open space para los visitantes de GSD y sueltos. 6 escritorios + sitios de pie.
+  for (let i = 0; i < 6; i++) {
+    const e = escritorio((i % 3) * 3 - 3, 6.2 + Math.floor(i / 3) * 3.1, '#8ccfa6', 'codigo');
+    e.luz.intensity = .12;
+    DEV.push({ sitio: { x: e.x + 1.4, z: e.z + .5 }, ocupante: null, luz: e.luz });
+  }
+  for (let i = 0; i < 6; i++) DEV.push({ sitio: { x: -3.4 + i * 1.1, z: 11.0 }, ocupante: null });
+
+  // --- Sala de juntas: mesa redonda, cuatro sillas y una pantalla. Aquí se sientan los de Claude Code.
+  const mesa = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, .09, 48), MAT.mesa);
+  mesa.position.set(7.8, .75, 7.3); mesa.castShadow = true; mesa.receiveShadow = true; escena.add(mesa);
+  const canto = new THREE.Mesh(new THREE.TorusGeometry(1.5, .045, 10, 60), MAT.mesa);
+  canto.position.set(7.8, .75, 7.3); canto.rotation.x = Math.PI / 2; escena.add(canto);
+  const columna = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, .74, 22), MAT.metal);
+  columna.position.set(7.8, .37, 7.3); columna.castShadow = true; escena.add(columna);
+  const centroMesa = { x: 7.8, z: 7.3 };
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    SILLAS.push({ sitio: { x: 7.8 + Math.cos(a) * 2.3, z: 7.3 + Math.sin(a) * 2.3, mirarA: centroMesa }, ocupante: null });
+    const s = silla('#e0a58a');
+    s.position.set(7.8 + Math.cos(a) * 2.0, 0, 7.3 + Math.sin(a) * 2.0);
+    s.rotation.y = -a + Math.PI / 2; escena.add(s);
+  }
+  for (let i = 0; i < 4; i++) {   // de pie, entre las sillas
+    const a = (i / 4) * Math.PI * 2;
+    SILLAS.push({ sitio: { x: 7.8 + Math.cos(a) * 2.35, z: 7.3 + Math.sin(a) * 2.35, mirarA: centroMesa }, ocupante: null });
+  }
+  const tvTex = texPantalla('grafica', '#d97757');
+  const tv = new THREE.Mesh(geoRedonda(2.2, 1.3, .07, .03), MAT.plastico);
+  tv.position.set(7.8, 1.9, 3.35); escena.add(tv);
+  const tvPan = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.15),
+    new THREE.MeshStandardMaterial({ map: tvTex, emissive: 0xffffff, emissiveMap: tvTex, emissiveIntensity: .5, roughness: .16 }));
+  tvPan.position.set(7.8, 1.9, 3.4); escena.add(tvPan);
+
+  PINGPONG = mesaPingPong(-7.5, 6.2);
+  SOFA = sofa(-7.5, 10.0);
+  CAFE = maquinaCafe(-9.6, 8.1);
+
+  // --- Naturaleza: plantas en las esquinas y junto a los tabiques.
+  for (const [x, z, s] of [
+    [-10.2, -6.0, 1.25], [10.2, -6.0, 1.15], [10.2, 2.4, 1.0], [-10.2, 2.4, 1.05],
+    [-3.6, 2.5, .95], [4.2, 2.5, .95],
+    [4.2, 11.0, 1.1], [-4.9, 11.0, 1.0], [10.0, 10.0, 1.2], [-9.8, 4.9, .9],
+  ]) planta(x, z, s);
+}
+
+// ===================================================================== vistas
+
+// Rectángulos de suelo de cada zona. Sirven para DOS cosas: encuadrar la cámara y saber en qué zona
+// cayó un clic. Una sola fuente para las dos evita que el clic enfoque una cosa distinta de la que
+// señalaste, que es el tipo de desajuste que hace sentir la interfaz rota.
+const ZONAS = {
+  todo:       { nombre: 'Toda la oficina',   min: { x: -11.5, z: -7.5 }, max: { x: 11.5, z: 12.5 } },
+  principal:  { nombre: 'Oficina principal', min: { x: -11,   z: -7   }, max: { x: 11,   z: 3.1  } },
+  developers: { nombre: 'Developers',        min: { x: -4.5,  z: 3.3  }, max: { x: 4.8,  z: 12   } },
+  juntas:     { nombre: 'Sala de juntas',    min: { x: 4.9,   z: 3.3  }, max: { x: 11,   z: 12   } },
+  descanso:   { nombre: 'Zona de descanso',  min: { x: -11,   z: 3.3  }, max: { x: -4.6, z: 12   } },
+};
+const dentroDe = (z, x, zz) => x >= z.min.x && x <= z.max.x && zz >= z.min.z && zz <= z.max.z;
+
+/** Qué zona ocupa un punto del suelo. `todo` no cuenta: es el encuadre general, no una sala. */
+function zonaEnPunto(x, z) {
+  for (const [clave, zona] of Object.entries(ZONAS)) {
+    if (clave === 'todo') continue;
+    if (dentroDe(zona, x, z)) return clave;
+  }
+  return null;
+}
+
+let vistaActual = 'todo';
+let viaje = null;
+
+/** Caja 3D de una zona: su rectángulo de suelo más la altura de las paredes. */
+function cajaDeZona(clave) {
+  const v = ZONAS[clave];
+  return new THREE.Box3(new THREE.Vector3(v.min.x, 0, v.min.z), new THREE.Vector3(v.max.x, ALTO_PARED, v.max.z));
+}
+
+/**
+ * Enfoca una zona. NO toca el ángulo de giro: el que estabas usando se conserva, porque cambiar la
+ * orientación además del encuadre desorienta ("¿me moví yo o se movió la oficina?").
+ */
+function encuadrar(clave, inmediato = false) {
+  if (!ZONAS[clave]) return;
+  vistaActual = clave;
+  for (const b of document.querySelectorAll('.vista')) b.setAttribute('aria-pressed', String(b.dataset.vista === clave));
+  const caja = cajaDeZona(clave);
+  const centro = caja.getCenter(new THREE.Vector3());
+  zoom = 1;
+  if (inmediato) { cajaFoco.copy(caja); centroFoco.copy(centro); colocarCamara(); return; }
+  viaje = { c0: centroFoco.clone(), c1: centro,
+            k0: cajaFoco.clone(), k1: caja, t: 0, dur: .6 };
+}
+
+function avanzarViaje(dt) {
+  if (!viaje) return;
+  viaje.t = Math.min(1, viaje.t + dt / viaje.dur);
+  const e = viaje.t < .5 ? 2 * viaje.t * viaje.t : 1 - Math.pow(-2 * viaje.t + 2, 2) / 2;
+  centroFoco.lerpVectors(viaje.c0, viaje.c1, e);
+  cajaFoco.min.lerpVectors(viaje.k0.min, viaje.k1.min, e);
+  cajaFoco.max.lerpVectors(viaje.k0.max, viaje.k1.max, e);
+  if (viaje.t >= 1) viaje = null;
+}
+
+function redimensionar() {
+  // Se mide el CANVAS, no la ventana: el panel lateral lo estrecha, y usar innerWidth deja media
+  // oficina escondida detrás del panel además de descuadrar el aspecto.
+  const w = lienzo.clientWidth || innerWidth;
+  const h = lienzo.clientHeight || innerHeight;
+  renderer.setSize(w, h, false);
+  camara.aspect = w / h;
+  camara.updateProjectionMatrix();
+  encuadrar(vistaActual, true);
+}
+addEventListener('resize', redimensionar);
+
+/**
+ * Desvanece las paredes que se interponen entre la cámara y la sala. Sin esto, unas paredes de 2.9 m
+ * tapan la oficina en cuanto bajas el ángulo, y el usuario acaba peleándose con la cámara otra vez.
+ */
+let paredesVisibles = true;
+function actualizarParedes() {
+  for (const p of paredes) {
+    if (!paredesVisibles) { p.material.opacity = 0; p.malla.visible = false; continue; }
+    p.malla.visible = true;
+    // SOLO cuenta el desplazamiento HORIZONTAL de la cámara. Con una vista desde arriba el vector
+    // completo apunta casi en vertical, así que el producto con una normal horizontal sale ~0 para
+    // todas las paredes y se desvanecerían TODAS. Este fue el error de la primera versión.
+    const hx = camara.position.x - p.centro.x, hz = camara.position.z - p.centro.z;
+    const mag = Math.hypot(hx, hz);
+    let objetivo = 1;
+    if (mag > .6) {
+      // normal apunta hacia dentro: si la cámara está del lado de fuera, la pared tapa la sala.
+      const cara = (hx * p.normal.x + hz * p.normal.z) / mag;
+      objetivo = cara < -.45 ? .10 : cara < -.12 ? .45 : 1;
+    }
+    p.material.opacity += (objetivo - p.material.opacity) * .12;
+  }
+}
+
+// ===================================================================== estado
+
+/**
+ * FUENTE ÚNICA: /api/config/agentes (quiénes son) y /api/config/actividad (quién corre).
+ * Nadie modifica agentes desde la oficina: aquí solo se mira.
+ *   · Residentes (familias `mios` y `os`): siempre en su escritorio de la sala principal.
+ *   · Visitantes (el resto): entran solo mientras corren y se van al terminar.
+ *       GSD y sueltos -> developers · Claude Code (integrados) -> juntas.
+ */
+let AGENTES = [];            // [{ agente, ident }]
+let PORTIPO = {};            // nombre -> { corriendo, desde, ultima, usos7, ejecuciones }
+const masc = new Map();      // nombre -> mascota
+let etiquetasVisibles = true;
+const DIEZ_MIN = 10 * 60 * 1000;
+
+// Puertas del muro sur. Se entra desde fuera del suelo (z 13.2) y se sale por el mismo camino.
+const ENTRADA = {
+  developers: [{ x: -2.5, z: 13.4 }, { x: -2.5, z: 11.6 }],
+  juntas: [{ x: 3.5, z: 13.4 }, { x: 3.5, z: 11.6 }, { x: 4.1, z: 8.4 }, { x: 5.8, z: 8.4 }],
+};
+
+const identDe = (a) => window.IdentidadAgente.identidad(a);
+
+/** ¿Terminó hace menos de 10 min? Se usa el fin de la última ejecución; si no viene, `ultima`. */
+function terminoHacePoco(act) {
+  if (!act || act.corriendo) return false;
+  const e = (act.ejecuciones || [])[0];
+  const ms = Date.parse((e && e.fin) || act.ultima || '');
+  return Number.isFinite(ms) && Date.now() - ms < DIEZ_MIN;
+}
+
+let extras = 0;
+function tomarPlaza(sala, nombre) {
+  const lista = sala === 'juntas' ? SILLAS : DEV;
+  let p = lista.find((x) => !x.ocupante);
+  if (!p) {   // sala llena: se queda de pie cerca de la entrada, pero NUNCA desaparece
+    const k = extras++ % 16;
+    p = { sitio: sala === 'juntas'
+      ? { x: 5.7 + (k % 6) * .8, z: 10.1 - Math.floor(k / 6) * .8, mirarA: { x: 7.8, z: 7.3 } }
+      : { x: -3.9 + (k % 8) * 1.1, z: 7.75 + Math.floor(k / 8) * 3.1 }, extra: true };
+  }
+  p.ocupante = nombre;
+  return p;
+}
+
+function quitarMascota(nombre, m) {
+  escena.remove(m.grupo);
+  m.nom.material.map.dispose(); m.nom.material.dispose();
+  masc.delete(nombre);
+}
+
+function sincronizar() {
+  const porNombre = new Map(AGENTES.map((r) => [r.agente.nombre, r]));
+
+  // Residentes: siempre presentes.
+  let sinEscritorio = 0;
+  for (const r of AGENTES) {
+    if (!r.ident.residente) continue;
+    const nombre = r.agente.nombre;
+    let m = masc.get(nombre);
+    if (!m) {
+      m = crearMascota(r.ident, nombre);
+      m.rol = 'residente';
+      m.escritorio = ESCRITORIOS.get(nombre) || null;
+      // Un residente que apareció después de construir la oficina no tiene escritorio: espera de pie.
+      m.sitio = m.escritorio ? m.escritorio.lado : { x: -9.5 + (sinEscritorio++) * 1.0, z: 2.5 };
+      m.grupo.position.set(m.sitio.x, 0, m.sitio.z);
+      m.grupo.rotation.y = -.3;
+      masc.set(nombre, m);
+    }
+    const act = PORTIPO[nombre];
+    m.trabajando = !!(act && act.corriendo);
+    m.check.visible = terminoHacePoco(act);
+    m.act = act;
+  }
+
+  // Visitantes que corren ahora. Un tipo que corre y no está en el catálogo entra igual como suelto.
+  for (const [nombre, act] of Object.entries(PORTIPO)) {
+    if (!act || !act.corriendo) continue;
+    const r = porNombre.get(nombre) || { agente: { nombre, grupo: 'terceros' }, ident: identDe({ nombre, grupo: 'terceros' }) };
+    if (r.ident.residente) continue;
+    let m = masc.get(nombre);
+    if (m && !m.saliendo) { m.act = act; continue; }
+    const sala = r.ident.familia === 'claude' ? 'juntas' : 'developers';
+    if (!m) {
+      m = crearMascota(r.ident, nombre);
+      m.rol = 'visitante'; m.sala = sala;
+      const p0 = ENTRADA[sala][0];
+      m.grupo.position.set(p0.x, 0, p0.z);
+      masc.set(nombre, m);
+      m.ruta = ENTRADA[sala].slice(1).map((p) => ({ ...p }));
+    } else {
+      m.ruta = [];   // volvió a correr mientras salía: da media vuelta
+    }
+    m.saliendo = false; m.trabajando = true; m.act = act;
+    m.plaza = tomarPlaza(sala, nombre);
+    m.sitio = m.plaza.sitio;
+    m.ruta.push({ ...m.sitio });
+  }
+
+  // Visitantes que ya terminaron: se van por donde entraron.
+  for (const [nombre, m] of masc) {
+    if (m.rol !== 'visitante' || m.saliendo) continue;
+    const act = PORTIPO[nombre];
+    if (act && act.corriendo) continue;
+    if (m.plaza) { m.plaza.ocupante = null; m.plaza = null; }
+    m.saliendo = true; m.trabajando = false;
+    m.ruta = ENTRADA[m.sala].slice().reverse().map((p) => ({ ...p }));
+  }
+}
+
+// ===================================================================== animación
+
+function rumboQuieto(m) {
+  if (m.plaza && m.plaza.sitio.mirarA) {
+    const o = m.plaza.sitio.mirarA;
+    return Math.atan2(o.x - m.grupo.position.x, o.z - m.grupo.position.z);
+  }
+  // Junto al escritorio (que queda a su izquierda): de 3/4 hacia el monitor si trabaja, casi de frente si no.
+  return m.trabajando ? -1.15 : -.3;
+}
+
+function moverHacia(m, obj, dt) {
+  const g = m.grupo;
+  const dx = obj.x - g.position.x, dz = obj.z - g.position.z;
+  const d = Math.hypot(dx, dz);
+  m.caminando = d > .06;
+  if (m.caminando) {
+    const v = Math.min(d, 2.6 * dt);
+    g.position.x += (dx / d) * v; g.position.z += (dz / d) * v;
+    m.rumbo = Math.atan2(dx, dz);
+  } else {
+    m.rumbo = rumboQuieto(m);
+  }
+  let dr = m.rumbo - g.rotation.y;
+  while (dr > Math.PI) dr -= Math.PI * 2;
+  while (dr < -Math.PI) dr += Math.PI * 2;
+  g.rotation.y += dr * Math.min(1, 8 * dt);
+  return !m.caminando;
+}
+
+const reloj = new THREE.Clock();
+let bucleVivo = false;
+
+function animar() {
+  // Con la página oculta el bucle se DETIENE (no solo se ralentiza): cero GPU en segundo plano.
+  if (document.hidden) { bucleVivo = false; return; }
+  const dt = Math.min(reloj.getDelta(), .05);
+  const t = performance.now() / 1000;
+
+  for (const [nombre, m] of [...masc]) {
+    const obj = m.ruta && m.ruta.length ? m.ruta[0] : m.sitio;
+    const llego = moverHacia(m, obj, dt);
+    if (llego && m.ruta && m.ruta.length) {
+      m.ruta.shift();
+      if (!m.ruta.length && m.saliendo) { quitarMascota(nombre, m); continue; }
+    }
+
+    const piv = m.pivote, f = m.fase;
+    piv.position.set(0, 0, 0); piv.rotation.set(0, 0, 0); piv.scale.set(1, 1, 1);
+    for (const p of m.pies) p.position.z = .07;
+    for (const h of m.manos) h.position.copy(h.userData.base);
+
+    if (m.caminando) {
+      const s = Math.sin(t * 9 + f);
+      piv.position.y = Math.abs(s) * .07 * MOV;
+      piv.rotation.z = s * .09 * MOV;
+      m.pies[0].position.z = .07 + s * .08 * MOV; m.pies[1].position.z = .07 - s * .08 * MOV;
+      m.manos[0].position.z += s * .06 * MOV; m.manos[1].position.z -= s * .06 * MOV;
+    } else if (m.trabajando) {
+      // Trabajando: rebote corto, inclinado hacia delante y las manitas tecleando por turnos.
+      piv.position.y = Math.abs(Math.sin(t * 7 + f)) * .025 * MOV;
+      piv.rotation.x = .09;
+      m.manos.forEach((h, i) => {
+        h.position.z += .1;
+        h.position.y += Math.max(0, Math.sin(t * 14 + f + i * Math.PI)) * .045 * MOV;
+      });
+    } else {
+      // Quieto: respira.
+      const s = Math.sin(t * 1.6 + f) * .025 * MOV;
+      piv.scale.set(1 - s * .5, 1 + s, 1 - s * .5);
+    }
+
+    if (m.escritorio) {
+      m.escritorio.luz.intensity = m.trabajando ? .45 + Math.sin(t * 3 + f) * .15 * MOV : .18;
+    }
+    if (m.plaza && m.plaza.luz) m.plaza.luz.intensity = .45;
+    if (m.check.visible) m.check.position.y = m.check.userData.y + Math.sin(t * 2 + f) * .03 * MOV;
+  }
+  for (const p of DEV) if (p.luz && !p.ocupante) p.luz.intensity = .12;
+
+  actualizarParedes();
+  actualizarResaltado();
+  avanzarViaje(dt);
+  colocarCamara();
+  renderer.render(escena, camara);
+  requestAnimationFrame(animar);
+}
+
+function arrancarBucle() {
+  if (bucleVivo || document.hidden) return;
+  bucleVivo = true;
+  reloj.getDelta();
+  requestAnimationFrame(animar);
+}
+
+// ===================================================================== panel (solo vista suelta)
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const EMBEBIDA = document.body.classList.contains('embebida');
+const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }); };
+
+function estadoTexto(m) {
+  const a = m.act;
+  if (m.trabajando) return 'trabajando' + (a && a.desde ? ' desde ' + hora(a.desde) : '');
+  if (m.check.visible) return 'terminó hace poco ✓';
+  return a && a.ultima ? 'en su escritorio · última vez ' + new Date(a.ultima).toLocaleDateString('es-CO') : 'en su escritorio';
+}
+
+function pintarPanel() {
+  document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-CO');
+  if (EMBEBIDA) return;
+  const fila = (nombre, m) => `<div class="ag"><span class="pip" style="background:${m.ident.color}"></span><div>`
+    + `<div class="n">${esc(nombre)}</div><div class="m">${esc(m.ident.familia)} · ${esc(estadoTexto(m))}</div></div></div>`;
+  const res = [...masc].filter(([, m]) => m.rol === 'residente').sort((a, b) => a[0].localeCompare(b[0]));
+  const vis = [...masc].filter(([, m]) => m.rol === 'visitante' && !m.saliendo);
+  document.getElementById('lista').innerHTML = res.length ? res.map(([n, m]) => fila(n, m)).join('')
+    : '<div class="vacio">No hay agentes residentes (familias «míos» y «Personal OS»).</div>';
+  document.getElementById('visitas').innerHTML = vis.length ? vis.map(([n, m]) => fila(n, m)).join('')
+    : '<div class="vacio">Nadie de visita: los demás agentes entran solo mientras corren.</div>';
+  const trabajando = [...masc.values()].filter((m) => m.trabajando).length;
+  document.getElementById('pie').textContent =
+    `${res.length} residente(s) · ${vis.length} de visita · ${trabajando} trabajando · servido en 127.0.0.1, no sale de esta máquina`;
+}
+
+// ===================================================================== datos
+
+async function cargarAgentes() {
+  const r = await fetch('/api/config/agentes', { cache: 'no-store' });
+  if (!r.ok) throw new Error('/api/config/agentes respondió ' + r.status);
+  const d = await r.json();
+  AGENTES = (d.agentes || []).map((a) => ({ agente: a, ident: identDe(a) }));
+  PORTIPO = (d.actividad && d.actividad.porTipo) || {};
+}
+
+let ultimoFallo = '';
+async function refrescar() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    const r = await fetch('/api/config/actividad', { cache: 'no-store' });
+    if (!r.ok) throw new Error('/api/config/actividad respondió ' + r.status);
+    const d = await r.json();
+    PORTIPO = d.porTipo || {};
+    sincronizar();
+    pintarPanel();
+    ultimoFallo = '';
+  } catch (e) {
+    const msg = (e && e.message) || String(e);
+    if (msg !== ultimoFallo) {   // un servidor caído no debe llenar el log cada 5 s
+      ultimoFallo = msg;
+      window.__ofiFallo('fallo al refrescar la actividad', msg);
+    }
+  }
+}
+
+// ===================================================================== controles de la interfaz
+
+document.getElementById('btnEtiquetas').addEventListener('click', (ev) => {
+  etiquetasVisibles = !etiquetasVisibles;
+  ev.currentTarget.setAttribute('aria-pressed', String(etiquetasVisibles));
+  for (const m of masc.values()) m.nom.visible = etiquetasVisibles;
+});
+document.getElementById('btnParedes').addEventListener('click', (ev) => {
+  paredesVisibles = !paredesVisibles;
+  ev.currentTarget.setAttribute('aria-pressed', String(paredesVisibles));
+});
+for (const b of document.querySelectorAll('.vista')) {
+  b.addEventListener('click', (ev) => encuadrar(ev.currentTarget.dataset.vista));
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  // Al volver se relee el catálogo (pudo cambiar en ⚙ Config) y se retoma el bucle.
+  cargarAgentes().then(() => { sincronizar(); pintarPanel(); })
+    .catch((e) => window.__ofiFallo('fallo al recargar agentes', (e && e.message) || String(e)));
+  arrancarBucle();
+});
+// ---- Único gesto de la escena: CLIC en una zona para enfocarla -------------------------------
+const rayo = new THREE.Raycaster();
+let zonaBajoCursor = null;
+
+/** Devuelve la zona del suelo bajo el puntero, o null si el rayo no toca el suelo. */
+function zonaBajoPuntero(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  rayo.setFromCamera(
+    new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1),
+    camara);
+  const golpe = rayo.intersectObject(suelo, false)[0];
+  return golpe ? zonaEnPunto(golpe.point.x, golpe.point.z) : null;
+}
+
+// ---- Girar la oficina arrastrando -------------------------------------------------------------
+// Se distingue arrastre de clic por distancia recorrida: si no, cada intento de girar acabaría
+// enfocando una sala por accidente y sería imposible girar sin efectos secundarios.
+let arrastre = { abajo: false, x: 0, y: 0, movido: 0 };
+
+renderer.domElement.addEventListener('pointerdown', (ev) => {
+  arrastre = { abajo: true, x: ev.clientX, y: ev.clientY, movido: 0 };
+  renderer.domElement.setPointerCapture(ev.pointerId);
+});
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  const eraClic = arrastre.abajo && arrastre.movido < 5;
+  arrastre.abajo = false;
+  try { renderer.domElement.releasePointerCapture(ev.pointerId); } catch (_) {}
+  if (!eraClic) return;
+  const z = zonaBajoPuntero(ev);
+  // Pulsar la sala ya enfocada, o el suelo fuera de las salas, devuelve a la vista general.
+  encuadrar(!z || z === vistaActual ? 'todo' : z);
+});
+
+addEventListener('pointermove', (ev) => {
+  if (!arrastre.abajo) return;
+  const dx = ev.clientX - arrastre.x, dy = ev.clientY - arrastre.y;
+  arrastre.movido += Math.abs(dx) + Math.abs(dy);
+  arrastre.x = ev.clientX; arrastre.y = ev.clientY;
+  yaw -= dx * 0.006;
+  pitch = Math.min(LIM_PITCH.max, Math.max(LIM_PITCH.min, pitch + dy * 0.005));
+  document.getElementById('pista').style.display = 'none';
+});
+
+// La rueda solo ACERCA: el tope alejado es el encaje exacto, así que no puede aparecer espacio vacío.
+renderer.domElement.addEventListener('wheel', (ev) => {
+  ev.preventDefault();
+  zoom = Math.min(LIM_ZOOM.max, Math.max(LIM_ZOOM.min, zoom * (1 + Math.sign(ev.deltaY) * 0.08)));
+}, { passive: false });
+
+// Resaltado al pasar por encima: sin esto nadie adivina que las salas se pueden pulsar.
+renderer.domElement.addEventListener('pointermove', (ev) => {
+  if (arrastre.abajo) return;
+  const z = zonaBajoPuntero(ev);
+  zonaBajoCursor = z;
+  renderer.domElement.style.cursor = z && z !== vistaActual ? 'pointer' : 'default';
+  const pista = document.getElementById('pista');
+  if (z && z !== vistaActual) {
+    pista.textContent = 'Enfocar · ' + ZONAS[z].nombre;
+    pista.style.display = 'block';
+    pista.style.left = (ev.clientX + 14) + 'px';
+    pista.style.top = (ev.clientY + 14) + 'px';
+  } else if (z && z === vistaActual) {
+    pista.textContent = 'Clic para volver a la vista general';
+    pista.style.display = 'block';
+    pista.style.left = (ev.clientX + 14) + 'px';
+    pista.style.top = (ev.clientY + 14) + 'px';
+  } else {
+    pista.style.display = 'none';
+  }
+});
+renderer.domElement.addEventListener('pointerleave', () => {
+  zonaBajoCursor = null;
+  document.getElementById('pista').style.display = 'none';
+});
+
+// Escape también sale: es el reflejo de cualquiera que se sienta metido en un sitio.
+addEventListener('keydown', (ev) => { if (ev.key === 'Escape') encuadrar('todo'); });
+
+/** Tiñe suavemente la alfombra de la sala señalada. Feedback inmediato, sin texto. */
+function actualizarResaltado() {
+  for (const [clave, m] of ALFOMBRAS) {
+    const activa = clave === zonaBajoCursor && clave !== vistaActual;
+    const objetivo = activa ? 0.16 : 0;
+    m.emissive.lerp(new THREE.Color(activa ? 0x9fc9b4 : 0x000000), .12);
+    m.emissiveIntensity += (objetivo - m.emissiveIntensity) * .15;
+  }
+}
+
+// ===================================================================== arranque
+
+(async () => {
+  try {
+    window.__ofiArranco = true;
+    if (!window.IdentidadAgente) throw new Error('no cargó /plantillas/identidad-agente.js: sin él no hay identidad de agentes');
+    redimensionar();
+    if (!renderer.getContext()) throw new Error('el navegador no dio contexto WebGL');
+    await cargarAgentes();
+    const residentes = AGENTES.filter((r) => r.ident.residente)
+      .sort((a, b) => a.agente.nombre.localeCompare(b.agente.nombre));
+    construirOficina(residentes);
+    sincronizar();
+    pintarPanel();
+    // ?vista=principal|developers|juntas|descanso abre ya enfocada en esa sala.
+    const vistaInicial = new URLSearchParams(location.search).get('vista');
+    encuadrar(ZONAS[vistaInicial] ? vistaInicial : 'todo', true);
+    arrancarBucle();
+    console.log('[oficina] lista ·', residentes.length, 'residentes ·', masc.size, 'mascotas ·',
+      escena.children.length, 'objetos en escena');
+    // El sondeo arranca AQUÍ: `sincronizar` necesita los escritorios y las plazas ya construidos.
+    setInterval(refrescar, 5000);
+  } catch (e) {
+    window.__ofiFallo('fallo al arrancar', (e && (e.stack || e.message)) || String(e));
+  }
+})();
+</script>
+</body>
+</html>
