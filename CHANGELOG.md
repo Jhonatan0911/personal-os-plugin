@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.0.1 · La Corteza vuelve a ser colorida y la consola queda más pulida
+
+- **Corteza a color:** cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git). Es la única zona multicolor de la marca y está documentada como excepción.
+- **La lección encendida se distingue:** se pinta en cian con un anillo claro, y la leyenda explica que el color de cada neurona es su tema.
+- **Errores iguales en todas partes:** cuando algo no carga sale la misma caja con «Reintentar» y el detalle técnico aparte; los mensajes dicen qué pasó, sin jerga.
+- **Borrar se ve como peligro:** borrar, quitar y descartar usan el botón de peligro en el pie y en el diálogo de confirmación.
+- **Celular y tableta:** el aviso de memoria ya no se sale de la pantalla, Aprendizaje no tapa su lienzo, el Mapa y la Oficina no amontonan nombres y hay enlace para saltar al contenido.
+- **Movimiento reducido:** con «reducir movimiento» del sistema, Aprendizaje y la Oficina quedan quietos como el resto.
+- **Videos:** «Cómo aprende» y «Ahora sueña» muestran la Corteza a color.
+
 ## 6.0.0 · Korteza: marca nueva, consola por experiencias y bot de Telegram
 
 El plugin ahora se llama **Korteza** (antes Personal OS). Por dentro sigue siendo `personal-os`: no hay que reinstalar ni cambiar comandos.
