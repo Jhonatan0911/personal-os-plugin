@@ -24,7 +24,7 @@ const LOG_FALSO = path.join(T, 'falso.log');
 process.env.POS_FALSO_LOG = LOG_FALSO;
 
 const TG = require(path.join(SCRIPTS, 'telegram.js'));
-const M = require(path.join(SCRIPTS, 'cerebro-movil.js'));
+const M = require(path.join(SCRIPTS, 'lib', 'cerebro-respuestas.js'));
 
 let fallos = 0, total = 0;
 const v = (n, ok, d) => { total++; if (!ok) fallos++; console.log(`${ok ? 'OK   ' : 'FALLO'} ${n}${ok || d === undefined ? '' : ' · ' + String(d).slice(0, 400)}`); };
@@ -110,6 +110,13 @@ async function main() {
   v('filtro: tapa un token de bot falso', !f1.texto.includes('AAAAAAAAAA') && f1.omitidos >= 1, f1.texto);
   const f2 = M.filtrarSalida('La cita cuesta 3.500.000 y se cobra el día 15.');
   v('filtro (control negativo): un monto y un día no se tapan', f2.omitidos === 0, f2.texto);
+
+  const cr1 = M.cfg({ movil: { tope_notas: 3, excluir: ['viejo/'], cada_seg: 10 }, telegram: { tope_notas: 7, activo: true } });
+  v('config de respuestas: telegram manda y lo que falta sale de la clave vieja movil', cr1.tope_notas === 7 && cr1.excluir[0] === 'viejo/' && cr1.cada_seg === undefined && cr1.activo === undefined, JSON.stringify(cr1));
+  const cr2 = M.cfg({});
+  v('config de respuestas (control negativo): sin ninguna, los valores por defecto', cr2.tope_notas === 5 && cr2.modelo === 'sonnet' && cr2.excluir.includes('credenciales'), JSON.stringify(cr2));
+  const notaNeutra = M.guardarNota('prueba de origen', { dir: ESTADO, ahora: { ymd: '2026-01-02', hm: '08:00' } });
+  v('nota: el origen por defecto es neutro (no dice «celular»)', /_\(captura rápida\)_/.test(fs.readFileSync(notaNeutra, 'utf8')) && !/celular/.test(fs.readFileSync(notaNeutra, 'utf8')));
 
   const r1 = TG.leerResultado('{"type":"result","result":"listo","session_id":"s1","is_error":false}');
   const r2 = TG.leerResultado('aviso suelto\n{"result":"ok2","session_id":"s2"}');
@@ -211,9 +218,16 @@ async function main() {
   v('/ayuda: cabe en 5 líneas', tg.ultimo().split('\n').length <= 5);
 
   // PC1
+  const nAcciones = tg.llamadas.filter((l) => l.metodo === 'sendChatAction').length;
   await turno(mensaje(DUENO, '/pc1 primera tarea con tildes: acción'));
-  v('pc1: avisa «en curso»', /▶ PC1 · en curso/.test(tg.ultimo()));
+  const acuse = 'Recibido. PC1 se pone a trabajar en «primera tarea con tildes: acción».';
+  v('pc1: acusa recibo con el resumen de la tarea', tg.ultimo() === `📥 ${acuse}`, tg.ultimo());
+  v('pc1: el acuse llega mientras el proceso aún corre', bot.tareas.pc1 !== null && !bot.tareas.pc1.cerrado);
+  v('pc1: muestra «escribiendo…» mientras trabaja', tg.llamadas.filter((l) => l.metodo === 'sendChatAction').length > nAcciones);
   await bot_esperarLibre(bot, 'pc1');
+  const env1 = tg.enviados();
+  const iAcuse = env1.lastIndexOf(`📥 ${acuse}`), iFin = env1.findIndex((t) => /✔ PC1 · terminó\.\n\nhecho: primera tarea/.test(t));
+  v('pc1: el acuse llega ANTES que el resultado, una sola vez y sin «en curso»', iAcuse >= 0 && iFin > iAcuse && env1.filter((t) => t.includes(acuse)).length === 1 && !env1.some((t) => /en curso/.test(t)), `${iAcuse} / ${iFin}`);
   let reg = registros().filter((r) => r.modo === '--claude').slice(-1)[0];
   v('pc1: corre claude -p --permission-mode auto --output-format json', ['-p', '--permission-mode', 'auto', '--output-format', 'json'].every((a) => reg.args.includes(a)) && !reg.args.includes('--resume'), JSON.stringify(reg.args));
   v('pc1: en la carpeta del Personal OS, con PERSONAL_OS_ENCARGO=1 y la tarea por stdin', path.resolve(reg.cwd) === path.resolve(CARPETA) && reg.encargo === '1' && reg.entrada === 'primera tarea con tildes: acción', JSON.stringify(reg));
@@ -241,10 +255,12 @@ async function main() {
 
   // PC2: doble disparo, estado y cancelar
   await turno(mensaje(DUENO, '/pc2 DORMIR un rato'));
-  v('pc2: avisa «en curso»', /▶ PC2 · en curso/.test(tg.ultimo()));
+  v('pc2: acusa recibo', /^📥 Recibido\. PC2 se pone a trabajar en «DORMIR un rato»\.$/.test(tg.ultimo()), tg.ultimo());
   const reg2 = bot.tareas.pc2;
+  const acusesAntes = tg.enviados().filter((t) => t.startsWith('📥')).length;
   await turno(mensaje(DUENO, '/pc2 otra cosa'));
   v('pc2: un segundo /pc2 se rechaza diciendo cuál corre', /PC2 ya está ocupado con «DORMIR un rato»/.test(tg.ultimo()), tg.ultimo());
+  v('pc2 (control negativo): con la máquina ocupada no se manda acuse', tg.enviados().filter((t) => t.startsWith('📥')).length === acusesAntes);
   for (let i = 0; i < 100 && !(reg2 && reg2.pidRemoto && registros().some((r) => r.modo === '--ssh' && r.entrada.includes('DORMIR'))); i++) await esperar(50);
   v('pc2: el proceso remoto anuncia su PID', !!(reg2 && reg2.pidRemoto));
   const lanzadosPc2 = registros().filter((r) => r.modo === '--ssh' && !r.kill);
@@ -269,6 +285,30 @@ async function main() {
   const reg3 = bot2.tareas.pc1;
   await Promise.race([reg3 && reg3.promesa, esperar(15000)]);
   v('tope: una tarea que pasa del tope se corta y se avisa', /⏱ PC1 · la corté al llegar al tope/.test(tg2.ultimo()) && bot2.tareas.pc1 === null, tg2.ultimo());
+
+  // aviso de avance: con un avance corto inyectado sale mientras corre y se detiene al terminar (también por tope)
+  const tg3 = apiFalsa();
+  const bot3 = TG.crearBot(Object.assign({}, deps, { api: tg3.api, topeMs: 1600, avanceMs: 250 }));
+  tg3.cola.push(mensaje(DUENO, '/pc1 DORMIR con avances'));
+  await (await bot3.ciclo()).trabajos;
+  const reg4 = bot3.tareas.pc1;
+  await Promise.race([reg4 && reg4.promesa, esperar(15000)]);
+  const avances = () => tg3.enviados().filter((t) => /^⏳ PC1 sigue trabajando \(\d+ min\)\.$/.test(t)).length;
+  const acciones = () => tg3.llamadas.filter((l) => l.metodo === 'sendChatAction').length;
+  const nAv = avances(), nAc = acciones();
+  v('avance: con avance corto sale al menos un «⏳ PC1 sigue trabajando»', nAv >= 2, `${nAv} aviso(s)`);
+  const env3 = tg3.enviados();
+  v('avance: el acuse va primero y el aviso del tope al final', env3[0].startsWith('📥') && /⏱ PC1/.test(env3[env3.length - 1]), env3.join(' | '));
+  await esperar(900);
+  v('avance: al terminar dejan de salir avisos y «escribiendo…»', avances() === nAv && acciones() === nAc, `${avances()} vs ${nAv} · ${acciones()} vs ${nAc}`);
+  const tg4 = apiFalsa();
+  const bot4 = TG.crearBot(Object.assign({}, deps, { api: tg4.api, avanceMs: 0 }));
+  tg4.cola.push(mensaje(DUENO, '/pc1 sin avances'));
+  await (await bot4.ciclo()).trabajos;
+  await bot_esperarLibre(bot4, 'pc1');
+  v('avance (control negativo): con avance 0 no sale ningún aviso', !tg4.enviados().some((t) => t.startsWith('⏳')) && /✔ PC1 · terminó/.test(tg4.ultimo()), tg4.enviados().join(' | '));
+  const ec2 = TG.estadoConsola({ leer: () => '' });
+  v('consola: trae el avance configurado (5 min por defecto) y vivo vacío sin bot del servidor', ec2.avance_min === 5 && ec2.vivo === null, JSON.stringify(ec2).slice(0, 200));
 
   // estado.json dañado
   const archivo = path.join(HOME, 'telegram', 'estado.json');

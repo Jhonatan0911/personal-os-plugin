@@ -198,10 +198,11 @@ const pedir = (ruta) => new Promise((res) => {
     // 2-septies. Cerebro en la nube (4.25.0), sin red: cifrado, llave, motor local intacto y sincronización contra
     // el motor falso en memoria. La prueba contra Supabase real es aparte (cerebro-nube.prueba.js).
     require(path.join(__dirname, 'cerebro-nube-sin-red.js')).probar(v, T);
-    // 2-octies. Cerebro en el celular (4.29.0), sin red: cifrado compatible con WebCrypto, filtro de salida y el
-    // trabajador contra un buzón falso. Va en su propio proceso porque es asíncrona.
-    const mv = spawnSync(process.execPath, [path.join(__dirname, 'movil-sin-red.js')], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 60000 });
-    v('celular: pruebas sin red en verde', mv.status === 0, (mv.stdout || '').split('\n').filter((l) => /FALLO/.test(l)).join(' | ') || mv.stderr);
+    // 2-octies. Desde el celular se usa el bot de Telegram: la página «Mi cerebro» y su trabajador ya no vienen en el
+    // plugin, y el bot responde con lib/cerebro-respuestas.js (búsqueda y redacción locales).
+    v('celular: el trabajador de la página vieja ya no viene en el plugin', !fs.existsSync(path.join(SCRIPTS, 'cerebro-movil.js')) && !fs.existsSync(path.join(SCRIPTS, 'lib', 'movil-cifrado.js')));
+    v('telegram: responde con lib/cerebro-respuestas.js', /require\('\.\/lib\/cerebro-respuestas\.js'\)/.test(fs.readFileSync(path.join(SCRIPTS, 'telegram.js'), 'utf8'))
+      && typeof require(path.join(SCRIPTS, 'lib', 'cerebro-respuestas.js')).buscarNotas === 'function');
     // Bot de Telegram, sin red: API falsa, claude falso y ssh simulado. Su propio proceso y su propia carpeta temporal.
     const tgp = spawnSync(process.execPath, [path.join(__dirname, 'telegram.prueba.js')], { encoding: 'utf8', env: Object.assign({}, process.env), timeout: 120000 });
     v('telegram: pruebas sin red en verde', tgp.status === 0, (tgp.stdout || '').split('\n').filter((l) => /FALLO/.test(l)).join(' | ') || tgp.stderr);

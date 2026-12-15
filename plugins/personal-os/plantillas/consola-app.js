@@ -277,28 +277,6 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-tm-sec>h3{margin:0 0 var(--sp-2);font:600 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
 .osm-tm-sec select,.osm-tm-ed input[type=text],.osm-tm-ed select{font:var(--kz-fs-s) var(--kz-font-ui);min-height:40px;padding:0 var(--sp-3);border-radius:10px;border:1px solid var(--kz-c-control-border);background:var(--kz-c-surface-raised);color:var(--kz-c-text);width:100%;max-width:420px;box-sizing:border-box}
 .osm-tm-l{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin:var(--sp-2) 0 var(--sp-1);display:block}
-/* Config · Celular (prefijo osm-mv-) */
-.osm-mv-reqs,.osm-mv-lista{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
-.osm-mv-req{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) 0;border-bottom:1px solid var(--kz-c-border)}
-.osm-mv-req>span:last-child{display:grid;gap:2px;min-width:0;flex:1}
-.osm-mv-req b,.osm-mv-disp b{color:var(--kz-c-text);font:600 var(--kz-fs-s) var(--kz-font-ui)}
-.osm-mv-req small,.osm-mv-disp small{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.45;overflow-wrap:anywhere}
-.osm-mv-pto{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px;background:var(--kz-c-warning-text)}
-.osm-mv-req.ok .osm-mv-pto{background:var(--kz-c-success-text)}
-.osm-mv-pub{display:grid;gap:var(--sp-2);margin-top:var(--sp-2)}
-.osm-mv-pub label{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
-.osm-mv-pub input{font:var(--kz-fs-s) var(--kz-font-mono);min-height:40px;padding:0 var(--sp-3);border-radius:10px;border:1px solid var(--kz-c-control-border);background:var(--kz-c-surface-raised);color:var(--kz-c-text);width:100%;max-width:420px;box-sizing:border-box}
-.osm-mv-msg{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}.osm-mv-msg.err{color:var(--kz-c-critical-text)}
-.osm-mv-disp{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-3);border:1px solid var(--kz-c-border);border-radius:10px}
-.osm-mv-disp>span{display:grid;gap:2px;flex:1;min-width:0}.osm-mv-disp.ina{opacity:.7}
-.osm-mv-nada{margin:0;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
-.osm-mv-ina summary{cursor:pointer;color:var(--kz-c-text-2);font-size:var(--kz-fs-s);margin:var(--sp-2) 0}
-.osm-mv-con{padding:var(--sp-4);border:1px solid var(--kz-c-border);border-radius:14px;background:var(--kz-c-surface)}
-.osm-mv-qr{background:var(--kz-white);border-radius:12px;padding:var(--sp-2);justify-self:center;max-width:100%;overflow:auto}
-.osm-mv-qr svg{display:block}
-.osm-mv-acc{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;justify-content:center}
-.osm-mv-cuenta{font:600 var(--kz-fs-s) var(--kz-font-mono);color:var(--kz-c-text-2)}
-.osm-mv-vacio{display:grid;gap:var(--sp-2);justify-items:start;padding:var(--sp-4) 0}
 .osm-tm-sw{display:flex;gap:var(--sp-3);align-items:flex-start;padding:10px 0;min-height:44px;cursor:pointer;color:var(--kz-c-text);font-size:var(--kz-fs-s);line-height:1.4}
 #view-config .osm-tm-sw input[type=checkbox]{appearance:none;display:block;flex:none;width:42px;height:24px;border:0;border-radius:12px;background:var(--kz-c-border-strong);position:relative;cursor:pointer;margin-top:1px;transition:background .15s}
 #view-config .osm-tm-sw input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border:0;border-radius:50%;background:var(--kz-white);opacity:1;transform:none;transition:transform .15s}
@@ -1963,7 +1941,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     finally { tmPie.g.removeAttribute("aria-busy"); }
   });
 
-  // El Celular («Mi cerebro») se retiró de la consola en Korteza 6: su lugar es Conocimiento › Telegram (salud.js).
+  // Telegram (el bot para usar Korteza desde el celular) vive en Ajustes › Telegram: lo pinta salud.js.
 
   // ---- carga de cada pestaña (una vez; el refresco nunca toca un formulario, CO-096)
   function cargarTab(id) {

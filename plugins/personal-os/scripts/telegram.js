@@ -10,9 +10,11 @@
  *   node telegram.js --codigo         # código de emparejamiento de un solo uso (10 min)
  *   node telegram.js --revocar <id>   # saca un id de la lista de emparejados
  *
- * config.json → telegram = { activo, tope_min (30), modelo ("sonnet"), tope_notas (5), excluir ([...]),
- *   ssh (alias del PC2; por defecto equipo.worker.ssh o «pc2»), carpeta (la del Personal OS en el PC1),
- *   carpeta_pc2 (la del PC2; por defecto la misma ruta), claude (ruta en el PC1), claude_pc2 (ruta en el PC2) }.
+ * config.json → telegram = { activo, tope_min (30), avance_min (5; 0 lo apaga), modelo ("sonnet"), tope_notas (5),
+ *   excluir ([...]), contexto_reciente (true), ssh (alias del PC2; por defecto equipo.worker.ssh o «pc2»),
+ *   carpeta (la del Personal OS en el PC1), carpeta_pc2 (la del PC2; por defecto la misma ruta), claude (ruta en el
+ *   PC1), claude_pc2 (ruta en el PC2) }. Las claves de las respuestas que no estén aquí se leen de config.json → movil
+ *   (instalaciones que las tenían ahí); ver lib/cerebro-respuestas.js.
  * El token del bot vive en el almacén de credenciales (cuenta telegram-bot-token); nunca en config ni en un log.
  * <OS_HOME>/telegram/estado.json guarda el offset de getUpdates, la lista de ids emparejados y el hash del código
  * vigente. La conversación y las sesiones de los PC viven solo en la memoria del proceso.
@@ -26,7 +28,7 @@ const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
 const C = require('./lib/comun.js');
 const Cf = require('./lib/cerebro-cifrado.js');
-const M = require('./cerebro-movil.js');
+const R = require('./lib/cerebro-respuestas.js');
 const W = require('./probar-en-worker.js');
 
 const CUENTA_TOKEN = 'telegram-bot-token';
@@ -41,7 +43,8 @@ const CODIGO_INTENTOS = 5;            // tras 5 códigos errados el vigente se i
 const RESULTADO_MAX = 3500;
 const MAQUINAS = { pc1: 'PC1', pc2: 'PC2' };
 
-const cfg = () => Object.assign({ activo: false, tope_min: 30, modelo: 'sonnet', tope_notas: 5 }, C.config().telegram || {});
+const cfg = () => Object.assign({ activo: false, tope_min: 30, avance_min: 5, modelo: 'sonnet', tope_notas: 5 }, C.config().telegram || {});
+const TIC_ESCRIBIENDO = 4000;         // Telegram borra «escribiendo…» a los 5 s: se renueva cada 4
 
 const AYUDA = [
   'Esto es lo que sé hacer:',
@@ -57,7 +60,7 @@ const INSTRUCCIONES = [
   'Responde SOLO lo que preguntó. Si hay más detalle útil (tablas, columnas, pasos), ofrécelo en una sola línea final corta, sin darlo.',
   'La conversación previa sirve para entender a qué se refiere ahora («eso», «dame ahora las tablas»); no repitas lo que ya dijiste.',
   'No uses Markdown (ni asteriscos, ni almohadillas, ni tablas): Telegram lo muestra tal cual.',
-  ...M.REGLAS_NOTAS,
+  ...R.REGLAS_NOTAS,
 ].join('\n');
 
 // ------------------------------------------------------------------ estado en disco
@@ -310,15 +313,20 @@ function crearBot(deps = {}) {
 
   /** Todo lo que sale al chat pasa por el filtro de secretos y se parte en trozos que Telegram acepta. */
   async function enviar(chat, texto) {
-    const f = M.filtrarSalida(texto);
+    const f = R.filtrarSalida(texto);
     for (const parte of partirMensaje(f.texto)) await obtenerApi()('sendMessage', { chat_id: chat, text: parte, disable_web_page_preview: true });
+  }
+
+  /** Manda «escribiendo…» una vez. Nunca lanza: si falla, el chat simplemente no lo muestra. */
+  function ticEscribiendo(chat) {
+    try { Promise.resolve(obtenerApi()('sendChatAction', { chat_id: chat, action: 'typing' })).catch(() => {}); } catch (_) { /* sin token */ }
   }
 
   /** Muestra «escribiendo…» mientras dura el trabajo (Telegram lo borra a los 5 s: se renueva cada 4). */
   async function escribiendo(chat, trabajo) {
-    const tic = () => { try { Promise.resolve(obtenerApi()('sendChatAction', { chat_id: chat, action: 'typing' })).catch(() => {}); } catch (_) { /* sin token */ } };
-    tic();
-    const t = setInterval(tic, 4000);
+    ticEscribiendo(chat);
+    const t = setInterval(() => ticEscribiendo(chat), TIC_ESCRIBIENDO);
+    if (t.unref) t.unref();
     try { return await trabajo(); } finally { clearInterval(t); }
   }
 
@@ -333,14 +341,13 @@ function crearBot(deps = {}) {
     const anterior = m.turnos.length ? m.turnos[m.turnos.length - 1].pregunta : '';
     // La búsqueda usa también la pregunta anterior: «dame ahora las tablas» sola no encuentra el tema.
     const consulta = (anterior ? `${anterior} ${texto}` : texto).slice(0, 2000);
-    // Exclusiones y tope de notas del celular, salvo que telegram traiga los suyos.
-    const c = Object.assign({}, M.cfg(), cfg());
+    const c = R.cfg();
     let respuesta;
     try {
       respuesta = await escribiendo(chat, async () => {
-        const notas = await (deps.buscarNotas || M.buscarNotas)(consulta, c);
-        const crudo = await (deps.redactar || M.redactar)(texto.slice(0, 2000), notas, c, { instrucciones: INSTRUCCIONES, conversacion: m.turnos.slice() });
-        return M.separarUsadas(crudo, notas.length).texto;
+        const notas = await (deps.buscarNotas || R.buscarNotas)(consulta, c);
+        const crudo = await (deps.redactar || R.redactar)(texto.slice(0, 2000), notas, c, { instrucciones: INSTRUCCIONES, conversacion: m.turnos.slice() });
+        return R.separarUsadas(crudo, notas.length).texto;
       });
     } catch (e) {
       log(`telegram: no se pudo responder una pregunta · ${e.message}`);
@@ -355,11 +362,15 @@ function crearBot(deps = {}) {
 
   function comando(maquina) {
     if (deps.comando) return deps.comando(maquina);
-    if (maquina === 'pc1') return { cmd: M.rutaClaude(cfg()), pre: [] };
+    if (maquina === 'pc1') return { cmd: R.rutaClaude(R.cfg()), pre: [] };
     return { cmd: 'ssh', pre: ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20'] };
   }
 
-  /** Lanza la tarea en la máquina. Una a la vez por máquina; devuelve cuando ya avisó «en curso». */
+  /**
+   * Lanza la tarea en la máquina. Una a la vez por máquina. Antes de arrancar el proceso acusa recibo en el chat;
+   * mientras corre mantiene «escribiendo…» y, cada `avance_min` minutos, avisa que sigue trabajando. Todos esos
+   * temporizadores se limpian al terminar, al cancelar, al llegar al tope o si el proceso no arranca.
+   */
   async function lanzarTarea(maquina, chat, tarea) {
     const N = MAQUINAS[maquina];
     if (!tarea) return enviar(chat, `Escribe la tarea después de /${maquina}, por ejemplo: /${maquina} revisa el handoff de hoy`);
@@ -382,13 +393,34 @@ function crearBot(deps = {}) {
       const remoto = `powershell -NoProfile -NonInteractive -EncodedCommand ${Buffer.from(scriptRemoto({ carpeta, args, claude: c.claude_pc2 }), 'utf16le').toString('base64')}`;
       argv = [...cm.pre, alias, remoto];
     }
-    const reg = { maquina, chat, tarea, desde: ahora(), hijo: null, pidRemoto: null, motivo: null, alias, promesa: null };
+    const reg = { maquina, chat, tarea, desde: ahora(), hijo: null, pidRemoto: null, motivo: null, alias, promesa: null, avisos: 0 };
     tareas[maquina] = reg;   // se ocupa ANTES de cualquier await: un segundo /pcN que llegue ya lo ve ocupado
+    // Acuse inmediato: el resultado puede tardar minutos y sin esto el chat parece mudo.
+    try { await enviar(chat, `📥 Recibido. ${N} se pone a trabajar en «${resumen(tarea)}».`); }
+    catch (e) { log(`telegram: no se pudo acusar recibo de la tarea de ${N} · ${e.message}`); }
+    if (reg.motivo) { tareas[maquina] = null; return enviar(chat, `⏹ ${N} · tarea cancelada antes de empezar.`); }   // /cancelar llegó durante el acuse
+    // «escribiendo…» mientras corre y un aviso de avance cada avance_min minutos (0 lo apaga).
+    const relojes = [];
+    const limpiarRelojes = () => { for (const r of relojes.splice(0)) { clearInterval(r); clearTimeout(r); } };
+    const cada = (fn, ms) => { const r = setInterval(fn, ms); if (r.unref) r.unref(); relojes.push(r); return r; };
+    ticEscribiendo(chat);
+    cada(() => { if (!reg.cerrado) ticEscribiendo(chat); }, TIC_ESCRIBIENDO);
+    const avanceMs = deps.avanceMs !== undefined ? deps.avanceMs : Math.max(0, Number(c.avance_min) || 0) * 60000;
+    if (avanceMs > 0) {
+      cada(() => {
+        if (reg.cerrado || reg.motivo) return;
+        reg.avisos++;
+        const min = Math.round((reg.avisos * avanceMs) / 60000);
+        enviar(chat, `⏳ ${N} sigue trabajando (${min} min).`).catch((e) => log(`telegram: no se pudo avisar el avance de ${N} · ${e.message}`));
+      }, avanceMs);
+    }
+    reg.limpiarRelojes = limpiarRelojes;
     let hijo;
     try {
       hijo = spawn(cm.cmd, argv, { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
         env: Object.assign({}, process.env, { PERSONAL_OS_ENCARGO: '1' }) });
     } catch (e) {
+      limpiarRelojes();
       tareas[maquina] = null;
       log(`telegram: no se pudo lanzar la tarea en ${N} · ${e.message}`);
       return enviar(chat, `No pude arrancar la tarea en ${N}: ${resumen(e.message, 200)}`);
@@ -412,6 +444,7 @@ function crearBot(deps = {}) {
       const fin = async (codigo, errLanzar) => {
         if (hecho) return; hecho = true; reg.cerrado = true;
         clearTimeout(reloj);
+        limpiarRelojes();
         // La máquina se libera después de avisar: así /estado nunca la muestra libre sin que haya llegado el resultado.
         try { await terminar(reg, codigo, so, se, errLanzar); } catch (e) { log(`telegram: no se pudo avisar el fin de ${N} · ${e.message}`); }
         tareas[maquina] = null;
@@ -421,7 +454,6 @@ function crearBot(deps = {}) {
       hijo.on('close', (codigo) => fin(codigo, null));
     });
     log(`telegram: tarea lanzada en ${N}`);
-    await enviar(chat, `▶ ${N} · en curso`);
     return reg;
   }
 
@@ -523,7 +555,7 @@ function crearBot(deps = {}) {
         case 'emparejar': return enviar(chat, 'Ya estás emparejado.');
         case 'nota': {
           if (!arg) return enviar(chat, 'Escribe la nota después de «nota:».');
-          (deps.guardarNota || M.guardarNota)(arg, { origen: 'desde Telegram' });
+          (deps.guardarNota || R.guardarNota)(arg, { origen: 'desde Telegram' });
           return enviar(chat, 'Anotado en tu cerebro.');
         }
         case 'pc1': case 'pc2': return lanzarTarea(cmd, chat, arg);
@@ -585,14 +617,19 @@ function bot(deps) { if (!_bot) _bot = crearBot(deps); return _bot; }
 /** Qué hay configurado. Nunca devuelve el token: solo si existe. */
 function estadoConsola({ leer = Cf.leerSecreto, ahoraMs = Date.now() } = {}) {
   const c = cfg();
-  const r = { activo: c.activo === true, tope_min: Math.max(1, Number(c.tope_min) || 30), token: false, chats: [], codigo: null, error: null };
+  const r = { activo: c.activo === true, tope_min: Math.max(1, Number(c.tope_min) || 30), avance_min: Math.max(0, Number(c.avance_min) || 0),
+    token: false, chats: [], codigo: null, error: null, vivo: null };
   try { r.token = !!String(leer(CUENTA_TOKEN) || '').trim(); } catch (e) { r.error = e.message; }
   try {
     const e = leerEstado();
     r.chats = e.chats.map((x) => ({ id: x.id, nombre: x.nombre || '', desde: x.desde || null }));
     if (e.codigo && Number(e.codigo.vence) > ahoraMs) r.codigo = { vence: new Date(Number(e.codigo.vence)).toISOString() };
   } catch (e) { r.error = e.message; }
-  if (_bot) r.vivo = Object.assign({}, _bot.vivo, { tareas: Object.fromEntries(Object.entries(_bot.tareas).map(([k, t]) => [k, t ? { desde: new Date(t.desde).toISOString() } : null])) });
+  // Lo que el bot vio desde que arrancó el servidor: última consulta, último error y la tarea en curso de cada PC.
+  if (_bot) {
+    r.vivo = Object.assign({}, _bot.vivo, { tareas: Object.fromEntries(Object.entries(_bot.tareas).map(([k, t]) => [k,
+      t ? { desde: new Date(t.desde).toISOString(), tarea: R.filtrarSalida(resumen(t.tarea, 80)).texto } : null])) });
+  }
   return r;
 }
 
@@ -610,7 +647,7 @@ function main() {
   }
   const r = estadoConsola();
   console.log(`Telegram: ${r.activo ? 'activo' : 'apagado'} (config.json → telegram.activo) · tope ${r.tope_min} min por tarea`);
-  console.log(`Token del bot: ${r.token ? 'en el almacén' : 'no hay (pégalo en ⚙ Config · Telegram)'}`);
+  console.log(`Token del bot: ${r.token ? 'en el almacén' : 'no hay (pégalo en la consola: Ajustes › Telegram)'}`);
   console.log(`Chats emparejados: ${r.chats.length}${r.codigo ? ' · hay un código vigente' : ''}${r.error ? ` · ${r.error}` : ''}`);
 }
 

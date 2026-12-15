@@ -1,4 +1,4 @@
-# Korteza (antes Personal OS) — plugin (v<!--kz:version-->6.0.3<!--/kz:version-->)
+# Korteza (antes Personal OS) — plugin (v<!--kz:version-->6.1.0<!--/kz:version-->)
 
 Chief of Staff digital para Claude Code: protege tu ejecución (compromisos punto por punto, riesgos,
 prioridades, horas trazables) sobre Jira/Outlook/Teams. Documentación completa en el

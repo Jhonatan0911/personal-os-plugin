@@ -82,7 +82,7 @@ fs.writeFileSync(path.join(BD_DESC, 'org', 'bd-sin-servidor.json'), '{"nada": tr
   // Las contraseñas van al almacén de credenciales del sistema: las pruebas usan su propio espacio de nombres.
 const CRED_SERV = 'personal-os-bd-prueba-' + Math.random().toString(36).slice(2, 8);
 const srv = spawn(process.execPath, [SRV, '--puerto', String(P), '--fuentes', FUENTES, '--bd-dir', BD_DIR, '--bd-descubrir', BD_DESC],
-  { stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { PERSONAL_OS_CRED_SERVICIO: CRED_SERV }) });
+  { stdio: ['ignore', 'pipe', 'pipe'], env: Object.assign({}, process.env, { PERSONAL_OS_CRED_SERVICIO: CRED_SERV, PERSONAL_OS_SIN_TELEGRAM: '1' }) });
 const CRED_PY = path.join(__dirname, '..', 'lib', 'credenciales.py');
 const credLeer = (cuenta) => require('child_process').spawnSync(process.platform === 'win32' ? 'python' : 'python3', [CRED_PY, 'leer', cuenta],
   { encoding: 'utf8', env: Object.assign({}, process.env, { PERSONAL_OS_CRED_SERVICIO: CRED_SERV }) });
@@ -219,6 +219,14 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
     const rt = await post('token', { token: 'esto-no-es-un-token' });
     v('token con forma inválida: 400 y no se guarda', rt.codigo === 400 && JSON.parse(rt.d).ok === false);
     v('revocar con id inválido: 400', (await post('revocar', { id: 'abc' })).codigo === 400);
+    const sinTok = Object.assign({ Origin: O }, J);
+    for (const acc of ['codigo', 'revocar', 'activo']) v(`${acc} sin el token de la consola: 403`, (await post(acc, { id: 1, activo: false }, sinTok)).codigo === 403);
+    v('GET trae el aviso de avance y la última consulta del bot (sin el token)', typeof d.avance_min === 'number' && 'vivo' in d);
+    // La página «Mi cerebro» se retiró: sus rutas ya no existen.
+    v('celular: GET /api/config/movil ya no existe', (await pedir({ ruta: '/api/config/movil' })).codigo === 404);
+    for (const acc of ['codigo', 'publicable', 'revocar']) {
+      v(`celular: POST /api/config/movil/${acc} ya no existe`, (await pedir({ metodo: 'POST', ruta: `/api/config/movil/${acc}`, cab: T(), cuerpo: '{}' })).codigo === 404);
+    }
   }
   // ---- paso a producción: qué se genera (escribe SOLO en la copia temporal)
   const PP = '/api/config/paso-produccion';
@@ -325,6 +333,23 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
       await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/activo', cab: T2(), cuerpo: '{"activo":false}' });
       const tg2 = JSON.parse((await pedir2({ ruta: '/api/salud/sistema' })).d).componentes.find((c) => c.id === 'telegram');
       ver('telegram: apagado se ve apagado', tg2 && tg2.estado === 'apagado');
+      // Ajustes › Telegram con token de la consola, en este servidor de prueba (su propio estado y su propio almacén).
+      const tc = await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/codigo', cab: T2(), cuerpo: '{}' });
+      const jc = JSON.parse(tc.d || '{}');
+      ver('telegram: con token, el código de un solo uso sale con su vencimiento', tc.codigo === 200 && /^[A-Z2-9]{8}$/.test(jc.codigo || '') && !!Date.parse(jc.vence), tc.d.slice(0, 120));
+      const est2 = fs.readFileSync(path.join(HOME2, 'telegram', 'estado.json'), 'utf8');
+      ver('telegram: el código no queda en claro en disco', !!jc.codigo && !est2.includes(jc.codigo));
+      ver('telegram: GET dice que hay un código vigente', !!JSON.parse((await pedir2({ ruta: '/api/config/telegram' })).d).codigo);
+      const tokFalso = `${'4'.repeat(9)}:${'P'.repeat(35)}`;
+      const tt = await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/token', cab: T2(), cuerpo: JSON.stringify({ token: tokFalso }) });
+      const gt = await pedir2({ ruta: '/api/config/telegram' });
+      ver('telegram: con token, guardar el token del bot responde ok sin devolverlo', tt.codigo === 200 && !tt.d.includes(tokFalso), tt.d.slice(0, 120));
+      ver('telegram: después el GET dice «hay token» y nunca lo trae', JSON.parse(gt.d).token === true && !gt.d.includes(tokFalso));
+      const logSrv2 = (() => { try { return fs.readFileSync(path.join(HOME2, 'servidor.log'), 'utf8'); } catch (_) { return ''; } })();
+      ver('telegram: el token del bot no aparece en el log del servidor', !logSrv2.includes(tokFalso));
+      require('child_process').spawnSync(process.platform === 'win32' ? 'python' : 'python3', [CRED_PY, 'borrar', 'telegram-bot-token'],
+        { env: Object.assign({}, process.env, { PERSONAL_OS_CRED_SERVICIO: CRED_SERV + '-k6' }) });
+      ver('telegram: revocar un id que no está emparejado responde ok sin cambios', JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/revocar', cab: T2(), cuerpo: '{"id":12345}' })).d).revocado === false);
     }
     srv2.kill();
   }

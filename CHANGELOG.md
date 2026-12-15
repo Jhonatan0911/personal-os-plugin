@@ -1,5 +1,15 @@
 # Changelog
 
+## 6.1.0 · Telegram responde al instante y el celular queda solo en Telegram
+
+Desde el celular, Korteza se usa con el bot de Telegram. La página «Mi cerebro» y su conexión por enlace y QR se retiran.
+
+- **El bot acusa recibo enseguida:** cuando le mandas trabajo a uno de tus PC contesta al momento, en el chat se ve que está escribiendo mientras el PC trabaja y cada 5 minutos avisa que sigue trabajando. Con `/pc1` o `/pc2` responde «📥 Recibido. PC1 se pone a trabajar en …» y luego «⏳ PC1 sigue trabajando (10 min).». El aviso se cambia o se apaga con `config.json → telegram.avance_min` (0 lo apaga). Ya no sale el «▶ en curso».
+- **Ajustes › Telegram más completo:** además del token, el código para emparejar, los chats y el botón de encender, muestra la última consulta del bot, el último error y qué está haciendo cada PC; se actualiza solo mientras la tienes abierta y conserva a la vista el código recién generado. Trae la foto del bot para ponérsela con @BotFather.
+- **Se retira «Mi cerebro» en el celular:** la página del celular, su conexión por QR y su trabajador en el PC ya no vienen en el plugin; tampoco sus rutas en el servidor (`/api/config/movil…`). La copia del cerebro en la nube sigue igual. Si tenías `movil.activo` encendido, ya no hace nada y puedes borrarlo.
+- **Las respuestas del bot salen de un módulo propio** (`scripts/lib/cerebro-respuestas.js`): busca en tu cerebro local y redacta con tu Claude, como antes. Sus ajustes (`tope_notas`, `excluir`, `contexto_reciente`, `modelo`) se leen de `config.json → telegram` y, si no están, de la sección vieja `movil`.
+- **Pruebas:** la del bot comprueba que el acuse llega antes que el resultado, que el aviso de avance se detiene al terminar y que con el PC ocupado no hay acuse; la del servidor, las rutas de Ajustes › Telegram con y sin el token de la consola y que el token del bot nunca sale en la respuesta ni en el log.
+
 ## 6.0.3 · El Mapa a la vista y títulos con más cuerpo
 
 - **El Mapa tiene su propia pestaña:** es la primera de Operación diaria (Mapa · Pendientes · Bitácora · Timesheet · Acciones) y es lo que se abre al entrar. Pendientes queda solo como lista. Los enlaces viejos (`#pendientes/mapa`, `#operacion`) llevan al Mapa.

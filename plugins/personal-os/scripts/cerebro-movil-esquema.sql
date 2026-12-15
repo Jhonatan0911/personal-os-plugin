@@ -1,5 +1,8 @@
 -- Personal OS · buzón del celular (plan 5.0, «el cerebro en el celular», F1).
 --
+-- Ya no lo usa ningún cliente: desde el celular se usa el bot de Telegram (telegram.js), que no pasa por Supabase.
+-- Se sigue creando para no cambiar la base de quienes ya la tienen; inicializar y su rollback no se tocan.
+--
 -- Idempotente. Lo corre cerebro-nube-pg.py --op inicializar después del esquema del cerebro, en la MISMA transacción.
 -- Marcador: __ESQUEMA__ (cerebro, o cerebro_prueba… en las pruebas). Rollback: cerebro-movil-esquema.rollback.sql.
 --

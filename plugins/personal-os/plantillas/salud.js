@@ -5,7 +5,8 @@
  * indicadores) y antes del script de la consola (que arma el riel). Este archivo:
  *   · reubica esos paneles en su sección nueva (Inicio, Acciones, Salud, Comportamiento, Timesheet);
  *   · pinta la Salud del sistema desde GET /api/salud/sistema (solo lectura) y el chip de la cabecera;
- *   · pinta Telegram (estado, token, emparejar, chats, encender/apagar). El token nunca se muestra ni se devuelve;
+ *   · pinta Telegram (estado, última consulta y error, tareas de cada PC, token, emparejar, chats, encender/apagar).
+ *     El token nunca se muestra ni se devuelve;
  *   · aplica el candado de trabajos: Brief y Barrido son uno a la vez (el brief también barre el correo) y el
  *     repaso semanal, uno a la vez; todo botón con data-trabajo queda deshabilitado mientras corre su trabajo.
  * Abierta como archivo (sin servidor) no hace nada: la consola muestra «necesita el servidor».
@@ -129,6 +130,15 @@
 .kzs-ts span{color:var(--kz-c-text-2)}
 /* celular: área táctil mínima de 44 px */
 @media (max-width:600px){.kzs-fila .kz-btn,.kzs-fila .kzs-ir,.kzs-campo input{min-height:44px}}
+/* Ajustes › Telegram: botones de 44 px en todos los anchos; los datos largos parten la línea en vez de desbordar */
+#view-telegram .kz-btn{min-height:44px}
+#view-telegram .kzs-campo input{min-height:44px}
+.kzs-tg-kv dd{overflow-wrap:anywhere;min-width:0}
+.kzs-tg-err{color:var(--kz-c-critical-text)}
+.kzs-tg-foto{display:flex;align-items:center;gap:12px}
+.kzs-tg-foto img{flex:none;border-radius:12px}
+.kzs-tg-foto a{min-height:44px;display:inline-flex;align-items:center}
+@media (max-width:420px){.kzs-tg-kv{grid-template-columns:1fr}.kzs-tg-kv dd{margin-bottom:6px}}
 ` }));
 
   // ---------------------------------------------------------------- secciones: encabezado común
@@ -339,23 +349,34 @@
   new MutationObserver(() => { if (CORRE.brief || CORRE.barrido || CORRE.sueno) KZ.aplicarCandado(); }).observe(document.body, { childList: true, subtree: true });
 
   // ---------------------------------------------------------------- Telegram
-  const cTg = cabeza("telegram", "Habla con Korteza desde Telegram: consulta tu estado y deja notas. El bot solo responde a los chats que emparejas aquí.");
+  const cTg = cabeza("telegram", "Usa Korteza desde el celular con un bot de Telegram: pregúntale a tu cerebro, deja notas y pon a trabajar a tus PC. El bot solo responde a los chats que emparejas aquí.");
   const tgCuerpo = el("div", { className: "kzs-ajustes" }, el("p", { className: "kzs-vacio", textContent: "Leyendo…" }));
   if (cTg) cTg.append(tgCuerpo);
-  let tokenIn = null;
+  let tokenIn = null, tgCodigo = null;
   async function cargarTelegram() {
     if (!cTg) return;
     // no se repinta mientras el usuario escribe el token (CO-096)
     if (tokenIn && (document.activeElement === tokenIn || tokenIn.value)) return;
     let t;
     try { t = await getJ("/api/config/telegram"); } catch (e) { errorEn(tgCuerpo, "la configuración de Telegram", e, cargarTelegram); return; }
+    const vivo = t.vivo || {};
+    const kv = (dt, dd) => [el("dt", { textContent: dt }), typeof dd === "string" ? el("dd", { textContent: dd }) : el("dd", {}, dd)];
+    const luz = t.activo ? (t.token && !vivo.error ? "ok" : "caido") : "apagado";
+    // Lo que hace cada PC ahora (solo mientras el servidor tiene el bot en marcha).
+    const pcs = ["pc1", "pc2"].map((k) => {
+      const x = (vivo.tareas || {})[k];
+      return kv(k.toUpperCase(), x ? "trabajando desde " + hora(x.desde) + (x.tarea ? " en «" + x.tarea + "»" : "") : "libre");
+    }).flat();
     const estado = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Estado" }),
-      el("dl", { className: "kzs-kv" },
-        el("dt", { textContent: "Bot" }), el("dd", {}, el("span", { className: "kz-luz " + (t.activo ? (t.token ? "ok" : "caido") : ""), "aria-hidden": "true" }), " ", t.activo ? "encendido" : "apagado"),
-        el("dt", { textContent: "Token" }), el("dd", { textContent: t.token ? "guardado en el almacén de credenciales" : "falta" }),
-        el("dt", { textContent: "Chats" }), el("dd", { textContent: String((t.chats || []).length) }),
-        t.vivo && t.vivo.ultimo ? el("dt", { textContent: "Última respuesta" }) : null, t.vivo && t.vivo.ultimo ? el("dd", { textContent: hora(t.vivo.ultimo) }) : null),
-      t.error ? el("p", { textContent: "Último error: " + t.error }) : null);
+      el("dl", { className: "kzs-kv kzs-tg-kv" },
+        kv("Bot", [el("span", { className: "kz-luz " + luz, "aria-hidden": "true" }), " ", t.activo ? "encendido" : "apagado"]),
+        kv("Token", t.token ? "guardado en el almacén de credenciales" : "falta"),
+        kv("Chats emparejados", String((t.chats || []).length)),
+        kv("Última consulta", vivo.consulta ? hora(vivo.consulta) : t.activo ? "todavía ninguna desde que arrancó el servidor" : "el bot está apagado"),
+        vivo.error ? kv("Último error", vivo.error) : null,
+        t.activo ? pcs : null,
+        kv("Aviso de avance", t.avance_min ? "cada " + t.avance_min + " min mientras un PC trabaja" : "apagado")),
+      t.error ? el("p", { className: "kzs-tg-err", textContent: "No pude leer todo el estado: " + t.error }) : null);
     // Una sola acción primaria por pantalla: sin token, «Guardar token»; con token y el bot apagado, «Encender el bot».
     const bOn = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.activo ? " kz-btn--danger" : t.token ? " kz-btn--primary" : " kz-btn--secondary"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
     bOn.addEventListener("click", async () => {
@@ -382,17 +403,25 @@
     });
     const token = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Token del bot" }),
       el("p", { textContent: "Créalo con @BotFather en Telegram. Se guarda en el almacén de credenciales de Windows y nunca se vuelve a mostrar." }),
-      el("div", { className: "kzs-campo" }, el("label", { for: "kzs-tg-token", textContent: "Token" }), tokenIn, bTok), resTok);
+      el("div", { className: "kzs-campo" }, el("label", { for: "kzs-tg-token", textContent: "Token" }), tokenIn, bTok), resTok,
+      el("div", { className: "kzs-tg-foto" }, el("img", { src: "/plantillas/telegram-bot.png", alt: "", width: "48", height: "48" }),
+        el("p", {}, "¿Le pones foto al bot? Usa esta imagen con /setuserpic en @BotFather. ",
+          el("a", { href: "/plantillas/telegram-bot.png", download: "korteza-bot.png", className: "kz-link", textContent: "Descargar la foto" }))));
 
     const codigoBox = el("div", {});
+    // El código recién generado sigue a la vista en los refrescos mientras esté vigente y nadie lo haya usado.
+    if (!t.codigo || (tgCodigo && Date.parse(tgCodigo.vence) <= Date.now())) tgCodigo = null;
+    const pintarCodigo = (j) => codigoBox.replaceChildren(el("div", { className: "kzs-codigo", textContent: j.codigo }),
+      el("p", { textContent: "Escríbele al bot «/emparejar " + j.codigo + "». Sirve una sola vez y vence " + hora(j.vence) + " (" + j.minutos + " min)." }));
+    if (tgCodigo) pintarCodigo(tgCodigo);
     const bCod = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Generar código", disabled: !t.token });
     bCod.addEventListener("click", async () => {
       bCod.disabled = true;
       const j = await post("/api/config/telegram/codigo").catch((e) => ({ ok: false, mensaje: humanoE(e) }));
       bCod.disabled = false;
-      if (!j.ok) { codigoBox.replaceChildren(el("p", { textContent: "No se pudo: " + j.mensaje })); return; }
-      codigoBox.replaceChildren(el("div", { className: "kzs-codigo", textContent: j.codigo }),
-        el("p", { textContent: "Escríbele al bot «/emparejar " + j.codigo + "». Sirve una sola vez y vence " + hora(j.vence) + " (" + j.minutos + " min)." }));
+      if (!j.ok) { tgCodigo = null; codigoBox.replaceChildren(el("p", { textContent: "No se pudo: " + j.mensaje })); return; }
+      tgCodigo = { codigo: j.codigo, vence: j.vence, minutos: j.minutos };
+      pintarCodigo(tgCodigo);
     });
     const chats = (t.chats || []).map((c) => {
       const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
@@ -409,25 +438,6 @@
       el("h3", { textContent: "Chats emparejados" }),
       chats.length ? el("ul", { className: "kzs-lista" }, ...chats) : el("p", { className: "kzs-vacio", textContent: "Ninguno todavía." }));
     tgCuerpo.replaceChildren(estado, token, emparejar);
-    // Los celulares conectados con la página anterior «Mi cerebro» se pueden desconectar aquí; solo si sigue encendido.
-    if (SAL && SAL.componentes.some((c) => c.id === "movil")) {
-      const caja = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Celulares conectados antes" }),
-        el("p", { textContent: "La página del celular se reemplazó por Telegram. Desconecta aquí los que ya no uses." }));
-      tgCuerpo.append(caja);
-      try {
-        const m = await getJ("/api/config/movil");
-        const act = (m.dispositivos || []).filter((d) => d.estado === "activo");
-        caja.append(act.length ? el("ul", { className: "kzs-lista" }, ...act.map((d) => {
-          const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Desconectar" });
-          b.addEventListener("click", async () => {
-            if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro.", "Desconectar"))) return;
-            const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: humanoE(e) }));
-            decir(j.ok ? "Celular desconectado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
-          });
-          return el("li", {}, el("span", {}, d.nombre || d.id, " ", el("small", { textContent: d.visto ? "visto " + hora(d.visto) : "" })), b);
-        })) : el("p", { className: "kzs-vacio", textContent: "No queda ningún celular activo." }));
-      } catch (e) { const sub = el("div", {}); caja.append(sub); errorEn(sub, "los celulares conectados", e, cargarTelegram); }
-    }
   }
 
   // ---------------------------------------------------------------- Timesheet corto en Inicio
@@ -469,4 +479,6 @@
   // Telegram se relee al entrar a su sección
   new MutationObserver(() => { const v = $("#view-telegram"); if (v && v.classList.contains("active")) cargarTelegram(); })
     .observe($("#view-telegram") || document.body, { attributes: true, attributeFilter: ["class"] });
+  // …y cada 20 s mientras está a la vista (última consulta y tareas de los PC); no pisa el token que se escribe.
+  setInterval(() => { const v = $("#view-telegram"); if (!document.hidden && v && v.classList.contains("active")) cargarTelegram(); }, 20000);
 })();

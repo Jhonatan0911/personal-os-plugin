@@ -58,7 +58,7 @@ function procesar(ix, estado, j) {
   const sid = j.sessionId; if (!sid) return;
   const s = ix.sesiones[sid] = ix.sesiones[sid] || { cwd: null, inicio: null, fin: null, titulo: '', textos: [], dias: {}, costo: 0, os: false };
   if (!s.cwd && j.cwd) s.cwd = j.cwd;
-  // Cómo nació la sesión: «cli» = la abrió el usuario; «sdk-cli» = un `claude -p` automático (el celular, el barrido
+  // Cómo nació la sesión: «cli» = la abrió el usuario; «sdk-cli» = un `claude -p` automático (el bot de Telegram, el barrido
   // de correo, las preguntas del cerebro). Las automáticas se separan al medir el ahorro (linea-base, --sin-auto).
   if (!s.entrada && j.entrypoint && !j.isSidechain) s.entrada = String(j.entrypoint);
   if (j.type === 'ai-title' && j.aiTitle) s.titulo = String(j.aiTitle).slice(0, 120);
