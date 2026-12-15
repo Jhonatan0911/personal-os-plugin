@@ -9,16 +9,14 @@
  */
 (function (raiz) {
   "use strict";
-  // Paleta Implante: tonos desaturados alrededor de Cloud Dancer. Ninguno se confunde con los funcionales (éxito, aviso,
-  // crítico) ni con el cian, que queda para lo activo. Las claves se conservan porque las guarda la configuración.
-  const PALETA = { red: "#C4B5A5", blue: "#9AA1A8", green: "#B4BAB1", yellow: "#D9D3C7", purple: "#AAA6AF", orange: "#BCAD9C", pink: "#CBBFBF", cyan: "#C9CED2" };
+  const PALETA = { red: "#ff6b6b", blue: "#4c9bff", green: "#3ee08f", yellow: "#f6c760", purple: "#a97bff", orange: "#ff9a52", pink: "#ff7ac6", cyan: "#35e0d0" };
   // cuerpo: 0 redondo · 1 gota · 2 cápsula · 3 campana · 4 hexágono · 5 orgánico. remate: 0 orejas · 1 antena · 2 mechón · 3 nada.
   const FAMILIAS = {
     mios: { titulo: "Míos", libre: true, residente: true },
-    os: { titulo: "Korteza", cuerpo: 0, remate: 0, color: "#F0EEE9", emblema: "sinapsis", residente: true },
-    claude: { titulo: "Claude Code (integrados)", cuerpo: 1, remate: 3, color: "#C4B5A5", emblema: "estrella", residente: false },
-    gsd: { titulo: "GSD", cuerpo: 2, remate: 1, color: "#D9D3C7", emblema: "g", residente: false },
-    sueltos: { titulo: "Otros", cuerpo: 3, remate: 2, color: "#9AA1A8", emblema: null, residente: false },
+    os: { titulo: "Korteza", cuerpo: 0, remate: 0, color: "#35e0d0", emblema: "sinapsis", residente: true },
+    claude: { titulo: "Claude Code (integrados)", cuerpo: 1, remate: 3, color: "#d97757", emblema: "estrella", residente: false },
+    gsd: { titulo: "GSD", cuerpo: 2, remate: 1, color: "#f6c760", emblema: "g", residente: false },
+    sueltos: { titulo: "Otros", cuerpo: 3, remate: 2, color: "#a97bff", emblema: null, residente: false },
   };
   const ACCESORIOS = ["gafas", "lupa", "pluma", "casco", "boina", "auriculares", "escudo", "portapapeles", "corbatin", "brujula"];
 
@@ -66,21 +64,21 @@
     "M50 18C70 16 90 30 88 56C87 80 70 94 50 93C30 94 13 80 12 56C10 30 30 20 50 18Z",
   ];
   const ACC_SVG = {
-    gafas: (c) => `<g fill="none" stroke="#0A0A0A" stroke-width="3"><circle cx="38" cy="50" r="9"/><circle cx="62" cy="50" r="9"/><path d="M47 50h6M29 48l-8-3M71 48l8-3"/></g><g fill="#F0EEE9" opacity=".18"><circle cx="38" cy="50" r="8"/><circle cx="62" cy="50" r="8"/></g>`,
-    lupa: () => `<g transform="translate(70 66) rotate(-30)"><rect x="-2.5" y="10" width="5" height="16" rx="2.5" fill="#5A554E"/><circle r="11" fill="#D9DDE0" fill-opacity=".35" stroke="#F0EEE9" stroke-width="3.5"/></g>`,
-    pluma: () => `<g transform="translate(78 58) rotate(28)"><path d="M0 -22C10 -12 9 6 0 18C-9 6 -10 -12 0 -22Z" fill="#E6E3DC"/><path d="M0 -18V24" stroke="#9AA1A8" stroke-width="2"/></g>`,
-    casco: (c) => `<path d="M20 34C22 14 78 14 80 34Z" fill="#D9D3C7" stroke="#8C857A" stroke-width="2"/><rect x="16" y="32" width="68" height="6" rx="3" fill="#D9D3C7" stroke="#8C857A" stroke-width="2"/><rect x="46" y="16" width="8" height="14" rx="3" fill="#BDB5A8"/>`,
-    boina: () => `<g transform="rotate(-12 50 22)"><ellipse cx="50" cy="22" rx="27" ry="9" fill="#A39A8E"/><circle cx="50" cy="12" r="3.5" fill="#A39A8E"/></g>`,
-    auriculares: () => `<path d="M18 52C18 24 82 24 82 52" fill="none" stroke="#2A2A2A" stroke-width="5"/><rect x="11" y="46" width="12" height="20" rx="5" fill="#6E7378"/><rect x="77" y="46" width="12" height="20" rx="5" fill="#6E7378"/>`,
-    escudo: () => `<g transform="translate(74 70)"><path d="M0 -15L12 -10V0C12 9 6 14 0 17C-6 14 -12 9 -12 0V-10Z" fill="#7D8288" stroke="#F0EEE9" stroke-width="2"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#F0EEE9" stroke-width="2.4"/></g>`,
-    portapapeles: () => `<g transform="translate(74 70) rotate(10)"><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#A39A8E"/><rect x="-8" y="-9" width="16" height="20" rx="1.5" fill="#F0EEE9"/><rect x="-5" y="-17" width="10" height="6" rx="2" fill="#8A8F99"/><path d="M-5 -3h10M-5 2h10M-5 7h6" stroke="#9AA1A8" stroke-width="1.6"/></g>`,
-    corbatin: () => `<g transform="translate(50 84)"><path d="M0 0L-12 -7V7Z M0 0L12 -7V7Z" fill="#A39A8E"/><circle r="3.4" fill="#6E6A63"/></g>`,
-    brujula: () => `<g transform="translate(74 70)"><circle r="12" fill="#E6E3DC" stroke="#8C857A" stroke-width="2.5"/><path d="M0 -8L3 0L0 8L-3 0Z" fill="#A39A8E"/><path d="M0 0L3 0L0 8L-3 0Z" fill="#7D8288"/></g>`,
+    gafas: (c) => `<g fill="none" stroke="#0b1220" stroke-width="3"><circle cx="38" cy="50" r="9"/><circle cx="62" cy="50" r="9"/><path d="M47 50h6M29 48l-8-3M71 48l8-3"/></g><g fill="#fff" opacity=".18"><circle cx="38" cy="50" r="8"/><circle cx="62" cy="50" r="8"/></g>`,
+    lupa: () => `<g transform="translate(70 66) rotate(-30)"><rect x="-2.5" y="10" width="5" height="16" rx="2.5" fill="#6b4f2a"/><circle r="11" fill="#cfe9ff" fill-opacity=".35" stroke="#e6ecf7" stroke-width="3.5"/></g>`,
+    pluma: () => `<g transform="translate(78 58) rotate(28)"><path d="M0 -22C10 -12 9 6 0 18C-9 6 -10 -12 0 -22Z" fill="#f3f0ff"/><path d="M0 -18V24" stroke="#a97bff" stroke-width="2"/></g>`,
+    casco: (c) => `<path d="M20 34C22 14 78 14 80 34Z" fill="#f6c760" stroke="#b8862b" stroke-width="2"/><rect x="16" y="32" width="68" height="6" rx="3" fill="#f6c760" stroke="#b8862b" stroke-width="2"/><rect x="46" y="16" width="8" height="14" rx="3" fill="#e0ad45"/>`,
+    boina: () => `<g transform="rotate(-12 50 22)"><ellipse cx="50" cy="22" rx="27" ry="9" fill="#ff5f7e"/><circle cx="50" cy="12" r="3.5" fill="#ff5f7e"/></g>`,
+    auriculares: () => `<path d="M18 52C18 24 82 24 82 52" fill="none" stroke="#1d2840" stroke-width="5"/><rect x="11" y="46" width="12" height="20" rx="5" fill="#35e0d0"/><rect x="77" y="46" width="12" height="20" rx="5" fill="#35e0d0"/>`,
+    escudo: () => `<g transform="translate(74 70)"><path d="M0 -15L12 -10V0C12 9 6 14 0 17C-6 14 -12 9 -12 0V-10Z" fill="#4c9bff" stroke="#e6ecf7" stroke-width="2"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.4"/></g>`,
+    portapapeles: () => `<g transform="translate(74 70) rotate(10)"><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#c8a26b"/><rect x="-8" y="-9" width="16" height="20" rx="1.5" fill="#fff"/><rect x="-5" y="-17" width="10" height="6" rx="2" fill="#8a8f99"/><path d="M-5 -3h10M-5 2h10M-5 7h6" stroke="#9aa4be" stroke-width="1.6"/></g>`,
+    corbatin: () => `<g transform="translate(50 84)"><path d="M0 0L-12 -7V7Z M0 0L12 -7V7Z" fill="#ff5f7e"/><circle r="3.4" fill="#d6455f"/></g>`,
+    brujula: () => `<g transform="translate(74 70)"><circle r="12" fill="#f3e3c2" stroke="#b8862b" stroke-width="2.5"/><path d="M0 -8L3 0L0 8L-3 0Z" fill="#ff5f7e"/><path d="M0 0L3 0L0 8L-3 0Z" fill="#4c9bff"/></g>`,
   };
   const EMBLEMAS = {
-    sinapsis: `<g transform="translate(50 79)"><circle r="7.5" fill="#0A0A0A" opacity=".55"/><circle r="2.4" fill="#F0EEE9"/><g stroke="#F0EEE9" stroke-width="1.3"><line x1="0" y1="0" x2="5" y2="-4"/><line x1="0" y1="0" x2="-5" y2="-3"/><line x1="0" y1="0" x2="1" y2="5.5"/></g></g>`,
-    estrella: `<g transform="translate(50 79)" fill="#F0EEE9">${[0, 45, 90, 135].map((r) => `<rect x="-1.3" y="-7" width="2.6" height="14" rx="1.3" transform="rotate(${r})"/>`).join("")}</g>`,
-    g: `<g transform="translate(50 79)"><rect x="-9" y="-8" width="18" height="16" rx="4" fill="#0A0A0A" opacity=".7"/><text y="4.4" text-anchor="middle" style="font-family:var(--kz-font-mono,'JetBrains Mono',ui-monospace,Consolas,monospace)" font-size="12" font-weight="700" fill="#D9D3C7">G</text></g>`,
+    sinapsis: `<g transform="translate(50 79)"><circle r="7.5" fill="#0b1220" opacity=".55"/><circle r="2.4" fill="#35e0d0"/><g stroke="#e6ecf7" stroke-width="1.3"><line x1="0" y1="0" x2="5" y2="-4"/><line x1="0" y1="0" x2="-5" y2="-3"/><line x1="0" y1="0" x2="1" y2="5.5"/></g></g>`,
+    estrella: `<g transform="translate(50 79)" fill="#fff4ec">${[0, 45, 90, 135].map((r) => `<rect x="-1.3" y="-7" width="2.6" height="14" rx="1.3" transform="rotate(${r})"/>`).join("")}</g>`,
+    g: `<g transform="translate(50 79)"><rect x="-8" y="-7" width="16" height="14" rx="4" fill="#0b1220" opacity=".7"/><text y="4.2" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#f6c760">G</text></g>`,
   };
   let idM = 0;
   /** SVG de la mascota de un agente. Clases: .cu cuerpo, .oj ojos, .chispa (trabajando), .ok (terminó). */
@@ -88,22 +86,22 @@
     const I = identidad(a), fam = { emblema: I.emblema };
     const h = I.semilla, color = I.color, cuerpo = CUERPOS[I.cuerpo], ojo = I.ojo, boca = I.boca, remate = I.remate, acc = I.accesorio;
     const id = "osmg" + (++idM);
-    const ojos = ojo === 0 ? `<circle cx="38" cy="50" r="6.5" fill="#0A0A0A"/><circle cx="62" cy="50" r="6.5" fill="#0A0A0A"/><circle cx="40" cy="47.5" r="2.2" fill="#F0EEE9"/><circle cx="64" cy="47.5" r="2.2" fill="#F0EEE9"/>`
-      : ojo === 1 ? `<ellipse cx="38" cy="50" rx="4.6" ry="7" fill="#0A0A0A"/><ellipse cx="62" cy="50" rx="4.6" ry="7" fill="#0A0A0A"/><circle cx="39.5" cy="47" r="1.8" fill="#F0EEE9"/><circle cx="63.5" cy="47" r="1.8" fill="#F0EEE9"/>`
-      : `<circle cx="38" cy="51" r="5.2" fill="#0A0A0A"/><circle cx="62" cy="51" r="5.2" fill="#0A0A0A"/><path d="M31 44q7-4 14 0M55 44q7-4 14 0" stroke="#0A0A0A" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="39.5" cy="49" r="1.7" fill="#F0EEE9"/><circle cx="63.5" cy="49" r="1.7" fill="#F0EEE9"/>`;
-    const bocaS = boca === 0 ? `<path d="M42 64q8 7 16 0" stroke="#0A0A0A" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      : boca === 1 ? `<ellipse cx="50" cy="66" rx="4.5" ry="3.6" fill="#0A0A0A"/><ellipse cx="50" cy="67.5" rx="2.6" ry="1.6" fill="#8C857A"/>`
-      : `<path d="M43 64q7 5 14-1" stroke="#0A0A0A" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-    const rem = remate === 0 ? `<circle cx="27" cy="24" r="9" fill="${color}"/><circle cx="73" cy="24" r="9" fill="${color}"/><circle cx="27" cy="24" r="4" fill="#F0EEE9" opacity=".35"/><circle cx="73" cy="24" r="4" fill="#F0EEE9" opacity=".35"/>`
-      : remate === 1 ? `<path d="M50 18V6" stroke="${color}" stroke-width="3"/><circle cx="50" cy="5" r="4.5" fill="#F0EEE9"/>`
+    const ojos = ojo === 0 ? `<circle cx="38" cy="50" r="6.5" fill="#0b1220"/><circle cx="62" cy="50" r="6.5" fill="#0b1220"/><circle cx="40" cy="47.5" r="2.2" fill="#fff"/><circle cx="64" cy="47.5" r="2.2" fill="#fff"/>`
+      : ojo === 1 ? `<ellipse cx="38" cy="50" rx="4.6" ry="7" fill="#0b1220"/><ellipse cx="62" cy="50" rx="4.6" ry="7" fill="#0b1220"/><circle cx="39.5" cy="47" r="1.8" fill="#fff"/><circle cx="63.5" cy="47" r="1.8" fill="#fff"/>`
+      : `<circle cx="38" cy="51" r="5.2" fill="#0b1220"/><circle cx="62" cy="51" r="5.2" fill="#0b1220"/><path d="M31 44q7-4 14 0M55 44q7-4 14 0" stroke="#0b1220" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="39.5" cy="49" r="1.7" fill="#fff"/><circle cx="63.5" cy="49" r="1.7" fill="#fff"/>`;
+    const bocaS = boca === 0 ? `<path d="M42 64q8 7 16 0" stroke="#0b1220" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      : boca === 1 ? `<ellipse cx="50" cy="66" rx="4.5" ry="3.6" fill="#0b1220"/><ellipse cx="50" cy="67.5" rx="2.6" ry="1.6" fill="#ff7a90"/>`
+      : `<path d="M43 64q7 5 14-1" stroke="#0b1220" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const rem = remate === 0 ? `<circle cx="27" cy="24" r="9" fill="${color}"/><circle cx="73" cy="24" r="9" fill="${color}"/><circle cx="27" cy="24" r="4" fill="#fff" opacity=".35"/><circle cx="73" cy="24" r="4" fill="#fff" opacity=".35"/>`
+      : remate === 1 ? `<path d="M50 18V6" stroke="${color}" stroke-width="3"/><circle cx="50" cy="5" r="4.5" fill="#fff"/>`
       : remate === 2 ? `<path d="M44 18q2-12 10-12q-3 6 2 12" fill="${color}"/>` : "";
     const sobre = ["casco", "boina", "auriculares"].includes(acc);
-    const svg = `<svg viewBox="0 0 100 100" aria-hidden="true">
-<g class="chispa"><path d="M86 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${color}"/><path d="M14 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#F0EEE9"/></g>
-<g class="cu">${sobre ? "" : rem}<path d="${cuerpo}" fill="${color}" stroke="rgba(0,0,0,.28)" stroke-width="2"/><ellipse cx="50" cy="80" rx="20" ry="8" fill="#F0EEE9" opacity=".14"/>
-<ellipse cx="28" cy="62" rx="6" ry="3.6" fill="#BDB5A8" opacity=".5"/><ellipse cx="72" cy="62" rx="6" ry="3.6" fill="#BDB5A8" opacity=".5"/>
+    const svg = `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity=".82"/></radialGradient></defs>
+<g class="chispa"><path d="M86 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="${color}"/><path d="M14 26l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#fff"/></g>
+<g class="cu">${sobre ? "" : rem}<path d="${cuerpo}" fill="url(#${id})" stroke="rgba(0,0,0,.28)" stroke-width="2"/><ellipse cx="50" cy="80" rx="20" ry="8" fill="#fff" opacity=".14"/>
+<ellipse cx="28" cy="62" rx="6" ry="3.6" fill="#ff7ab0" opacity=".5"/><ellipse cx="72" cy="62" rx="6" ry="3.6" fill="#ff7ab0" opacity=".5"/>
 ${fam.emblema ? EMBLEMAS[fam.emblema] : ""}<g class="oj">${ojos}</g>${bocaS}${ACC_SVG[acc](color)}</g>
-<g class="ok"><circle cx="84" cy="82" r="11" fill="#5FD49A" stroke="#0A0A0A" stroke-width="2.5"/><path d="M78 82l4 4 8-8" stroke="#0A0A0A" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;
+<g class="ok"><circle cx="84" cy="82" r="11" fill="#3ee08f" stroke="#0b1220" stroke-width="2.5"/><path d="M78 82l4 4 8-8" stroke="#0b1220" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`;
     return { svg, semilla: h, identidad: I };
   }
 
