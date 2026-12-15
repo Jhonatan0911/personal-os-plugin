@@ -2,7 +2,9 @@
 
 ## 6.0.1 · La Corteza vuelve a ser colorida y la consola queda más pulida
 
-- **Corteza a color:** cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git). Es la única zona multicolor de la marca y está documentada como excepción.
+- **Kores:** los subagentes se llaman Kores en todo lo que se ve (un Kore es un subagente de Claude Code con cara, oficio y memoria). Los nombres técnicos no cambian.
+- **Más color: cada experiencia con su color.** Operación diaria naranja, Ingeniería azul, Saber violeta y Ajustes verde, y cada sección de la landing con el suyo, en su ícono, antetítulo, viñetas y filetes. El cian queda solo para la acción principal y el foco. En claro, cada color pasa a un tono más oscuro de su familia que se lee bien sobre el fondo (`--kz-c-tema-*` en `brand/`).
+- **Corteza a color:** cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git), la misma paleta que da color a cada experiencia.
 - **La lección encendida se distingue:** se pinta en cian con un anillo claro, y la leyenda explica que el color de cada neurona es su tema.
 - **Errores iguales en todas partes:** cuando algo no carga sale la misma caja con «Reintentar» y el detalle técnico aparte; los mensajes dicen qué pasó, sin jerga.
 - **Borrar se ve como peligro:** borrar, quitar y descartar usan el botón de peligro en el pie y en el diálogo de confirmación.

@@ -27,6 +27,13 @@
   .ds-lobes { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 16px 20px; background: var(--kz-black); color: var(--kz-cloud); border-radius: var(--kz-radius-md); font-size: var(--kz-fs-s); }
   .ds-lobes span { display: inline-flex; align-items: center; gap: 8px; }
   .ds-lobes i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+  .ds-temas { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .ds-temas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ds-temas__p { display: grid; gap: 2px; padding: 12px 20px; background: var(--kz-c-bg); border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-md); }
+  .ds-temas__p span { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; min-height: 32px; color: var(--c); font: 600 var(--kz-fs-s)/1.3 var(--kz-font-ui); }
+  .ds-temas__p i { width: 24px; height: 3px; border-radius: 2px; background: var(--c); }
+  .ds-temas__p code { color: var(--kz-c-text-2); background: none; border: 0; padding: 0; font-size: var(--kz-fs-xs); }
+  .ds-temas__p em { font: 500 var(--kz-fs-xs)/1 var(--kz-font-mono); font-style: normal; color: var(--kz-c-text-2); min-width: 52px; text-align: right; }
   .ds-lobes i.ds-lobe-on { background: var(--kz-cyan); box-shadow: 0 0 0 1.5px var(--kz-black), 0 0 0 3px var(--kz-cloud); }
   .ds-gap { margin-top: 32px; }
   .ds-sp-1 { width: 4px; } .ds-sp-2 { width: 8px; } .ds-sp-3 { width: 12px; } .ds-sp-4 { width: 16px; } .ds-sp-5 { width: 20px; } .ds-sp-6 { width: 24px; }
@@ -188,7 +195,7 @@
       <p class="kz-doc-p">El cian marca <b>actividad</b>: la acción principal, el foco del teclado, lo que está en vivo y el control encendido (casilla marcada, opción elegida, interruptor activo). La <b>selección</b> (pestaña, ficha, página o enlace del índice) no es actividad: se marca con el color del texto, con borde o subrayado. Ningún avatar, barra, contador ni filete va en cian.</p>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Excepción: la Corteza, un color por tema</h3>
+      <h3 class="kz-doc-sub">La Corteza, un color por tema</h3>
       <div class="ds-lobes" data-theme="dark" role="img" aria-label="Los nueve colores de los lóbulos de la Corteza y la neurona encendida">
         <span><i style="--c:var(--kz-lobe-metodo)"></i>Método</span>
         <span><i style="--c:var(--kz-lobe-arquitectura)"></i>Arquitectura</span>
@@ -201,7 +208,36 @@
         <span><i style="--c:var(--kz-lobe-git)"></i>Git</span>
         <span><i class="ds-lobe-on"></i>Encendida: cian con anillo</span>
       </div>
-      <p class="kz-caption ds-note">Única zona multicolor del sistema: en el lienzo de la Corteza (siempre oscuro) cada neurona toma el color de su tema, <code>--kz-lobe-*</code>. Nunca en botones, texto de interfaz ni estados. La que se enciende pasa a cian con un anillo Cloud Dancer de 1,5 px, para no confundirse con Método.</p>
+      <p class="kz-caption ds-note">En el lienzo de la Corteza (siempre oscuro) cada neurona toma el color de su tema, <code>--kz-lobe-*</code>. La que se enciende pasa a cian con un anillo Cloud Dancer de 1,5 px, para no confundirse con Método. Fuera del lienzo, la misma paleta da el color por tema de cada experiencia y sección.</p>
+    </div>
+    <div class="kz-print-keep">
+      <h3 class="kz-doc-sub">Color por tema: cada experiencia y sección con el suyo</h3>
+      <p class="kz-doc-p">Tres capas, cada una con su trabajo: <b>cian = acción</b> (botón principal, foco, lo encendido), <b>color por tema = identidad</b> de cada experiencia y sección (ícono, antetítulo, barra corta, viñetas, filete o borde de acento y numerales) y <b>semánticos = estados</b>. Se usa <code>--kz-c-tema-*</code>: en claro apunta a la versión profunda de cada tono (<code>--kz-lobe-*-deep</code>), AA como texto sobre Cloud Dancer y sobre blanco. Un color por bloque, como acento: nunca fondos de color grandes, degradados, botones, enlaces ni estados.</p>
+      <div class="ds-temas">
+        <div class="ds-temas__p" data-theme="dark" role="list" aria-label="Colores por tema en el tema oscuro, con su contraste sobre negro">
+          <span role="listitem" style="--c:var(--kz-c-tema-operacion)"><i></i><b>Operación diaria</b><code>tema-operacion</code><em>10,00:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-ingenieria)"><i></i><b>Ingeniería</b><code>tema-ingenieria</code><em>7,44:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-saber)"><i></i><b>Saber</b><code>tema-saber</code><em>6,96:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-ajustes)"><i></i><b>Ajustes</b><code>tema-ajustes</code><em>13,06:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-seguridad)"><i></i><b>Principio y privacidad</b><code>tema-seguridad</code><em>8,50:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-consola)"><i></i><b>Consola</b><code>tema-consola</code><em>11,20:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-kores)"><i></i><b>Kores</b><code>tema-kores</code><em>13,26:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-novedades)"><i></i><b>Novedades</b><code>tema-novedades</code><em>10,32:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-corteza)"><i></i><b>Método · familia Korteza</b><code>tema-corteza</code><em>12,72:1</em></span>
+        </div>
+        <div class="ds-temas__p" data-theme="light" role="list" aria-label="Colores por tema en el tema claro, con su contraste sobre Cloud Dancer">
+          <span role="listitem" style="--c:var(--kz-c-tema-operacion)"><i></i><b>Operación diaria</b><code>#A84D0C</code><em>4,85:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-ingenieria)"><i></i><b>Ingeniería</b><code>#2E5FC7</code><em>5,06:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-saber)"><i></i><b>Saber</b><code>#6B45C8</code><em>5,47:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-ajustes)"><i></i><b>Ajustes</b><code>#1D7A3E</code><em>4,64:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-seguridad)"><i></i><b>Principio y privacidad</b><code>#B8325A</code><em>4,97:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-consola)"><i></i><b>Consola</b><code>#1F67AD</code><em>5,03:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-kores)"><i></i><b>Kores</b><code>#8A6100</code><em>4,78:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-novedades)"><i></i><b>Novedades</b><code>#7C4BC9</code><em>4,89:1</em></span>
+          <span role="listitem" style="--c:var(--kz-c-tema-corteza)"><i></i><b>Método · familia Korteza</b><code>#12776D</code><em>4,66:1</em></span>
+        </div>
+      </div>
+      <p class="kz-caption ds-note">Contraste del color como texto: en oscuro sobre negro, en claro sobre Cloud Dancer (sobre blanco sube a 5,38:1 o más). La tabla de contraste de abajo lo recalcula en vivo con el tema activo. El turquesa no marca secciones porque se confunde con el cian de la acción. Los <b>Kores</b> (subagentes de Claude Code con cara, oficio y memoria) conservan el color de su familia: Korteza turquesa, Claude Code terracota y GSD amarillo.</p>
     </div>
   </section>
 
@@ -211,7 +247,7 @@
       <p class="kz-doc-section__lead">Calculado con la fórmula de luminancia relativa de WCAG 2.1 sobre los valores del tema <span class="kz-only-screen">activo. Cambia el tema y la tabla se recalcula.</span><span class="kz-print-text">oscuro.</span> AA texto normal desde 4,5:1; AA texto grande y controles desde 3:1; AAA desde 7:1.</p>
     </div>
     <div class="kz-scroll-x">
-      <table class="kz-table kz-table--wide" data-kz-contrast='[["--kz-c-text","--kz-c-bg"],["--kz-c-text-2","--kz-c-bg"],["--kz-c-text","--kz-c-surface"],["--kz-c-text-2","--kz-c-surface"],["--kz-c-accent","--kz-c-bg"],["--kz-c-accent","--kz-c-surface"],["--kz-c-text-on-brand","--kz-c-accent"],["--kz-c-text-on-brand","--kz-c-accent-hover"],["--kz-c-success-text","--kz-c-surface"],["--kz-c-warning-text","--kz-c-surface"],["--kz-c-critical-text","--kz-c-surface"],["--kz-c-info-text","--kz-c-surface"],["--kz-white","--kz-c-danger-bg"],["--kz-c-control-border","--kz-c-surface","ui"],["--kz-c-focus","--kz-c-bg","ui"]]'>
+      <table class="kz-table kz-table--wide" data-kz-contrast='[["--kz-c-text","--kz-c-bg"],["--kz-c-text-2","--kz-c-bg"],["--kz-c-text","--kz-c-surface"],["--kz-c-text-2","--kz-c-surface"],["--kz-c-accent","--kz-c-bg"],["--kz-c-accent","--kz-c-surface"],["--kz-c-text-on-brand","--kz-c-accent"],["--kz-c-text-on-brand","--kz-c-accent-hover"],["--kz-c-success-text","--kz-c-surface"],["--kz-c-warning-text","--kz-c-surface"],["--kz-c-critical-text","--kz-c-surface"],["--kz-c-info-text","--kz-c-surface"],["--kz-c-tema-operacion","--kz-c-bg"],["--kz-c-tema-ingenieria","--kz-c-bg"],["--kz-c-tema-saber","--kz-c-bg"],["--kz-c-tema-ajustes","--kz-c-bg"],["--kz-c-tema-seguridad","--kz-c-bg"],["--kz-c-tema-consola","--kz-c-bg"],["--kz-c-tema-kores","--kz-c-bg"],["--kz-c-tema-novedades","--kz-c-bg"],["--kz-c-tema-corteza","--kz-c-bg"],["--kz-white","--kz-c-danger-bg"],["--kz-c-control-border","--kz-c-surface","ui"],["--kz-c-focus","--kz-c-bg","ui"]]'>
         <thead><tr><th>Muestra</th><th>Par</th><th>Ratio</th><th>AA</th><th>AA grande</th><th>AAA</th></tr></thead>
         <tbody></tbody>
       </table>
@@ -474,7 +510,7 @@
           <span class="kz-avatar kz-avatar--s">AE</span>
           <span class="kz-avatar">AE</span>
           <span class="kz-avatar kz-avatar--l">PD</span>
-          <span class="kz-avatar kz-avatar--l kz-avatar--agent"><img src="../logo-symbol.svg" alt="Agente Korteza"><span class="kz-avatar__status"></span></span>
+          <span class="kz-avatar kz-avatar--l kz-avatar--agent"><img src="../logo-symbol.svg" alt="Kore de Korteza"><span class="kz-avatar__status"></span></span>
           <span class="kz-avatar-group"><span class="kz-avatar">AE</span><span class="kz-avatar">LD</span><span class="kz-avatar">+3</span></span>
           <span class="kz-tooltip is-open"><button class="kz-btn kz-btn--secondary kz-btn--icon" type="button" aria-describedby="tt-1" aria-label="Información"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-info"/></svg></button><span class="kz-tooltip__bubble" role="tooltip" id="tt-1">Última verificación 08:45</span></span>
         </div>

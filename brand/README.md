@@ -40,16 +40,45 @@ animado; la red neuronal se imprime quieta.
 
 ## Reglas
 - **Paleta «Implante»:** fondo negro `#000000`, superficies `#0E0E0F`, líneas `#262628`. Texto **Cloud Dancer**
-  `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino, salvo los lóbulos de la Corteza.
-- **Excepción: la Corteza es multicolor.** Cada lóbulo del mapa de lecciones lleva su color por tema
+  `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino de fondo: los
+  tonos de la Corteza solo entran como acento de tema.
+- **La Corteza es multicolor.** Cada lóbulo del mapa de lecciones lleva su color por tema
   (`--kz-lobe-*` en `tokens.css`): Método `#35E0D0`, Arquitectura `#7CC4FF`, Backend `#4C9BFF`, Frontend `#A97BFF`,
-  Seguridad `#FF7A9A`, Bases de datos `#F6C760`, Pruebas `#7EE0A1`, Entorno `#FF9A52`, Git `#C4A7FF`. Solo en ese lienzo
-  (siempre oscuro): nunca en botones, texto de interfaz ni estados. La neurona que se enciende pasa a cian con un
+  Seguridad `#FF7A9A`, Bases de datos `#F6C760`, Pruebas `#7EE0A1`, Entorno `#FF9A52`, Git `#C4A7FF`. En el lienzo
+  (siempre oscuro) van vivos; fuera de él, la misma paleta es el color por tema de abajo. La neurona que se enciende pasa a cian con un
   anillo Cloud Dancer, para no confundirse con Método, y la leyenda dice que el color de cada neurona es su tema.
+- **Tres capas de color, cada una con su trabajo** (decisión del 15/12/2026: la marca se veía «muy grisosa»):
+  1. **Cian = acción.** El botón principal (Instalar), lo encendido, el foco y los controles activos. Nada más es cian.
+  2. **Color por tema = identidad** de cada experiencia y sección: su ícono, su antetítulo, la barra corta, las
+     viñetas, el filete o borde de acento y los numerales. Sale de la paleta de la Corteza por los semánticos
+     `--kz-c-tema-*` de `korteza.css`, que en claro apuntan a la versión profunda (`--kz-lobe-*-deep`, AA como texto
+     sobre Cloud Dancer y blanco):
+
+     | Semántico | Para | Oscuro (sobre negro) | Claro (sobre `#F0EEE9`) |
+     |---|---|---|---|
+     | `--kz-c-tema-operacion` | Operación diaria, «Por qué importa» | naranja `#FF9A52` · 10,00:1 | `#A84D0C` · 4,85:1 |
+     | `--kz-c-tema-ingenieria` | Ingeniería | azul `#4C9BFF` · 7,44:1 | `#2E5FC7` · 5,06:1 |
+     | `--kz-c-tema-saber` | Saber, «Cómo aprende» | violeta `#A97BFF` · 6,96:1 | `#6B45C8` · 5,47:1 |
+     | `--kz-c-tema-ajustes` | Ajustes, «Instalar» | verde `#7EE0A1` · 13,06:1 | `#1D7A3E` · 4,64:1 |
+     | `--kz-c-tema-seguridad` | Principio, Privacidad | rosa `#FF7A9A` · 8,50:1 | `#B8325A` · 4,97:1 |
+     | `--kz-c-tema-consola` | La consola | celeste `#7CC4FF` · 11,20:1 | `#1F67AD` · 5,03:1 |
+     | `--kz-c-tema-kores` | Kores (el equipo) | amarillo `#F6C760` · 13,26:1 | `#8A6100` · 4,78:1 |
+     | `--kz-c-tema-novedades` | Novedades | lila `#C4A7FF` · 10,32:1 | `#7C4BC9` · 4,89:1 |
+     | `--kz-c-tema-corteza` | Método y la familia Korteza | turquesa `#35E0D0` · 12,72:1 | `#12776D` · 4,66:1 |
+
+     **Un color por bloque**, nunca dos temas en la misma tarjeta, y siempre como acento: sin fondos de color a
+     pantalla completa ni degradados. Nunca en botones, enlaces, foco ni estados. El turquesa no marca secciones de
+     la landing porque se confunde con el cian de la acción.
+  3. **Semánticos = estados** (Success, Critical, Warning, Info): solo comunican un estado.
+- **Kores.** En todo lo visible, los subagentes se llaman **Kores** (singular **Kore**): un Kore es un subagente de
+  Claude Code con cara, oficio y memoria. Los nombres técnicos no cambian (`agents/`, `subagent`, `memory: user`,
+  `data-kz-conteo="agentes"`), y una frase que habla del mecanismo de Claude Code («subagentes», «modo agéntico»)
+  sigue diciendo agente. Cada familia de Kores conserva su color: Korteza turquesa, Claude Code terracota, GSD
+  amarillo; la sección de los Kores usa el amarillo como color de tema.
 - **El cian `#2DDCEB` es el único color de actividad**: la órbita del logo, lo que se enciende (sinapsis, en vivo),
   la acción principal (una por pantalla), el foco y el control encendido (casilla, opción, interruptor). Si no está
   activo, no es cian. **La selección** (pestaña, ficha, página, enlace del índice) va en el color del texto, y avatares,
-  contadores, barras y filetes van en neutro o en su color de estado.
+  contadores, barras y filetes van en neutro, en su color de estado o en el color del tema de su bloque.
 - **El rojo es estado o peligro, nunca decoración.** Fuera de una etiqueta de estado (vencido, caído), el rojo solo
   aparece en una acción destructiva (borrar, quitar, descartar, revocar, desconectar) y siempre como `.kz-btn--danger`:
   en el botón que la dispara (pie del editor) y en el botón que la confirma en el diálogo, con el mismo verbo. Nada de

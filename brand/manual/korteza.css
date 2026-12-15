@@ -85,6 +85,17 @@
   --kz-c-critical: var(--kz-critical); --kz-c-critical-subtle: rgba(255, 138, 117, .13); --kz-c-critical-text: var(--kz-critical);
   --kz-c-info: var(--kz-info); --kz-c-info-subtle: rgba(142, 197, 255, .12); --kz-c-info-text: var(--kz-info);
   --kz-c-focus: var(--kz-cyan);
+  /* Color por tema: identidad de cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete, numeral).
+     Nunca acción, enlace, foco ni estado. */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno);       /* naranja */
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend);      /* azul */
+  --kz-c-tema-saber: var(--kz-lobe-frontend);          /* violeta */
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas);         /* verde */
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad);     /* rosa: principio, guardia y privacidad */
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura);    /* celeste */
+  --kz-c-tema-kores: var(--kz-lobe-bd);                /* amarillo: el equipo de Kores */
+  --kz-c-tema-novedades: var(--kz-lobe-git);           /* lila */
+  --kz-c-tema-corteza: var(--kz-lobe-metodo);          /* turquesa: la familia Korteza de Kores y Método */
   --kz-c-danger-bg: var(--kz-critical-700); --kz-c-danger-bg-hover: var(--kz-critical-800); --kz-c-danger-bg-pressed: var(--kz-critical-900);
   --kz-c-disabled-bg: #1A1A1B;
   --kz-c-code-bg: #0A0A0B;
@@ -121,6 +132,16 @@
   --kz-c-critical: var(--kz-critical-deep); --kz-c-critical-subtle: var(--kz-critical-50); --kz-c-critical-text: var(--kz-critical-deep);
   --kz-c-info: var(--kz-info-deep); --kz-c-info-subtle: var(--kz-info-50); --kz-c-info-text: var(--kz-info-deep);
   --kz-c-focus: var(--kz-cyan-deep);
+  /* Color por tema en claro: la versión profunda de cada tono, AA como texto sobre Cloud Dancer y sobre blanco */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno-deep);
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend-deep);
+  --kz-c-tema-saber: var(--kz-lobe-frontend-deep);
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas-deep);
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad-deep);
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura-deep);
+  --kz-c-tema-kores: var(--kz-lobe-bd-deep);
+  --kz-c-tema-novedades: var(--kz-lobe-git-deep);
+  --kz-c-tema-corteza: var(--kz-lobe-metodo-deep);
   --kz-c-disabled-bg: #E6E2D9;
   --kz-c-code-bg: var(--kz-neutral-50);
   --kz-shadow-1: none;

@@ -40,7 +40,7 @@ body{overflow-x:clip}
 code{font-size:var(--kz-fs-s);background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-sm);padding:1px 6px;overflow-wrap:anywhere}
 :is(h2,h3) code{font-size:inherit}
 b,strong{font-weight:600;color:var(--kz-c-text)}
-.ld-num{display:inline-block;min-width:1.6em;font:500 var(--kz-fs-s)/1 var(--kz-font-mono);color:var(--kz-c-text-2)}
+.ld-num{display:inline-block;min-width:1.6em;font:500 var(--kz-fs-s)/1 var(--kz-font-mono)}
 /* Enlace dentro de un texto: su zona táctil llega a 44 px sin mover la línea */
 .ld-tap{padding-block:14px}
 .ld-ext{display:inline-flex;align-items:center;gap:6px}
@@ -97,13 +97,41 @@ html[data-theme="light"] .ld-si-oscuro,html:not([data-theme="light"]) .ld-si-cla
 .ld-lista{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s)}
 .ld-cols-sep{margin-top:var(--kz-space-8)}
 
+/* ---- Color por tema: cada experiencia y sección lleva el suyo (tokens --kz-c-tema-*), un color por bloque.
+   Es acento: antetítulo, ícono, barra, viñeta, filete y numeral. La acción sigue siendo el cian. ---- */
+.ld-t-operacion{--ld-tema:var(--kz-c-tema-operacion)}
+.ld-t-ingenieria{--ld-tema:var(--kz-c-tema-ingenieria)}
+.ld-t-saber{--ld-tema:var(--kz-c-tema-saber)}
+.ld-t-ajustes{--ld-tema:var(--kz-c-tema-ajustes)}
+.ld-t-seguridad{--ld-tema:var(--kz-c-tema-seguridad)}
+.ld-t-consola{--ld-tema:var(--kz-c-tema-consola)}
+.ld-t-kores{--ld-tema:var(--kz-c-tema-kores)}
+.ld-t-novedades{--ld-tema:var(--kz-c-tema-novedades)}
+/* Antetítulo de sección: numeral y nombre en el color del tema, con una barra corta delante */
+.ld-ojo{display:flex;align-items:center;gap:10px;margin:0 0 var(--kz-space-3);color:var(--ld-tema,var(--kz-c-text-2));font:600 var(--kz-fs-s)/1.2 var(--kz-font-mono);letter-spacing:.06em;text-transform:uppercase}
+.ld-ojo::before{content:"";width:28px;height:3px;border-radius:2px;background:currentColor;flex:none}
+.ld-ojo .n{font-weight:500}
+.ld-lista li::marker{color:var(--ld-tema,currentColor)}
+.ld-num{color:var(--ld-tema,var(--kz-c-text-2));font-weight:700}
+/* Experiencias: filete superior, ícono y viñetas en su color */
+.ld-exp{border-top:2px solid var(--ld-tema)}
+.ld-exp-ic{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--kz-radius-md);border:1px solid var(--ld-tema);color:var(--ld-tema)}
+.ld-exp-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ld-exp-k{font:600 var(--kz-fs-xs)/1.2 var(--kz-font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ld-tema)}
+.ld-exp-cab{display:flex;align-items:center;gap:var(--kz-space-3)}
+/* Plegables de una experiencia: borde de acento a la izquierda */
+details.ld-more[class*="ld-t-"]{border-left:3px solid var(--ld-tema)}
+/* Índice: un punto con el color de cada sección */
+.ld-toc a[class*="ld-t-"]::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ld-tema);margin-right:7px;flex:none}
+.ld-chlog .v{color:var(--ld-tema,var(--kz-c-text-2));font-weight:700}
+
 /* ---- Experiencias: las cuatro en una fila cuando caben ---- */
 @media (min-width:1280px){.ld-exps{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 var(--kz-space-6)}}
 
 /* ---- Principio ---- */
 /* Un solo componente de aviso con filete: la misma raya, el mismo sangrado, en el principio, las notas, la tabla
    de «Por qué importa» y los escenarios. Cambia solo el tamaño del texto según dónde va. */
-.ld-filete{padding-left:var(--kz-space-4);border-left:2px solid var(--kz-c-text)}
+.ld-filete{padding-left:var(--kz-space-4);border-left:2px solid var(--ld-tema,var(--kz-c-text))}
 .ld-principio{margin-bottom:var(--kz-space-6);max-width:760px}
 .ld-principio p:first-child{font:400 var(--kz-fs-l)/1.35 var(--kz-font-display);color:var(--kz-c-text)}
 .ld-principio p+p{margin-top:10px;color:var(--kz-c-text-2)}
@@ -367,26 +395,27 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
   <nav aria-label="Secciones" class="ld-toc">
     <ul>
-      <li><a href="#principio">Principio</a></li>
+      <li><a class="ld-t-seguridad" href="#principio">Principio</a></li>
       <li><a href="#experiencias">Experiencias</a></li>
-      <li><a href="#consola">Consola</a></li>
-      <li><a href="#como-aprende">Aprende</a></li>
-      <li><a href="#sec-equipo">Equipo</a></li>
-      <li><a href="#why">Por qué</a></li>
-      <li><a href="#privacidad">Privacidad</a></li>
-      <li><a href="#inst">Instalar</a></li>
+      <li><a class="ld-t-consola" href="#consola">Consola</a></li>
+      <li><a class="ld-t-saber" href="#como-aprende">Aprende</a></li>
+      <li><a class="ld-t-kores" href="#sec-equipo">Kores</a></li>
+      <li><a class="ld-t-operacion" href="#why">Por qué</a></li>
+      <li><a class="ld-t-seguridad" href="#privacidad">Privacidad</a></li>
+      <li><a class="ld-t-ajustes" href="#inst">Instalar</a></li>
       <li><a href="#cmds">Qué se instala</a></li>
-      <li><a href="#novedades">Novedades</a></li>
+      <li><a class="ld-t-novedades" href="#novedades">Novedades</a></li>
     </ul>
   </nav>
 
   <!-- ===================== 2 · Principio y garantías ===================== -->
-  <section class="ld-sec" id="principio" aria-labelledby="principio-t">
+  <section class="ld-sec ld-t-seguridad" id="principio" aria-labelledby="principio-t">
+    <p class="ld-ojo"><span class="n">01</span>Principio</p>
     <h2 id="principio-t">El código escribe el estado; el modelo propone.</h2>
     <p class="ld-sub">No es un chat: es una red de seguridad que corre al abrir sesión y cada vez que le escribes. Lo escrito lo escriben programas con reglas verificables; el modelo lee, cruza y <b>propone</b>.</p>
     <div class="ld-principio ld-filete">
       <p>Lo que entra a tu memoria, a Jira o a tu correo lo decides tú.</p>
-      <p>Los agentes redactan y revisan, pero no envían ni publican. El status de Jira es la evidencia; el comentario de alguien no lo es.</p>
+      <p>Los Kores redactan y revisan, pero no envían ni publican. El status de Jira es la evidencia; el comentario de alguien no lo es.</p>
     </div>
     <div class="kz-cols kz-cols--3">
       <article class="kz-cols__item"><h3 class="kz-cols__title">Aprobación explícita</h3><p class="kz-cols__text">Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
@@ -398,10 +427,12 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <!-- ===================== 3 · Las 4 experiencias ===================== -->
   <section class="ld-sec" id="experiencias" aria-labelledby="experiencias-t">
     <span class="ld-ancla" id="que"></span>
+    <p class="ld-ojo"><span class="n">02</span>Experiencias</p>
     <h2 id="experiencias-t">Cuatro experiencias, no una lista de skills</h2>
     <p class="ld-sub">Ordenado por lo que quieres hacer, igual que la consola. La lista completa está en <a class="ld-tap" href="#cmds">Qué se instala</a>.</p>
     <div class="kz-cols kz-cols--2 ld-exps">
-      <article class="kz-cols__item ld-exp" id="exp-operacion">
+      <article class="kz-cols__item ld-exp ld-t-operacion" id="exp-operacion">
+        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v3l2 1.2"/></svg></span><span class="ld-exp-k">Experiencia 1</span></div>
         <h3 class="kz-cols__title">Operación diaria</h3>
         <p class="kz-cols__text">Lo que vence, lo que prometiste y lo que hiciste hoy.</p>
         <ul class="ld-lista">
@@ -411,7 +442,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
           <li><b>Lleva tu bitácora y tus horas:</b> anota lo que haces con su hora y su tarea, y de ahí arma el borrador de tu registro de horas para que lo revises.</li>
         </ul>
       </article>
-      <article class="kz-cols__item ld-exp" id="exp-ingenieria">
+      <article class="kz-cols__item ld-exp ld-t-ingenieria" id="exp-ingenieria">
+        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="ld-exp-k">Experiencia 2</span></div>
         <h3 class="kz-cols__title">Ingeniería</h3>
         <p class="kz-cols__text">Tus herramientas de líder técnico y tu equipo.</p>
         <ul class="ld-lista">
@@ -421,7 +453,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
           <li><b>Ordena los repositorios:</b> arma mesas de trabajo con varios a la vez, migra ramas y escribe el informe de un sistema para cualquier lector.</li>
         </ul>
       </article>
-      <article class="kz-cols__item ld-exp" id="exp-saber">
+      <article class="kz-cols__item ld-exp ld-t-saber" id="exp-saber">
+        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="12" cy="20" r="1.6"/><path d="M6.3 7.1l3.4 3M17.7 7.1l-3.4 3M12 15v3.4"/></svg></span><span class="ld-exp-k">Experiencia 3</span></div>
         <h3 class="kz-cols__title">Saber</h3>
         <p class="kz-cols__text">Lo que sabes, lo que aprendes y cómo lo encuentras.</p>
         <ul class="ld-lista">
@@ -431,7 +464,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
           <li><b>Te deja retomar:</b> cierras un tramo de trabajo y mañana vuelves al mismo punto, aunque tengas varios frentes abiertos. Si lo enciendes, le preguntas desde el celular por Telegram.</li>
         </ul>
       </article>
-      <article class="kz-cols__item ld-exp" id="exp-ajustes">
+      <article class="kz-cols__item ld-exp ld-t-ajustes" id="exp-ajustes">
+        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="ld-exp-k">Experiencia 4</span></div>
         <h3 class="kz-cols__title">Ajustes</h3>
         <p class="kz-cols__text">Que el sistema esté sano, cueste lo justo y se vea como tu marca.</p>
         <ul class="ld-lista">
@@ -445,8 +479,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <!-- ===================== 4 · La consola, en vivo ===================== -->
-  <section class="ld-sec" id="consola" aria-labelledby="consola-t">
+  <section class="ld-sec ld-t-consola" id="consola" aria-labelledby="consola-t">
     <span class="ld-ancla" id="cerebro"></span>
+    <p class="ld-ojo"><span class="n">03</span>Consola</p>
     <h2 id="consola-t">La consola, en vivo</h2>
     <p class="ld-sub">Tu estado en una sola vista local: lo que vence, tu bitácora, tu corteza y tu aprendizaje. Lo que aprendes te sirve en todos tus proyectos; las alarmas de la empresa no te siguen a casa.</p>
     <div class="ld-live ld-live--ancha" role="region" aria-label="Consola real con datos de ejemplo">
@@ -463,7 +498,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <!-- ===================== 5 · Cómo aprende ===================== -->
-  <section class="ld-sec" id="como-aprende" aria-labelledby="como-aprende-t">
+  <section class="ld-sec ld-t-saber" id="como-aprende" aria-labelledby="como-aprende-t">
+    <p class="ld-ojo"><span class="n">04</span>Saber · Cómo aprende</p>
     <h2 id="como-aprende-t">Cómo aprende</h2>
     <p class="ld-sub">Un cerebro real no separa lo que <em>sabe</em> según dónde está: separa cómo se <em>controla</em>. Korteza hace lo mismo, y nada entra a lo que sabe sin tu aprobación.</p>
 
@@ -523,16 +559,17 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <!-- ===================== 6 · Tiene equipo ===================== -->
-  <section class="ld-sec" id="sec-equipo" aria-labelledby="equipo">
-    <h2 id="equipo">Tiene equipo.</h2>
+  <section class="ld-sec ld-t-kores" id="sec-equipo" aria-labelledby="equipo">
+    <p class="ld-ojo"><span class="n">05</span>Kores</p>
+    <h2 id="equipo">Tiene equipo: los Kores.</h2>
     <div class="ld-vid">
       <div class="ld-vid-txt ld-vid-txt--solo">
-        <p class="ld-prose">Cada agente de Claude Code tiene su mascota, su ficha (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> que crece con cada trabajo: lo que debe saber lo escribes tú y lo que aprendió lo anota él al terminar. Los tuyos se crean y editan en la consola, donde los ves trabajar; en la oficina 3D tienen escritorio.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el agente revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
+        <p class="ld-prose">Un <b>Kore</b> es un subagente de Claude Code con cara, oficio y memoria: su mascota, su ficha (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> que crece con cada trabajo. Lo que debe saber lo escribes tú y lo que aprendió lo anota él al terminar. Tus Kores se crean y editan en la consola, donde los ves trabajar; en la oficina 3D tienen escritorio.</p>
+        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el Kore revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
       </div>
       <figure class="ld-reel">
         <video src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
-          aria-label="Video: un agente revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
+          aria-label="Video: un Kore revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
         <button type="button" class="ld-reel-abrir" data-video="assets/tiene-equipo.mp4" aria-label="Ver «Ahora tiene equipo» completo y con sonido"></button>
         <button type="button" class="ld-reel-pausa" data-nombre="Ahora tiene equipo" aria-label="Pausar el video «Ahora tiene equipo»"><svg class="ic-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
       </figure>
@@ -542,7 +579,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <div class="eq-escena" aria-labelledby="eq-fam-t">
       <h3 class="eq-k" id="eq-fam-t">Cada familia se reconoce de un vistazo</h3>
       <div class="eq-fams" id="eq-fams"></div>
-      <p class="eq-pista">Toca o pasa el cursor sobre una mascota: se pone a trabajar. En la consola lo hacen solas, cuando el agente trabaja de verdad.</p>
+      <p class="eq-pista">Toca o pasa el cursor sobre una mascota: se pone a trabajar. En la consola lo hacen solas, cuando el Kore trabaja de verdad.</p>
     </div>
     <details class="ld-more" id="rasgos"><summary>De dónde sale cada rasgo, y la oficina 3D</summary><div class="ld-in">
         <div class="eq-anat">
@@ -551,19 +588,20 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
             <li><b>Su nombre</b> le da la cara: ojos, boca y un matiz del color. Siempre la misma, sin dibujar nada.</li>
             <li><b>Su oficio</b> le pone el accesorio: lupa para el que revisa, gafas para el arquitecto, pluma para el que redacta.</li>
             <li><b>Su familia</b> le da el cuerpo, el color base y el emblema del pecho; el color es el que le das en Claude Code.</li>
-            <li><b>Su estado es real</b>: Korteza anota cuándo empieza y termina cada agente, y la mascota rebota mientras trabaja.</li>
+            <li><b>Su estado es real</b>: Korteza anota cuándo empieza y termina cada Kore, y la mascota rebota mientras trabaja.</li>
           </ul>
         </div>
       <figure class="ld-live eq-ofi">
         <div class="chrome"><i></i><i></i><i></i><span>Oficina 3D, en la consola</span></div>
-        <a class="marco" href="assets/oficina-agentes.png" target="_blank" rel="noopener" aria-label="Ver la oficina 3D en tamaño real (abre en otra pestaña)"><img src="assets/oficina-agentes.png" alt="Oficina 3D: escritorios con las mascotas de los agentes residentes, cada una con el color y el accesorio de su familia" loading="lazy" width="1920" height="1080"></a>
-        <figcaption>Tus agentes y los de Korteza tienen escritorio fijo; los demás entran de visita solo mientras trabajan. Se apaga con un botón si quieres aliviar la carga del equipo. Toca la imagen para verla en tamaño real.</figcaption>
+        <a class="marco" href="assets/oficina-agentes.png" target="_blank" rel="noopener" aria-label="Ver la oficina 3D en tamaño real (abre en otra pestaña)"><img src="assets/oficina-agentes.png" alt="Oficina 3D: escritorios con las mascotas de los Kores residentes, cada una con el color y el accesorio de su familia" loading="lazy" width="1920" height="1080"></a>
+        <figcaption>Tus Kores y los de Korteza tienen escritorio fijo; los demás entran de visita solo mientras trabajan. Se apaga con un botón si quieres aliviar la carga del equipo. Toca la imagen para verla en tamaño real.</figcaption>
       </figure>
     </div></details>
   </section>
 
   <!-- ===================== 7 · Por qué importa ===================== -->
-  <section class="ld-sec" aria-labelledby="why">
+  <section class="ld-sec ld-t-operacion" aria-labelledby="why">
+    <p class="ld-ojo"><span class="n">06</span>Operación diaria · Por qué importa</p>
     <h2 id="why">Por qué importa</h2>
     <p class="ld-sub">Todos derivamos bajo presión. Korteza no te juzga: nombra la señal y te devuelve al foco.</p>
     <table class="ld-por">
@@ -578,18 +616,20 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <!-- ===================== 9 · Privacidad y límites ===================== -->
-  <section class="ld-sec" id="privacidad" aria-labelledby="privacidad-t">
+  <section class="ld-sec ld-t-seguridad" id="privacidad" aria-labelledby="privacidad-t">
+    <p class="ld-ojo"><span class="n">07</span>Privacidad</p>
     <h2 id="privacidad-t">Privacidad y límites</h2>
     <p class="ld-sub">Qué queda en tu equipo, qué sale solo si lo enciendes y qué no promete.</p>
     <div class="kz-cols kz-cols--3">
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que queda en tu equipo</h3><p class="kz-cols__text">Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y agentes) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que queda en tu equipo</h3><p class="kz-cols__text">Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y Kores) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
       <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que sale solo si lo enciendes</h3><p class="kz-cols__text">La copia en Supabase: el contenido de las notas se cifra en tu equipo antes de subir; los vectores de búsqueda, la ruta y el título viajan legibles. El bot de Telegram: los mensajes pasan por los servidores de Telegram, sin cifrado de extremo a extremo; es un riesgo que aceptas al encenderlo. La pasada nocturna: viene apagada; si la enciendes, destila hechos de la bitácora del día y los escribe sin pasar por Aprendizaje.</p></article>
       <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que no promete</h3><p class="kz-cols__text">No evita todos los errores ni reemplaza tu criterio: avisa con lo que hay en tus fuentes. Si un conector se cae, el brief queda incompleto y la consola lo dice. El guardia es una red de prevención: si él mismo falla, deja pasar; la protección de fondo son los permisos reales de tus bases.</p></article>
     </div>
   </section>
 
   <!-- ===================== 10 · Instalar · Qué se instala · Actualizar ===================== -->
-  <section class="ld-sec" aria-labelledby="inst">
+  <section class="ld-sec ld-t-ajustes" aria-labelledby="inst">
+    <p class="ld-ojo"><span class="n">08</span>Instalar</p>
     <h2 id="inst">Instalar y arrancar</h2>
     <p class="ld-sub">Seis pasos, escritos <b>dentro de Claude Code</b> (no en la terminal). Los tres primeros son la instalación; el resto, tu puesta a punto.</p>
     <ol class="kz-cols kz-cols--2 ld-steps">
@@ -631,10 +671,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <section class="ld-sec" aria-labelledby="cmds">
+    <p class="ld-ojo"><span class="n">09</span>Qué se instala</p>
     <h2 id="cmds">Qué se instala</h2>
-    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.0.1</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> agentes y <span data-kz-conteo="hooks">9</span> hooks. Ábrelo cuando lo necesites; los ejemplos usan datos ficticios.</p>
+    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.0.1</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> Kores y <span data-kz-conteo="hooks">9</span> hooks. Ábrelo cuando lo necesites; los ejemplos usan datos ficticios.</p>
 
-    <details class="ld-more ld-big" id="todo"><summary><span>Comandos, skills, agentes y hooks<span class="d">La lista completa, agrupada por experiencia, con lo que hace cada uno</span></span></summary><div class="ld-in">
+    <details class="ld-more ld-big" id="todo"><summary><span>Comandos, skills, Kores y hooks<span class="d">La lista completa, agrupada por experiencia, con lo que hace cada uno</span></span></summary><div class="ld-in">
     <h3 class="ld-h3">Comandos</h3>
     <div class="ld-ref ld-ref--2">
       <div class="row"><code>/brief</code><span>Brief operativo del día (también escribiendo «brief»)</span></div>
@@ -654,7 +695,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     </div>
 
     <div class="ld-masd">
-    <details class="ld-more"><summary>Skills de Operación diaria <span class="kz-badge">8</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more ld-t-operacion"><summary>Skills de Operación diaria <span class="kz-badge">8</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>brief-diario</code><span>El brief, con cierre por evidencia</span></div>
       <div class="row"><code>reconciliar</code><span>Pone el estado al día con las fuentes</span></div>
       <div class="row"><code>cerrar-tarea</code><span>Cierra con evidencia, no con intención</span></div>
@@ -664,7 +705,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>redactar</code><span>Correos y mensajes en tu voz; nunca envía</span></div>
       <div class="row"><code>worklist-lider</code><span>La cabina del líder con sus requerimientos</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills de Ingeniería <span class="kz-badge">12</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more ld-t-ingenieria"><summary>Skills de Ingeniería <span class="kz-badge">12</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>planear-sprint</code><span>Planeación con matriz de tiempos y revisor</span></div>
       <div class="row"><code>revisar-pr</code><span>El PR contra sus criterios de aceptación</span></div>
       <div class="row"><code>certificar-funcional</code><span>Matriz de pruebas, evidencias y veredicto</span></div>
@@ -678,15 +719,15 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>personas</code><span>Quién sabe de qué y quién está libre</span></div>
       <div class="row"><code>auditar-ux-ui</code><span>Mide y sube la UX y la UI en %</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills de Saber <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more ld-t-saber"><summary>Skills de Saber <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>retomar</code><span>Reconstruye el contexto por frente</span></div>
       <div class="row"><code>checkpoint</code><span>Deja el tramo retomable</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills de Ajustes <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more ld-t-ajustes"><summary>Skills de Ajustes <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>reglas-organizacion</code><span>Registro único de reglas y su guardia</span></div>
       <div class="row"><code>maestro-skills</code><span>Crea, audita y publica tus propias skills</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Agentes <span class="kz-badge" data-kz-conteo="agentes">6</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more ld-t-kores"><summary>Kores <span class="kz-badge" data-kz-conteo="agentes">6</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>brief-jira</code><span>Explorador de Jira, solo lectura</span></div>
       <div class="row"><code>brief-outlook</code><span>Explorador de Outlook, solo lectura</span></div>
       <div class="row"><code>brief-teams</code><span>Explorador de Teams, solo lectura</span></div>
@@ -715,7 +756,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <details class="ld-more ld-big" id="fondo"><summary><span>Cada función, con un ejemplo<span class="d">El brief, el vigía, los hitos, la bitácora, tu equipo, la búsqueda, las notas, el checkpoint, la exigencia y tus marcas</span></span></summary><div class="ld-in">
     <div class="ld-masd">
-    <details class="ld-more" id="ej">
+    <details class="ld-more ld-t-operacion" id="ej">
       <summary><span class="t">Un brief de verdad</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Esto es lo que ves al correr <code>/brief</code> por la mañana. Ejemplo con datos ficticios.</p>
@@ -748,10 +789,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 <div class="ln">  3. no absorbas INT-30: ya tiene dueño</div>
           </div>
         </div>
-        <p class="ld-note ld-filete">Ese mismo brief regenera un <b>tablero visual en HTML</b> (<code>/tablero</code>): lo abres con doble clic o lo compartes. Vive local y nunca se publica. Lo leen tres agentes de solo lectura (Jira, Outlook y Teams).</p>
+        <p class="ld-note ld-filete">Ese mismo brief regenera un <b>tablero visual en HTML</b> (<code>/tablero</code>): lo abres con doble clic o lo compartes. Vive local y nunca se publica. Lo leen tres Kores de solo lectura (Jira, Outlook y Teams).</p>
       </div>
     </details>
-    <details class="ld-more" id="vigia">
+    <details class="ld-more ld-t-operacion" id="vigia">
       <summary><span class="t">Vigía de compromisos, punto por punto</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Se vigila el punto prometido, no la issue. Corre al abrir cada sesión y a pedido con <code>/vigia</code>.</p>
@@ -794,7 +835,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/vigia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /vigia" type="button" data-copy="/vigia">Copiar</button></div>
       </div>
     </details>
-    <details class="ld-more" id="hitos">
+    <details class="ld-more ld-t-operacion" id="hitos">
       <summary><span class="t">Hitos con fecha en cada prompt</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Una publicación al cliente que vive en la prosa de una nota también se olvida. Por eso cada prompt trae los hitos de hoy, mañana y los vencidos.</p>
@@ -818,7 +859,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <p class="ld-note ld-filete"><b>La regla de las 3 recomendaciones:</b> lo del cliente de hoy va antes que lo interno, salvo que ya esté hecho con evidencia.</p>
       </div>
     </details>
-    <details class="ld-more" id="horas">
+    <details class="ld-more ld-t-operacion" id="horas">
       <summary><span class="t">Bitácora y horas trazables</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Cuando tu jefe pregunta «¿qué avanzaste?», no improvisas: lo lees de la bitácora. Y el borrador del timesheet sale de ahí mismo.</p>
@@ -858,7 +899,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/timesheet</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /timesheet" type="button" data-copy="/timesheet">Copiar</button></div>
       </div>
     </details>
-    <details class="ld-more" id="equipo-lider">
+    <details class="ld-more ld-t-ingenieria" id="equipo-lider">
       <summary><span class="t">Tu equipo, a la vista</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Para quien lidera: quién sabe de qué, quién está libre y cuánto cuesta de verdad lo que se pide.</p>
@@ -866,11 +907,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
           <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/quien</code></h3><p class="kz-cols__text">Módulo de personas: quién sabe de qué, quién está libre y qué hacía cada quien. «¿Quién conoce el módulo de reportes y está libre esta semana?» → Ana, con 2 días hábiles libres.</p></article>
           <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/status-celula</code></h3><p class="kz-cols__text">Tablero del equipo con <b>cronograma Gantt de ocupación</b> en días hábiles (con los festivos que configures): Luis ocupado hasta el jueves con PROY-142, Ana libre desde el martes.</p></article>
           <article class="kz-cols__item"><h3 class="kz-cols__title"><code>planear-sprint</code></h3><p class="kz-cols__text">Mapea el código con agentes y clasifica cada pedido: <i>existe, existe con diferencia, en otra rama o cliente, nuevo, solo parametrización o contradice la historia</i>. Lo parte en subtareas y lo estima con una matriz de tiempos para devs que usan IA de copiloto.</p></article>
-          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>revisor-estimacion</code></h3><p class="kz-cols__text">Agente adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>revisor-estimacion</code></h3><p class="kz-cols__text">Kore adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
         </div>
       </div>
     </details>
-    <details class="ld-more" id="buscar">
+    <details class="ld-more ld-t-saber" id="buscar">
       <summary><span class="t">Nunca «no existe» sin haber buscado</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Afirmar que algo no está escrito exige barrer todas las fuentes, no una carpeta.</p>
@@ -879,7 +920,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/buscar</span> <span class="arg">"acuerdo de equipo" "reglas del equipo"</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /buscar &quot;acuerdo de equipo&quot; &quot;reglas del equipo&quot;" type="button" data-copy='/buscar "acuerdo de equipo" "reglas del equipo"'>Copiar</button></div>
       </div>
     </details>
-    <details class="ld-more" id="notas">
+    <details class="ld-more ld-t-saber" id="notas">
       <summary><span class="t">Estado en notas-objeto</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Una nota por riesgo, compromiso, decisión, alcance y persona, con sus campos al inicio del archivo. Los scripts la leen; tú la lees en cualquier editor.</p>
@@ -908,7 +949,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         </ul>
       </div>
     </details>
-    <details class="ld-more" id="handoff">
+    <details class="ld-more ld-t-saber" id="handoff">
       <summary><span class="t">Checkpoint y retomar, por frentes</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Cerrar un tramo dejándolo retomable, y volver mañana sin releer todo.</p>
@@ -920,7 +961,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         </div>
       </div>
     </details>
-    <details class="ld-more" id="dial">
+    <details class="ld-more ld-t-ajustes" id="dial">
       <summary><span class="t">Dial de exigencia</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Cuánto aprieta el sistema. Cada nivel mueve números verificables del vigía; si un nivel no cambia un número, no existe.</p>
@@ -938,7 +979,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/exigencia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /exigencia" type="button" data-copy="/exigencia">Copiar</button></div>
       </div>
     </details>
-    <details class="ld-more" id="marcas">
+    <details class="ld-more ld-t-ajustes" id="marcas">
       <summary><span class="t">Tus marcas, en todo lo que genera</span></summary>
       <div class="ld-deep-body">
         <p class="ld-prose">Informes, presentaciones, artefactos y la terminal salen con la marca que elijas: laboral o personal, nunca asumida.</p>
@@ -957,7 +998,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <!-- ===================== 11 · Novedades (generadas desde CHANGELOG.md) ===================== -->
-  <section class="ld-sec" aria-labelledby="novedades">
+  <section class="ld-sec ld-t-novedades" aria-labelledby="novedades">
+    <p class="ld-ojo"><span class="n">10</span>Novedades</p>
     <h2 id="novedades">Novedades</h2>
     <p class="ld-sub">Lo último, en pocas palabras; el detalle, en el CHANGELOG.</p>
 <!--kz:novedades:inicio-->
@@ -965,11 +1007,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <article class="ld-chlog">
       <h3><span class="v">6.0.1</span> La Corteza vuelve a ser colorida y la consola queda más pulida</h3>
       <ul>
-        <li><b>Corteza a color:</b> cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git).</li>
+        <li><b>Kores:</b> los subagentes se llaman Kores en todo lo que se ve (un Kore es un subagente de Claude Code con cara, oficio y memoria).</li>
+        <li>Más color: cada experiencia con su color Operación diaria naranja, Ingeniería azul, Saber violeta y Ajustes verde, y cada sección de la landing con el suyo, en su ícono, antetítulo, viñetas y filetes.</li>
+        <li><b>Corteza a color:</b> cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git), la misma paleta que da color a cada experiencia.</li>
         <li><b>La lección encendida se distingue:</b> se pinta en cian con un anillo claro, y la leyenda explica que el color de cada neurona es su tema.</li>
         <li><b>Errores iguales en todas partes:</b> cuando algo no carga sale la misma caja con «Reintentar» y el detalle técnico aparte; los mensajes dicen qué pasó, sin jerga.</li>
-        <li><b>Borrar se ve como peligro:</b> borrar, quitar y descartar usan el botón de peligro en el pie y en el diálogo de confirmación.</li>
-        <li><b>Celular y tableta:</b> el aviso de memoria ya no se sale de la pantalla, Aprendizaje no tapa su lienzo, el Mapa y la Oficina no amontonan nombres y hay enlace para saltar al contenido.</li>
       </ul>
     </article>
     <article class="ld-chlog">

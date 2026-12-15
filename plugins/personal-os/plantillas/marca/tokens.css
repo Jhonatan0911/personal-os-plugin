@@ -36,9 +36,12 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
-  /* Corteza: un color por tema. Única excepción al acento único: cada lóbulo del mapa de lecciones lleva su color
-     para que el tema se lea de un vistazo. Solo se usan en la Corteza (lienzo siempre oscuro), nunca en botones,
-     texto de interfaz ni estados. La neurona que se enciende pasa a cian con anillo Cloud Dancer. */
+  /* Color por tema: la paleta de la Corteza. Cada lóbulo del mapa de lecciones lleva su color, y la misma paleta da
+     identidad a cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete y numeral) por medio de los
+     semánticos --kz-c-tema-* de korteza.css. Nunca en botones, enlaces, foco ni estados: eso es del cian y de los
+     funcionales. Es acento, no relleno: nada de fondos grandes ni degradados con estos colores.
+     Oscuro: el tono vivo (6,4:1 a 13,3:1 sobre negro). Claro: su versión profunda, misma familia, AA como texto
+     sobre Cloud Dancer (contraste anotado) y sobre blanco. */
   --kz-lobe-metodo: #35E0D0;
   --kz-lobe-arquitectura: #7CC4FF;
   --kz-lobe-backend: #4C9BFF;
@@ -48,6 +51,15 @@
   --kz-lobe-pruebas: #7EE0A1;
   --kz-lobe-entorno: #FF9A52;
   --kz-lobe-git: #C4A7FF;
+  --kz-lobe-metodo-deep: #12776D;        /* 4,66:1 sobre Cloud Dancer */
+  --kz-lobe-arquitectura-deep: #1F67AD;  /* 5,03:1 */
+  --kz-lobe-backend-deep: #2E5FC7;       /* 5,06:1 */
+  --kz-lobe-frontend-deep: #6B45C8;      /* 5,47:1 */
+  --kz-lobe-seguridad-deep: #B8325A;     /* 4,97:1 */
+  --kz-lobe-bd-deep: #8A6100;            /* 4,78:1 */
+  --kz-lobe-pruebas-deep: #1D7A3E;       /* 4,64:1 */
+  --kz-lobe-entorno-deep: #A84D0C;       /* 4,85:1 */
+  --kz-lobe-git-deep: #7C4BC9;           /* 4,89:1 */
 
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
