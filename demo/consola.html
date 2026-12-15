@@ -74,6 +74,19 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
+  /* Corteza: un color por tema. Única excepción al acento único: cada lóbulo del mapa de lecciones lleva su color
+     para que el tema se lea de un vistazo. Solo se usan en la Corteza (lienzo siempre oscuro), nunca en botones,
+     texto de interfaz ni estados. La neurona que se enciende pasa a cian con anillo Cloud Dancer. */
+  --kz-lobe-metodo: #35E0D0;
+  --kz-lobe-arquitectura: #7CC4FF;
+  --kz-lobe-backend: #4C9BFF;
+  --kz-lobe-frontend: #A97BFF;
+  --kz-lobe-seguridad: #FF7A9A;
+  --kz-lobe-bd: #F6C760;
+  --kz-lobe-pruebas: #7EE0A1;
+  --kz-lobe-entorno: #FF9A52;
+  --kz-lobe-git: #C4A7FF;
+
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
@@ -1335,6 +1348,12 @@ details.kz-code .kz-code__copy { top: 52px; }
   .dot--n500{color:var(--kz-neutral-500)} .dot--n600{color:var(--kz-neutral-600)} .dot--n700{color:var(--kz-neutral-700)}
   .dot--anillo{color:transparent;box-shadow:inset 0 0 0 3px var(--kz-c-text)}
   .dot--hueco{color:transparent;border:1.5px solid var(--kz-c-text);box-shadow:none} .dot--punteado{border-style:dashed} .dot--cuadro{border-radius:2px}
+  .dot--hueco.dot--tenue-borde{border-color:var(--kz-c-text-2)}
+  .dot--encendida{color:var(--kz-cyan);box-shadow:0 0 0 1.5px var(--kz-black),0 0 0 3px var(--kz-cloud)}
+  .legend .cx-ley-nota{flex-basis:100%;color:var(--kz-c-text)}
+  #kz-contenido:focus{outline:none}
+  /* Códigos técnicos (R-01, A-001, CO-101): al final y tenues; el título dice qué es */
+  .kz-cod{font:400 var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
   .kz-hito-vencido{color:var(--kz-c-warning-text)}
   .cx-empty b{color:var(--kz-c-text)}
   .kz-sin-datos{padding:48px;max-width:760px;margin:auto;font:var(--kz-text-body);color:var(--kz-c-text)}
@@ -1423,6 +1442,8 @@ details.kz-code .kz-code__copy { top: 52px; }
     .scope-sel.kz-select{min-width:0;max-width:132px}
     .kz-link,.kz-modo button{min-height:44px}
     #kz-os-slot{display:none}   /* en el celular, Pausar/Activar vive en Ajustes › Comportamiento */
+    /* 380 px o menos: sin separador y con menos aire, para que «2 avisos» quepa entero */
+    @media (max-width:380px){header.kz-cab{gap:6px;padding:8px 8px}.kz-cab-sep{display:none}.kz-cab-vista{gap:6px}#kz-salud-chip{padding:0 6px}}
     .kz-sub h2{display:none}
     .kz-toast{bottom:calc(74px + env(safe-area-inset-bottom))}
     footer .osm-pie-extra,footer #osm-linea{display:none}
@@ -1621,7 +1642,9 @@ details.kz-code .kz-code__copy { top: 52px; }
 })();
 </script><!--/kz-marca:red-->
 
-<header class="kz-cab">
+<a class="kz-skip" id="kz-saltar" href="#kz-contenido">Saltar al contenido</a>
+<script>/* El salto no toca el hash (la navegación de la consola vive en él): solo lleva el foco al contenido. */
+document.getElementById('kz-saltar').addEventListener('click',function(e){e.preventDefault();var m=document.getElementById('kz-contenido');if(m){m.focus();m.scrollIntoView({block:'start'});}});</script><header class="kz-cab">
   <a class="kz-logo kz-marca" href="#inicio" aria-label="Korteza, ir a Inicio">
     <svg class="kz-logo__mark kz-iso-oscuro" aria-hidden="true" focusable="false"><use href="#kz-iso-oscuro"/></svg>
     <svg class="kz-logo__mark kz-iso-claro" aria-hidden="true" focusable="false"><use href="#kz-iso-claro"/></svg>
@@ -1662,7 +1685,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 <div class="kz-area">
 <div class="kz-sub" id="kz-sub"><h2 id="kz-sub-h"></h2><div id="kz-sub-tabs" class="kz-sub-tabs" role="tablist" aria-labelledby="kz-sub-h"></div><span class="kz-sub-esp"></span></div>
 <div class="kz-modo-fila" id="kz-modo-fila" hidden><div class="seg kz-modo" id="kz-modo" role="group" aria-label="Ver los pendientes como"><button type="button" data-modo="lista" aria-pressed="true">Lista</button><button type="button" data-modo="mapa" aria-pressed="false">Mapa</button></div></div>
-<main>
+<main id="kz-contenido" tabindex="-1">
   <!-- ===== MAPA: grafo a pantalla completa ===== -->
   <!-- ===== HOY: qué pide atención, en orden ===== -->
   <section class="view active" id="view-hoy" aria-label="Inicio: qué hago ahora y si todo funciona">
@@ -1714,12 +1737,14 @@ details.kz-code .kz-code__copy { top: 52px; }
   <!-- ===== CORTEZA: el saber común (lóbulos por tema) y la capa de control por ámbito ===== -->
   <section class="view" id="view-corteza" data-theme="dark" aria-label="Corteza: saber común y control por ámbito">
     <div class="canvas-shell">
-      <canvas id="cortex" aria-label="Corteza: cada neurona es una lección; los lóbulos son temas; las líneas, notas relacionadas"></canvas>
+      <canvas id="cortex" aria-label="Corteza: cada neurona es una lección y su color es su tema; los lóbulos son temas; las líneas, notas relacionadas"></canvas>
       <div class="tip" id="tip2"><div class="lb"></div><div class="mt"></div><div class="xd"></div></div>
       <div class="float cx-head"><div class="k">El saber es común · el control va por ámbito</div><div class="v" id="cx-msg"></div></div>
       <div class="float legend">
-        <span><i class="dot dot--texto"></i>Regla dura · en cian cuando se enciende</span>
-        <span><i class="dot dot--hueco"></i>Criterio</span>
+        <span class="cx-ley-nota">El color de cada neurona es su tema</span>
+        <span><i class="dot dot--tenue"></i>Relleno: regla dura</span>
+        <span><i class="dot dot--hueco dot--tenue-borde"></i>Hueco: criterio</span>
+        <span><i class="dot dot--encendida"></i>Encendida: cian con anillo</span>
         <span><i class="dot dot--hueco dot--punteado"></i>Propuesta por aprobar</span>
         <span><i class="dot dot--texto dot--cuadro"></i>Control de la empresa</span>
         <span><i class="dot dot--hueco dot--cuadro"></i>Control en todas las sesiones</span>
@@ -1863,7 +1888,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     const vv=document.getElementById('ver-venc'); if(vv) vv.addEventListener('click',()=>{const bt=document.querySelector('.hoy-nums button[data-f="vencido"]');bt.click();bt.focus();});
     for(const it of lista.slice(0,tope)){
       const li=document.createElement('li'),b=document.createElement('button');b.type='button';
-      b.innerHTML=`<span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span><div><div class="lb">${esc(it.label)}</div><div class="meta"><b>${esc(it.id)}</b> · ${esc(it.estado)}</div></div><span class="pj">${esc(byId[it.cli].label)}</span>`;
+      b.innerHTML=`<span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span><div><div class="lb">${esc(it.label)}</div><div class="meta">${esc(it.estado)} · <b class="kz-cod">${esc(it.id)}</b></div></div><span class="pj">${esc(byId[it.cli].label)}</span>`;
       b.addEventListener('click',()=>abrirCard(it.cli,it.id));li.appendChild(b);ul.appendChild(li);
     }
   }
@@ -1874,7 +1899,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     const st=SINAPSIS.filter(s=>inScope(s.scope));
     const p=PRIO[scope]||sinFijar;
     // El código (A-001) no encabeza el título: el título dice qué es y el código va tenue en la línea de abajo.
-    const pm=/^([A-Z]{1,5}-\d+)\s*·\s*(.+)$/.exec(p.v||''), pT=pm?pm[2].charAt(0).toUpperCase()+pm[2].slice(1):(p.v||'sin fijar'), pN=(pm?pm[1]+(p.note?' · ':''):'')+(p.note||'');
+    const pm=/^([A-Z]{1,5}-\d+)\s*·\s*(.+)$/.exec(p.v||''), pT=pm?pm[2].charAt(0).toUpperCase()+pm[2].slice(1):(p.v||'sin fijar'), pN=(p.note||'')+(pm?(p.note?' · ':'')+pm[1]:'');
     set('hoy-prio-v',pT); document.getElementById('hoy-prio-note').textContent=pN;
     document.getElementById('hoy-prio').classList.toggle('vieja',!!p.vieja||p.v==='sin fijar');
     set('map-prio-v',pT); document.getElementById('map-prio-note').textContent=pN;
@@ -1902,7 +1927,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       const vis8=(rows.length>8&&!abiertas.has(p.id)&&!q&&filtroCards==='todo')?rows.slice(0,8):rows;
       const lis=vis8.map(it=>
         `<li id="it-${esc(it.id)}"><span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span>`+
-        `<div>`+(it.archivo?`<a class="lb pend-a" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">${esc(it.label)}<span class="kz-sr-only"> (abre la nota)</span></a>`:`<div class="lb">${esc(it.label)}</div>`)+(it.completo?`<div class="acc"><details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details></div>`:'')+`<div class="meta"><b>${esc(it.id)}</b> · ${esc(it.tag)} · ${esc(it.estado)}</div>`+
+        `<div>`+(it.archivo?`<a class="lb pend-a" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">${esc(it.label)}<span class="kz-sr-only"> (abre la nota)</span></a>`:`<div class="lb">${esc(it.label)}</div>`)+(it.completo?`<div class="acc"><details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details></div>`:'')+`<div class="meta">${esc(it.tag)} · ${esc(it.estado)} · <b class="kz-cod">${esc(it.id)}</b></div>`+
         `</div></li>`).join('');
       // Grupo de la lista: el nombre del proyecto y su descripción sin repetir el nombre; laboral y personal se
       // distinguen por el tono del texto del tema (nunca por los colores fijos del lienzo).
@@ -2090,9 +2115,16 @@ details.kz-code .kz-code__copy { top: 52px; }
   // Rótulo de un ítem: su título corto (el código va en el detalle). Se prueba debajo del punto y, si tapa otro punto
   // u otro rótulo, alrededor y más lejos, del lado contrario a su proyecto; desplazado lleva una guía fina hasta su punto.
   // La posición elegida se recuerda mientras siga libre, para que no salte de un cuadro a otro.
-  const tituloCorto=it=>{const t=String(it.label||it.id).split(/\.\s/)[0].replace(/\.$/,'');return t.length>26?t.slice(0,25).replace(/\s+\S*$/,'')+'…':t;};
+  // El título se recorta solo si no cabe: primero se prueba entero (hasta 56 letras) y, si no hay hueco, la versión corta.
+  const tituloCorto=(it,max)=>{const t=String(it.label||it.id).split(/\.\s/)[0].replace(/\.$/,'');return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t;};
   function rotular(o,projs){
-    const txt=tituloCorto(o.it);ctx.font=`600 12px ${FUENTE_MAPA}`;const w=ctx.measureText(txt).width+16,h=22;
+    // De más largo a más corto: se queda con el primero que encuentra hueco.
+    const corto=tituloCorto(o.it,26);
+    if(W>=900)for(const n of [56,44,34]){const t=tituloCorto(o.it,n);if(t!==corto&&rotularCon(o,projs,t,'_rotK'+n))return;}
+    rotularCon(o,projs,corto,'_rotK');
+  }
+  function rotularCon(o,projs,txt,clave){
+    ctx.font=`600 12px ${FUENTE_MAPA}`;const w=ctx.measureText(txt).width+16,h=22;
     const puntos=[CORE,...projs,...ITEMS.filter(i=>i!==o.it&&!i.oculto&&i._sx!=null&&i.ref&&inScope(i.ref.scope))];
     const tapa=(x,y)=>puntos.some(n=>{if(n._sx==null)return false;const cx=Math.max(x-w/2,Math.min(n._sx,x+w/2)),cy=Math.max(y-h/2,Math.min(n._sy,y+h/2));return Math.hypot(n._sx-cx,n._sy-cy)<(n._sr||6)+3;});
     const choca=(x,y)=>chipsDibujados.some(c=>Math.abs(c.x-x)<(c.w+w)/2+3&&Math.abs(c.y-y)<(c.h+h)/2+3);
@@ -2100,12 +2132,13 @@ details.kz-code .kz-code__copy { top: 52px; }
     const base=Math.atan2(o.y-o.oy,o.x-o.ox);
     const cand=k=>{if(k===0)return [o.x,o.y+o.rr+13];const a=base+[0,0,.7,-.7,1.4,-1.4,2.2,-2.2,Math.PI][((k-1)%9)],d=o.rr+10+(k>9?26:0)+Math.abs(Math.cos(a))*w/2+Math.abs(Math.sin(a))*h/2;return [o.x+Math.cos(a)*d,o.y+Math.sin(a)*d];};
     const libre=k=>{const [x,y]=cand(k);return !fuera(x,y)&&!choca(x,y)&&!tapa(x,y);};
-    let k=o.it._rotK;if(k==null||!libre(k)){k=-1;for(let j=0;j<19;j++)if(libre(j)){k=j;break;}}
-    o.it._rotK=k<0?null:k;if(k<0)return;
+    let k=o.it[clave];if(k==null||!libre(k)){k=-1;for(let j=0;j<19;j++)if(libre(j)){k=j;break;}}
+    o.it[clave]=k<0?null:k;if(k<0)return false;
     const [x,y]=cand(k);
     if(k>0){const ex=Math.max(x-w/2,Math.min(o.x,x+w/2)),ey=Math.max(y-h/2,Math.min(o.y,y+h/2)),L=Math.hypot(ex-o.x,ey-o.y)||1;
       ctx.globalAlpha=.55;ctx.strokeStyle=o.col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.x+(ex-o.x)/L*(o.rr+2),o.y+(ey-o.y)/L*(o.rr+2));ctx.lineTo(ex,ey);ctx.stroke();ctx.globalAlpha=1;}
     drawChip(x,y,txt,o.col,12,true);
+    return true;
   }
   function drawNode(x,y,r,col,a,core){
     ctx.globalAlpha=a;ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
@@ -2149,15 +2182,15 @@ details.kz-code .kz-code__copy { top: 52px; }
     const empty=document.getElementById('cx-empty');
     const TEMAS={
       // Cada lóbulo tiene su color por tema: la Corteza es la única zona multicolor de la consola (excepción de la marca).
-      metodo:{n:'Método',x:0,y:-.04,col:'#35e0d0'},
-      arquitectura:{n:'Arquitectura',x:-.56,y:-.34,col:'#7cc4ff'},
-      backend:{n:'Backend',x:.02,y:-.6,col:'#4c9bff'},
-      frontend:{n:'Frontend',x:.56,y:-.32,col:'#a97bff'},
-      seguridad:{n:'Seguridad',x:-.64,y:.24,col:'#ff7a9a'},
-      bd:{n:'Bases de datos',x:.64,y:.22,col:'#f6c760'},
-      pruebas:{n:'Pruebas',x:-.34,y:.6,col:'#7ee0a1'},
-      entorno:{n:'Entorno',x:.02,y:.64,col:'#ff9a52'},
-      git:{n:'Git',x:.38,y:.58,col:'#c4a7ff'},
+      metodo:{n:'Método',x:0,y:-.04,col:TK('--kz-lobe-metodo')||'#35e0d0'},
+      arquitectura:{n:'Arquitectura',x:-.56,y:-.34,col:TK('--kz-lobe-arquitectura')||'#7cc4ff'},
+      backend:{n:'Backend',x:.02,y:-.6,col:TK('--kz-lobe-backend')||'#4c9bff'},
+      frontend:{n:'Frontend',x:.56,y:-.32,col:TK('--kz-lobe-frontend')||'#a97bff'},
+      seguridad:{n:'Seguridad',x:-.64,y:.24,col:TK('--kz-lobe-seguridad')||'#ff7a9a'},
+      bd:{n:'Bases de datos',x:.64,y:.22,col:TK('--kz-lobe-bd')||'#f6c760'},
+      pruebas:{n:'Pruebas',x:-.34,y:.6,col:TK('--kz-lobe-pruebas')||'#7ee0a1'},
+      entorno:{n:'Entorno',x:.02,y:.64,col:TK('--kz-lobe-entorno')||'#ff9a52'},
+      git:{n:'Git',x:.38,y:.58,col:TK('--kz-lobe-git')||'#c4a7ff'},
     };
     const temaDe=n=>TEMAS[n.tema]?n.tema:'metodo';
     if(!CZ||!Array.isArray(CZ.notas)){
@@ -2216,8 +2249,10 @@ details.kz-code .kz-code__copy { top: 52px; }
         const cl=document.getElementById('cx-clear'); if(cl) cl.addEventListener('click',()=>{const f=document.getElementById('cx-find');f.value='';find='';listar();f.focus();});
         return;
       }
-      det.innerHTML='<div class="meta">'+res.length+(res.length===1?' lección':' lecciones')+(lobeSel?' en '+esc(TEMAS[lobeSel].n):'')+(find?' con «'+esc(find)+'»':'')+'</div><div class="res">'+
-        res.slice(0,40).map(n=>'<button type="button" data-id="'+esc(n.id)+'">'+esc(n.id)+' · '+esc(n.titulo)+'</button>').join('')+'</div>';
+      // Mismo criterio que la barra del lóbulo: se cuentan las vigentes; las propuestas se dicen aparte.
+      const nP=res.filter(n=>n.estado==='propuesta').length, nV=res.length-nP;
+      det.innerHTML='<div class="meta">'+nV+(nV===1?' vigente':' vigentes')+(nP?' y '+nP+' por aprobar':'')+(lobeSel?' en '+esc(TEMAS[lobeSel].n):'')+(find?' con «'+esc(find)+'»':'')+'</div><div class="res">'+
+        res.slice(0,40).map(n=>'<button type="button" data-id="'+esc(n.id)+'">'+esc(n.titulo)+' <span class="kz-cod">'+esc(n.id)+'</span></button>').join('')+'</div>';
       det.querySelectorAll('.res button').forEach(b=>b.addEventListener('click',()=>detalle(porId[b.dataset.id])));
     };
     document.getElementById('cx-find').addEventListener('input',ev=>{find=ev.target.value.trim().toLowerCase();sel=null;});
@@ -2398,6 +2433,8 @@ details.kz-code .kz-code__copy { top: 52px; }
         const nc=g>.2?COL.core:t2.col;c2.globalAlpha=g>.2?a:a*.78;
         if(n.nivel==='criterio'){c2.strokeStyle=nc;c2.lineWidth=1.6;c2.beginPath();c2.arc(x,y,r,0,7);c2.stroke();}
         else{c2.fillStyle=nc;c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();}
+        // encendida: anillo Cloud Dancer de 1,5 px, para que no se confunda con el color de Método
+        if(g>.2){c2.globalAlpha=a;c2.strokeStyle=COL.ink;c2.lineWidth=1.5;c2.beginPath();c2.arc(x,y,r+2.5,0,7);c2.stroke();}
         c2.globalAlpha=a;
         if(n.versiones){const a0=reduce?0:t*.8;c2.globalAlpha=a*.5;c2.strokeStyle=t2.col;c2.lineWidth=.8;c2.beginPath();c2.arc(x,y,r+3.2,a0,a0+Math.PI*1.2);c2.stroke();}
         if(n===sel){c2.globalAlpha=1;c2.strokeStyle=COL.ink;c2.lineWidth=1.4;c2.beginPath();c2.arc(x,y,r+6,0,7);c2.stroke();}
@@ -2405,7 +2442,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       c2.globalAlpha=1;
       // etiquetas de lóbulo
       for(const [k,tm] of Object.entries(TEMAS)){const n=conteo[k]||0;if(!n&&!PROP.some(p=>temaDe(p)===k))continue;
-        chip(tm.px,tm.py-tm.rad-4,W<560?tm.n.split(" ")[0]:`${tm.n} ${n}`,tm.col,12,lobeSel&&lobeSel!==k?.35:.92);}
+        chip(tm.px,tm.py-tm.rad-4,W<560?tm.n.split(" ")[0]:`${tm.n} ${n}`,tm.col,12,lobeSel&&lobeSel!==k?.65:.92);}
       rotCtl.forEach(a=>chip(...a));
       // sueño: propuestas parpadeando, con una línea punteada hacia el lóbulo donde caerían
       if(PROP.length){

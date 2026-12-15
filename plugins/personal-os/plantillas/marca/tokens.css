@@ -36,6 +36,19 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
+  /* Corteza: un color por tema. Única excepción al acento único: cada lóbulo del mapa de lecciones lleva su color
+     para que el tema se lea de un vistazo. Solo se usan en la Corteza (lienzo siempre oscuro), nunca en botones,
+     texto de interfaz ni estados. La neurona que se enciende pasa a cian con anillo Cloud Dancer. */
+  --kz-lobe-metodo: #35E0D0;
+  --kz-lobe-arquitectura: #7CC4FF;
+  --kz-lobe-backend: #4C9BFF;
+  --kz-lobe-frontend: #A97BFF;
+  --kz-lobe-seguridad: #FF7A9A;
+  --kz-lobe-bd: #F6C760;
+  --kz-lobe-pruebas: #7EE0A1;
+  --kz-lobe-entorno: #FF9A52;
+  --kz-lobe-git: #C4A7FF;
+
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;

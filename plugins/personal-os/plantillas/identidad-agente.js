@@ -109,8 +109,14 @@ ${fam.emblema ? EMBLEMAS[fam.emblema] : ""}<g class="oj">${ojos}</g>${bocaS}${AC
 
   // Nombre legible de un agente: su oficio si lo tiene; si no, el identificador en palabras («brief-jira» → «Brief Jira»).
   const MAYUS = { jira: "Jira", outlook: "Outlook", teams: "Teams", claude: "Claude", code: "Code", pr: "PR", bd: "BD", ui: "UI", ux: "UX", sql: "SQL", gsd: "GSD", ia: "IA", ai: "IA" };
-  const titulo = (a) => (a && a.oficio) || String((a && a.nombre) || a || "").split(/[-_\s]+/).filter(Boolean)
-    .map((p, i) => MAYUS[p.toLowerCase()] || (i ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())).join(" ");
+  // Los identificadores de archivo van sin tilde; en pantalla, la palabra bien escrita.
+  const TILDES = { estimacion: "estimación", codigo: "código", revision: "revisión", sesion: "sesión", decision: "decisión", tecnico: "técnico",
+    analisis: "análisis", migracion: "migración", publicacion: "publicación", ejecucion: "ejecución", validacion: "validación", auditoria: "auditoría",
+    guia: "guía", configuracion: "configuración", informacion: "información", accion: "acción", planeacion: "planeación", regresion: "regresión",
+    certificacion: "certificación", integracion: "integración", logica: "lógica", metrica: "métrica", metricas: "métricas", critico: "crítico",
+    diseno: "diseño", conexion: "conexión", diagnostico: "diagnóstico", busqueda: "búsqueda" };
+  const palabra = (p, i) => { const l = p.toLowerCase(); if (MAYUS[l]) return MAYUS[l]; const t = TILDES[l] || l; return i ? t : t.charAt(0).toUpperCase() + t.slice(1); };
+  const titulo = (a) => (a && a.oficio) || String((a && a.nombre) || a || "").split(/[-_\s]+/).filter(Boolean).map(palabra).join(" ");
 
   raiz.IdentidadAgente = { identidad, svg, familiaDe, FAMILIAS, PALETA, ACCESORIOS, hash, matiz, titulo };
 })(typeof window !== "undefined" ? window : globalThis);

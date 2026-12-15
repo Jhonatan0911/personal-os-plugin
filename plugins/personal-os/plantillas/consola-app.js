@@ -101,8 +101,8 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 .osm-tabs button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:-2px;border-radius:6px}
 .osm-tp-h{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-4)}
 .osm-tp-h p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);flex:1 1 320px;max-width:75ch}
-/* Sin marcas todavía: el vacío va centrado en el área, no pegado a la izquierda con un hueco al lado */
-.osm-tm>.osm-vacio-caja:only-child{grid-column:1/-1;justify-self:center;align-items:center;text-align:center;margin-top:var(--sp-5)}
+/* Sin marcas todavía: el vacío ocupa la fila, alineado a la izquierda como en las demás vistas */
+.osm-tm>.osm-vacio-caja:only-child{grid-column:1/-1}
 /* lista + ficha */
 .osm-split{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:var(--sp-6);align-items:start}
 .osm-lista{position:relative;display:flex;flex-direction:column;min-width:0}
@@ -251,7 +251,9 @@ table.osm-perm{width:100%;border-collapse:collapse}
 /* cargando: bloque quieto que late despacio (sin brillo ni degradado) */
 .osm-esq{height:46px;border-radius:var(--kz-radius-md);margin:0 0 var(--sp-1);background:var(--kz-c-hover);animation:osm-late 1.6s ease-in-out infinite}
 @keyframes osm-late{50%{opacity:.5}}
-.osm-vacio-caja{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-6) var(--sp-5);border:1px dashed var(--kz-c-border-strong);border-radius:14px;max-width:60ch;color:var(--kz-c-text-2);line-height:1.5}
+/* Un solo patrón de vacío en toda la consola (Agentes, Skills, BD, Terminal, Uso de IA, Timesheet): mismo borde,
+   mismo relleno y alineado a la izquierda. Fuera de Config no existen --sp-*, por eso lleva los espaciados de la marca. */
+.osm-vacio-caja{display:flex;flex-direction:column;align-items:flex-start;gap:var(--kz-space-3);padding:var(--kz-space-8) var(--kz-space-6);border:1px dashed var(--kz-c-border-strong);border-radius:14px;max-width:60ch;color:var(--kz-c-text-2);line-height:1.5}
 .osm-vacio-caja b{color:var(--kz-c-text);font-size:var(--kz-fs-m);font-weight:600}
 /* Sin skill elegida: una indicación tranquila junto a la lista, no un panel de relleno con borde punteado */
 .osm-det-skills>.osm-vacio-caja{border:0;padding:var(--sp-2) 0;background:none}
@@ -1338,6 +1340,8 @@ dialog.osm-dlg.ancho{max-width:600px}
     const todas = bd.datos.conexiones || [];
     // Sin conexiones: un solo vacío con su acción (sin buscador ni «Elige una conexión» al lado).
     splits.bd.classList.toggle("osm-split-vacio", !todas.length);
+    // Una sola «Nueva conexión» a la vista: sin conexiones, la del vacío; con conexiones, la de la cabecera.
+    bdNueva.style.display = todas.length ? "" : "none";
     if (!todas.length) { bdLista.replaceChildren(vacio("No hay conexiones todavía", "Agrega la primera con su servidor, usuario y permisos.",
       el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Nueva conexión", onclick: () => bdNueva.click() }))); return; }
     const q = bd.filtro || "";

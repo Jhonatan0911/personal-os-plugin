@@ -40,7 +40,12 @@ animado; la red neuronal se imprime quieta.
 
 ## Reglas
 - **Paleta «Implante»:** fondo negro `#000000`, superficies `#0E0E0F`, líneas `#262628`. Texto **Cloud Dancer**
-  `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino.
+  `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino, salvo los lóbulos de la Corteza.
+- **Excepción: la Corteza es multicolor.** Cada lóbulo del mapa de lecciones lleva su color por tema
+  (`--kz-lobe-*` en `tokens.css`): Método `#35E0D0`, Arquitectura `#7CC4FF`, Backend `#4C9BFF`, Frontend `#A97BFF`,
+  Seguridad `#FF7A9A`, Bases de datos `#F6C760`, Pruebas `#7EE0A1`, Entorno `#FF9A52`, Git `#C4A7FF`. Solo en ese lienzo
+  (siempre oscuro): nunca en botones, texto de interfaz ni estados. La neurona que se enciende pasa a cian con un
+  anillo Cloud Dancer, para no confundirse con Método, y la leyenda dice que el color de cada neurona es su tema.
 - **El cian `#2DDCEB` es el único color de actividad**: la órbita del logo, lo que se enciende (sinapsis, en vivo),
   la acción principal (una por pantalla), el foco y el control encendido (casilla, opción, interruptor). Si no está
   activo, no es cian. **La selección** (pestaña, ficha, página, enlace del índice) va en el color del texto, y avatares,

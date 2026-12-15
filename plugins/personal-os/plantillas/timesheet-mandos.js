@@ -19,7 +19,8 @@
   const min = (h) => { const [a, b] = String(h || "").split(":").map(Number); return Number.isFinite(a) && Number.isFinite(b) ? a * 60 + b : null; };
 
   document.head.append(el("style", { textContent: `
-.tsm-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:16px}
+/* Sin tarjeta: la vista ya es el contenedor; el vacío y la tabla van directo debajo de la cabecera */
+.tsm-panel{padding:0}
 .tsm-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .tsm-cab h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text);flex:1}
 .tsm-nota{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin:0 0 10px;line-height:1.5}
@@ -47,7 +48,7 @@
   const cuerpo = el("div");
   const panel = el("section", { className: "tsm-panel", id: "tsm-panel", ariaLabel: "Timesheet del día" },
     el("div", { className: "tsm-cab" }, el("h3", { textContent: "Timesheet del día" }), fecha, bGen),
-    el("p", { className: "tsm-nota", textContent: "Arma los tramos desde la bitácora: horas, claves de Jira y lo que se hizo. Revísalos y edítalos; nada se escribe hasta «Aceptar y llevar al libro», que los anota en la bitácora como horas registradas y los pasa al libro como día parcial. El cierre del día con la agenda sigue en /timesheet." }),
+    el("p", { className: "tsm-nota", textContent: "Al aceptar, los tramos quedan en la bitácora como horas registradas y pasan al libro como día parcial. El cierre del día con la agenda sigue en /timesheet." }),
     cuerpo);
   // Arriba de Mandos, una sola vez (la vista la arma consola-app.js antes de este script).
   const colocar = () => { const col = vMandos.querySelector(".osm-col") || vMandos; if (!panel.isConnected) col.insertBefore(panel, col.firstChild); };
@@ -80,7 +81,7 @@
   function vacioTs(titulo, texto, accion) {
     return window.KZ && KZ.vacio ? KZ.vacio(titulo, texto, accion) : el("p", { className: "tsm-nota", textContent: titulo + ". " + texto });
   }
-  const vacioInicial = () => vacioTs("Todavía no hay borrador para este día", "Se arma desde la bitácora: cada tramo con su hora, su issue y su categoría. Elige el día arriba y usa «Generar borrador»: lo revisas aquí y nada se escribe en el libro hasta «Aceptar».");
+  const vacioInicial = () => vacioTs("Todavía no hay borrador para este día", "Se arma desde la bitácora: cada tramo con su hora, su issue y su categoría. Elige el día arriba y usa «Generar borrador» para revisarlo aquí.");
   function opciones(lista, valor) { return [...new Set([...(lista || []), valor].filter(Boolean))].map((x) => el("option", { value: x, textContent: x, selected: x === valor })); }
   function pintar() {
     if (!B) return cuerpo.replaceChildren(vacioInicial());

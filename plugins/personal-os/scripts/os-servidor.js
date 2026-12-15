@@ -417,7 +417,12 @@ const META_SKILL = {
   'reglas-organizacion': ['Sistema', 'Reglas de la organización', 'Mantiene las políticas de tu organización y las hace cumplir.'],
 };
 const ORDEN_SKILL = Object.keys(META_SKILL);
-function humanoDeSlug(n) { const t = String(n).replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); }
+// Los identificadores van sin tilde; el título en pantalla, con la palabra bien escrita.
+const TILDES_SLUG = { estimacion: 'estimación', codigo: 'código', revision: 'revisión', sesion: 'sesión', decision: 'decisión', tecnico: 'técnico',
+  analisis: 'análisis', migracion: 'migración', publicacion: 'publicación', ejecucion: 'ejecución', validacion: 'validación', auditoria: 'auditoría',
+  guia: 'guía', configuracion: 'configuración', informacion: 'información', accion: 'acción', planeacion: 'planeación', regresion: 'regresión',
+  certificacion: 'certificación', integracion: 'integración', metricas: 'métricas', diseno: 'diseño', conexion: 'conexión', diagnostico: 'diagnóstico' };
+function humanoDeSlug(n) { const t = String(n).split('-').map((p) => TILDES_SLUG[p] || p).join(' '); return t.charAt(0).toUpperCase() + t.slice(1); }
 function primeraFrase(t) { const m = String(t || '').match(/^(.+?[.!?])(\s|$)/); return (m ? m[1] : String(t || '')).replace(/\s—.*$/, '').trim(); }
 function metaSkill(n, queHace) {
   const m = META_SKILL[n];

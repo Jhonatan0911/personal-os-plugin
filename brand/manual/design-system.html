@@ -24,6 +24,10 @@
   .ds-lead { max-width: 62ch; }
   .ds-code { border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); }
   .ds-note { margin-top: 8px; }
+  .ds-lobes { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 16px 20px; background: var(--kz-black); color: var(--kz-cloud); border-radius: var(--kz-radius-md); font-size: var(--kz-fs-s); }
+  .ds-lobes span { display: inline-flex; align-items: center; gap: 8px; }
+  .ds-lobes i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); flex: none; }
+  .ds-lobes i.ds-lobe-on { background: var(--kz-cyan); box-shadow: 0 0 0 1.5px var(--kz-black), 0 0 0 3px var(--kz-cloud); }
   .ds-gap { margin-top: 32px; }
   .ds-sp-1 { width: 4px; } .ds-sp-2 { width: 8px; } .ds-sp-3 { width: 12px; } .ds-sp-4 { width: 16px; } .ds-sp-5 { width: 20px; } .ds-sp-6 { width: 24px; }
   .ds-sp-8 { width: 32px; } .ds-sp-10 { width: 40px; } .ds-sp-12 { width: 48px; } .ds-sp-16 { width: 64px; } .ds-sp-20 { width: 80px; }
@@ -182,6 +186,22 @@
     <div class="kz-print-keep">
       <h3 class="kz-doc-sub">Cian o color del texto</h3>
       <p class="kz-doc-p">El cian marca <b>actividad</b>: la acción principal, el foco del teclado, lo que está en vivo y el control encendido (casilla marcada, opción elegida, interruptor activo). La <b>selección</b> (pestaña, ficha, página o enlace del índice) no es actividad: se marca con el color del texto, con borde o subrayado. Ningún avatar, barra, contador ni filete va en cian.</p>
+    </div>
+    <div class="kz-print-keep">
+      <h3 class="kz-doc-sub">Excepción: la Corteza, un color por tema</h3>
+      <div class="ds-lobes" data-theme="dark" role="img" aria-label="Los nueve colores de los lóbulos de la Corteza y la neurona encendida">
+        <span><i style="--c:var(--kz-lobe-metodo)"></i>Método</span>
+        <span><i style="--c:var(--kz-lobe-arquitectura)"></i>Arquitectura</span>
+        <span><i style="--c:var(--kz-lobe-backend)"></i>Backend</span>
+        <span><i style="--c:var(--kz-lobe-frontend)"></i>Frontend</span>
+        <span><i style="--c:var(--kz-lobe-seguridad)"></i>Seguridad</span>
+        <span><i style="--c:var(--kz-lobe-bd)"></i>Bases de datos</span>
+        <span><i style="--c:var(--kz-lobe-pruebas)"></i>Pruebas</span>
+        <span><i style="--c:var(--kz-lobe-entorno)"></i>Entorno</span>
+        <span><i style="--c:var(--kz-lobe-git)"></i>Git</span>
+        <span><i class="ds-lobe-on"></i>Encendida: cian con anillo</span>
+      </div>
+      <p class="kz-caption ds-note">Única zona multicolor del sistema: en el lienzo de la Corteza (siempre oscuro) cada neurona toma el color de su tema, <code>--kz-lobe-*</code>. Nunca en botones, texto de interfaz ni estados. La que se enciende pasa a cian con un anillo Cloud Dancer de 1,5 px, para no confundirse con Método.</p>
     </div>
   </section>
 

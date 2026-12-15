@@ -378,20 +378,34 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   paleta();
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   let PILLS = [];
+  // Radio del núcleo: más chico en el celular, donde el lienzo es bajo y los rótulos necesitan aire.
+  const haloR = () => (W < 600 ? 40 : 52);
+  const recortar = (g, txt, max) => { while (txt.length > 8 && g.measureText(txt).width + 14 > max) txt = txt.slice(0, -2).trimEnd() + "…"; return txt; };
   function pill(g, x, y, txt, col) {
     g.font = "600 12px Inter, system-ui, sans-serif";
-    // En pantallas angostas el rótulo se recorta para caber entero.
-    while (txt.length > 8 && g.measureText(txt).width + 14 > W - 12) txt = txt.slice(0, -2).trimEnd() + "…";
-    const w = g.measureText(txt).width + 14; y = Math.max(y, 62);
+    const x0 = x, completo = txt;
+    // Se recorta solo si no cabe en el lienzo (o pasa de 560 px).
+    txt = recortar(g, completo, Math.min(W - 12, 560));
+    let w = g.measureText(txt).width + 14; y = Math.max(y, 62);
     // Si la etiqueta caería debajo de la tarjeta, se corre hacia el lado libre de la nota.
     if (y > DECK.t - 14 && x + w / 2 > DECK.l && x - w / 2 < DECK.r) x = x < W / 2 ? DECK.l - w / 2 - 6 : DECK.r + w / 2 + 6;
     x = Math.min(Math.max(x, w / 2 + 6), W - w / 2 - 6);
-    // Nunca encima de la mascota ni de otro rótulo: se busca hueco arriba o abajo.
-    const RH = 52 * 1.45, tapa = (yy) => {
+    // Nunca encima del núcleo ni de otro rótulo: se busca hueco arriba o abajo.
+    const RH = haloR() * 1.45, tapa = (yy) => {
       const cx = Math.max(x - w / 2, Math.min(HC.x, x + w / 2)), cy = Math.max(yy - 10, Math.min(HC.y, yy + 10));
       return Math.hypot(cx - HC.x, cy - HC.y) < RH || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < 24);
     };
     if (tapa(y)) { const y0 = y; for (let k = 1; k <= 12; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a > 60 && !tapa(a)) { y = a; break; } if (b < DECK.t - 14 && !tapa(b)) { y = b; break; } } }
+    // Sin hueco arriba ni abajo (lienzo bajo, en el celular): el rótulo va del lado de su neurona, entre el núcleo y
+    // el borde, recortado a ese espacio. Así nunca queda encima del núcleo.
+    if (tapa(y)) {
+      const der = x0 >= HC.x, ini = der ? HC.x + RH + 4 : 6, fin = der ? W - 6 : HC.x - RH - 4;
+      txt = recortar(g, completo, fin - ini); w = g.measureText(txt).width + 14;
+      x = der ? Math.max(ini + w / 2, Math.min(x0, fin - w / 2)) : Math.min(fin - w / 2, Math.max(x0, ini + w / 2));
+      y = Math.max(y, 62);
+      for (let k = 0; k <= 8 && PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - y) < 24); k++) y += 24;
+      if (w > fin - ini + 1) return;   // ni recortado cabe: el título sigue en la tarjeta
+    }
     PILLS.push({ x, y, w });
     g.fillStyle = `rgba(${C.negro},.88)`; g.strokeStyle = `rgba(${C.n7},.25)`; g.lineWidth = 1; g.beginPath();
     if (g.roundRect) g.roundRect(x - w / 2, y - 10, w, 20, 10); else g.rect(x - w / 2, y - 10, w, 20);
@@ -404,9 +418,12 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     for (let s = 1; s <= 24 * e; s++) { const p = B(s / 24); g.lineTo(p[0], p[1]); } g.stroke();
     if (e >= 1) { if (!b["f" + j]) { b["f" + j] = 1; n.f = 1; n.hot = t; } const p = B((a2 * 0.6 + j * 0.3) % 1); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(p[0], p[1], 2.3, 0, 7); g.fill(); }
   }
+  // Con «reducir movimiento» el lienzo queda quieto: sin pulso, sin órbita que gira y cada transición en su estado final.
+  const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function dibujar(t) {
     if (!ctx || !W) return; const g = ctx; g.clearRect(0, 0, W, H);
-    const cur = S.cola[S.idx], prev = new Set(cur ? destinos(cur) : []), pulso = (Math.sin(t / 260) + 1) / 2;
+    const quieto = RM.matches;
+    const cur = S.cola[S.idx], prev = new Set(cur ? destinos(cur) : []), pulso = quieto ? 0.5 : (Math.sin(t / 260) + 1) / 2;
     g.lineWidth = 1; g.strokeStyle = `rgba(${C.n7},.07)`; LEDGES.forEach(([a, b]) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
     if (cur) { g.setLineDash([3, 7]); g.strokeStyle = `rgba(${C.cloud},.35)`; prev.forEach((id) => { const n = LIVE[id]; if (!n) return; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(n.x, n.y); g.stroke(); }); g.setLineDash([]); }
     const etiquetas = [];
@@ -416,17 +433,17 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (f > 0.05) { g.save(); }
       g.fillStyle = f > 0.05 ? `rgba(${C.cyan},${0.5 + f * 0.5})` : pv ? `rgb(${C.cloud})` : hot ? `rgba(${C.cyan},.85)` : `rgba(${C.n5},.45)`;
       g.beginPath(); g.arc(n.x, n.y, pv ? 5 : 3.2 + f * 3, 0, 7); g.fill(); if (f > 0.05) g.restore();
-      if (pv || hot) etiquetas.push([n.x, n.y - 18, n.label ? corto(n.label, 40) : n.id, pv ? `rgb(${C.cloud})` : `rgb(${C.cyan})`]);
+      if (pv || hot) etiquetas.push([n.x, n.y - 18, n.label || n.id, pv ? `rgb(${C.cloud})` : `rgb(${C.cyan})`]);
     });
     S.born.forEach((b) => {
-      const a2 = (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? C.n5 : C.cyan;
+      const a2 = quieto ? 99 : (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? C.n5 : C.cyan;
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = LIVE[v]; if (n) curva(g, x, y, n, col, e, b, j, t, a2, 0.18); }); }
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
-      rotuloDentro(g, corto(b.p.titulo || b.p.id, 30), x, y - 12, `rgba(${C.cloud},.9)`, "600 12px Inter, system-ui, sans-serif");
+      rotuloDentro(g, corto(b.p.titulo || b.p.id, W < 600 ? 30 : 48), x, y - 12, `rgba(${C.cloud},.9)`, "600 12px Inter, system-ui, sans-serif");
     });
     PILLS = []; etiquetas.forEach((l) => pill(g, ...l));
-    halo(g, HC.x, HC.y, 52, t / 1000, mood());
+    halo(g, HC.x, HC.y, haloR(), quieto ? 0 : t / 1000, mood());
   }
 
   // Texto centrado que nunca se sale del lienzo: se recorta con «…» y se corre hacia dentro.
@@ -468,10 +485,12 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const seguir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Continuar" });
     seguir.onclick = () => { fin.hidden = true; F = null; S.enviando = false; cargar(); };
     fUi.append(seguir);
-    setTimeout(() => { fUi.classList.add("on"); fUi.querySelectorAll(".v").forEach((v) => { let i = 0; const e = +v.dataset.v, it = setInterval(() => { v.textContent = i; if (i++ >= e) clearInterval(it); }, 70); }); seguir.focus(); }, 1300 + inner.length * 650 + 1400);
+    const rm = RM.matches;
+    setTimeout(() => { fUi.classList.add("on"); fUi.querySelectorAll(".v").forEach((v) => { if (rm) { v.textContent = v.dataset.v; return; } let i = 0; const e = +v.dataset.v, it = setInterval(() => { v.textContent = i; if (i++ >= e) clearInterval(it); }, 70); }); seguir.focus(); }, rm ? 0 : 1300 + inner.length * 650 + 1400);
   }
   function dibujarFinal(t) {
-    const { g, w, h, t0, inner, ring } = F, age = (t - t0) / 1000; g.clearRect(0, 0, w, h);
+    const quieto = RM.matches;
+    const { g, w, h, t0, inner, ring } = F, age = quieto ? 99 : (t - t0) / 1000; g.clearRect(0, 0, w, h);
     const cx = w / 2, ry = Math.max(90, (h - 275 - 80) / 2), rx = Math.max(ry, w / 2 - 120), cy = 80 + ry, ax = rx / ry, R1 = ry * 0.52, R2 = ry;
     g.globalAlpha = Math.min(1, age / 0.8);
     ring.forEach((n) => {
@@ -481,7 +500,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       rotuloDentro(g, n.label ? corto(n.label, 34) : n.id, x, y + (Math.sin(n.a) > 0 ? 18 : -10), `rgba(${C.cloud},.88)`, "12px Inter, system-ui, sans-serif");
     });
     inner.forEach((b) => {
-      const a2 = (t - b.t) / 1000; if (a2 < 0) return;
+      const a2 = quieto ? 99 : (t - b.t) / 1000; if (a2 < 0) return;
       const k = ease(a2 / 0.8) * b.j, x = cx + Math.cos(b.a) * R1 * ax * k, y = cy + Math.sin(b.a) * R1 * k, col = b.k === "criterio" ? C.n5 : C.cyan;
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = ring.find((r) => r.id === v); if (n && n.x != null) curva(g, x, y, n, col, e, b, j, t, a2, 0.15); }); }
@@ -489,9 +508,9 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       rotuloDentro(g, corto(b.p.titulo || b.p.id, 30), x, y - 13, `rgb(${C.cloud})`, "600 12px Inter, system-ui, sans-serif");
     });
     g.globalAlpha = 1;
-    if (F.sp.length < 60 && age < 6) for (let i = 0; i < 2; i++) { const a = Math.random() * 7; F.sp.push({ x: cx, y: cy, vx: Math.cos(a) * (1 + Math.random() * 2.5), vy: Math.sin(a) * (1 + Math.random() * 2.5), l: 1, c: Math.random() < 0.5 ? C.cyan : C.cloud }); }
+    if (!quieto && F.sp.length < 60 && age < 6) for (let i = 0; i < 2; i++) { const a = Math.random() * 7; F.sp.push({ x: cx, y: cy, vx: Math.cos(a) * (1 + Math.random() * 2.5), vy: Math.sin(a) * (1 + Math.random() * 2.5), l: 1, c: Math.random() < 0.5 ? C.cyan : C.cloud }); }
     F.sp = F.sp.filter((s) => (s.l -= 0.012) > 0); F.sp.forEach((s) => { s.x += s.vx; s.y += s.vy; g.fillStyle = `rgba(${s.c},${s.l})`; g.beginPath(); g.arc(s.x, s.y, 1.8, 0, 7); g.fill(); });
-    halo(g, cx, cy, Math.min(64, ry * 0.3) * (1 + Math.max(0, 0.3 - age * 0.1)), t / 1000, "party");
+    halo(g, cx, cy, Math.min(64, ry * 0.3) * (1 + Math.max(0, 0.3 - age * 0.1)), quieto ? 0 : t / 1000, "party");
   }
 
   // ------------------------------------------------------------ ciclo: solo dibuja con la pestaña a la vista

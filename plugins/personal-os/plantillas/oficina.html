@@ -75,6 +75,11 @@
   /* Etiqueta que sigue al puntero: convierte "se puede pulsar" en algo visible sin explicarlo. */
   #pista{position:fixed;z-index:7;display:none;pointer-events:none;background:var(--kz-c-surface-raised);color:var(--kz-c-text);
     border:1px solid var(--kz-c-border-strong);border-radius:8px;padding:5px 9px;font-size:var(--kz-fs-xs);font-weight:600;box-shadow:var(--kz-shadow-2)}
+  /* Agentes cuyo nombre no cabe en la escena sin montarse sobre otro: se dicen aquí, nunca se pierden */
+  #sinRotulo{position:fixed;right:14px;bottom:44px;z-index:5;margin:0;max-width:min(420px,calc(100vw - 28px));background:var(--kz-c-surface);
+    border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:7px 11px;color:var(--kz-c-text);font-size:var(--kz-fs-xs);line-height:1.45;pointer-events:none}
+  #sinRotulo[hidden]{display:none}
+  body.embebida #sinRotulo{bottom:10px;right:10px}
   kbd{background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border);border-radius:4px;padding:0 4px;font:inherit;color:var(--kz-c-text-2)}
   #error{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:var(--kz-c-bg);padding:32px}
   #error h2{color:var(--kz-c-critical-text);margin:0 0 10px}
@@ -127,6 +132,7 @@
 </div>
 
 <div id="pista"></div>
+<p id="sinRotulo" role="status" hidden></p>
 
 <footer id="pie"></footer>
 
@@ -231,10 +237,13 @@ const lienzo = document.getElementById('lienzo');
 const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoft ya no existe en esta versión de three: cae aquí igual
 // Sin tone mapping los blancos se queman y todo se ve "de dibujo". ACES da rango de foto.
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+// El registro de compilación de sombreadores solo trae avisos de precisión del driver (X4122 de Direct3D), no
+// errores: se lee únicamente con ?depurar, para que la consola del navegador quede limpia.
+renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has('depurar');
 
 const escena = new THREE.Scene();
 { const fondo = getComputedStyle(document.documentElement).getPropertyValue('--kz-c-bg').trim(); if (fondo) P.cielo = new THREE.Color(fondo).getHex(); }
@@ -323,7 +332,7 @@ function colocarCamara() {
 // materiales PBR tienen información de luz alrededor; sin él, el metal parece plástico gris y la
 // madera parece cartulina. RoomEnvironment lo genera en memoria, sin descargar ningún HDR.
 const pmrem = new THREE.PMREMGenerator(renderer);
-escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.05).texture;
+escena.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 escena.environmentIntensity = 0.85;
 
 escena.add(new THREE.HemisphereLight(0xffffff, 0xd8d2c2, 0.42));
@@ -548,18 +557,35 @@ function medirEtiqueta(sp) {
 }
 function ajustarEtiquetas() { for (const sp of ETIQUETAS) medirEtiqueta(sp); }
 // Con tamaño fijo en pantalla, en un lienzo chico las etiquetas se montarían: en cada cuadro se proyectan y la que
-// choca con una ya puesta se oculta (las salas primero, luego los agentes que están más cerca de la cámara).
+// choca con una ya puesta se desplaza arriba o abajo (una o dos alturas, con el ancla del sprite, sin mover el
+// agente). Solo si tampoco cabe se oculta; los agentes que quedan sin rótulo se listan en #sinRotulo.
 const _v = new THREE.Vector3();
+const DESPLAZOS = [0, 1, -1, 2, -2, 3];
+let sinRotuloAntes = '';
 function despejarEtiquetas() {
-  const el = renderer.domElement, w = el.clientWidth, h = el.clientHeight, puestas = [];
+  const el = renderer.domElement, w = el.clientWidth, h = el.clientHeight, puestas = [], sinRotulo = [];
   const lista = [...ETIQUETAS].filter((sp) => sp.visible && sp.parent && (() => { let p = sp; while (p) { if (!p.visible) return false; p = p.parent; } return true; })())
     .map((sp) => { sp.getWorldPosition(_v); const d = _v.distanceTo(camara.position); _v.project(camara); return { sp, x: (_v.x + 1) / 2 * w, y: (1 - _v.y) / 2 * h, d, z: _v.z }; })
     .sort((a, b) => (b.sp.userData.px - a.sp.userData.px) || (a.d - b.d));
   for (const o of lista) {
     const ancho = o.sp.userData.px * o.sp.userData.asp, alto = o.sp.userData.px;
-    const choca = o.z > 1 || puestas.some((p) => Math.abs(p.x - o.x) < (p.w + ancho) / 2 + 2 && Math.abs(p.y - o.y) < (p.h + alto) / 2 + 1);
-    o.sp.material.opacity = choca ? 0 : 1;
-    if (!choca) puestas.push({ x: o.x, y: o.y, w: ancho, h: alto });
+    const libre = (y) => y - alto / 2 >= 0 && y + alto / 2 <= h && !puestas.some((p) => Math.abs(p.x - o.x) < (p.w + ancho) / 2 + 2 && Math.abs(p.y - y) < (p.h + alto) / 2 + 1);
+    // el último desplazo que funcionó va primero, para que el rótulo no salte de un cuadro a otro
+    const orden = o.sp.userData.k ? [o.sp.userData.k, ...DESPLAZOS.filter((k) => k !== o.sp.userData.k)] : DESPLAZOS;
+    const k = o.z > 1 ? null : orden.find((kk) => libre(o.y - kk * (alto + 2)));
+    const puesta = k !== undefined && k !== null;
+    o.sp.material.opacity = puesta ? 1 : 0;
+    o.sp.userData.k = puesta ? k : 0;
+    // center.y = 0.5 es el centro; restarle k sube el sprite k alturas en pantalla
+    o.sp.center.set(0.5, 0.5 - (puesta ? k * (alto + 2) / alto : 0));
+    if (puesta) puestas.push({ x: o.x, y: o.y - k * (alto + 2), w: ancho, h: alto });
+    else if (o.sp.userData.agente && o.z <= 1) sinRotulo.push(o.sp.userData.agente);
+  }
+  const txt = sinRotulo.sort().join(', ');
+  if (txt !== sinRotuloAntes) {
+    sinRotuloAntes = txt;
+    const caja = document.getElementById('sinRotulo');
+    if (caja) { caja.textContent = txt ? 'Sin espacio para su nombre: ' + txt : ''; caja.hidden = !txt; }
   }
 }
 
@@ -1257,6 +1283,7 @@ function crearMascota(ident, nombre) {
 
   const cimaTotal = A.cima + (ident.remate === 1 ? .24 : 0) + (ident.accesorio === 'casco' || ident.accesorio === 'boina' ? .1 : 0);
   const nom = etiqueta(tituloAg(nombre), '#F0EEE9', .8);
+  nom.userData.agente = tituloAg(nombre);
   nom.position.y = cimaTotal * TALLA + .3; nom.visible = etiquetasVisibles; g.add(nom);
   const check = new THREE.Sprite(matCheck);
   check.scale.set(.3, .3, 1); check.position.set(.5, cimaTotal * TALLA + .08, 0); check.visible = false; g.add(check);
@@ -1589,7 +1616,8 @@ function moverHacia(m, obj, dt) {
   return !m.caminando;
 }
 
-const reloj = new THREE.Clock();
+// Reloj propio (THREE.Clock está en desuso): segundos desde el cuadro anterior.
+const reloj = { t: performance.now(), getDelta() { const n = performance.now(), d = (n - this.t) / 1000; this.t = n; return d; } };
 let bucleVivo = false;
 
 function animar() {

@@ -149,7 +149,9 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
     console.log(`${okMeta ? 'OK   ' : 'FALLO'} skills: cada una trae grupo, título y línea, ordenadas por grupo`);
     // control negativo: una skill que no está en el mapa cae en «Otras» con el título desde su slug
     const desconocidas = s.filter((x) => x.grupo === 'Otras');
-    const okOtras = desconocidas.every((x) => x.titulo.toLowerCase() === x.nombre.replace(/-/g, ' '));
+    // el título puede llevar tildes que el slug no tiene («estimacion» → «estimación»): se comparan sin ellas
+    const sinTilde = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const okOtras = desconocidas.every((x) => sinTilde(x.titulo.toLowerCase()) === x.nombre.replace(/-/g, ' '));
     if (!okOtras) fallos++;
     console.log(`${okOtras ? 'OK   ' : 'FALLO'} skills: las que no están en el mapa van a «Otras» con su slug legible (${desconocidas.length})`);
     // agentes: la descripción también llega partida (qué hace / cuándo)

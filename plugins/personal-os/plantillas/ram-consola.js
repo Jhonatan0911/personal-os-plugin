@@ -29,9 +29,9 @@
 .orm-banda .orm-ver{appearance:none;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--kz-c-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .orm-banda .orm-ver:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .orm-banda .orm-det{margin:4px 0 0;color:var(--kz-c-text)}
-@media (max-width:600px){.orm-banda{align-items:center;padding:4px 4px 4px 12px}.orm-banda .orm-fila{flex-wrap:nowrap}.orm-banda .orm-linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.orm-banda .orm-ver{min-height:44px;flex:none}.orm-banda .orm-cerrar{margin:0}}
 .orm-banda .orm-cerrar{margin:-10px -10px -10px auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0;min-width:44px;min-height:44px;flex:none}
 .orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+@media (max-width:600px){.orm-banda{align-items:center;gap:8px;padding:0 0 0 12px}.orm-banda .orm-txt{overflow:hidden}.orm-banda .orm-fila{flex-wrap:nowrap}.orm-banda .orm-linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.orm-banda .orm-ver{min-height:44px;flex:none}.orm-banda .orm-cerrar{margin:0 0 0 auto}}
 ` }));
 
   const ICO = '<svg class="orm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';
@@ -47,7 +47,9 @@
   const banda = el("div", { className: "orm-banda", role: "status", hidden: true });
   banda.setAttribute("aria-live", "polite");
   banda.innerHTML = ICO; banda.append(texto, cerrar);
-  document.body.prepend(banda);
+  // Después del enlace «Saltar al contenido», que debe ser lo primero al tabular.
+  const saltar = document.getElementById("kz-saltar");
+  if (saltar) saltar.after(banda); else document.body.prepend(banda);
 
   let callado = null;   // nivel que el usuario ocultó; vuelve a salir si el nivel cambia
   cerrar.addEventListener("click", () => { callado = banda.dataset.clave || null; banda.hidden = true; });
