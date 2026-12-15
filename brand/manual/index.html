@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KORTEZA · Manual de marca e identidad</title>
+<meta name="description" content="Manual de marca de KORTEZA: isotipo, logotipo, color, tipografía, voz y aplicaciones.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="korteza.css">
+<script src="korteza.js"></script>
+<style>
+  /* Solo de esta página */
+  .mb-cover-title { max-width: 14ch; }
+  .mb-attr { display: grid; gap: 6px; }
+  .mb-attr b { font: 600 17px/1.3 var(--kz-font-display); color: var(--kz-c-text); }
+  .mb-sizes { width: 100%; display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; justify-content: center; }
+  .mb-sizes figure { margin: 0; display: grid; justify-items: center; gap: 10px; font: 500 12px/1 var(--kz-font-mono); color: inherit; }
+  .mb-noise { background:
+      repeating-linear-gradient(45deg, rgba(255,120,60,.85) 0 10px, rgba(40,200,120,.85) 10px 20px),
+      radial-gradient(circle at 30% 30%, #ff0 0, transparent 40%), #a33; }
+  .mb-grad-band { height: 120px; border-radius: var(--kz-radius-lg); background: var(--kz-gradient); display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 18px; color: var(--kz-deep-space); font: 600 13px/1 var(--kz-font-mono); }
+  .mb-font { font-size: clamp(40px, 7vw, 72px); line-height: 1; margin: 6px 0 10px; }
+  .mb-glyphs { font-size: 18px; letter-spacing: .04em; color: var(--kz-c-text-2); word-break: break-all; }
+  .mb-construct svg { width: 100%; max-width: 520px; height: auto; }
+  .mb-lockup-big { font-size: clamp(22px, 4vw, 40px); }
+</style>
+</head>
+<body>
+<!-- Isotipo monocromo incrustado: mismo trazado de ../logo-monochrome.svg, para heredar currentColor -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="kz-mark-mono" viewBox="0 0 1024 1024">
+    <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="currentColor" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="727" cy="345" r="62" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="kz-doc-top">
+  <button class="kz-btn kz-btn--ghost kz-btn--icon kz-doc-menu-btn" type="button" aria-label="Abrir índice" aria-expanded="false" aria-controls="kz-nav"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-menu"/></svg></button>
+  <a class="kz-logo" href="#portada"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></a>
+  <span class="kz-doc-top__title">Manual de marca</span>
+  <div class="kz-doc-top__end">
+    <a class="kz-btn kz-btn--secondary kz-btn--s kz-doc-top__switch" href="design-system.html">Design System <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-arrow-right"/></svg></a>
+    <button class="kz-btn kz-btn--ghost kz-btn--icon" type="button" data-kz-theme-toggle aria-label="Cambiar tema"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-sun"/></svg></button>
+  </div>
+</header>
+
+<nav class="kz-doc-nav" id="kz-nav" aria-label="Índice del manual">
+  <div class="kz-doc-nav__head">
+    <span class="kz-logo"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></span>
+    <button class="kz-btn kz-btn--ghost kz-btn--icon kz-btn--s" type="button" data-kz-nav-close aria-label="Cerrar índice"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+  </div>
+  <div class="kz-doc-nav__group">Marca</div>
+  <a href="#portada">Portada</a>
+  <a href="#que-es">Qué es Korteza</a>
+  <div class="kz-doc-nav__group">Identidad</div>
+  <a href="#isotipo">Isotipo</a>
+  <a href="#logotipo">Logotipo</a>
+  <a href="#construccion">Construcción y respeto</a>
+  <a href="#tamanos">Tamaños mínimos</a>
+  <a href="#versiones">Versiones</a>
+  <a href="#incorrectos">Usos incorrectos</a>
+  <div class="kz-doc-nav__group">Lenguaje visual</div>
+  <a href="#paleta">Paleta</a>
+  <a href="#degradado">Degradado</a>
+  <a href="#tipografia">Tipografía</a>
+  <a href="#iconografia">Iconografía</a>
+  <div class="kz-doc-nav__group">Expresión</div>
+  <a href="#voz">Voz y tono</a>
+  <a href="#aplicaciones">Aplicaciones</a>
+  <div class="kz-doc-nav__group">Sistema</div>
+  <a href="design-system.html">Design System →</a>
+</nav>
+<div class="kz-doc-scrim" hidden></div>
+
+<div class="kz-doc-body">
+<main class="kz-doc-main" id="contenido">
+
+  <!-- 00 · Portada -->
+  <section class="kz-doc-section kz-cover" id="portada">
+    <img class="kz-cover__mark" src="../logo-symbol.svg" alt="Isotipo Neural Orbit de Korteza">
+    <div class="kz-overline">Manual de marca e identidad · v1.0</div>
+    <h1 class="kz-display mb-cover-title">KORTEZA<br><span class="kz-gradient-text">Intelligence in Motion.</span></h1>
+    <p class="kz-body-l kz-muted" style="max-width:60ch">El sistema operativo para tu trabajo: una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
+    <div class="kz-row">
+      <a class="kz-btn kz-btn--primary kz-btn--l kz-no-print" href="#que-es">Empezar <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-arrow-right"/></svg></a>
+      <a class="kz-btn kz-btn--secondary kz-btn--l kz-no-print" href="design-system.html">Ir al Design System</a>
+    </div>
+    <div class="kz-cover__meta"><span>Plugin de Claude Code · antes «Personal OS»</span><span>Diciembre 2026</span><span>Organiza. Decide. Ejecuta. Aprende.</span></div>
+  </section>
+
+  <!-- 01 · Qué es -->
+  <section class="kz-doc-section" id="que-es">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">01</span>
+      <h2 class="kz-h1">Qué es Korteza</h2>
+      <p class="kz-doc-section__lead">Korteza es la marca visible del plugin de Claude Code que antes se llamaba «Personal OS». El nombre viene de la corteza: la capa que organiza lo que se percibe y decide qué hacer con ello.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-card">
+        <div class="kz-overline">Posicionamiento</div>
+        <p class="kz-h3">El sistema operativo para tu trabajo.</p>
+        <p class="kz-card__body">Una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
+      </div>
+      <div class="kz-card">
+        <div class="kz-overline">Lema y cierre</div>
+        <p class="kz-h3"><span class="kz-gradient-text">Intelligence in Motion.</span></p>
+        <p class="kz-card__body">El lema va en inglés y siempre con punto final. El cierre en español acompaña piezas largas: <b style="color:var(--kz-c-text)">Organiza. Decide. Ejecuta. Aprende.</b></p>
+      </div>
+    </div>
+    <h3 class="kz-doc-sub">Atributos de marca</h3>
+    <div class="kz-grid kz-grid--4">
+      <div class="kz-card mb-attr"><svg class="kz-icon kz-icon--l" style="color:var(--kz-c-text-brand)" aria-hidden="true"><use href="#kz-i-activity"/></svg><b>Precisa</b><span class="kz-card__body">Dice qué pasó, cuándo y dónde se comprobó. Cifras con su fuente.</span></div>
+      <div class="kz-card mb-attr"><svg class="kz-icon kz-icon--l" style="color:var(--kz-c-text-brand)" aria-hidden="true"><use href="#kz-i-flag"/></svg><b>Con criterio</b><span class="kz-card__body">Propone una opción y explica por qué; la decisión es de la persona.</span></div>
+      <div class="kz-card mb-attr"><svg class="kz-icon kz-icon--l" style="color:var(--kz-c-text-brand)" aria-hidden="true"><use href="#kz-i-shield"/></svg><b>Vigilante</b><span class="kz-card__body">Avisa antes del vencimiento, no después. Lo crítico va primero.</span></div>
+      <div class="kz-card mb-attr"><svg class="kz-icon kz-icon--l" style="color:var(--kz-c-text-brand)" aria-hidden="true"><use href="#kz-i-eye"/></svg><b>Honesta</b><span class="kz-card__body">Reconoce lo que no sabe y solo promete lo que el código hace.</span></div>
+    </div>
+  </section>
+
+  <!-- 02 · Isotipo -->
+  <section class="kz-doc-section" id="isotipo">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">02</span>
+      <h2 class="kz-h1">Isotipo · Neural Orbit</h2>
+      <p class="kz-doc-section__lead">Una órbita que se cierra sobre sí misma y un núcleo que la recorre: información en movimiento que vuelve organizada. Es el símbolo principal y tiene que leerse a 24 px.</p>
+    </div>
+    <div class="kz-grid kz-grid--3">
+      <div class="kz-spec" style="grid-column:1/-1">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark" style="min-height:300px"><img src="../logo-symbol.svg" alt="Isotipo Neural Orbit a color" style="width:220px"></div>
+        <div class="kz-spec__cap"><b>Isotipo a color</b> · <code>brand/logo-symbol.svg</code> · degradado Cyan → Blue → Violet y núcleo Cyan dot <code>#00E5FF</code>.</div>
+      </div>
+      <div class="kz-dodont">
+        <span class="kz-dodont__mark">La órbita</span>
+        <p class="kz-body-s kz-muted">Un solo trazo de grosor constante (88/1024) con extremos redondos. Representa el ciclo organizar → decidir → ejecutar → aprender.</p>
+      </div>
+      <div class="kz-dodont">
+        <span class="kz-dodont__mark">El núcleo</span>
+        <p class="kz-body-s kz-muted">El punto Cyan es la señal: lo que Korteza detecta y te avisa. Su diámetro es la unidad <b>x</b> de construcción.</p>
+      </div>
+      <div class="kz-dodont">
+        <span class="kz-dodont__mark">Lo que no es</span>
+        <p class="kz-body-s kz-muted">No es un cerebro. El cerebro de neuronas existe solo como ilustración de apoyo (banner, landing), nunca como logo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · Logotipo -->
+  <section class="kz-doc-section" id="logotipo">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">03</span>
+      <h2 class="kz-h1">Logotipo</h2>
+      <p class="kz-doc-section__lead">KORTEZA en Space Grotesk Bold, mayúsculas, tracking +8 %. El isotipo, una barra degradada vertical y el nombre forman el logotipo horizontal; el apilado se usa en formatos cuadrados.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark" style="min-height:220px">
+          <span class="kz-logo kz-logo--tagline mb-lockup-big"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__bar"></span><span><span class="kz-logo__name">KORTEZA</span><span class="kz-logo__tag">INTELLIGENCE IN MOTION.</span></span></span>
+        </div>
+        <div class="kz-spec__cap"><b>Horizontal</b> · uso principal: encabezados, documentos, landing.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark" style="min-height:220px">
+          <span class="kz-logo kz-logo--stacked mb-lockup-big"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span><span class="kz-logo__bar"></span><span class="kz-logo__tag" style="margin-top:0">INTELLIGENCE IN MOTION.</span></span>
+        </div>
+        <div class="kz-spec__cap"><b>Apilado</b> · avatares, portadas cuadradas, stickers.</div>
+      </div>
+      <div class="kz-spec" style="grid-column:1/-1">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img src="../logo-primary.svg" alt="Logotipo principal de Korteza" style="width:min(100%,560px)"></div>
+        <div class="kz-spec__cap"><b>Archivo maestro</b> · <code>brand/logo-primary.svg</code> (1200×400) para usar sobre fondo oscuro. En HTML se arma con el componente <code>.kz-logo</code>, que sí adapta el color al tema.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · Construcción -->
+  <section class="kz-doc-section" id="construccion">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">04</span>
+      <h2 class="kz-h1">Construcción y área de respeto</h2>
+      <p class="kz-doc-section__lead">La unidad <b>x</b> es el diámetro del núcleo (124/1024 del lienzo). Alrededor del isotipo queda libre al menos 1x por cada lado: ningún texto, borde ni imagen entra en esa zona.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-spec mb-construct">
+        <div class="kz-spec__stage kz-spec__stage--grid">
+          <svg viewBox="-20 60 1080 960" role="img" aria-label="Construcción del isotipo con su área de respeto de 1x">
+            <defs>
+              <pattern id="mb-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="#985CFF" stroke-width="5" opacity=".35"/></pattern>
+            </defs>
+            <rect x="31" y="116" width="993" height="864" fill="url(#mb-hatch)" stroke="#985CFF" stroke-width="4" stroke-dasharray="18 12" rx="8"/>
+            <rect x="155" y="240" width="745" height="616" style="fill:var(--kz-c-bg)" stroke="#397BFF" stroke-width="4"/>
+            <image href="../logo-symbol.svg" x="0" y="0" width="1024" height="1024"/>
+            <circle cx="727" cy="345" r="62" fill="none" stroke="#F59E0B" stroke-width="5" stroke-dasharray="10 8"/>
+            <line x1="665" y1="440" x2="789" y2="440" stroke="#F59E0B" stroke-width="5"/>
+            <text x="727" y="490" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="44" font-weight="600">x</text>
+            <line x1="31" y1="1000" x2="155" y2="1000" stroke="#985CFF" stroke-width="5"/>
+            <text x="93" y="1050" text-anchor="middle" fill="#985CFF" font-family="JetBrains Mono, monospace" font-size="44" font-weight="600">1x</text>
+            <line x1="1040" y1="116" x2="1040" y2="240" stroke="#985CFF" stroke-width="5"/>
+          </svg>
+        </div>
+        <div class="kz-spec__cap"><b>Isotipo</b> · caja azul = límite del trazo; zona rayada violeta = área de respeto de 1x; círculo ámbar = núcleo, que define x.</div>
+      </div>
+      <div class="kz-stack">
+        <div class="kz-spec">
+          <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark" style="min-height:200px">
+            <div style="position:relative;padding:28px;outline:2px dashed rgba(152,92,255,.7);outline-offset:0;font-size:28px">
+              <span class="kz-logo"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span>
+            </div>
+          </div>
+          <div class="kz-spec__cap"><b>Logotipo horizontal</b> · margen libre = 1x (la altura del isotipo ÷ 6, aprox.). Separación isotipo–barra–nombre = 0,55 em.</div>
+        </div>
+        <table class="kz-table">
+          <thead><tr><th>Medida</th><th>Regla</th></tr></thead>
+          <tbody>
+            <tr><td>Unidad x</td><td>Diámetro del núcleo = 12 % del lienzo del isotipo</td></tr>
+            <tr><td>Área de respeto</td><td>1x mínimo por lado; 2x en piezas con mucho ruido visual</td></tr>
+            <tr><td>Barra</td><td>Ancho 2/1200 del lockup, alto = 80 % de la altura del nombre</td></tr>
+            <tr><td>Nombre</td><td>Altura de mayúscula ≈ 45 % de la altura del isotipo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · Tamaños mínimos -->
+  <section class="kz-doc-section" id="tamanos">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">05</span>
+      <h2 class="kz-h1">Tamaños mínimos</h2>
+      <p class="kz-doc-section__lead">Por debajo de 24 px la órbita se cierra demasiado: entre 16 y 23 px se usa siempre <code>favicon.svg</code>, que tiene el trazo más grueso y la espiral más abierta.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
+          <div class="mb-sizes">
+            <figure><img src="../favicon.svg" alt="Favicon a 16 px" width="16" height="16"><figcaption>16 px · favicon</figcaption></figure>
+            <figure><img src="../logo-symbol.svg" alt="Isotipo a 24 px" width="24" height="24"><figcaption>24 px · mínimo isotipo</figcaption></figure>
+            <figure><img src="../logo-symbol.svg" alt="Isotipo a 32 px" width="32" height="32"><figcaption>32 px · recomendado UI</figcaption></figure>
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Pantalla</b> · tamaño real (sin ampliar).</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--light" data-theme="light">
+          <div class="mb-sizes" style="color:var(--kz-deep-space)">
+            <figure><svg width="16" height="16" aria-label="Monocromo a 16 px"><use href="#kz-mark-mono"/></svg><figcaption>16 px</figcaption></figure>
+            <figure><svg width="24" height="24" aria-label="Monocromo a 24 px"><use href="#kz-mark-mono"/></svg><figcaption>24 px</figcaption></figure>
+            <figure><svg width="32" height="32" aria-label="Monocromo a 32 px"><use href="#kz-mark-mono"/></svg><figcaption>32 px</figcaption></figure>
+            <figure><span class="kz-logo" style="font-size:12px"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></span><figcaption>120 px · mínimo horizontal</figcaption></figure>
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Monocromo y horizontal</b> · el logotipo horizontal no baja de 120 px de ancho (impreso: 30 mm).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Versiones -->
+  <section class="kz-doc-section" id="versiones">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">06</span>
+      <h2 class="kz-h1">Versiones</h2>
+      <p class="kz-doc-section__lead">La versión a color va sobre Deep Space o superficies oscuras. Sobre fondos claros, fotografía o impresión a una tinta, se usa la monocroma (<code>logo-monochrome.svg</code>, toma <code>currentColor</code>).</p>
+    </div>
+    <div class="kz-grid kz-grid--3">
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><span class="kz-logo" style="font-size:26px"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span></div>
+        <div class="kz-spec__cap"><b>Color</b> · sobre <code>#081020</code> o <code>#171F32</code>.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><span class="kz-logo" style="font-size:26px;color:#F8FAFC"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark-mono"/></svg><span class="kz-logo__bar" style="background:#F8FAFC"></span><span class="kz-logo__name">KORTEZA</span></span></div>
+        <div class="kz-spec__cap"><b>Monocromo sobre oscuro</b> · Light <code>#F8FAFC</code>.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--light" data-theme="light"><span class="kz-logo" style="font-size:26px;color:#081020"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark-mono"/></svg><span class="kz-logo__bar" style="background:#081020"></span><span class="kz-logo__name">KORTEZA</span></span></div>
+        <div class="kz-spec__cap"><b>Monocromo sobre claro</b> · Deep Space <code>#081020</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · Usos incorrectos -->
+  <section class="kz-doc-section" id="incorrectos">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">07</span>
+      <h2 class="kz-h1">Usos incorrectos</h2>
+      <p class="kz-doc-section__lead">Cualquiera de estos cambios rompe el reconocimiento de la marca. Si una pieza lo necesita, lo correcto es cambiar el fondo o el formato, no el logo.</p>
+    </div>
+    <div class="kz-grid kz-grid--3">
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img src="../logo-symbol.svg" alt="Isotipo deformado (incorrecto)" style="width:110px;height:110px;transform:scaleX(1.65)"></div>
+        <div class="kz-spec__cap"><b>No deformar</b> · ni estirar ni aplastar; escalar siempre en proporción.</div>
+      </div>
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img src="../logo-symbol.svg" alt="Isotipo recoloreado (incorrecto)" style="width:110px;filter:hue-rotate(150deg) saturate(1.6)"></div>
+        <div class="kz-spec__cap"><b>No recolorear</b> · el degradado y el núcleo son fijos; para un solo color, la monocroma.</div>
+      </div>
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img src="../logo-symbol.svg" alt="Isotipo girado (incorrecto)" style="width:110px;transform:rotate(-38deg)"></div>
+        <div class="kz-spec__cap"><b>No girar</b> · el núcleo siempre arriba a la derecha.</div>
+      </div>
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage mb-noise"><img src="../logo-symbol.svg" alt="Isotipo sobre fondo ruidoso (incorrecto)" style="width:110px"></div>
+        <div class="kz-spec__cap"><b>No sobre fondo ruidoso</b> · patrones, fotos con mucho detalle o colores que compiten.</div>
+      </div>
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
+          <span class="kz-logo" style="font-size:24px">
+            <svg class="kz-logo__mark" viewBox="0 0 64 64" aria-label="Cerebro usado como logo (incorrecto)" fill="none" stroke="url(#mb-brain-g)" stroke-width="3" stroke-linecap="round">
+              <defs><linearGradient id="mb-brain-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00D4FF"/><stop offset="1" stop-color="#985CFF"/></linearGradient></defs>
+              <path d="M31 10c-5-4-13-2-14 4-6 0-9 6-6 11-4 3-3 10 2 12 0 6 6 10 12 8 2 4 6 5 6 5V10z"/><path d="M33 10c5-4 13-2 14 4 6 0 9 6 6 11 4 3 3 10-2 12 0 6-6 10-12 8-2 4-6 5-6 5V10z"/>
+              <path d="M18 24c4 0 6 3 6 6M46 24c-4 0-6 3-6 6M20 38c3-2 7-1 8 2M44 38c-3-2-7-1-8 2"/>
+            </svg>
+            <span class="kz-logo__name">KORTEZA</span>
+          </span>
+        </div>
+        <div class="kz-spec__cap"><b>No poner un cerebro de logo</b> · el cerebro es ilustración de apoyo; el símbolo es la órbita.</div>
+      </div>
+      <div class="kz-spec kz-wrong">
+        <span class="kz-wrong__x" aria-hidden="true">✕</span>
+        <div class="kz-spec__stage kz-spec__stage--light" data-theme="light"><img src="../logo-primary.svg" alt="Logotipo para fondo oscuro usado sobre blanco (incorrecto)" style="width:min(100%,260px)"></div>
+        <div class="kz-spec__cap"><b>No usar la versión oscura sobre claro</b> · el nombre en Light desaparece; usa la monocroma Deep Space.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 · Paleta -->
+  <section class="kz-doc-section" id="paleta">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">08</span>
+      <h2 class="kz-h1">Paleta · Intelligence Spectrum</h2>
+      <p class="kz-doc-section__lead">Una base oscura y sobria con tres acentos que solo aparecen donde hay que mirar. Los valores salen de <code>brand/tokens.css</code>; haz clic en un HEX para copiarlo.</p>
+    </div>
+    <h3 class="kz-doc-sub">Base</h3>
+    <div class="kz-grid kz-grid--swatch">
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#081020;color:#F8FAFC">Fondo</div><div class="kz-swatch__info"><span class="kz-swatch__name">Deep Space</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#081020">#081020</button> · RGB 8 16 32</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#171F32;color:#F8FAFC">Superficie</div><div class="kz-swatch__info"><span class="kz-swatch__name">Surface</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#171F32">#171F32</button> · RGB 23 31 50</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#26304A;color:#F8FAFC">Bordes</div><div class="kz-swatch__info"><span class="kz-swatch__name">Line</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#26304A">#26304A</button> · RGB 38 48 74</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#F8FAFC;color:#081020">Texto</div><div class="kz-swatch__info"><span class="kz-swatch__name">Light</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F8FAFC">#F8FAFC</button> · RGB 248 250 252</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#A9B4CC;color:#081020">Secundario</div><div class="kz-swatch__info"><span class="kz-swatch__name">Muted</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#A9B4CC">#A9B4CC</button> · RGB 169 180 204</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#00D4FF;color:#081020">Acento</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cyan</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#00D4FF">#00D4FF</button> · RGB 0 212 255</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#397BFF;color:#081020">Marca · Info</div><div class="kz-swatch__info"><span class="kz-swatch__name">Blue</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#397BFF">#397BFF</button> · RGB 57 123 255</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#985CFF;color:#081020">Acento</div><div class="kz-swatch__info"><span class="kz-swatch__name">Violet</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#985CFF">#985CFF</button> · RGB 152 92 255</span></div></div>
+    </div>
+    <h3 class="kz-doc-sub">Funcionales</h3>
+    <div class="kz-grid kz-grid--swatch">
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#22C55E;color:#081020">Vigente · OK</div><div class="kz-swatch__info"><span class="kz-swatch__name">Success</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#22C55E">#22C55E</button> · RGB 34 197 94</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#F59E0B;color:#081020">Bloqueado · Degradado</div><div class="kz-swatch__info"><span class="kz-swatch__name">Warning</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F59E0B">#F59E0B</button> · RGB 245 158 11</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#EF4444;color:#081020">Vencido · Caído</div><div class="kz-swatch__info"><span class="kz-swatch__name">Critical</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#EF4444">#EF4444</button> · RGB 239 68 68</span></div></div>
+      <div class="kz-swatch"><div class="kz-swatch__chip" style="background:#397BFF;color:#081020">En QA · Aviso</div><div class="kz-swatch__info"><span class="kz-swatch__name">Info = Blue</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#397BFF">#397BFF</button> · RGB 57 123 255</span></div></div>
+    </div>
+    <h3 class="kz-doc-sub">Proporción de uso</h3>
+    <div class="kz-proportion" role="img" aria-label="Proporción: Deep Space 60 %, Surface 20 %, Light 10 %, Blue 5 %, Cyan 3 %, Violet 2 %">
+      <div style="flex:60;background:#081020;color:#F8FAFC;border-right:1px solid #26304A">Deep Space 60 %</div>
+      <div style="flex:20;background:#171F32;color:#F8FAFC">Surface 20 %</div>
+      <div style="flex:10;background:#F8FAFC;color:#081020">Light 10 %</div>
+      <div style="flex:5;background:#397BFF;color:#081020">5 %</div>
+      <div style="flex:3;background:#00D4FF;color:#081020" title="Cyan 3 %"></div>
+      <div style="flex:2;background:#985CFF" title="Violet 2 %"></div>
+    </div>
+    <p class="kz-caption" style="margin-top:8px">Blue 5 % · Cyan 3 % · Violet 2 %. Los funcionales aparecen solo cuando hay un estado que comunicar.</p>
+  </section>
+
+  <!-- 09 · Degradado -->
+  <section class="kz-doc-section" id="degradado">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">09</span>
+      <h2 class="kz-h1">Degradado</h2>
+      <p class="kz-doc-section__lead">135° · Cyan 0 % → Blue 50 % → Violet 100 %. Es la firma de la marca y por eso se dosifica: el isotipo, la acción principal y un solo acento por pantalla.</p>
+    </div>
+    <div class="mb-grad-band"><span>#00D4FF · 0 %</span><span>#397BFF · 50 %</span><span>#985CFF · 100 %</span></div>
+    <div class="kz-grid kz-grid--3" style="margin-top:16px">
+      <div class="kz-dodont kz-dodont--do">
+        <span class="kz-dodont__mark">✓ Sí</span>
+        <button class="kz-btn kz-btn--primary" type="button" style="justify-self:start">Aprobar compromiso</button>
+        <p class="kz-body-s kz-muted">Texto sobre el degradado siempre en <b>Deep Space</b>: 4,80:1 en el punto más bajo (violeta).</p>
+      </div>
+      <div class="kz-dodont kz-dodont--dont">
+        <span class="kz-dodont__mark">✕ No</span>
+        <span style="display:inline-flex;justify-self:start;padding:10px 16px;border-radius:10px;background:var(--kz-gradient);color:#FFFFFF;font:600 15px/1 var(--kz-font-ui)">Aprobar compromiso</span>
+        <p class="kz-body-s kz-muted">Blanco sobre el cian da 1,77:1: no pasa AA. Nunca texto blanco sobre el degradado.</p>
+      </div>
+      <div class="kz-dodont kz-dodont--dont">
+        <span class="kz-dodont__mark">✕ No</span>
+        <div style="height:44px;border-radius:10px;background:var(--kz-gradient);opacity:.9"></div>
+        <p class="kz-body-s kz-muted">Ni fondos de página, ni tarjetas completas, ni más de un acento degradado por pantalla.</p>
+      </div>
+    </div>
+    <h3 class="kz-doc-sub">En tema claro</h3>
+    <p class="kz-doc-p">Sobre blanco, cian, azul y violeta funcionan solo como acento (barras, bordes, íconos grandes). El texto de marca pasa a <b style="color:var(--kz-c-text)">Blue 700 <code>#2652A9</code></b> (7,34:1 sobre blanco). El botón primario conserva el degradado con texto Deep Space.</p>
+  </section>
+
+  <!-- 10 · Tipografía -->
+  <section class="kz-doc-section" id="tipografia">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">10</span>
+      <h2 class="kz-h1">Tipografía</h2>
+      <p class="kz-doc-section__lead">Tres familias libres de Google Fonts, cada una con un trabajo. Si no cargan, el sistema cae en Segoe UI / system-ui y Cascadia Code / Consolas.</p>
+    </div>
+    <div class="kz-grid kz-grid--3">
+      <div class="kz-card"><div class="kz-overline">Títulos</div><div class="mb-font" style="font-family:var(--kz-font-display);font-weight:700">Aa</div><b class="kz-h4">Space Grotesk</b><p class="kz-card__body">500 · 600 · 700. Titulares, el nombre KORTEZA y cifras grandes.</p><p class="mb-glyphs" style="font-family:var(--kz-font-display)">ABCDEFGHIJKLMNÑ 0123456789</p></div>
+      <div class="kz-card"><div class="kz-overline">Interfaz</div><div class="mb-font" style="font-family:var(--kz-font-ui);font-weight:600">Aa</div><b class="kz-h4">Inter</b><p class="kz-card__body">400 · 500 · 600 · 700. Texto corrido, botones, formularios y navegación.</p><p class="mb-glyphs" style="font-family:var(--kz-font-ui)">abcdefghijklmnñ ¿?¡! áéíóú</p></div>
+      <div class="kz-card"><div class="kz-overline">Datos</div><div class="mb-font" style="font-family:var(--kz-font-mono);font-weight:500">Aa</div><b class="kz-h4">JetBrains Mono</b><p class="kz-card__body">400 · 500 · 600. Claves (DEMO-123), horas, HEX, código y rutas.</p><p class="mb-glyphs" style="font-family:var(--kz-font-mono)">C-012 · 08:45 · #397BFF</p></div>
+    </div>
+    <h3 class="kz-doc-sub">Escala</h3>
+    <div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">Display · Space Grotesk 700<br>64/1.04</span><span class="kz-display">Intelligence in Motion.</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">H1 · 700 · 44/1.1</span><span class="kz-h1">Compromisos de la semana</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">H2 · 700 · 32/1.15</span><span class="kz-h2">Salud del sistema</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">H3 · 600 · 24/1.25</span><span class="kz-h3">Riesgos abiertos</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">Body · Inter 400 · 16/1.55</span><span class="kz-body">El punto 3 del Proyecto Demo sigue sin responsable; vence el viernes.</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">Caption · Inter 500 · 12/1.4</span><span class="kz-caption">Última verificación: hoy 08:45 (hora local)</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">Mono · JetBrains 400 · 14/1.5</span><span class="kz-mono">DEMO-123 · En QA · 2,5 h</span></div>
+    </div>
+  </section>
+
+  <!-- 11 · Iconografía -->
+  <section class="kz-doc-section" id="iconografia">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">11</span>
+      <h2 class="kz-h1">Iconografía</h2>
+      <p class="kz-doc-section__lead">Íconos lineales en rejilla de 24 px, trazo de 1,75 px con extremos y uniones redondas, sin relleno. Heredan el color del texto (<code>currentColor</code>), igual que el isotipo monocromo.</p>
+    </div>
+    <div class="kz-iconset" data-kz-iconset="bell,alert,shield,database,branch,calendar,clock,memory,activity,check-circle"></div>
+    <div class="kz-grid kz-grid--3" style="margin-top:16px">
+      <div class="kz-dodont kz-dodont--do"><span class="kz-dodont__mark">✓ Sí</span><p class="kz-body-s kz-muted">16, 20 o 24 px. Acompañados de texto cuando la acción no es obvia.</p></div>
+      <div class="kz-dodont kz-dodont--dont"><span class="kz-dodont__mark">✕ No</span><p class="kz-body-s kz-muted">Íconos rellenos, a varios colores o con degradado (el degradado es del isotipo).</p></div>
+      <div class="kz-dodont kz-dodont--dont"><span class="kz-dodont__mark">✕ No</span><p class="kz-body-s kz-muted">Un cerebro como ícono de la marca o de la app.</p></div>
+    </div>
+  </section>
+
+  <!-- 12 · Voz y tono -->
+  <section class="kz-doc-section" id="voz">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">12</span>
+      <h2 class="kz-h1">Voz y tono</h2>
+      <p class="kz-doc-section__lead">Korteza habla como un buen colega técnico: precisa, con criterio y sin humo. Reconoce la incertidumbre y nunca promete lo que el producto no hace.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-dodont kz-dodont--do"><span class="kz-dodont__mark">✓ Sí</span><p class="kz-dodont__quote">«DEMO-123 vence mañana y sigue en «Por hacer» en el tablero, aunque el último comentario dice que está lista.»</p><p class="kz-caption">Dice el dato, la fuente y la diferencia.</p></div>
+      <div class="kz-dodont kz-dodont--dont"><span class="kz-dodont__mark">✕ No</span><p class="kz-dodont__quote">«¡Todo bajo control! 🚀 Korteza se encarga de tus tareas.»</p><p class="kz-caption">Entusiasmo vacío y una promesa que no se puede comprobar.</p></div>
+      <div class="kz-dodont kz-dodont--do"><span class="kz-dodont__mark">✓ Sí</span><p class="kz-dodont__quote">«No pude leer el correo desde las 07:10. Lo que sigue puede estar incompleto.»</p><p class="kz-caption">Reconoce la incertidumbre y dice desde cuándo.</p></div>
+      <div class="kz-dodont kz-dodont--dont"><span class="kz-dodont__mark">✕ No</span><p class="kz-dodont__quote">«No hay pendientes.»</p><p class="kz-caption">Afirmar una ausencia sin haber podido mirar todas las fuentes.</p></div>
+      <div class="kz-dodont kz-dodont--do"><span class="kz-dodont__mark">✓ Sí</span><p class="kz-dodont__quote">«Te recomiendo pasar el punto 4 a Ana Ejemplo: ya conoce el módulo. ¿Lo asigno?»</p><p class="kz-caption">Propone, explica por qué y deja la decisión a la persona.</p></div>
+      <div class="kz-dodont kz-dodont--dont"><span class="kz-dodont__mark">✕ No</span><p class="kz-dodont__quote">«Evita todos los errores con trazabilidad total.»</p><p class="kz-caption">Absolutos que el producto no cumple.</p></div>
+    </div>
+    <h3 class="kz-doc-sub">Principios</h3>
+    <table class="kz-table">
+      <thead><tr><th>Principio</th><th>En la práctica</th></tr></thead>
+      <tbody>
+        <tr><td><b>Lo crítico primero</b></td><td>El aviso que vence hoy abre el mensaje; el contexto va después.</td></tr>
+        <tr><td><b>Fuente visible</b></td><td>Cifras, estados y citas con dónde se leyeron y a qué hora.</td></tr>
+        <tr><td><b>Sin códigos sueltos</b></td><td>Cada identificador va con su nombre en lenguaje normal: «C-012 (entrega del módulo demo)».</td></tr>
+        <tr><td><b>Datos de ejemplo ficticios</b></td><td>Ana Ejemplo, Proyecto Demo, DEMO-123. Nunca personas reales.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 13 · Aplicaciones -->
+  <section class="kz-doc-section" id="aplicaciones">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">13</span>
+      <h2 class="kz-h1">Aplicaciones</h2>
+      <p class="kz-doc-section__lead">La marca en sus superficies reales. El banner incluye el cerebro de neuronas como ilustración de apoyo, nunca como logo.</p>
+    </div>
+    <div class="kz-frame-scale kz-print-keep" data-kz-scale data-w="1344" data-h="756">
+      <iframe src="../banner.html" title="Banner de Korteza 1344×756" loading="eager" tabindex="-1"></iframe>
+    </div>
+    <!-- Para el PDF: captura del mismo banner que genera generar-pdf.ps1 (el iframe no se imprime fiel) -->
+    <img class="kz-print-only" src="../pdf/banner.png" alt="Banner de Korteza" style="width:100%;border-radius:14px;border:1px solid var(--kz-c-border)">
+    <p class="kz-caption" style="margin:8px 0 0">Banner · <code>brand/banner.html</code> (1344×756), embebido y escalado.</p>
+    <div class="kz-grid kz-grid--3" style="margin-top:24px">
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
+          <div class="kz-row" style="justify-content:center">
+            <span class="kz-avatar kz-avatar--agent kz-avatar--l"><img src="../logo-symbol.svg" alt=""><span class="kz-avatar__status"></span></span>
+            <div><b style="font:600 15px/1.3 var(--kz-font-ui)">Agente Korteza</b><div class="kz-caption">Revisor · en línea</div></div>
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Avatar de agente</b> · isotipo sobre Deep Space con anillo degradado.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--grid">
+          <div class="kz-row" style="align-items:flex-end;justify-content:center">
+            <img src="../favicon.svg" alt="Ícono de app 96 px" width="96" height="96" style="border-radius:22px;box-shadow:var(--kz-shadow-2)">
+            <img src="../favicon.svg" alt="Ícono de app 48 px" width="48" height="48">
+            <img src="../favicon.svg" alt="Ícono de app 32 px" width="32" height="32">
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Ícono de app</b> · <code>favicon.svg</code>, esquinas de 22 %.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
+          <div style="width:100%;max-width:300px;padding:12px 14px;border-radius:10px;background:#0C1528;border:1px solid #26304A;font:400 12.5px/1.6 var(--kz-font-mono);color:#C9D2E3">
+            <span style="color:#00D4FF">◆ korteza</span> · Proyecto Demo<br>
+            <span style="color:#53D281">● 4 vigentes</span> · <span style="color:#F36D6D">● 1 vencido</span><br>
+            <span class="kz-muted">próximo: C-012 · vie 12:00</span>
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Terminal</b> · línea de estado con colores funcionales.</div>
+      </div>
+    </div>
+    <h3 class="kz-doc-sub">Tarjeta de presentación digital</h3>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-bizcard">
+        <span class="kz-logo" style="font-size:18px;color:#F8FAFC"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span>
+        <div>
+          <div class="kz-bizcard__name">Ana Ejemplo</div>
+          <div class="kz-bizcard__role">Líder técnica · Proyecto Demo</div>
+          <div class="kz-bizcard__line">ana@ejemplo.dev · korteza.example</div>
+        </div>
+      </div>
+      <div class="kz-bizcard kz-bizcard--light">
+        <span class="kz-logo" style="font-size:18px;color:#081020"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark-mono"/></svg><span class="kz-logo__bar" style="background:var(--kz-gradient);width:2px"></span><span class="kz-logo__name">KORTEZA</span></span>
+        <div>
+          <div class="kz-bizcard__name">Ana Ejemplo</div>
+          <div class="kz-bizcard__role">Líder técnica · Proyecto Demo</div>
+          <div class="kz-bizcard__line">ana@ejemplo.dev · korteza.example</div>
+        </div>
+      </div>
+    </div>
+    <footer class="kz-foot"><span>KORTEZA · Intelligence in Motion.</span><span>Organiza. Decide. Ejecuta. Aprende.</span><a href="design-system.html">Design System →</a></footer>
+  </section>
+
+</main>
+</div>
+</body>
+</html>

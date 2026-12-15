@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KORTEZA · Design System</title>
+<meta name="description" content="Design System de KORTEZA con Atomic Design: fundamentos, átomos, moléculas y organismos vivos.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="korteza.css">
+<script src="korteza.js"></script>
+</head>
+<body>
+
+<header class="kz-doc-top">
+  <button class="kz-btn kz-btn--ghost kz-btn--icon kz-doc-menu-btn" type="button" aria-label="Abrir índice" aria-expanded="false" aria-controls="kz-nav"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-menu"/></svg></button>
+  <a class="kz-logo" href="#inicio"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></a>
+  <span class="kz-doc-top__title">Design System</span>
+  <div class="kz-doc-top__end">
+    <a class="kz-btn kz-btn--secondary kz-btn--s kz-doc-top__switch" href="index.html"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-chevron-left"/></svg> Manual de marca</a>
+    <button class="kz-btn kz-btn--ghost kz-btn--icon" type="button" data-kz-theme-toggle aria-label="Cambiar tema"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-sun"/></svg></button>
+  </div>
+</header>
+
+<nav class="kz-doc-nav" id="kz-nav" aria-label="Índice del Design System">
+  <div class="kz-doc-nav__head">
+    <span class="kz-logo"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></span>
+    <button class="kz-btn kz-btn--ghost kz-btn--icon kz-btn--s" type="button" data-kz-nav-close aria-label="Cerrar índice"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+  </div>
+  <a href="#inicio">Inicio</a>
+  <div class="kz-doc-nav__group">Fundamentos</div>
+  <a href="#escalas">Escalas de color</a>
+  <a href="#semanticos">Semánticos</a>
+  <a href="#contraste">Contraste WCAG</a>
+  <a href="#espaciado">Espaciado, radios y elevación</a>
+  <a href="#texto">Estilos de texto</a>
+  <div class="kz-doc-nav__group">Átomos</div>
+  <a href="#botones">Botón</a>
+  <a href="#campos">Input, textarea y select</a>
+  <a href="#seleccion">Checkbox, radio y toggle</a>
+  <a href="#etiquetas">Badge, chip y tag</a>
+  <a href="#avatar">Avatar, tooltip, divider y spinner</a>
+  <a href="#iconos">Íconos</a>
+  <div class="kz-doc-nav__group">Moléculas</div>
+  <a href="#cards">Card</a>
+  <a href="#alertas">Alerta y toast</a>
+  <a href="#tabs">Tabs</a>
+  <a href="#formulario">Campo y búsqueda</a>
+  <a href="#navegacion">Lista, breadcrumb y paginación</a>
+  <div class="kz-doc-nav__group">Organismos</div>
+  <a href="#header">Header de la consola</a>
+  <a href="#compromiso">Tarjeta de compromiso</a>
+  <a href="#salud">Salud del sistema</a>
+  <a href="#modal">Modal de confirmación</a>
+  <a href="#hero">Hero</a>
+  <div class="kz-doc-nav__group">Marca</div>
+  <a href="index.html">← Manual de marca</a>
+</nav>
+<div class="kz-doc-scrim" hidden></div>
+
+<div class="kz-doc-body">
+<main class="kz-doc-main">
+
+  <!-- Inicio -->
+  <section class="kz-doc-section kz-cover" id="inicio">
+    <img class="kz-cover__mark" src="../logo-symbol.svg" alt="Isotipo de Korteza" style="width:96px">
+    <div class="kz-overline">Design System · Atomic Design · v1.0</div>
+    <h1 class="kz-display" style="max-width:16ch">Componentes vivos para <span class="kz-gradient-text">Korteza.</span></h1>
+    <p class="kz-body-l kz-muted" style="max-width:62ch">HTML + CSS + JS sin frameworks ni build. Enlaza <code>korteza.css</code> (construida sobre <code>../tokens.css</code>) y <code>korteza.js</code>, y usa las clases <code>kz-</code>. Tema oscuro por defecto y claro con <code>data-theme="light"</code>.</p>
+    <div class="kz-code kz-print-keep" style="border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg)">
+      <button type="button" class="kz-btn kz-btn--secondary kz-btn--s kz-code__copy" data-kz-copy='<link rel="stylesheet" href="brand/manual/korteza.css">
+<script src="brand/manual/korteza.js"></script>'><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-copy"/></svg>Copiar</button>
+<pre><code>&lt;link rel="stylesheet" href="brand/manual/korteza.css"&gt;
+&lt;script src="brand/manual/korteza.js"&gt;&lt;/script&gt;
+&lt;html data-theme="light"&gt;  &lt;!-- opcional: forzar tema claro --&gt;</code></pre>
+    </div>
+    <div class="kz-grid kz-grid--4">
+      <div class="kz-card"><span class="kz-overline">Fundamentos</span><span class="kz-card__body">Color, contraste, espacio, radios, elevación y texto.</span></div>
+      <div class="kz-card"><span class="kz-overline">Átomos</span><span class="kz-card__body">Botón, campos, selección, etiquetas, avatar, íconos.</span></div>
+      <div class="kz-card"><span class="kz-overline">Moléculas</span><span class="kz-card__body">Card, alerta, toast, tabs, búsqueda, lista, paginación.</span></div>
+      <div class="kz-card"><span class="kz-overline">Organismos</span><span class="kz-card__body">Header, compromiso, salud del sistema, modal, hero.</span></div>
+    </div>
+  </section>
+
+  <!-- ===================== FUNDAMENTOS ===================== -->
+  <section class="kz-doc-section" id="escalas">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">F1 · Fundamentos</span>
+      <h2 class="kz-h1">Escalas de color 50-900</h2>
+      <p class="kz-doc-section__lead">El 500 es el valor exacto del token. Los pasos claros mezclan con blanco y los oscuros con <code>#040810</code>. Clic en un paso para copiar su HEX; la variable es <code>--kz-{color}-{paso}</code>.</p>
+    </div>
+    <div data-kz-scales="cyan,blue,violet,neutral,success,warning,critical"></div>
+  </section>
+
+  <section class="kz-doc-section" id="semanticos">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">F2 · Fundamentos</span>
+      <h2 class="kz-h1">Colores semánticos · oscuro vs claro</h2>
+      <p class="kz-doc-section__lead">Los componentes nunca usan HEX directos: usan <code>--kz-c-*</code>, que cambia con el tema. En claro, cian/azul/violeta quedan como acento y el texto de marca es Blue 700.</p>
+    </div>
+    <div class="kz-semantic" data-kz-semantic="bg,surface,surface-raised,border,border-strong,text,text-2,text-disabled,text-brand,brand,accent,focus,success-text,warning-text,critical-text,info-text,danger-bg"></div>
+    <h3 class="kz-doc-sub">Estados de negocio</h3>
+    <div class="kz-row">
+      <span class="kz-tag kz-tag--vigente">Vigente</span>
+      <span class="kz-tag kz-tag--vencido">Vencido</span>
+      <span class="kz-tag kz-tag--qa">En QA</span>
+      <span class="kz-tag kz-tag--bloqueado">Bloqueado</span>
+    </div>
+    <p class="kz-caption" style="margin-top:8px">Vigente = Success · Vencido = Critical · En QA = Info (azul de marca) · Bloqueado = Warning.</p>
+  </section>
+
+  <section class="kz-doc-section" id="contraste">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">F3 · Fundamentos</span>
+      <h2 class="kz-h1">Contraste WCAG</h2>
+      <p class="kz-doc-section__lead">Calculado en vivo con la fórmula de luminancia relativa de WCAG 2.1 sobre los valores del tema activo. Cambia el tema y la tabla se recalcula. AA texto normal ≥ 4,5:1 · AA texto grande / UI ≥ 3:1 · AAA ≥ 7:1.</p>
+    </div>
+    <div class="kz-scroll-x">
+      <table class="kz-table kz-table--wide" data-kz-contrast='[["--kz-c-text","--kz-c-bg"],["--kz-c-text-2","--kz-c-bg"],["--kz-c-text","--kz-c-surface"],["--kz-c-text-2","--kz-c-surface"],["--kz-c-text-brand","--kz-c-bg"],["--kz-c-text-brand","--kz-c-surface"],["--kz-c-success-text","--kz-c-surface"],["--kz-c-warning-text","--kz-c-surface"],["--kz-c-critical-text","--kz-c-surface"],["--kz-c-info-text","--kz-c-surface"],["--kz-c-text-on-brand","--kz-cyan"],["--kz-c-text-on-brand","--kz-blue"],["--kz-c-text-on-brand","--kz-violet"],["--kz-light","--kz-c-danger-bg"]]'>
+        <thead><tr><th>Muestra</th><th>Par</th><th>Ratio</th><th>AA</th><th>AA grande</th><th>AAA</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="kz-caption" style="margin-top:8px">Las tres filas «text-on-brand» son los tres puntos del degradado: el texto Deep Space pasa AA en todo su recorrido.</p>
+  </section>
+
+  <section class="kz-doc-section" id="espaciado">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">F4 · Fundamentos</span>
+      <h2 class="kz-h1">Espaciado, radios y elevación</h2>
+      <p class="kz-doc-section__lead">Rejilla de 4 pt. Todo margen, relleno y separación sale de esta escala.</p>
+    </div>
+    <div class="kz-grid kz-grid--2">
+      <div class="kz-card kz-print-keep">
+        <div class="kz-overline">Espaciado · --kz-space-*</div>
+        <div>
+          <div class="kz-space-row"><span>space-1</span><span>4 px</span><i style="width:4px"></i></div>
+          <div class="kz-space-row"><span>space-2</span><span>8 px</span><i style="width:8px"></i></div>
+          <div class="kz-space-row"><span>space-3</span><span>12 px</span><i style="width:12px"></i></div>
+          <div class="kz-space-row"><span>space-4</span><span>16 px</span><i style="width:16px"></i></div>
+          <div class="kz-space-row"><span>space-5</span><span>20 px</span><i style="width:20px"></i></div>
+          <div class="kz-space-row"><span>space-6</span><span>24 px</span><i style="width:24px"></i></div>
+          <div class="kz-space-row"><span>space-8</span><span>32 px</span><i style="width:32px"></i></div>
+          <div class="kz-space-row"><span>space-10</span><span>40 px</span><i style="width:40px"></i></div>
+          <div class="kz-space-row"><span>space-12</span><span>48 px</span><i style="width:48px"></i></div>
+          <div class="kz-space-row"><span>space-16</span><span>64 px</span><i style="width:64px"></i></div>
+          <div class="kz-space-row"><span>space-20</span><span>80 px</span><i style="width:80px"></i></div>
+        </div>
+      </div>
+      <div class="kz-stack">
+        <div class="kz-card kz-print-keep">
+          <div class="kz-overline">Radios · --kz-radius-*</div>
+          <div class="kz-grid kz-grid--6" style="grid-template-columns:repeat(auto-fit,minmax(80px,1fr))">
+            <div class="kz-radius-box" style="border-radius:var(--kz-radius-sm)">sm<br>6</div>
+            <div class="kz-radius-box" style="border-radius:var(--kz-radius-md)">md<br>10</div>
+            <div class="kz-radius-box" style="border-radius:var(--kz-radius-lg)">lg<br>14</div>
+            <div class="kz-radius-box" style="border-radius:var(--kz-radius-xl)">xl<br>20</div>
+            <div class="kz-radius-box" style="border-radius:var(--kz-radius-full)">full</div>
+          </div>
+        </div>
+        <div class="kz-card kz-print-keep">
+          <div class="kz-overline">Elevación · --kz-shadow-*</div>
+          <div class="kz-grid kz-grid--3" style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr));padding:8px 4px 12px">
+            <div class="kz-elev-box" style="box-shadow:var(--kz-shadow-1)">shadow-1<br>tarjetas</div>
+            <div class="kz-elev-box" style="box-shadow:var(--kz-shadow-2)">shadow-2<br>hover, menús</div>
+            <div class="kz-elev-box" style="box-shadow:var(--kz-shadow-3)">shadow-3<br>modal, toast</div>
+            <div class="kz-elev-box" style="box-shadow:var(--kz-glow)">glow<br>primario hover</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="texto">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">F5 · Fundamentos</span>
+      <h2 class="kz-h1">Estilos de texto</h2>
+      <p class="kz-doc-section__lead">Variables <code>--kz-text-*</code> (atajo <code>font</code>) y clases utilitarias <code>.kz-h1</code>, <code>.kz-body</code>, etc.</p>
+    </div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-display<br>Space Grotesk 700 · 40-64</span><span class="kz-display">Intelligence in Motion.</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-h1 · 700 · 32-44</span><span class="kz-h1">Compromisos de la semana</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-h2 · 700 · 26-32</span><span class="kz-h2">Salud del sistema</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-h3 · 600 · 24</span><span class="kz-h3">Riesgos abiertos</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-h4 · 600 · 20</span><span class="kz-h4">Proyecto Demo</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-body-l · Inter 18</span><span class="kz-body-l">Una red de seguridad que te avisa antes de que algo se te pase.</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-body · Inter 16</span><span class="kz-body">El punto 3 sigue sin responsable y vence el viernes.</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-body-s · Inter 14</span><span class="kz-body-s">Última sincronización correcta hace 12 minutos.</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-caption · Inter 500 · 12</span><span class="kz-caption">Verificado hoy 08:45 (hora local)</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-overline · 600 · 12 · +14 %</span><span class="kz-overline">Organiza. Decide.</span></div>
+    <div class="kz-type-row"><span class="kz-type-row__meta">.kz-mono · JetBrains 14</span><span class="kz-mono">DEMO-123 · 2,5 h · #397BFF</span></div>
+  </section>
+
+  <!-- ===================== ÁTOMOS ===================== -->
+  <section class="kz-doc-section" id="botones">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A1 · Átomos</span>
+      <h2 class="kz-h1">Botón</h2>
+      <p class="kz-doc-section__lead">Cinco variantes × tres tamaños × seis estados. El primario es el único con degradado: uno por pantalla.</p>
+    </div>
+
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Matriz de estados (tamaño M)</span><span class="kz-demo__level">Átomo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-scroll-x">
+          <table class="kz-matrix">
+            <thead><tr><th>Variante</th><th>Default</th><th>Hover</th><th>Pressed</th><th>Focus</th><th>Disabled</th><th>Loading</th></tr></thead>
+            <tbody>
+              <tr><th>Primario</th><td><button class="kz-btn kz-btn--primary">Aprobar</button></td><td><button class="kz-btn kz-btn--primary is-hover">Aprobar</button></td><td><button class="kz-btn kz-btn--primary is-pressed">Aprobar</button></td><td><button class="kz-btn kz-btn--primary is-focus">Aprobar</button></td><td><button class="kz-btn kz-btn--primary" disabled>Aprobar</button></td><td><button class="kz-btn kz-btn--primary is-loading" aria-busy="true"><span class="kz-spinner" aria-hidden="true"></span>Aprobando</button></td></tr>
+              <tr><th>Secundario</th><td><button class="kz-btn kz-btn--secondary">Revisar</button></td><td><button class="kz-btn kz-btn--secondary is-hover">Revisar</button></td><td><button class="kz-btn kz-btn--secondary is-pressed">Revisar</button></td><td><button class="kz-btn kz-btn--secondary is-focus">Revisar</button></td><td><button class="kz-btn kz-btn--secondary" disabled>Revisar</button></td><td><button class="kz-btn kz-btn--secondary is-loading" aria-busy="true"><span class="kz-spinner" aria-hidden="true"></span>Revisando</button></td></tr>
+              <tr><th>Ghost</th><td><button class="kz-btn kz-btn--ghost">Ver más</button></td><td><button class="kz-btn kz-btn--ghost is-hover">Ver más</button></td><td><button class="kz-btn kz-btn--ghost is-pressed">Ver más</button></td><td><button class="kz-btn kz-btn--ghost is-focus">Ver más</button></td><td><button class="kz-btn kz-btn--ghost" disabled>Ver más</button></td><td><button class="kz-btn kz-btn--ghost is-loading" aria-busy="true"><span class="kz-spinner" aria-hidden="true"></span>Cargando</button></td></tr>
+              <tr><th>Peligro</th><td><button class="kz-btn kz-btn--danger">Eliminar</button></td><td><button class="kz-btn kz-btn--danger is-hover">Eliminar</button></td><td><button class="kz-btn kz-btn--danger is-pressed">Eliminar</button></td><td><button class="kz-btn kz-btn--danger is-focus">Eliminar</button></td><td><button class="kz-btn kz-btn--danger" disabled>Eliminar</button></td><td><button class="kz-btn kz-btn--danger is-loading" aria-busy="true"><span class="kz-spinner" aria-hidden="true"></span>Eliminando</button></td></tr>
+              <tr><th>Link</th><td><button class="kz-btn kz-btn--link">Abrir DEMO-123</button></td><td><button class="kz-btn kz-btn--link is-hover">Abrir DEMO-123</button></td><td><button class="kz-btn kz-btn--link is-pressed">Abrir DEMO-123</button></td><td><button class="kz-btn kz-btn--link is-focus">Abrir DEMO-123</button></td><td><button class="kz-btn kz-btn--link" disabled>Abrir DEMO-123</button></td><td><button class="kz-btn kz-btn--link is-loading" aria-busy="true"><span class="kz-spinner" aria-hidden="true"></span>Abriendo</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Hover del primario: degradado con brillo y halo. Pressed: azul sólido. Disabled: sin degradado.</li><li>Loading conserva el ancho y bloquea el doble clic.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Dos primarios en la misma vista.</li><li>Texto blanco sobre el primario (falla AA sobre el cian).</li></ul></div>
+      </div>
+    </div>
+
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Tamaños, ícono y carga real</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-row" data-kz-src>
+          <button class="kz-btn kz-btn--primary kz-btn--s" type="button">Pequeño</button>
+          <button class="kz-btn kz-btn--primary" type="button">Mediano</button>
+          <button class="kz-btn kz-btn--primary kz-btn--l" type="button">Grande</button>
+          <button class="kz-btn kz-btn--secondary" type="button"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-plus"/></svg>Nuevo compromiso</button>
+          <button class="kz-btn kz-btn--ghost kz-btn--icon" type="button" aria-label="Configuración"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-settings"/></svg></button>
+          <button class="kz-btn kz-btn--primary" type="button" data-kz-loading="Sincronizando">Sincronizar <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-arrow-right"/></svg></button>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>S (32 px) en tablas y barras; M (40 px) por defecto; L (48 px) en portadas y móvil.</li><li>Botón solo-ícono siempre con <code>aria-label</code>.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Verbos vagos («OK», «Aceptar» sin contexto): di qué pasa.</li><li>Íconos decorativos que no aportan.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="campos">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A2 · Átomos</span>
+      <h2 class="kz-h1">Input, textarea y select</h2>
+      <p class="kz-doc-section__lead">Altura mínima 40 px, foco con anillo de 3 px y mensaje de ayuda debajo. El error siempre dice cómo corregirlo.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Estados del input</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--4" data-kz-src>
+          <label class="kz-field">
+            <span class="kz-field__label">Default</span>
+            <input class="kz-input" type="text" placeholder="DEMO-123">
+            <span class="kz-field__help">Clave del ticket.</span>
+          </label>
+          <label class="kz-field">
+            <span class="kz-field__label">Focus</span>
+            <input class="kz-input is-focus" type="text" value="Proyecto Demo">
+            <span class="kz-field__help">Anillo de foco visible.</span>
+          </label>
+          <label class="kz-field kz-field--error">
+            <span class="kz-field__label">Error <span class="kz-field__req">*</span></span>
+            <input class="kz-input" type="text" value="12/31" aria-invalid="true">
+            <span class="kz-field__help"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-alert"/></svg>Usa el formato DD/MM/AAAA.</span>
+          </label>
+          <label class="kz-field">
+            <span class="kz-field__label">Disabled</span>
+            <input class="kz-input" type="text" value="Ana Ejemplo" disabled>
+            <span class="kz-field__help">Lo asigna el líder.</span>
+          </label>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Etiqueta visible siempre; el placeholder es solo un ejemplo.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Errores que solo cambian el color, sin texto ni ícono.</li></ul></div>
+      </div>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Textarea y select</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--2" data-kz-src>
+          <label class="kz-field">
+            <span class="kz-field__label">Comentario</span>
+            <textarea class="kz-textarea" placeholder="Qué cambió y dónde lo comprobaste"></textarea>
+            <span class="kz-field__help">Se guarda al pulsar «Guardar».</span>
+          </label>
+          <label class="kz-field">
+            <span class="kz-field__label">Estado</span>
+            <select class="kz-select">
+              <option>Vigente</option>
+              <option>En QA</option>
+              <option>Bloqueado</option>
+              <option>Vencido</option>
+            </select>
+            <span class="kz-field__help">Manda el estado del tablero, no el comentario.</span>
+          </label>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Select para 4-10 opciones fijas; radio si son 2-3.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Guardar al primer cambio en formularios de decisión: siempre con botón explícito.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="seleccion">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A3 · Átomos</span>
+      <h2 class="kz-h1">Checkbox, radio y toggle</h2>
+      <p class="kz-doc-section__lead">Controles nativos accesibles por teclado, con la apariencia de la marca.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Selección</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--3" data-kz-src>
+          <div class="kz-stack">
+            <label class="kz-check"><input type="checkbox" checked><span class="kz-check__box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Avisarme por correo</label>
+            <label class="kz-check"><input type="checkbox"><span class="kz-check__box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Incluir lo cerrado</label>
+            <label class="kz-check"><input type="checkbox" disabled><span class="kz-check__box"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Deshabilitado</label>
+          </div>
+          <div class="kz-stack" role="radiogroup" aria-label="Prioridad">
+            <label class="kz-radio"><input type="radio" name="prio" checked><span class="kz-radio__dot"></span>Alta</label>
+            <label class="kz-radio"><input type="radio" name="prio"><span class="kz-radio__dot"></span>Media</label>
+            <label class="kz-radio"><input type="radio" name="prio"><span class="kz-radio__dot"></span>Baja</label>
+          </div>
+          <div class="kz-stack">
+            <label class="kz-toggle"><input type="checkbox" role="switch" checked><span class="kz-toggle__track"></span>Guardia de producción</label>
+            <label class="kz-toggle"><input type="checkbox" role="switch"><span class="kz-toggle__track"></span>Modo silencioso</label>
+            <label class="kz-toggle"><input type="checkbox" role="switch" disabled><span class="kz-toggle__track"></span>Deshabilitado</label>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Toggle para algo que aplica al instante; checkbox dentro de un formulario con Guardar.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Etiquetas negativas («No desactivar…»).</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="etiquetas">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A4 · Átomos</span>
+      <h2 class="kz-h1">Badge, chip y tag de estado</h2>
+      <p class="kz-doc-section__lead">Badge cuenta, chip filtra y tag dice el estado. No se intercambian.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Etiquetas</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-stack" data-kz-src>
+          <div class="kz-row">
+            <span class="kz-badge">3</span>
+            <span class="kz-badge kz-badge--brand">Nuevo</span>
+            <span class="kz-badge kz-badge--critical">2</span>
+            <span class="kz-badge kz-badge--neutral">12</span>
+          </div>
+          <div class="kz-row">
+            <button class="kz-chip" type="button" aria-pressed="true">Proyecto Demo</button>
+            <button class="kz-chip" type="button" aria-pressed="false">Esta semana</button>
+            <span class="kz-chip">Ana Ejemplo <button class="kz-chip__x" type="button" aria-label="Quitar filtro" data-kz-dismiss><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg></button></span>
+          </div>
+          <div class="kz-row">
+            <span class="kz-tag kz-tag--vigente">Vigente</span>
+            <span class="kz-tag kz-tag--vencido">Vencido</span>
+            <span class="kz-tag kz-tag--qa">En QA</span>
+            <span class="kz-tag kz-tag--bloqueado">Bloqueado</span>
+            <span class="kz-tag kz-tag--neutral">Sin fecha</span>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>El tag lleva punto + texto: el estado no depende solo del color.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Inventar colores de estado fuera de los cuatro definidos.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="avatar">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A5 · Átomos</span>
+      <h2 class="kz-h1">Avatar, tooltip, divider y spinner</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Avatar y tooltip</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-row" data-kz-src style="padding-top:28px">
+          <span class="kz-avatar kz-avatar--s">AE</span>
+          <span class="kz-avatar">AE</span>
+          <span class="kz-avatar kz-avatar--l kz-avatar--brand">PD</span>
+          <span class="kz-avatar kz-avatar--l kz-avatar--agent"><img src="../logo-symbol.svg" alt="Agente Korteza"><span class="kz-avatar__status"></span></span>
+          <span class="kz-avatar-group"><span class="kz-avatar">AE</span><span class="kz-avatar">LD</span><span class="kz-avatar">+3</span></span>
+          <span class="kz-tooltip is-open"><button class="kz-btn kz-btn--secondary kz-btn--icon" type="button" aria-describedby="tt-1" aria-label="Información"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-info"/></svg></button><span class="kz-tooltip__bubble" role="tooltip" id="tt-1">Última verificación 08:45</span></span>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Iniciales para personas; el isotipo con anillo degradado solo para agentes.</li><li>Tooltip para aclarar, abierto con hover o foco.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Información imprescindible solo dentro de un tooltip.</li></ul></div>
+      </div>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Divider y spinner</span><span class="kz-demo__level">Átomo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--2" data-kz-src>
+          <div>
+            <hr class="kz-divider">
+            <hr class="kz-divider kz-divider--brand">
+            <div class="kz-divider kz-divider--label" role="separator">o continúa con</div>
+          </div>
+          <div class="kz-row">
+            <span class="kz-spinner" role="status" aria-label="Cargando"></span>
+            <span class="kz-spinner kz-spinner--l" role="status" aria-label="Cargando"></span>
+            <span class="kz-body-s kz-muted">Leyendo el tablero…</span>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Divider con degradado: máximo uno por pantalla (cuenta como acento).</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Spinner sin texto si la espera pasa de 2 s: di qué se está haciendo.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="iconos">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">A6 · Átomos</span>
+      <h2 class="kz-h1">Íconos</h2>
+      <p class="kz-doc-section__lead">Set lineal 24×24, trazo 1,75. <code>korteza.js</code> inyecta el sprite; úsalos con <code>&lt;use href="#kz-i-nombre"&gt;</code>. Clic para copiar.</p>
+    </div>
+    <div class="kz-iconset" data-kz-iconset></div>
+  </section>
+
+  <!-- ===================== MOLÉCULAS ===================== -->
+  <section class="kz-doc-section" id="cards">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">M1 · Moléculas</span>
+      <h2 class="kz-h1">Card</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Básica, con acciones y KPI</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--3" data-kz-src>
+          <article class="kz-card">
+            <h3 class="kz-card__title">Bitácora del día</h3>
+            <p class="kz-card__body">Doce entradas registradas en el Proyecto Demo; la última a las 16:20.</p>
+          </article>
+          <article class="kz-card">
+            <div class="kz-card__head"><h3 class="kz-card__title">DEMO-123</h3><span class="kz-tag kz-tag--qa">En QA</span></div>
+            <p class="kz-card__body">Exportar el informe semanal. Asignado a Ana Ejemplo.</p>
+            <div class="kz-card__actions">
+              <button class="kz-btn kz-btn--primary kz-btn--s" type="button" data-kz-toast="DEMO-123 aprobado">Aprobar</button>
+              <button class="kz-btn kz-btn--secondary kz-btn--s" type="button">Devolver</button>
+            </div>
+          </article>
+          <article class="kz-card">
+            <span class="kz-kpi__label">Compromisos vigentes</span>
+            <span class="kz-kpi__value">18</span>
+            <span class="kz-kpi__delta kz-kpi__delta--up"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check-circle"/></svg>3 cerrados esta semana</span>
+            <div class="kz-kpi__bar" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Avance"><span style="width:72%"></span></div>
+          </article>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Una idea por tarjeta. El KPI dice qué mide y en qué unidad.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Tarjetas dentro de tarjetas o con fondo degradado.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="alertas">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">M2 · Moléculas</span>
+      <h2 class="kz-h1">Alerta y toast</h2>
+      <p class="kz-doc-section__lead">La alerta vive en la página hasta que se resuelve; el toast confirma una acción y se va solo.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Alertas</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-stack" data-kz-src>
+          <div class="kz-alert kz-alert--success" role="status">
+            <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-check-circle"/></svg>
+            <div><div class="kz-alert__title">Sincronización completa</div><p class="kz-alert__text">Jira y calendario al día a las 08:45.</p></div>
+            <button class="kz-alert__close" type="button" aria-label="Cerrar" data-kz-dismiss><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+          </div>
+          <div class="kz-alert kz-alert--warning" role="status">
+            <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-alert"/></svg>
+            <div><div class="kz-alert__title">Correo degradado</div><p class="kz-alert__text">No se pudo leer desde las 07:10; lo que sigue puede estar incompleto.</p></div>
+            <button class="kz-alert__close" type="button" aria-label="Cerrar" data-kz-dismiss><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+          </div>
+          <div class="kz-alert kz-alert--critical" role="alert">
+            <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-x-circle"/></svg>
+            <div><div class="kz-alert__title">C-012 vence hoy con 2 puntos sin responsable</div><p class="kz-alert__text">Asigna los puntos 3 y 4 antes de las 12:00.</p></div>
+            <button class="kz-alert__close" type="button" aria-label="Cerrar" data-kz-dismiss><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+          </div>
+          <div class="kz-alert kz-alert--info" role="status">
+            <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-info"/></svg>
+            <div><div class="kz-alert__title">DEMO-123 pasó a QA</div><p class="kz-alert__text">Ana Ejemplo lo movió hace 5 minutos.</p></div>
+            <button class="kz-alert__close" type="button" aria-label="Cerrar" data-kz-dismiss><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Título con el hecho; texto con la acción y la hora.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Alertas críticas para cosas que pueden esperar.</li></ul></div>
+      </div>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Toast</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-row kz-no-print">
+          <button class="kz-btn kz-btn--secondary" type="button" data-kz-toast="Compromiso guardado">Mostrar éxito</button>
+          <button class="kz-btn kz-btn--secondary" type="button" data-kz-toast="DEMO-123 pasó a QA" data-kz-toast-type="info">Mostrar info</button>
+          <button class="kz-btn kz-btn--secondary" type="button" data-kz-toast="Correo sin leer desde las 07:10" data-kz-toast-type="warning">Mostrar aviso</button>
+          <button class="kz-btn kz-btn--secondary" type="button" data-kz-toast="No se pudo guardar; reintenta" data-kz-toast-type="critical">Mostrar error</button>
+        </div>
+        <div data-kz-src>
+          <div class="kz-toast kz-toast--static" role="status"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-check-circle"/></svg><span class="kz-toast__msg">Compromiso guardado</span></div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li><code>KZ.toast('Mensaje', 'success|info|warning|critical')</code>. Dura 3,6 s.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Errores que exigen acción en un toast: usa una alerta.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="tabs">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">M3 · Moléculas</span>
+      <h2 class="kz-h1">Tabs</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Pestañas (flechas ← → para navegar)</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-tabs" data-kz-tabs data-kz-src>
+          <div class="kz-tabs__list" role="tablist" aria-label="Vista del proyecto">
+            <button class="kz-tabs__tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true">Hoy</button>
+            <button class="kz-tabs__tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Compromisos</button>
+            <button class="kz-tabs__tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Riesgos</button>
+          </div>
+          <div class="kz-tabs__panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1">Tres pendientes para hoy en el Proyecto Demo.</div>
+          <div class="kz-tabs__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>C-012 vence el viernes; 4 de 6 puntos vigentes.</div>
+          <div class="kz-tabs__panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>Un riesgo abierto: insumo del cliente pedido hace 3 días.</div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>2-6 vistas hermanas del mismo objeto.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Tabs como navegación principal entre páginas.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="formulario">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">M4 · Moléculas</span>
+      <h2 class="kz-h1">Campo con etiqueta y búsqueda</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Campo y búsqueda</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-grid kz-grid--2" data-kz-src>
+          <label class="kz-field">
+            <span class="kz-field__label">Responsable <span class="kz-field__req">*</span></span>
+            <input class="kz-input" type="text" value="Ana Ejemplo">
+            <span class="kz-field__help"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-info"/></svg>Quien entrega el punto, no quien lo pidió.</span>
+          </label>
+          <div class="kz-field">
+            <span class="kz-field__label" id="lbl-search">Buscar en Korteza</span>
+            <div class="kz-search" role="search">
+              <svg class="kz-icon" aria-hidden="true"><use href="#kz-i-search"/></svg>
+              <input class="kz-input" type="search" placeholder="Compromisos, notas, DEMO-123…" aria-labelledby="lbl-search">
+              <kbd class="kz-search__kbd">Ctrl K</kbd>
+            </div>
+            <span class="kz-field__help">Busca en todas las fuentes antes de decir que algo no existe.</span>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Etiqueta arriba, ayuda abajo, obligatorio con asterisco y texto.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Búsqueda sin etiqueta accesible.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="navegacion">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">M5 · Moléculas</span>
+      <h2 class="kz-h1">Item de lista, breadcrumb y paginación</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Navegación</span><span class="kz-demo__level">Molécula · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-stack" data-kz-src>
+          <nav class="kz-breadcrumb" aria-label="Ruta">
+            <ol>
+              <li><a href="#navegacion">Inicio</a></li>
+              <li><a href="#navegacion">Proyecto Demo</a></li>
+              <li><span aria-current="page">C-012</span></li>
+            </ol>
+          </nav>
+          <ul class="kz-list">
+            <li class="kz-list__item kz-list__item--action">
+              <span class="kz-avatar kz-avatar--s">AE</span>
+              <div class="kz-list__main"><div class="kz-list__title">DEMO-123 · Exportar informe semanal</div><div class="kz-list__meta">Ana Ejemplo · vence vie 12:00</div></div>
+              <span class="kz-tag kz-tag--qa">En QA</span>
+            </li>
+            <li class="kz-list__item kz-list__item--action">
+              <span class="kz-avatar kz-avatar--s">LD</span>
+              <div class="kz-list__main"><div class="kz-list__title">DEMO-124 · Permisos del módulo de reportes</div><div class="kz-list__meta">Luis Demo · esperando insumo</div></div>
+              <span class="kz-tag kz-tag--bloqueado">Bloqueado</span>
+            </li>
+          </ul>
+          <nav class="kz-pagination" aria-label="Paginación">
+            <button class="kz-pagination__btn" type="button" aria-label="Anterior" disabled><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-chevron-left"/></svg></button>
+            <button class="kz-pagination__btn" type="button" data-page="1" aria-current="page">1</button>
+            <button class="kz-pagination__btn" type="button" data-page="2">2</button>
+            <button class="kz-pagination__btn" type="button" data-page="3">3</button>
+            <button class="kz-pagination__btn" type="button" aria-label="Siguiente"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-chevron-right"/></svg></button>
+          </nav>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Claves en el título del item con su nombre al lado, nunca solas.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Paginar listas cortas (menos de 20 elementos).</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ORGANISMOS ===================== -->
+  <section class="kz-doc-section" id="header">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">O1 · Organismos</span>
+      <h2 class="kz-h1">Header de la consola</h2>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Header</span><span class="kz-demo__level">Organismo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div data-kz-src>
+          <header class="kz-header">
+            <a class="kz-logo" href="#header"><img class="kz-logo__mark" src="../logo-symbol.svg" alt=""><span class="kz-logo__name">KORTEZA</span></a>
+            <nav class="kz-header__nav" aria-label="Consola">
+              <a class="kz-header__link" href="#header" aria-current="page">Hoy</a>
+              <a class="kz-header__link" href="#header">Compromisos</a>
+              <a class="kz-header__link" href="#header">Memoria</a>
+              <a class="kz-header__link" href="#header">Config</a>
+            </nav>
+            <div class="kz-header__end">
+              <button class="kz-btn kz-btn--ghost kz-btn--icon kz-header__bell" type="button" aria-label="Avisos: 2 nuevos"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-bell"/></svg><span class="kz-badge kz-badge--critical">2</span></button>
+              <span class="kz-avatar kz-avatar--s">AE</span>
+            </div>
+          </header>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Logo a la izquierda, 4-5 destinos, avisos con contador.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Botón primario degradado en el header: compite con la acción de la página.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="compromiso">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">O2 · Organismos</span>
+      <h2 class="kz-h1">Tarjeta de compromiso</h2>
+      <p class="kz-doc-section__lead">El seguimiento es por punto prometido, no por ticket. Datos ficticios.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">C-012 (entrega del módulo de reportes del Proyecto Demo)</span><span class="kz-demo__level">Organismo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div data-kz-src>
+          <article class="kz-card kz-commit">
+            <div class="kz-card__head">
+              <div>
+                <span class="kz-commit__id">C-012</span>
+                <h3 class="kz-card__title">Entrega del módulo de reportes · Proyecto Demo</h3>
+              </div>
+              <span class="kz-tag kz-tag--bloqueado">Bloqueado</span>
+            </div>
+            <dl class="kz-commit__meta">
+              <div><dt>Responsable</dt><dd>Ana Ejemplo</dd></div>
+              <div><dt>Fecha comprometida</dt><dd>vie 18 dic · 12:00</dd></div>
+              <div><dt>Puntos</dt><dd>4 de 6 vigentes</dd></div>
+              <div><dt>Verificado</dt><dd>hoy 08:45</dd></div>
+            </dl>
+            <ul class="kz-commit__points">
+              <li><span>1 · Exportar informe semanal <span class="kz-mono kz-muted">DEMO-123</span></span><span class="kz-tag kz-tag--qa">En QA</span></li>
+              <li><span>2 · Filtros por fecha <span class="kz-mono kz-muted">DEMO-125</span></span><span class="kz-tag kz-tag--vigente">Vigente</span></li>
+              <li><span>3 · Permisos por rol <span class="kz-mono kz-muted">DEMO-124</span></span><span class="kz-tag kz-tag--bloqueado">Bloqueado</span></li>
+              <li><span>4 · Manual de usuario <span class="kz-mono kz-muted">sin ticket</span></span><span class="kz-tag kz-tag--vencido">Vencido</span></li>
+            </ul>
+            <div class="kz-card__actions">
+              <button class="kz-btn kz-btn--primary kz-btn--s" type="button" data-kz-toast="Punto 4 asignado a Ana Ejemplo">Asignar punto 4</button>
+              <button class="kz-btn kz-btn--ghost kz-btn--s" type="button">Ver fuente</button>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>El estado del tablero manda; un punto sin ticket o sin responsable es riesgo desde el día uno.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Copiar los puntos: se leen de su fuente viva.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="salud">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">O3 · Organismos</span>
+      <h2 class="kz-h1">Panel «Salud del sistema»</h2>
+      <p class="kz-doc-section__lead">Cada fuente dice si está bien y cuándo fue su último éxito: lo que puede morir en silencio lleva testigo.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Salud del sistema</span><span class="kz-demo__level">Organismo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div data-kz-src style="max-width:560px">
+          <section class="kz-card" aria-labelledby="h-salud">
+            <div class="kz-card__head"><h3 class="kz-card__title" id="h-salud">Salud del sistema</h3><span class="kz-caption">hora local</span></div>
+            <div>
+              <div class="kz-health__row"><span class="kz-health__dot"></span><div><div class="kz-health__name">Tablero de tickets</div><div class="kz-health__when">último éxito hoy 08:45</div></div><span class="kz-health__state kz-health__state--ok">OK</span></div>
+              <div class="kz-health__row"><span class="kz-health__dot"></span><div><div class="kz-health__name">Calendario</div><div class="kz-health__when">último éxito hoy 08:44</div></div><span class="kz-health__state kz-health__state--ok">OK</span></div>
+              <div class="kz-health__row"><span class="kz-health__dot kz-health__dot--degradado"></span><div><div class="kz-health__name">Correo</div><div class="kz-health__when">último éxito hoy 07:10</div></div><span class="kz-health__state kz-health__state--degradado">Degradado</span></div>
+              <div class="kz-health__row"><span class="kz-health__dot kz-health__dot--caido"></span><div><div class="kz-health__name">Chat del equipo</div><div class="kz-health__when">último éxito ayer 18:02</div></div><span class="kz-health__state kz-health__state--caido">Caído</span></div>
+              <div class="kz-health__row"><span class="kz-health__dot"></span><div><div class="kz-health__name">Bitácora</div><div class="kz-health__when">último éxito hoy 08:46</div></div><span class="kz-health__state kz-health__state--ok">OK</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Punto de color + palabra + hora del último éxito.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Mostrar «OK» si la fuente no se pudo consultar.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="modal">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">O4 · Organismos</span>
+      <h2 class="kz-h1">Modal de confirmación</h2>
+      <p class="kz-doc-section__lead">Para acciones difíciles de deshacer. Esc cierra, el foco queda atrapado dentro y vuelve al botón que lo abrió.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Confirmación</span><span class="kz-demo__level">Organismo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div class="kz-no-print"><button class="kz-btn kz-btn--danger" type="button" data-kz-modal-open="modal-demo"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-trash"/></svg>Eliminar compromiso</button></div>
+        <div data-kz-src>
+          <div class="kz-modal kz-modal--inline" id="modal-preview">
+            <div class="kz-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="m-title">
+              <span class="kz-modal__icon"><svg class="kz-icon kz-icon--l" aria-hidden="true"><use href="#kz-i-alert"/></svg></span>
+              <h3 class="kz-modal__title" id="m-title">¿Eliminar C-012?</h3>
+              <p class="kz-modal__text">Se borra el compromiso y su historial de verificaciones. Los tickets DEMO-123 a DEMO-125 no cambian.</p>
+              <div class="kz-modal__actions">
+                <button class="kz-btn kz-btn--secondary" type="button" data-kz-modal-close>Cancelar</button>
+                <button class="kz-btn kz-btn--danger" type="button" data-kz-modal-close>Eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Título con la pregunta concreta y texto con la consecuencia. Botón con el verbo.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Modales para informar algo que no requiere decisión.</li></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="kz-doc-section" id="hero">
+    <div class="kz-doc-section__head">
+      <span class="kz-doc-section__num">O5 · Organismos</span>
+      <h2 class="kz-h1">Bloque hero</h2>
+      <p class="kz-doc-section__lead">Siempre sobre Deep Space, también en tema claro: es la pieza de marca de la landing.</p>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><span class="kz-demo__title">Hero</span><span class="kz-demo__level">Organismo · vivo</span></div>
+      <div class="kz-demo__stage">
+        <div data-kz-src>
+          <section class="kz-hero" data-theme="dark">
+            <span class="kz-overline">Plugin de Claude Code</span>
+            <h2 class="kz-hero__title">El sistema operativo para <span class="kz-gradient-text">tu trabajo.</span></h2>
+            <p class="kz-hero__lead">Una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
+            <div class="kz-hero__actions">
+              <a class="kz-btn kz-btn--primary kz-btn--l" href="#hero">Instalar Korteza</a>
+              <a class="kz-btn kz-btn--secondary kz-btn--l" href="index.html">Ver la marca</a>
+            </div>
+            <img class="kz-hero__mark" src="../logo-symbol.svg" alt="">
+          </section>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong>✓ Úsalo</strong><ul><li>Una frase, un párrafo, un primario y un secundario.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong>✕ Evítalo</strong><ul><li>Promesas absolutas («evita todos los errores»).</li></ul></div>
+      </div>
+    </div>
+    <footer class="kz-foot"><span>KORTEZA · Design System v1.0</span><span>Organiza. Decide. Ejecuta. Aprende.</span><a href="index.html">← Manual de marca</a></footer>
+  </section>
+
+</main>
+</div>
+
+<!-- Modal real (se abre desde el botón «Eliminar compromiso») -->
+<div class="kz-modal" id="modal-demo" hidden>
+  <div class="kz-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="md-title">
+    <span class="kz-modal__icon"><svg class="kz-icon kz-icon--l" aria-hidden="true"><use href="#kz-i-alert"/></svg></span>
+    <h3 class="kz-modal__title" id="md-title">¿Eliminar C-012?</h3>
+    <p class="kz-modal__text">Se borra el compromiso y su historial de verificaciones. Los tickets DEMO-123 a DEMO-125 no cambian.</p>
+    <div class="kz-modal__actions">
+      <button class="kz-btn kz-btn--secondary" type="button" data-kz-modal-close data-kz-autofocus>Cancelar</button>
+      <button class="kz-btn kz-btn--danger" type="button" data-kz-modal-close data-kz-confirm="C-012 eliminado (demo)">Eliminar</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
