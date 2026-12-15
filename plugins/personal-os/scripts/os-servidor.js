@@ -1505,7 +1505,7 @@ function saludSistema() {
     : { estado: esDeHoy(datos) ? 'ok' : 'degradado', ultimo_ok: datos, detalle: esDeHoy(datos) ? 'construidos hoy' : 'no son de hoy: reconstruye la consola' },
     { id: 'consola-build', etiqueta: 'Reconstruir la consola' });
   const tab = STATE ? mtimeIso(path.join(STATE, 'tablero.md')) : null;
-  add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'Aún no se generó: usa Generar brief' }
+  add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'aún no se generó; usa «Generar brief»' }
     : { estado: esDeHoy(tab) ? 'ok' : 'degradado', ultimo_ok: tab, detalle: esDeHoy(tab) ? 'de hoy' : 'no es de hoy' });
   // ---- Trabajos
   add('trabajos', 'brief', 'Brief', estadoTrabajo(trabajo('brief'), briefDisponible() ? null : (C.esWorker() ? 'corre en el equipo principal' : 'sin acción «brief» en config.json → servidor.acciones'), tab),

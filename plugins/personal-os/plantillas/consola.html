@@ -74,9 +74,12 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
-  /* Corteza: un color por tema. Única excepción al acento único: cada lóbulo del mapa de lecciones lleva su color
-     para que el tema se lea de un vistazo. Solo se usan en la Corteza (lienzo siempre oscuro), nunca en botones,
-     texto de interfaz ni estados. La neurona que se enciende pasa a cian con anillo Cloud Dancer. */
+  /* Color por tema: la paleta de la Corteza. Cada lóbulo del mapa de lecciones lleva su color, y la misma paleta da
+     identidad a cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete y numeral) por medio de los
+     semánticos --kz-c-tema-* de korteza.css. Nunca en botones, enlaces, foco ni estados: eso es del cian y de los
+     funcionales. Es acento, no relleno: nada de fondos grandes ni degradados con estos colores.
+     Oscuro: el tono vivo (6,4:1 a 13,3:1 sobre negro). Claro: su versión profunda, misma familia, AA como texto
+     sobre Cloud Dancer (contraste anotado) y sobre blanco. */
   --kz-lobe-metodo: #35E0D0;
   --kz-lobe-arquitectura: #7CC4FF;
   --kz-lobe-backend: #4C9BFF;
@@ -86,6 +89,15 @@
   --kz-lobe-pruebas: #7EE0A1;
   --kz-lobe-entorno: #FF9A52;
   --kz-lobe-git: #C4A7FF;
+  --kz-lobe-metodo-deep: #12776D;        /* 4,66:1 sobre Cloud Dancer */
+  --kz-lobe-arquitectura-deep: #1F67AD;  /* 5,03:1 */
+  --kz-lobe-backend-deep: #2E5FC7;       /* 5,06:1 */
+  --kz-lobe-frontend-deep: #6B45C8;      /* 5,47:1 */
+  --kz-lobe-seguridad-deep: #B8325A;     /* 4,97:1 */
+  --kz-lobe-bd-deep: #8A6100;            /* 4,78:1 */
+  --kz-lobe-pruebas-deep: #1D7A3E;       /* 4,64:1 */
+  --kz-lobe-entorno-deep: #A84D0C;       /* 4,85:1 */
+  --kz-lobe-git-deep: #7C4BC9;           /* 4,89:1 */
 
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
@@ -179,6 +191,17 @@
   --kz-c-critical: var(--kz-critical); --kz-c-critical-subtle: rgba(255, 138, 117, .13); --kz-c-critical-text: var(--kz-critical);
   --kz-c-info: var(--kz-info); --kz-c-info-subtle: rgba(142, 197, 255, .12); --kz-c-info-text: var(--kz-info);
   --kz-c-focus: var(--kz-cyan);
+  /* Color por tema: identidad de cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete, numeral).
+     Nunca acción, enlace, foco ni estado. */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno);       /* naranja */
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend);      /* azul */
+  --kz-c-tema-saber: var(--kz-lobe-frontend);          /* violeta */
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas);         /* verde */
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad);     /* rosa: principio, guardia y privacidad */
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura);    /* celeste */
+  --kz-c-tema-kores: var(--kz-lobe-bd);                /* amarillo: el equipo de Kores */
+  --kz-c-tema-novedades: var(--kz-lobe-git);           /* lila */
+  --kz-c-tema-corteza: var(--kz-lobe-metodo);          /* turquesa: la familia Korteza de Kores y Método */
   --kz-c-danger-bg: var(--kz-critical-700); --kz-c-danger-bg-hover: var(--kz-critical-800); --kz-c-danger-bg-pressed: var(--kz-critical-900);
   --kz-c-disabled-bg: #1A1A1B;
   --kz-c-code-bg: #0A0A0B;
@@ -215,6 +238,16 @@
   --kz-c-critical: var(--kz-critical-deep); --kz-c-critical-subtle: var(--kz-critical-50); --kz-c-critical-text: var(--kz-critical-deep);
   --kz-c-info: var(--kz-info-deep); --kz-c-info-subtle: var(--kz-info-50); --kz-c-info-text: var(--kz-info-deep);
   --kz-c-focus: var(--kz-cyan-deep);
+  /* Color por tema en claro: la versión profunda de cada tono, AA como texto sobre Cloud Dancer y sobre blanco */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno-deep);
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend-deep);
+  --kz-c-tema-saber: var(--kz-lobe-frontend-deep);
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas-deep);
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad-deep);
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura-deep);
+  --kz-c-tema-kores: var(--kz-lobe-bd-deep);
+  --kz-c-tema-novedades: var(--kz-lobe-git-deep);
+  --kz-c-tema-corteza: var(--kz-lobe-metodo-deep);
   --kz-c-disabled-bg: #E6E2D9;
   --kz-c-code-bg: var(--kz-neutral-50);
   --kz-shadow-1: none;
@@ -1034,6 +1067,18 @@ details.kz-code .kz-code__copy { top: 52px; }
   .log-h .t{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
   .log-h .t b{color:var(--kz-c-text);font-weight:600}
   .stream-body{flex:1;min-height:0;overflow-y:auto;padding:2px 4px 18px}
+  /* Pantalla ancha: la línea de tiempo a ancho de lectura y, al lado, el resumen del día (no media pantalla vacía) */
+  .log-lado{display:none}
+  @media (min-width:1200px){
+    .log-col{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);column-gap:40px}
+    .log-h{grid-column:1/-1}
+    .stream-body{grid-column:1;grid-row:2;max-width:780px}
+    .log-lado:not([hidden]){display:flex;grid-column:2;grid-row:2;align-self:start;flex-direction:column;gap:14px;padding:16px 18px;border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface)}
+  }
+  .log-lado h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
+  .log-lado dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:var(--kz-fs-s)}
+  .log-lado dt{color:var(--kz-c-text-2)}.log-lado dd{margin:0;color:var(--kz-c-text);font-variant-numeric:tabular-nums;text-align:right}
+  .log-lado p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.5}
   .stream-body::-webkit-scrollbar{width:8px}
   .stream-body::-webkit-scrollbar-thumb{background:var(--kz-c-border-strong);border-radius:8px}
   /* Línea de tiempo: hora | punto | texto, los tres en la misma línea base; el filete pasa por el centro del punto */
@@ -1099,6 +1144,11 @@ details.kz-code .kz-code__copy { top: 52px; }
   /* Lienzo angosto (lo decide el ancho real del lienzo, no el de la ventana: en la landing la consola va en un
      iframe de ~1080 px con el riel al lado). La tarjeta del encabezado sale del lienzo y entra al panel, y el
      panel baja: el cerebro se dibuja solo en la franja libre de arriba. */
+  /* Lado a lado pero bajo (p. ej. 1080×720): el encabezado entra al panel y la leyenda va en filas al pie del lienzo,
+     a la izquierda del panel; el cerebro se dibuja entre las dos (resizeCx mide la leyenda). */
+  #view-corteza.cx-bajo .legend{flex-direction:row;flex-wrap:wrap;gap:4px 14px;padding:6px 12px;right:374px;font-size:var(--kz-fs-xs)}
+  #view-corteza.cx-bajo .cx-side .cx-head{position:static;max-width:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+  #view-corteza.cx-bajo .cx-side .cx-head .v{margin:0}
   #view-corteza.cx-angosta .cx-side .cx-head{position:static;max-width:none;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
   #view-corteza.cx-angosta .cx-side .cx-head .k{display:none}
   #view-corteza.cx-angosta .cx-side .cx-head .v{margin:0}
@@ -1137,7 +1187,14 @@ details.kz-code .kz-code__copy { top: 52px; }
   @media (max-width:700px){ .hoy-prio>:not(.kz-red-bg){max-width:none} .hoy-prio .hoy-red{opacity:.45} }
   .hoy-prio .note{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin-top:6px;line-height:1.5}
   .hoy-prio.vieja .note{color:var(--kz-c-warning-text)}
-  .hoy-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .hoy-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  /* La columna de Inicio decide (no la ventana): angosta, dos cifras por fila y la prioridad a todo el ancho */
+  .hoy-col{container-type:inline-size;container-name:hoy}
+  @container hoy (max-width:620px){
+    .hoy-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hoy-prio>:not(.kz-red-bg){max-width:none}
+    .hoy-prio .hoy-red{opacity:.45}
+  }
   .hoy-nums button{appearance:none;text-align:left;font:inherit;color:inherit;cursor:pointer;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:12px;padding:12px 14px}
   /* rótulo y cifra arriba en las cuatro: la nota (de una o dos líneas) no descuadra las cifras */
   .hoy-nums button{display:flex;flex-direction:column;justify-content:flex-start}
@@ -1443,7 +1500,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     #kz-salud-chip .kz-txt{display:inline}
     .kz-riel button[aria-current="page"]::before{left:25%;right:25%;top:0;bottom:auto;width:auto;height:3px}
     .kz-riel .kz-n{position:absolute;top:2px;right:12%}
-    header.kz-cab{gap:8px;padding:8px 10px}
+    header.kz-cab{gap:8px;padding:8px 12px}
     .kz-cab .kz-logo{font-size:var(--kz-fs-s)}
     .kz-ctl .kz-txt{display:none}
     .kz-ctl{padding:0 10px;min-height:44px;min-width:44px;justify-content:center}
@@ -1451,7 +1508,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     .kz-link,.kz-modo button{min-height:44px}
     #kz-os-slot{display:none}   /* en el celular, Pausar/Activar vive en Ajustes › Comportamiento */
     /* 380 px o menos: sin separador y con menos aire, para que «2 avisos» quepa entero */
-    @media (max-width:380px){header.kz-cab{gap:6px;padding:8px 8px}.kz-cab-sep{display:none}.kz-cab-vista{gap:6px}#kz-salud-chip{padding:0 6px}}
+    @media (max-width:380px){header.kz-cab{gap:6px;padding:8px 12px}.kz-cab-sep{display:none}.kz-cab-vista{gap:6px}#kz-salud-chip{padding:0 6px}.scope-sel.kz-select{max-width:94px}}
     .kz-sub h2{display:none}
     .kz-toast{bottom:calc(74px + env(safe-area-inset-bottom))}
     footer .osm-pie-extra,footer #osm-linea{display:none}
@@ -1699,7 +1756,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
   <section class="view active" id="view-hoy" aria-label="Inicio: qué hago ahora y si todo funciona">
     <div class="kz-ini">
     <div class="hoy-col">
-      <div class="hoy-prio" id="hoy-prio"><svg class="kz-red-bg hoy-red" data-kz-red data-pulse viewBox="0 0 1344 300" data-count="26" data-region="0.5 0 1 1" data-active="3" data-scale="0.8" aria-hidden="true" focusable="false"></svg><div class="k">Prioridad #1</div><div class="v" id="hoy-prio-v">—</div><div class="note" id="hoy-prio-note"></div></div>
+      <div class="hoy-prio" id="hoy-prio"><svg class="kz-red-bg hoy-red" data-kz-red viewBox="0 0 1344 300" preserveAspectRatio="xMaxYMid slice" data-count="26" data-region="0.5 0 1 1" data-active="3" data-scale="0.8" aria-hidden="true" focusable="false"></svg><div class="k">Prioridad #1</div><div class="v" id="hoy-prio-v">—</div><div class="note" id="hoy-prio-note"></div></div>
       <div class="fresh" id="fresh" hidden></div>
       <div class="hoy-nums" role="group" aria-label="Filtros de lo que pide atención">
         <button type="button" data-f="hoy" aria-pressed="false"><div class="k">Vence hoy</div><div class="v" id="n-hoy">—</div><div class="note">compromisos y entregas</div></button>
@@ -1789,6 +1846,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     <div class="log-col">
       <div class="log-h"><p class="kz-lede">Lo que pasó hoy en tus sesiones, lo más reciente arriba.</p><div class="t" id="stream-count" aria-live="polite"></div></div>
       <div class="stream-body" id="stream"></div>
+      <aside class="log-lado" id="log-lado" aria-label="Resumen del día" hidden></aside>
     </div>
   </section>
 
@@ -1971,6 +2029,19 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
   // Bitácora: SINAPSIS invertido → lo MÁS RECIENTE ARRIBA.
   function renderLog(st){
     const box=document.getElementById('stream');
+    // Resumen del día (solo se ve en pantalla ancha): cuántas entradas, de qué ámbito y de qué hora a qué hora.
+    const lado=document.getElementById('log-lado');
+    if(lado){
+      lado.hidden=!st.length;
+      if(st.length){
+        const lab=st.filter(x=>x.scope!=='personal').length, per=st.length-lab, hs=st.map(x=>x.t).filter(Boolean).sort();
+        lado.innerHTML='<h3>Resumen del día</h3><dl><dt>Entradas</dt><dd>'+st.length+'</dd><dt>Laboral</dt><dd>'+lab+'</dd><dt>Personal</dt><dd>'+per+'</dd>'+
+          (hs.length?'<dt>Primera</dt><dd>'+esc(hs[0])+'</dd><dt>Última</dt><dd>'+esc(hs[hs.length-1])+'</dd>':'')+'</dl>'+
+          (window.OS_TOKEN?'<p>Con estas entradas se arma el borrador del timesheet del día.</p><button type="button" class="kz-btn kz-btn--s kz-btn--secondary" id="log-ts">Abrir el timesheet</button>'
+            :'<p>Cada entrada sale de tus sesiones de Claude Code; el filtro de ámbito de arriba la acota.</p>');
+        const b=document.getElementById('log-ts'); if(b) b.addEventListener('click',()=>{ if(window.KZ&&KZ.ir) KZ.ir('timesheet'); });
+      }
+    }
     box.innerHTML=st.length?'':'<div class="empty">Sin entradas de la bitácora en este ámbito.</div>';
     for(const s of [...st].reverse()){
       const sc=s.scope==='personal'?'personal':'laboral';
@@ -2347,11 +2418,15 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     function resizeCx(){
       const vista=document.getElementById('view-corteza'),cab=vista.querySelector('.cx-head'),panel=document.getElementById('cx-side');
       if(!vista.clientWidth||!vista.clientHeight)return;
-      const quiere=vista.clientWidth<=900||vista.clientHeight<700;
+      // En página (lienzo arriba y panel debajo) solo si no caben los dos lado a lado: con el alto justo (1080×720) el
+      // panel en página quedaba fuera de vista y el rótulo de las propuestas, bajo el pie.
+      const quiere=vista.clientWidth<820||vista.clientHeight<460;
       if(quiere!==pagina||vista.classList.contains('cx-pagina')!==quiere){
         pagina=quiere; vista.classList.toggle('cx-angosta',pagina); vista.classList.toggle('cx-pagina',pagina);
-        if(cab&&panel){ if(pagina&&cab.parentElement!==panel) panel.prepend(cab); else if(!pagina&&cab.parentElement===panel) panel.parentElement.insertBefore(cab,panel); }
       }
+      const bajo=!pagina&&vista.clientHeight<700; vista.classList.toggle('cx-bajo',bajo);
+      if(cab&&panel){ const dentro=pagina||bajo; if(dentro&&cab.parentElement!==panel) panel.prepend(cab); else if(!dentro&&cab.parentElement===panel) panel.parentElement.insertBefore(cab,panel); }
+      const leyH=bajo?((vista.querySelector('.legend')||{getBoundingClientRect:()=>({height:0})}).getBoundingClientRect().height+14):0;
       const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;
       if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1&&G)return;
       dpr=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cvs.width=W*dpr;cvs.height=H*dpr;c2.setTransform(dpr,0,0,dpr,0,0);
@@ -2364,8 +2439,8 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
         cxC=ancho/2; cyC=arriba+libre/2;
       }else{
         // Franja libre: debajo del encabezado (control y sus etiquetas) y encima del pie (propuestas).
-        ancho=W-360;alto=H;
-        const top=150, bot=alto-54;
+        ancho=W-360;alto=H-leyH;
+        const top=bajo?84:150, bot=alto-(bajo?40:54);
         cxC=ancho/2; cyC=(top+bot)/2+4;
         ry=(bot-top)/2-62; rx=Math.min(ancho*0.4,ry/0.62);
         ry=Math.min(ry,rx*0.72); ry=Math.max(ry,70); rx=Math.max(rx,110);

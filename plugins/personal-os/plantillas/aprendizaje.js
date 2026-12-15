@@ -36,12 +36,17 @@
 .apr-sueno .bad{color:var(--kz-c-critical-text)}.apr-sueno .ok{color:var(--kz-c-success-text)}
 .apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .apr-rb:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+/* «Finalizar lección» deshabilitado se sigue leyendo (AA): dice que todavía no hay respuestas que aplicar. */
+.apr-esp .kz-btn:disabled{color:var(--kz-c-text-2)}
 .apr-chk{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);display:flex;gap:6px;align-items:center;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:10px;padding:6px 10px;cursor:pointer}
 .apr-chk input{accent-color:var(--kz-c-accent);margin:0}
 .apr-leg{position:absolute;top:96px;left:16px;width:262px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:12px 14px;z-index:3}
 .apr-leg h3{margin:0 0 8px;font:700 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2)}
 .apr-leg .it{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.apr-leg .it+.it{border-top:1px solid var(--kz-c-border)}
-.apr-leg .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:var(--kz-fs-s);border:2px solid;background:var(--kz-c-surface)}
+.apr-leg .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--kz-c-border-strong);background:var(--kz-c-surface);color:var(--kz-c-text)}
+.apr-leg .ic.on{border-color:var(--kz-c-text)}.apr-leg .ic.tenue{color:var(--kz-c-text-2)}
+.apr-ico{width:16px;height:16px;display:block;flex:none}.apr-rb .apr-ico{width:22px;height:22px;margin:auto}.apr-rb.y .apr-ico{width:26px;height:26px}.apr-rb.u .apr-ico,.apr-rb.s .apr-ico{width:18px;height:18px}
+.apr-legc li{display:inline-flex;align-items:center;gap:4px}.apr-legc .apr-ico{width:14px;height:14px}
 .apr-leg b{display:block;font-size:var(--kz-fs-s)}.apr-leg .d{display:block;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);line-height:1.35;margin-top:1px}
 .apr-leg kbd{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-left:4px}
 .apr-deck{position:absolute;left:50%;bottom:88px;width:min(450px,calc(100% - 32px));height:215px;transform:translateX(-50%);z-index:2}
@@ -63,15 +68,19 @@
 .apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{color:var(--kz-c-text-2);background:var(--kz-c-surface);border-color:var(--kz-c-border);border-style:dashed;cursor:default}
 .apr-hint{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);text-align:center;pointer-events:none!important}
 .apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
-.apr-vacio h2{font:600 var(--kz-fs-l) var(--kz-font-ui);margin:0 0 8px}.apr-vacio p{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5;margin:0 0 14px}
+.apr-vacio.err{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);text-align:left;width:min(560px,calc(100% - 32px));max-width:none}
+/* En error solo queda la caja de error: ni acciones, ni leyenda, ni ayuda. */
+.apr-in.err .apr-esp,.apr-in.err .apr-leg,.apr-in.err .apr-legc,.apr-in.err .apr-hint{display:none!important}
+.apr-vacio h2{font:600 var(--kz-fs-l) var(--kz-font-ui);margin:0 0 8px}.apr-vacio .apr-carga{margin:0;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}.apr-vacio p{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5;margin:0 0 14px}
 .apr-fin{position:absolute;inset:0;z-index:5;background:var(--kz-c-bg)}
 .apr-fin-ui{position:absolute;left:0;right:0;bottom:0;padding:16px 16px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;opacity:0;transition:opacity .8s;pointer-events:none}
 .apr-fin-ui.on{opacity:1;pointer-events:auto}
 .apr-fin-ui h2{margin:0;font:300 var(--kz-fs-xl)/1.15 var(--kz-font-display);color:var(--kz-c-text)}
 .apr-fin-ui .sub{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);text-align:center;max-width:640px}
+.apr-fin-ui .apr-mal{color:var(--kz-c-critical-text)}
 .apr-stats{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .apr-stat{min-width:116px;border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);overflow:hidden;text-align:center;background:var(--kz-c-surface)}
-.apr-stat .h{font:600 var(--kz-fs-xs) var(--kz-font-ui);padding:8px 8px 0}
+.apr-stat .h{font:600 var(--kz-fs-xs) var(--kz-font-ui);padding:8px 8px 0}.apr-stat .h.tenue{color:var(--kz-c-text-2)}
 .apr-stat .v{font:300 var(--kz-fs-xl)/1.1 var(--kz-font-display);color:var(--kz-c-text);padding:4px 10px 10px}
 .apr-fin-top{position:absolute;top:16px;left:0;right:0;text-align:center;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);pointer-events:none}
 dialog.apr-dlg{background:var(--kz-c-surface);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:20px;max-width:460px}
@@ -103,27 +112,38 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     }, 0);
   });
 
+  // Íconos SVG (AP-18): trazo en currentColor, ocultos al lector; el nombre va en el botón.
+  const ICO = {
+    si: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    criterio: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    no: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    omitir: '<path d="M4 15a8 8 0 0 1 15-4"/><path d="M20 5v6h-6"/>',
+    deshacer: '<path d="M20 15a8 8 0 0 0-15-4"/><path d="M4 5v6h6"/>',
+  };
+  const ico = (k) => `<svg class="apr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[k]}</svg>`;
   const cv = el("canvas", { className: "apr-cv" });
   const cnt = el("span", { className: "apr-cnt" });
   const chkEsp = el("input", { type: "checkbox" });
-  const lblEsp = el("label", { className: "apr-chk" }, chkEsp, el("span"));
-  const bFin = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Finalizar lección" });
-  const bSalir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar respuestas" });
+  // Antes de cargar: casilla, «Descartar respuestas» y «Repasar la semana» ocultos y «Finalizar lección» deshabilitado
+  // (y secundario: pasa a primario solo cuando hay respuestas que aplicar).
+  const lblEsp = el("label", { className: "apr-chk", hidden: true }, chkEsp, el("span"));
+  const bFin = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Finalizar lección", disabled: true });
+  const bSalir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Descartar respuestas", hidden: true });
   // Soñar (13/12/2026): lanza el sueño semanal a mano, haya o no lecciones, y dice cuándo fue el último.
-  const bSonar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Repasar la semana", title: "Repaso semanal: lee la bitácora de la semana y propone lecciones nuevas" });
+  const bSonar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Repasar la semana", hidden: true, title: "Repaso semanal: lee la bitácora de la semana y propone lecciones nuevas" });
   bSonar.dataset.trabajo = "sueno";   // salud.js lo deja deshabilitado mientras el sueño corre (uno a la vez)
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
-  const legc = el("ul", { className: "apr-legc", ariaLabel: "Tus respuestas", innerHTML: '<li title="Entra a la corteza como la propuso el repaso semanal"><b>✓ Aprender</b> →</li><li title="Entra como criterio: se tiene en cuenta, no obliga"><b>★ Criterio</b> ↑</li><li title="No entra; se archiva sin borrar"><b>✕ Descartar</b> ←</li><li title="Sigue pendiente para la próxima lección"><b>↷ Omitir</b> ↓</li>' });
+  const legc = el("ul", { className: "apr-legc", ariaLabel: "Tus respuestas", innerHTML: `<li title="Entra a la corteza como la propuso el repaso semanal">${ico("si")}<b>Aprender</b> →</li><li title="Entra como criterio: se tiene en cuenta, no obliga">${ico("criterio")}<b>Criterio</b> ↑</li><li title="No entra; se archiva sin borrar">${ico("no")}<b>Descartar</b> ←</li><li title="Sigue pendiente para la próxima lección">${ico("omitir")}<b>Omitir</b> ↓</li>` });
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el repaso semanal.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text-2);border-color:var(--kz-c-border-strong)">↷</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
+    <div class="it"><span class="ic on">${ico("si")}</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el repaso semanal.</span></div></div>
+    <div class="it"><span class="ic">${ico("criterio")}</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
+    <div class="it"><span class="ic">${ico("no")}</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
+    <div class="it"><span class="ic tenue">${ico("omitir")}</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
   const hint = el("div", { className: "apr-hint", textContent: "desliza la tarjeta o usa las flechas · se aplica al tocar Finalizar lección, aunque no hayas terminado" });
   const deck = el("div", { className: "apr-deck" });
-  const rb = (cls, txt, tit) => el("button", { type: "button", className: "apr-rb " + cls, textContent: txt, title: tit, ariaLabel: tit });
-  const bS = rb("s", "↷", "Omitir: dejarla pendiente"), bU = rb("u", "↶", "Deshacer la última"), bN = rb("n", "✕", "Descartar"), bC = rb("c", "★", "Como criterio"), bY = rb("y", "✓", "Aprender");
+  const rb = (cls, k, tit) => { const b = el("button", { type: "button", className: "apr-rb " + cls, innerHTML: ico(k), title: tit }); b.setAttribute("aria-label", tit); return b; };
+  const bS = rb("s", "omitir", "Omitir: dejarla pendiente"), bU = rb("u", "deshacer", "Deshacer la última"), bN = rb("n", "no", "Descartar"), bC = rb("c", "criterio", "Como criterio"), bY = rb("y", "si", "Aprender");
   const btns = el("div", { className: "apr-btns" }, bU, bN, bC, bY, bS);
   const vacio = el("div", { className: "apr-vacio" });
   const fin = el("div", { className: "apr-fin", hidden: true });
@@ -160,20 +180,30 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
 
   async function cargar() {
     if (S.cargando) return; S.cargando = true;
+    // Mientras llega la primera lectura, la vista dice que está cargando (no un lienzo mudo).
+    if (!S.datos) { deck.hidden = btns.hidden = hint.hidden = true; vacio.hidden = false; vacio.classList.remove("err"); vacio.replaceChildren(el("p", { className: "apr-carga", role: "status", textContent: "Cargando las lecciones propuestas…" })); }
     try {
       const r = await fetch("/api/aprendizaje"); const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.mensaje || ("HTTP " + r.status + " en /api/aprendizaje"));
       const b0 = leerBorrador(); if (b0 && typeof b0.espera === "boolean") chkEsp.checked = b0.espera;
+      modoError(false);
       S.datos = j; S.titulos = Object.fromEntries(j.corteza.map((n) => [n.id, n.titulo]));
       pintarSueno(j.sueno);
       armarCola(); colocar(); pintar();
     } catch (e) {
       S.datos = null; deck.hidden = btns.hidden = true; hint.hidden = true; vacio.hidden = false; cnt.textContent = ""; infoSueno.textContent = "";
-      // La caja de error única de la consola (Reintentar y Detalle técnico).
+      // En error solo queda la caja de error única de la consola (Reintentar y Detalle técnico): sin acciones que no
+      // harían nada, sin leyenda y sin el núcleo del lienzo.
+      modoError(true);
       if (window.KZ && KZ.errorCarga) KZ.errorCarga(vacio, "las lecciones propuestas", e, () => { S.cargando = false; cargar(); });
       else vacio.innerHTML = `<h2>No pude leer las lecciones propuestas</h2><p>Vuelve a intentar en un momento.</p>`;
     }
     S.cargando = false;
+  }
+
+  function modoError(on) {
+    S.error = on; inner.classList.toggle("err", on); vacio.classList.toggle("err", on);
+    if (on) { bFin.disabled = true; bSalir.hidden = true; lblEsp.hidden = true; bSonar.hidden = true; }
   }
 
   // ------------------------------------------------------------ sueño
@@ -265,6 +295,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const total = S.cola.length, quedan = S.cola.slice(S.idx);
     cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") + (Object.keys(S.omit).length ? ` · ${pl(Object.keys(S.omit).length, "omitida", "omitidas")}` : "") : "";
     bFin.disabled = !pendientes() || S.enviando; bSalir.hidden = !pendientes(); bU.disabled = !S.hist.length;
+    bFin.classList.toggle("kz-btn--primary", !!pendientes()); bFin.classList.toggle("kz-btn--secondary", !pendientes());
     const sinNada = !total;
     vacio.hidden = !(sinNada || !quedan.length);
     deck.hidden = btns.hidden = sinNada; hint.hidden = sinNada || !quedan.length;
@@ -331,7 +362,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     else if (e.key === "ArrowDown") { e.preventDefault(); responder("omitir"); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
   });
-  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se ${pendientes() === 1 ? "pierde la respuesta" : "pierden las " + pendientes() + " respuestas"} de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { borrarBorrador(); armarCola(); colocar(); pintar(); } };
+  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se ${pendientes() === 1 ? "pierde la respuesta" : "pierden las " + pendientes() + " respuestas"} de esta lección; la corteza no cambia.`, "Descartar respuestas")) { borrarBorrador(); armarCola(); colocar(); pintar(); } };
   addEventListener("beforeunload", (e) => { if (pendientes() && !S.enviando) { e.preventDefault(); e.returnValue = ""; } });
 
   // ------------------------------------------------------------ aplicar
@@ -372,7 +403,8 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       let best = null, bd = -1;
       for (let k = 0; k < 80; k++) {
         const x = 40 + r() * (W - 80), y = TOP + 30 + r() * Math.max(20, H - TOP - 70);
-        if (x > DECK.l && x < DECK.r && y > DECK.t - 12) continue;
+        // Si a los lados de la tarjeta no cabe un rótulo, nadie se ubica a su altura: los rótulos irían debajo de ella.
+        if (y > DECK.t - 34 && (DECK.l < 272 || (x > DECK.l - 8 && x < DECK.r + 8))) continue;
         if (Math.hypot(x - HC.x, y - HC.y) < 125) continue;
         if (x < legW && y < legH) continue;
         const dd = pts.length ? Math.min(...pts.map((p) => Math.hypot(p.x - x, p.y - y))) : 1e9;
@@ -412,35 +444,48 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   // Radio del núcleo: más chico en el celular, donde el lienzo es bajo y los rótulos necesitan aire.
   const haloR = () => (W < 600 ? 40 : 52);
   const recortar = (g, txt, max) => { while (txt.length > 8 && g.measureText(txt).width + 14 > max) txt = txt.slice(0, -2).trimEnd() + "…"; return txt; };
+  // Rótulo en hasta 3 líneas: se parte por palabras antes que recortar; solo la última se recorta con «…».
+  function envolver(g, txt, max) {
+    const out = []; let cur = "";
+    for (const w of String(txt).split(/\s+/)) { const t = cur ? cur + " " + w : w; if (!cur || g.measureText(t).width + 14 <= max) cur = t; else { out.push(cur); cur = w; } }
+    if (cur) out.push(cur);
+    if (out.length > 3) out.splice(2, out.length - 2, out.slice(2).join(" "));
+    return out.map((l) => recortar(g, l, max));
+  }
   function pill(g, x, y, txt, col) {
     g.font = "600 12px Inter, system-ui, sans-serif";
     const x0 = x, completo = txt;
-    // Se recorta solo si no cabe en el lienzo (o pasa de 560 px).
-    txt = recortar(g, completo, Math.min(W - 12, 560));
-    let w = g.measureText(txt).width + 14; y = Math.max(y, TOP);
-    // Si la etiqueta caería debajo de la tarjeta, se corre hacia el lado libre de la nota.
-    if (y > DECK.t - 14 && x + w / 2 > DECK.l && x - w / 2 < DECK.r) x = x < W / 2 ? DECK.l - w / 2 - 6 : DECK.r + w / 2 + 6;
+    let L = envolver(g, completo, Math.min(W - 12, W < 700 ? 300 : 560)), w = 0, h = 0;
+    const medir = () => { w = Math.max(...L.map((l) => g.measureText(l).width)) + 14; h = 20 + (L.length - 1) * 15; };
+    medir();
+    // Varias líneas crecen hacia arriba: el borde de abajo queda a la misma distancia de su neurona.
+    y = Math.max(y - (h - 20) / 2, TOP + h / 2 - 10);
+    // La zona de la tarjeta (y de sus botones) es de la tarjeta: ningún rótulo se mete debajo de ella.
+    const enDeck = (xx, yy) => yy + h / 2 > DECK.t - 4 && xx + w / 2 > DECK.l - 4 && xx - w / 2 < DECK.r + 4;
+    if (enDeck(x, y)) x = x < W / 2 ? DECK.l - w / 2 - 8 : DECK.r + w / 2 + 8;
     x = Math.min(Math.max(x, w / 2 + 6), W - w / 2 - 6);
-    // Nunca encima del núcleo ni de otro rótulo: se busca hueco arriba o abajo.
+    // Nunca encima del núcleo, de la tarjeta ni de otro rótulo: se busca hueco arriba o abajo.
     const RH = haloR() * 1.45, tapa = (yy) => {
-      const cx = Math.max(x - w / 2, Math.min(HC.x, x + w / 2)), cy = Math.max(yy - 10, Math.min(HC.y, yy + 10));
-      return Math.hypot(cx - HC.x, cy - HC.y) < RH || (LEG.w && x - w / 2 < LEG.w && yy - 10 < LEG.h) || PUNTOS.some(([px, py]) => Math.abs(px - x) < w / 2 + 9 && Math.abs(py - yy) < 17) || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < 24);
+      const cx = Math.max(x - w / 2, Math.min(HC.x, x + w / 2)), cy = Math.max(yy - h / 2, Math.min(HC.y, yy + h / 2));
+      return Math.hypot(cx - HC.x, cy - HC.y) < RH || enDeck(x, yy) || (LEG.w && x - w / 2 < LEG.w && yy - h / 2 < LEG.h) || PUNTOS.some(([px, py]) => Math.abs(px - x) < w / 2 + 9 && Math.abs(py - yy) < h / 2 + 7) || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < (p.h + h) / 2 + 4);
     };
-    if (tapa(y)) { const y0 = y; for (let k = 1; k <= 12; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a > TOP - 2 && !tapa(a)) { y = a; break; } if (b < DECK.t - 14 && !tapa(b)) { y = b; break; } } }
+    if (tapa(y)) { const y0 = y; for (let k = 1; k <= 20; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a - h / 2 > TOP - 12 && !tapa(a)) { y = a; break; } if (b + h / 2 < DECK.t - 4 && !tapa(b)) { y = b; break; } } }
     // Sin hueco arriba ni abajo (lienzo bajo, en el celular): el rótulo va del lado de su neurona, entre el núcleo y
-    // el borde, recortado a ese espacio. Así nunca queda encima del núcleo.
+    // el borde, partido en líneas a ese espacio. Así nunca queda encima del núcleo ni de la tarjeta.
     if (tapa(y)) {
       const der = x0 >= HC.x, ini = der ? HC.x + RH + 4 : 6, fin = der ? W - 6 : HC.x - RH - 4;
-      txt = recortar(g, completo, fin - ini); w = g.measureText(txt).width + 14;
+      if (fin - ini < 60) return;
+      L = envolver(g, completo, fin - ini); medir();
       x = der ? Math.max(ini + w / 2, Math.min(x0, fin - w / 2)) : Math.min(fin - w / 2, Math.max(x0, ini + w / 2));
-      y = Math.max(y, TOP);
-      for (let k = 0; k <= 8 && PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - y) < 24); k++) y += 24;
-      if (w > fin - ini + 1) return;   // ni recortado cabe: el título sigue en la tarjeta
+      y = Math.max(y, TOP + h / 2 - 10);
+      for (let k = 0; k <= 8 && PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - y) < (p.h + h) / 2 + 4); k++) y += 24;
+      if (w > fin - ini + 1 || enDeck(x, y)) return;   // ni partido cabe: el título sigue en la tarjeta
     }
-    PILLS.push({ x, y, w });
+    PILLS.push({ x, y, w, h });
     g.fillStyle = `rgba(${C.negro},.88)`; g.strokeStyle = `rgba(${C.n7},.25)`; g.lineWidth = 1; g.beginPath();
-    if (g.roundRect) g.roundRect(x - w / 2, y - 10, w, 20, 10); else g.rect(x - w / 2, y - 10, w, 20);
-    g.fill(); g.stroke(); g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, x, y + 0.5); g.textBaseline = "alphabetic";
+    if (g.roundRect) g.roundRect(x - w / 2, y - h / 2, w, h, 10); else g.rect(x - w / 2, y - h / 2, w, h);
+    g.fill(); g.stroke(); g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle";
+    L.forEach((l, i) => g.fillText(l, x, y - (h - 20) / 2 + i * 15 + 0.5)); g.textBaseline = "alphabetic";
   }
   function curva(g, x, y, n, col, e, b, j, t, a2, k) {
     const mx = (x + n.x) / 2 + (n.y - y) * k, my = (y + n.y) / 2 - (n.x - x) * k;
@@ -453,6 +498,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const RM = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function dibujar(t) {
     if (!ctx || !W) return; const g = ctx; g.clearRect(0, 0, W, H);
+    if (S.error) return;
     const quieto = RM.matches;
     const cur = S.cola[S.idx], prev = new Set(cur ? destinos(cur) : []), pulso = quieto ? 0.5 : (Math.sin(t / 260) + 1) / 2;
     g.lineWidth = 1; g.strokeStyle = `rgba(${C.n7},.07)`; LEDGES.forEach(([a, b]) => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); });
@@ -509,10 +555,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     F = { g: m.g, w: m.w, h: m.h, t0, inner, ring, sp: [] };
     fin.hidden = false; fUi.classList.remove("on");
     const n = (k) => bien.filter((r) => r.decision === k).length;
-    const stats = [["Aprendidas", n("aprender"), "var(--kz-c-text)"], ["Criterios", n("criterio"), "var(--kz-c-text)"], ["Conexiones", conex, "var(--kz-c-text)"], ["Archivadas", n("descartar"), "var(--kz-c-text-2)"]];
+    const stats = [["Aprendidas", n("aprender"), ""], ["Criterios", n("criterio"), ""], ["Conexiones", conex, ""], ["Archivadas", n("descartar"), " tenue"]];
     fUi.innerHTML = `<h2>${entran.length ? "¡Lección terminada!" : "Lección terminada"}</h2>
-      <div class="sub">${entran.length ? `Tu corteza creció: ${pl(entran.length, "lección", "lecciones")} y ${pl(conex, "conexión", "conexiones")} con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span style="color:var(--kz-c-critical-text)">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
-      <div class="apr-stats">${stats.map((s) => `<div class="apr-stat"><div class="h" style="color:${s[2]}">${s[0]}</div><div class="v" data-v="${s[1]}">0</div></div>`).join("")}</div>`;
+      <div class="sub">${entran.length ? `Tu corteza creció: ${pl(entran.length, "lección", "lecciones")} y ${pl(conex, "conexión", "conexiones")} con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span class="apr-mal">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
+      <div class="apr-stats">${stats.map((s) => `<div class="apr-stat"><div class="h${s[2]}">${s[0]}</div><div class="v" data-v="${s[1]}">0</div></div>`).join("")}</div>`;
     const seguir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Continuar" });
     seguir.onclick = () => { fin.hidden = true; F = null; S.enviando = false; cargar(); };
     fUi.append(seguir);

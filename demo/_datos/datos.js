@@ -3,7 +3,7 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-12-15T14:29:15.665Z",
+ "generado": "2026-12-15T16:00:35.307Z",
  "fecha": "2026-12-15",
  "hito": {
   "etiqueta": "Entrega Cliente A",
@@ -200,27 +200,27 @@ window.ESTADO = {
  ],
  "SINAPSIS": [
   {
-   "t": "00:38",
+   "t": "08:12",
    "scope": "laboral",
    "label": "Brief del día: #1 = entrega de reportes de Cliente A"
   },
   {
-   "t": "02:49",
+   "t": "08:53",
    "scope": "laboral",
    "label": "Reporte de pagos: el total pasó a una función; el modelo solo redacta"
   },
   {
-   "t": "04:42",
+   "t": "09:28",
    "scope": "personal",
    "label": "Curso: repaso del módulo 2 con ejercicios"
   },
   {
-   "t": "06:54",
+   "t": "10:08",
    "scope": "laboral",
    "label": "Revisión de PR contra sus criterios de aceptación"
   },
   {
-   "t": "09:05",
+   "t": "10:49",
    "scope": "laboral",
    "label": "El repaso semanal propuso 3 lecciones nuevas"
   }
@@ -256,7 +256,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Lo que el código puede calcular no se le pregunta al modelo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -276,7 +276,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Se verifica el artefacto, no el exit code. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -297,7 +297,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Antes de construir, nombrar la herramienta que ya existe. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -317,7 +317,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "No afirmar que algo no existe sin buscar en todas las fuentes. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -339,7 +339,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un síntoma en el destino no prueba dónde está la causa. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -360,7 +360,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una cifra se lee en su fuente. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -380,7 +380,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Lo que puede fallar en silencio lleva testigo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -400,7 +400,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una instrucción ambigua e irreversible se confirma antes. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -421,7 +421,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un error repetible se corrige en el mecanismo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -443,7 +443,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un documento declara su lector y su propósito. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -464,7 +464,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Lo que ya existe se lee o se reutiliza, no se copia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -485,7 +485,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Se integra contra el contrato real. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -509,7 +509,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Las dependencias apuntan al dominio. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -533,7 +533,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Reglas de negocio fuera de los controladores. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -558,7 +558,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Dependencias por constructor, como interfaz. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -582,7 +582,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Servicios externos detrás de una interfaz propia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -607,7 +607,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Integraciones externas con reintentos y tiempo límite. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -631,7 +631,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Errores manejados en un solo punto. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -656,7 +656,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Logs sin datos personales ni secretos. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -680,7 +680,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una homologación cruza por identificador estable. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -704,7 +704,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una hoja generada se verifica como la verá quien la recibe. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -729,7 +729,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Librerías de UI de terceros detrás de wrappers propios. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -754,7 +754,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un solo punto de acceso HTTP. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -778,7 +778,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Tipado estricto, sin any. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -802,7 +802,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Nada se guarda hasta el botón Guardar. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -825,7 +825,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una vista de planeación solo afirma lo que dicen sus datos. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -851,7 +851,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Consultas siempre parametrizadas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -876,7 +876,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Los secretos nunca van en el código. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -902,7 +902,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Nunca datos reales de personas en pruebas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -928,7 +928,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Las personas se identifican por su cuenta, no por su nombre. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -952,7 +952,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Permisos verificados en el servidor, no en la pantalla. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -976,7 +976,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Instantes con zona; fechas de calendario sin hora. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -998,7 +998,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Scripts idempotentes con su reversa. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1020,7 +1020,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un script, un objeto, un cambio. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1044,7 +1044,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Antes de migrar, se compara contra lo que corre. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1068,7 +1068,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una regla sobre datos se apoya en su distribución medida. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1092,7 +1092,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Tablas vivas e históricas separadas por su frontera. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1116,7 +1116,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un verificador se prueba con casos de control. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1139,7 +1139,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Un PR se juzga contra sus criterios de aceptación. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1162,7 +1162,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Lo que escriben otros se normaliza; lo ilegible se denuncia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1185,7 +1185,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "En Windows, los builds van por PowerShell. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1210,7 +1210,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Rutas de servicio entre comillas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1233,7 +1233,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Antes de documentar un repositorio, primero fetch. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1256,7 +1256,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Operaciones sobre repos ajenos: simuladas y respaldadas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1280,7 +1280,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "En trabajo paralelo, push por subtarea. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1305,7 +1305,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Una exclusión que no coincide aborta. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1326,7 +1326,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Lo capturado que no llegó se denuncia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [
@@ -1349,7 +1349,7 @@ window.ESTADO = {
     "fuentes": 1,
     "creado": "2026-12-15",
     "aprobada": "",
-    "regla": "Commit por nombre de archivo con sesiones en paralelo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
+    "regla": "Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
     "noAplica": "Las excepciones también se anotan, para no aplicarla a ciegas.",
     "enlaces": [

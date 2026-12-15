@@ -31,7 +31,9 @@
 .orm-banda .orm-det{margin:4px 0 0;color:var(--kz-c-text)}
 .orm-banda .orm-cerrar{margin:-10px -10px -10px auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0;min-width:44px;min-height:44px;flex:none}
 .orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-@media (max-width:600px){.orm-banda{align-items:center;gap:8px;padding:0 0 0 12px}.orm-banda .orm-txt{overflow:hidden}.orm-banda .orm-fila{flex-wrap:nowrap}.orm-banda .orm-linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.orm-banda .orm-ver{min-height:44px;flex:none}.orm-banda .orm-cerrar{margin:0 0 0 auto}}
+.orm-banda .orm-corta{display:none}
+/* Celular: el texto corto envuelve en dos líneas (nunca «…» sobre la acción) y «Ver detalle» va debajo, con 44 px. */
+@media (max-width:600px){.orm-banda{gap:8px;padding:8px 0 0 12px}.orm-banda .orm-larga{display:none}.orm-banda .orm-corta{display:inline}.orm-banda .orm-fila{flex-direction:column;align-items:flex-start;gap:0}.orm-banda .orm-ver{min-height:44px;display:inline-flex;align-items:center}.orm-banda .orm-det{margin:0 0 8px}.orm-banda .orm-cerrar{margin:-8px 0 0 auto}}
 ` }));
 
   const ICO = '<svg class="orm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';
@@ -60,11 +62,13 @@
     const top = (e.procesos || []).slice(0, 5).map((p) => `${p.nombre} ${p.mb} MB`).join(", ");
     if (e.latido && e.edad_s != null && e.edad_s > (e.sin_latido_s || 300)) {
       clase = "muerto";
-      html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)} (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Vuelve a abrir la consola con /consola en Claude Code.`;
+      html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)}<span class="orm-larga"> (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Vuelve a abrir la consola con /consola en Claude Code.</span>`
+        + `<span class="orm-corta">. Vuelve a abrir la consola con /consola.</span>`;
       banda.title = "Detalle técnico: el latido del vigía de RAM no llega al servidor local. Comprobación por terminal: node os-servidor.js --salud";
     } else if (e.nivel === "rojo") {
       clase = "rojo";
-      html = `<strong>Memoria crítica:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB. Guarda el avance y cierra lo que no uses.`;
+      html = `<strong>Memoria crítica:</strong> <span class="orm-larga">${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB. Guarda el avance y cierra lo que no uses.</span>`
+        + `<span class="orm-corta">${coma(e.libre_gb)} de ${coma(e.total_gb)} GB libres. Guarda y cierra lo que no uses.</span>`;
     } else if (e.nivel === "amarillo") {
       clase = "amarillo";
       html = `<strong>Memoria baja:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB.`;

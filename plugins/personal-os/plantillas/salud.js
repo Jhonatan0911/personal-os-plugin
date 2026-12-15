@@ -72,6 +72,9 @@
 .kzs-fila .kz-btn,.kzs-fila .kzs-ir{grid-row:1/span 3;grid-column:4;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s);justify-self:end}
 .kzs-fila .kzs-ir{display:inline-flex;align-items:center}
 @media (max-width:600px){.kzs-fila{grid-template-columns:auto minmax(0,1fr) auto}.kzs-est{grid-column:2;grid-row:auto}.kzs-fila .kz-btn,.kzs-fila .kzs-ir{grid-column:3}}
+/* Pantalla ancha: los grupos en dos columnas (no media pantalla vacía); la acción de cada fila va bajo su detalle */
+@media (min-width:1280px){.kzs-grupos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
+  .kzs-fila{grid-template-columns:auto minmax(0,1fr) auto}.kzs-fila .kz-btn,.kzs-fila .kzs-ir{grid-column:2;grid-row:9;justify-self:start;margin-top:4px}}
 .kzs-card{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .kzs-card h3,.kzs-tit{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-card h3+h3,.kzs-card .kzs-sub{margin-top:8px}

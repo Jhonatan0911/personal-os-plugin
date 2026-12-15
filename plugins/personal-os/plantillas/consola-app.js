@@ -99,7 +99,7 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 .osm-tabs .n{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2);margin-left:6px}
 .osm-tabs button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:-2px;border-radius:6px}
 .osm-tp-h{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-4)}
-.osm-tp-h p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);flex:1 1 320px;max-width:75ch}
+.osm-tp-h p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);flex:0 1 auto;max-width:75ch}
 /* Sin marcas todavía: el vacío ocupa la fila, alineado a la izquierda como en las demás vistas */
 .osm-tm>.osm-vacio-caja:only-child{grid-column:1/-1}
 /* lista + ficha */
@@ -472,14 +472,25 @@ dialog.osm-dlg.ancho{max-width:600px}
   // La vista ya es position:absolute (inset:0) por la consola: es el contenedor de la escena; no se le cambia el position.
   vOficina.append(ofBoton, ofMarco, ofApagada);
   const ICONO_APAGAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>';
+  let ofCargando = false, ofEspera = 0;
   function ofSync() {
     const on = ofEncendida(), visible = vOficina.classList.contains("active");
     ofBoton.innerHTML = ICONO_APAGAR + "<span>Apagar la oficina</span>"; ofBoton.hidden = !on;
     ofApagada.hidden = on; ofMarco.hidden = !on;
     const quiere = on && visible ? "/estado/oficina.html?embebida=1" : "about:blank";
-    if (!ofMarco.src.endsWith(quiere)) ofMarco.src = quiere;
+    // Si se sale mientras la escena todavía carga, se vacía al terminar de cargar: cortarla a medias deja
+    // peticiones fallidas (hojas y módulos abortados) sin ganar nada.
+    if (quiere === "about:blank" && ofCargando) return pintarRam();
+    // Con peticiones de la oficina en curso, se espera a que termine (máx. ~3 s) antes de vaciar el marco.
+    if (quiere === "about:blank" && !ofMarco.src.endsWith(quiere) && ofEspera < 30) {
+      let ocupada = false; try { ocupada = !!(ofMarco.contentWindow && ofMarco.contentWindow.__ofiEnVuelo > 0); } catch (_) { /* otro origen */ }
+      if (ocupada) { ofEspera++; setTimeout(ofSync, 100); return pintarRam(); }
+    }
+    ofEspera = 0;
+    if (!ofMarco.src.endsWith(quiere)) { ofMarco.src = quiere; ofCargando = quiere !== "about:blank"; }
     pintarRam();
   }
+  ofMarco.addEventListener("load", () => { if (!ofCargando) return; ofCargando = false; ofSync(); });
   function ofFijar(on) { try { localStorage.setItem(OF_CLAVE, on ? "on" : "off"); } catch (_) { /* sin almacenamiento: vale para esta visita */ } decir(on ? "oficina encendida" : "oficina apagada: se liberó la escena 3D", "ok"); ofSync(); }
   ofBoton.addEventListener("click", () => ofFijar(false));
   new MutationObserver(ofSync).observe(vOficina, { attributes: true, attributeFilter: ["class"] });
@@ -690,7 +701,9 @@ dialog.osm-dlg.ancho{max-width:600px}
     o = o || {};
     const est = el("span", { className: "est", role: "status" }); est.setAttribute("aria-live", "polite");
     const g = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary g", textContent: "Guardar", disabled: true });
-    const d = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary d", textContent: o.cancelar ? "Cancelar" : "Descartar", disabled: !o.cancelar });
+    // «Descartar» pierde cambios sin guardar: botón de peligro, y confirma si hay cambios (mismo verbo en el diálogo).
+    // «Cancelar» (ficha nueva) cierra el formulario: secundario, y también confirma si ya se escribió algo.
+    const d = el("button", { type: "button", className: "kz-btn kz-btn--s d " + (o.cancelar ? "kz-btn--secondary" : "kz-btn--danger"), textContent: o.cancelar ? "Cancelar" : "Descartar", disabled: !o.cancelar });
     const q = quitar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger q", textContent: quitar }) : null;
     const caja = el("div", { className: "osm-pg" }, ...[q, est, d, g].filter(Boolean));
     return { caja, est, g, d, q,
@@ -709,12 +722,12 @@ dialog.osm-dlg.ancho{max-width:600px}
   // Error en lenguaje claro; el mensaje técnico va plegado
   // Un solo modelo de error en toda la consola (lo usan también Salud, Telegram, Uso y Aprendizaje por KZ.errorCarga):
   // qué no se pudo leer, qué hacer, «Reintentar» y el código técnico plegado en «Detalle técnico».
-  const errorCarga = (caja, que, e, reintentar) => {
+  const errorCarga = (caja, que, e, reintentar, titulo) => {
     caja.removeAttribute("aria-busy");
     const msg = String(e && e.message || e || "");
     const red = /fetch|network|Failed|abort/i.test(msg) && !/respuesta \d|HTTP \d/.test(msg);
     caja.replaceChildren(el("div", { className: "osm-err-caja", role: "alert" }, svg("alerta"), el("div", {},
-      el("b", { textContent: `No pude leer ${que}.` }),
+      el("b", { textContent: titulo || `No pude leer ${que}.` }),
       el("span", { textContent: red ? "La consola no logra hablar con su servidor local. Vuelve a abrirla con /consola en Claude Code y reintenta." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
       reintentar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reintentar", onclick: reintentar }) : "",
       el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: msg || "sin detalle" })))));
@@ -727,7 +740,13 @@ dialog.osm-dlg.ancho{max-width:600px}
         : "el servidor local no respondió como se esperaba; vuelve a intentar";
   window.KZ.mensajeHttp = mensajeHttp;
   // Un fallo de red o un código HTTP no se le muestran al usuario tal cual: se dice qué pasó y qué hacer.
-  const humano = (e) => { const m = String(e && e.message || e || ""); return /Failed to fetch|NetworkError|Load failed|^HTTP \d|^respuesta \d/i.test(m) ? "la consola no logra hablar con su servidor local; vuelve a abrirla con /consola" : m; };
+  // Como errorCarga: sin respuesta (red) es «no logra hablar con su servidor»; con un código HTTP, el servidor respondió
+  // con un error y se dice cuál en palabras (mensajeHttp).
+  const humano = (e) => {
+    const m = String(e && e.message || e || ""), cod = m.match(/^(?:HTTP|respuesta) (\d{3})/i);
+    if (cod) return mensajeHttp(+cod[1]);
+    return /Failed to fetch|NetworkError|Load failed/i.test(m) ? "la consola no logra hablar con su servidor local; vuelve a abrirla con /consola" : m;
+  };
   window.KZ.humano = humano;
   // El componente de vacío de toda la consola: título, una línea y, si hay, su acción. Lo usan también Uso, Timesheet
   // y Terminal por KZ.vacio (una sola forma de decir «aquí todavía no hay nada»).
@@ -816,7 +835,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const AG_MODELOS = { inherit: "El de la sesión", sonnet: "Sonnet", opus: "Opus", haiku: "Haiku", fable: "Fable" };
   const IA = window.IdentidadAgente;
   const PALETA = IA.PALETA, familiaDe = IA.familiaDe, FAMILIAS = IA.FAMILIAS;
-  const COLOR_ES = { red: "arcilla", blue: "pizarra", green: "salvia", yellow: "arena", purple: "malva", orange: "tostado", pink: "rosa viejo", cyan: "niebla" };
+  const COLOR_ES = { red: "rojo", blue: "azul", green: "verde", yellow: "amarillo", purple: "violeta", orange: "naranja", pink: "rosa", cyan: "turquesa" };
   const ACC_ES = { gafas: "Gafas", lupa: "Lupa", pluma: "Pluma", casco: "Casco", boina: "Boina", auriculares: "Auriculares", escudo: "Escudo", portapapeles: "Portapapeles", corbatin: "Corbatín", brujula: "Brújula" };
   const RIESGO = { escribe: new Set(["Write", "Edit", "NotebookEdit", "MultiEdit"]), ejecuta: new Set(["Bash", "PowerShell"]) };
   // Qué es cada familia, en palabras de quien lee (los nombres técnicos confunden: «GSD», «integrados»)
@@ -903,6 +922,11 @@ dialog.osm-dlg.ancho{max-width:600px}
     if (quiere === "nuevo" && !sel) { agForm(null); return; }
     const a = quiere && ag.datos.agentes.find((x) => x.nombre === quiere);
     if (a) agVer(a, true, !sel && !desdeEnlace);
+    else if (!sel && !ag.actual && !enColumna()) {
+      // En dos columnas la ficha no queda vacía: se abre el primer agente de la lista (el tuyo, si hay).
+      const n = (agLista.querySelector(".osm-row[data-agente]") || {}).dataset, p = n && ag.datos.agentes.find((x) => x.nombre === n.agente);
+      if (p) agVer(p, true, true);
+    }
   }
   function agPintar() {
     const orden = (a, b) => { const ea = actDe(a.nombre) || {}, eb = actDe(b.nombre) || {};
@@ -924,9 +948,11 @@ dialog.osm-dlg.ancho{max-width:600px}
       sec.append(el("ul", { className: "osm-ul" }, ...l.map((a) => {
         const t = actDe(a.nombre);
         const est = el("span", {}); est.dataset.estadoDe = a.nombre;
-        return fila({ antes: mascota(a, 34), titulo: tituloAg(a), sub: a.lema ? `«${a.lema}»` : a.que_hace || "",
+        const li = fila({ antes: mascota(a, 34), titulo: tituloAg(a), sub: a.lema ? `«${a.lema}»` : a.que_hace || "",
           debajo: el("span", { className: "osm-row-d" }, est, t && t.usos7 ? `, ${t.usos7} esta semana` : ""),
           actual: ag.actual && ag.actual.nombre === a.nombre, title: a.nombre + (a.que_hace ? ": " + a.que_hace : ""), alClic: () => agVer(a) });
+        li.firstChild.dataset.agente = a.nombre;
+        return li;
       })));
       hijos.push(sec);
     }
@@ -1145,7 +1171,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     for (const grupo of sk.datos.grupos || [...new Set(todas.map((s) => s.grupo))]) {
       const del = l.filter((s) => s.grupo === grupo); if (!del.length) continue;
       hijos.push(...grupoLista("osm-skg-" + slugDe(grupo), grupo, del.map((s) => {
-        const tag = s.ajustes && s.ajustes.panel === "paso-produccion" && g ? el("span", { className: "osm-tag", textContent: `${g.on} de ${g.total}`, title: `Genera ${g.on} de ${g.total} entregables` }) : "";
+        const tag = s.ajustes && s.ajustes.panel === "paso-produccion" && g && g.total ? el("span", { className: "osm-tag", textContent: `${g.on} de ${g.total} entregables` }) : "";
         const li = fila({ titulo: s.titulo || s.nombre, sub: s.corto || s.que_hace, extra: tag, actual: sk.actual === s.nombre, alClic: () => skVer(s) });
         li.firstChild.dataset.skill = s.nombre;
         return li;
@@ -1535,7 +1561,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       return ok;
     };
     P.d.addEventListener("click", async () => {
-      if (bd.sucio && tocadoSensible && !(await confirmar("Descartar cambios", "Cambiaste permisos o la contraseña de esta conexión. Si descartas, se pierden. ¿Los descartas?", "Descartar cambios"))) return;
+      if (bd.sucio && !(await confirmar("Descartar cambios", tocadoSensible ? "Cambiaste permisos o la contraseña de esta conexión. Si descartas, se pierden. ¿Los descartas?" : "Esta conexión tiene cambios sin guardar. ¿Los descartas?", "Descartar cambios"))) return;
       bd.sucio = false;
       if (nueva) { bd.actual = null; bdPintar(); bdVacio(); splits.bd.classList.remove("ver-det"); } else bdVer(bd.datos.conexiones.find((x) => x.id === c.id), true, true);
     });
@@ -1871,7 +1897,11 @@ dialog.osm-dlg.ancho{max-width:600px}
       mcRefrescarTerminal();
     } catch (err) { mcPie.error("No se guardó: " + humano(err)); mcPie.g.disabled = false; }
   });
-  mcPie.d.addEventListener("click", () => { const e = mc.ed; if (!e) return; mc.ed = null; mcEditar(e.id ? mc.datos.marcas.find((y) => y.id === e.id) : null); });
+  mcPie.d.addEventListener("click", async () => {
+    const e = mc.ed; if (!e) return;
+    if (e.sucio && !(await confirmar("Descartar cambios", `Tienes cambios sin guardar en «${e.marca.nombre || "la marca nueva"}». ¿Los descartas?`, "Descartar cambios"))) return;
+    mc.ed = null; mcEditar(e.id ? mc.datos.marcas.find((y) => y.id === e.id) : null);
+  });
   mcPie.q.addEventListener("click", async () => {
     const e = mc.ed; if (!e || !e.id) return;
     if (!(await confirmar("Quitar marca", `Se borra «${e.marca.nombre}» de tus marcas. Sus imágenes quedan en la carpeta de marcas por si las necesitas.`, "Quitar marca"))) return;
@@ -1914,7 +1944,10 @@ dialog.osm-dlg.ancho{max-width:600px}
     tmCaja.replaceChildren(izq, der);
   }
 
-  tmPie.d.addEventListener("click", () => { tm.borrador = tmDesdeDatos(); tm.sucio = false; tm.plan = null; tmPintar(); tmPie.limpio(); });
+  tmPie.d.addEventListener("click", async () => {
+    if (tm.sucio && !(await confirmar("Descartar cambios", "Tienes cambios sin guardar en el tema de la terminal. ¿Los descartas?", "Descartar cambios"))) return;
+    tm.borrador = tmDesdeDatos(); tm.sucio = false; tm.plan = null; tmPintar(); tmPie.limpio();
+  });
   tmPie.g.addEventListener("click", async () => {
     if (!tm.borrador.encendido && tm.datos.encendido && !(await confirmar("Apagar el tema de la marca", "Windows Terminal vuelve a sus colores de fábrica, Claude Code deja de cargar el mod en las sesiones nuevas y PowerShell y CMD vuelven a su prompt normal. Puedes volver a prenderlo aquí cuando quieras.", "Apagar el tema"))) return;
     tmPie.ocupado("Aplicando…"); tmPie.g.setAttribute("aria-busy", "true");
@@ -1974,10 +2007,14 @@ dialog.osm-dlg.ancho{max-width:600px}
   }, true);
 
   // Estado real cada 15 s mientras Config está a la vista: solo cambia mascotas y textos, nunca un formulario (CO-096).
-  setInterval(async () => {
+  const sondeoCtl = { ab: null };
+  const sondeo = setInterval(async () => {
     if (document.hidden || !vConfig.classList.contains("active") || !ag.datos) return;
-    try { ag.datos.actividad = await fetch("/api/config/actividad").then((r) => r.json()); aplicarEstados(); } catch (_) { /* el pie avisa */ }
+    sondeoCtl.ab = new AbortController();
+    try { ag.datos.actividad = await fetch("/api/config/actividad", { signal: sondeoCtl.ab.signal }).then((r) => r.json()); aplicarEstados(); } catch (_) { /* el pie avisa */ }
+    finally { sondeoCtl.ab = null; }
   }, 15000);
+  addEventListener("pagehide", () => { clearInterval(sondeo); if (sondeoCtl.ab) sondeoCtl.ab.abort(); });
 
   // ------------------------------------------------------------ refresco: cada 30 s solo con la página visible
   let reloj = null;

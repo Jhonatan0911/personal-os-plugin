@@ -94,7 +94,7 @@ const escribirNota = (dir, x, estado) => {
   const enl = [...new Set([0, 1, 2].map(() => ids[Math.floor(rnd() * ids.length)].id))].filter((e) => e !== x.id).slice(0, 1 + Math.floor(rnd() * 3));
   w(path.join(dir, `${x.id}.md`), `---\nid: ${x.id}\ntitulo: "${titulo}"\ntema: ${x.tema}\naplica_a: ${GLOBS[x.tema]}\nnivel: ${crit ? 'criterio' : 'duro'}\n`
     + `procedencia: confirmada\nfuentes: ["bitácora de ejemplo"]\nestado: ${estado}\ncreado: ${HOY}\ncasos: ${2 + Math.floor(rnd() * 6)}\n---\n`
-    + `**Regla.** ${titulo}. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)\n\n`
+    + `**Regla.** Lección de ejemplo de la demostración: en tu corteza, aquí va tu regla completa, accionable y verificable.\n\n`
     + `**Por qué.** Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.\n\n`
     + `**Cuándo no aplica.** Las excepciones también se anotan, para no aplicarla a ciegas.\n\n**Ver también.** ${enl.map((e) => `[[${e}]]`).join(' ')}\n`);
 };

@@ -81,7 +81,10 @@ animado; la red neuronal se imprime quieta.
   contadores, barras y filetes van en neutro, en su color de estado o en el color del tema de su bloque.
 - **El rojo es estado o peligro, nunca decoración.** Fuera de una etiqueta de estado (vencido, caído), el rojo solo
   aparece en una acción destructiva (borrar, quitar, descartar, revocar, desconectar) y siempre como `.kz-btn--danger`:
-  en el botón que la dispara (pie del editor) y en el botón que la confirma en el diálogo, con el mismo verbo. Nada de
+  en el botón que la dispara (pie del editor) y en el botón que la confirma en el diálogo, con el mismo verbo.
+  **Descartar cambios sin guardar es peligro:** «Descartar» (pie del editor, respuestas, borrador) va en `.kz-btn--danger`
+  y, si hay cambios, pide confirmación con «Descartar cambios»; «Cancelar» de una ficha nueva que aún no existe queda
+  secundario. Nada de
   texto rojo suelto ni botones fantasma teñidos de rojo; un error de carga va en la caja de error con «Reintentar».
 - **Enlaces en el color del texto, subrayados** (también `.kz-btn--link` y los del pie): el cian no marca enlaces.
   **Contadores en neutro**, también el de avisos: la urgencia la dice la etiqueta de estado, no el contador.

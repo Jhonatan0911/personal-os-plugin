@@ -67,11 +67,16 @@
     if (previo && previo.filas && previo.filas.length && !(await preguntar("Reemplazar el borrador", "Ya hay un borrador sin aceptar para ese día. ¿Lo reemplazo por uno nuevo desde la bitácora?", "Reemplazar"))) { B = previo; return pintar(); }
     bGen.disabled = true; bGen.textContent = "Generando…";
     try {
-      const r = await fetch("/api/timesheet/borrador?fecha=" + encodeURIComponent(f)); const j = await r.json();
+      const r = await fetch("/api/timesheet/borrador?fecha=" + encodeURIComponent(f)); let j = {};
+      try { j = await r.json(); } catch (_) { if (r.ok) throw new Error("respuesta sin datos del servidor"); }
       if (r.status === 404) { cuerpo.replaceChildren(vacioTs("El timesheet no está configurado en este equipo", "En el archivo config.json de Korteza, sección servidor → timesheet, van el comando que arma el borrador desde la bitácora y el que lo acepta. Al recargar, «Generar borrador» funciona.")); return; }
       if (!r.ok || j.ok === false) throw new Error(j.mensaje || "respuesta " + r.status);
       B = { ...j, filas: (j.filas || []).map((x) => ({ ...x, incluir: true })) }; guardar(); pintar();
-    } catch (e) { cuerpo.innerHTML = `<p class="tsm-res error">No pude generar el borrador: ${String(humanoE(e)).replace(/</g, "&lt;")}</p>`; }
+    } catch (e) {
+      // La caja de error común de la consola (qué pasó, «Reintentar» y el detalle técnico plegado).
+      if (window.KZ && KZ.errorCarga) KZ.errorCarga(cuerpo, "el borrador", e, generar, "No pude generar el borrador de ese día.");
+      else cuerpo.replaceChildren(el("p", { className: "tsm-res error", textContent: "No pude generar el borrador: " + humanoE(e) }));
+    }
     finally { bGen.disabled = false; bGen.textContent = "Generar borrador"; }
   }
   bGen.addEventListener("click", generar);
@@ -113,7 +118,7 @@
     huecos.append(el("button", { type: "button", textContent: "+ tramo", onclick: () => { B.filas.push({ desde: "", hasta: "", jira: "", categoria: "", cliente: "", tarea: "", confianza: "", incluir: true }); guardar(); pintar(); } }));
     const total = el("span", { className: "tsm-nota", style: "margin:0" }), res = el("span", { className: "tsm-res" });
     const bAc = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Aceptar y llevar al libro" });
-    const bDes = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "No se escribió nada todavía: el borrador se pierde.", "Descartar borrador")) { olvidar(B.fecha); B = null; pintar(); } } });
+    const bDes = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "No se escribió nada todavía: el borrador se pierde.", "Descartar borrador")) { olvidar(B.fecha); B = null; pintar(); } } });
     bAc.onclick = async () => {
       const filas = B.filas.filter((f) => f.incluir);
       if (!filas.length) return;

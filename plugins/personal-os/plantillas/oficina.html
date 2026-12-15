@@ -150,6 +150,10 @@
 
 <script>
   if (location.protocol === 'file:') document.getElementById('error').style.display = 'grid';
+  // Peticiones en curso: la consola espera a que lleguen a cero antes de vaciar el marco al salir de la pestaña,
+  // así ninguna consulta (agentes, actividad) queda cortada a medias.
+  (function () { const f0 = window.fetch; if (!f0) return; window.__ofiEnVuelo = 0;
+    window.fetch = function () { window.__ofiEnVuelo++; return f0.apply(this, arguments).finally(() => { window.__ofiEnVuelo--; }); }; })();
 
   // ---- Registro de fallos -----------------------------------------------------
   // /api/log exige el token de la consola. Solo existe cuando la oficina vive dentro de su iframe
