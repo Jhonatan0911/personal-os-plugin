@@ -1,0 +1,26 @@
+/* Korteza · tokens de marca (D-085). Fuente única de color y tipografía de la marca. */
+:root {
+  /* Intelligence Spectrum */
+  --kz-cyan: #00D4FF;
+  --kz-cyan-dot: #00E5FF;
+  --kz-blue: #397BFF;
+  --kz-violet: #985CFF;
+  --kz-deep-space: #081020;
+  --kz-surface: #171F32;
+  --kz-line: #26304A;
+  --kz-light: #F8FAFC;
+  --kz-muted: #A9B4CC;
+
+  /* Funcionales */
+  --kz-success: #22C55E;
+  --kz-warning: #F59E0B;
+  --kz-critical: #EF4444;
+
+  /* El degradado se reserva para el isotipo, la acción principal y el acento de marca */
+  --kz-gradient: linear-gradient(135deg, var(--kz-cyan) 0%, var(--kz-blue) 50%, var(--kz-violet) 100%);
+
+  /* Tipografía */
+  --kz-font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --kz-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --kz-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}

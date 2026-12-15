@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-label="Korteza · Intelligence in Motion">
+  <defs>
+    <linearGradient id="kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00D4FF"/><stop offset=".5" stop-color="#397BFF"/><stop offset="1" stop-color="#985CFF"/>
+    </linearGradient>
+    <linearGradient id="kz-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00D4FF"/><stop offset="1" stop-color="#985CFF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20 20) scale(.35)">
+    <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"
+          fill="none" stroke="url(#kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="727" cy="345" r="62" fill="#00E5FF"/>
+  </g>
+  <rect x="400" y="95" width="5" height="210" rx="2.5" fill="url(#kz-bar)"/>
+  <text x="450" y="230" fill="#F8FAFC" font-family="Space Grotesk, Segoe UI, system-ui, sans-serif" font-weight="700" font-size="150" letter-spacing="4">KORTEZA</text>
+  <text x="456" y="292" fill="#A9B4CC" font-family="Inter, Segoe UI, system-ui, sans-serif" font-weight="500" font-size="38" letter-spacing="9">INTELLIGENCE IN MOTION.</text>
+</svg>
