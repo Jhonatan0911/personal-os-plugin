@@ -22,7 +22,7 @@
   document.head.append(el("style", { textContent: `
 #view-oficina [hidden],#view-config [hidden],#view-mandos [hidden]{display:none!important}
 .osm-col{width:min(1080px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 30px;display:flex;flex-direction:column;gap:16px;overflow:auto;flex:1 1 auto;min-height:0}
-.osm-k{font:600 var(--kz-fs-xs)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2);margin:0 0 10px}
+.osm-k{font:var(--kz-text-h4);color:var(--kz-c-text);margin:0 0 12px}
 .osm-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);padding:20px}
 .osm-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 .osm-vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -35,10 +35,11 @@
 .osm-panel .seg{display:grid;grid-template-columns:repeat(4,1fr);width:100%}
 .osm-panel .seg button[aria-pressed="true"]{color:var(--kz-c-text);background:var(--kz-c-hover);box-shadow:inset 0 0 0 1px var(--kz-c-text)}
 .osm-nota{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin:10px 0 0;line-height:1.5}
-.osm-acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.osm-b{appearance:none;text-align:left;display:flex;flex-direction:column;gap:3px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:12px 14px;min-height:44px;color:var(--kz-c-text);font:inherit;cursor:pointer;transition:background var(--kz-dur),border-color var(--kz-dur)}
-.osm-b:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.osm-b b{font-size:var(--kz-fs-s);font-weight:600}.osm-b span{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
-.osm-b[aria-busy=true]{opacity:.55;cursor:progress}
+/* Acciones: lista en dos columnas con filete, no una cuadrícula de tarjetas */
+.osm-acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
+.osm-b{appearance:none;text-align:left;display:flex;flex-direction:column;gap:3px;background:transparent;border:0;border-bottom:1px solid var(--kz-c-border);border-radius:0;padding:12px 4px;min-height:44px;color:var(--kz-c-text);font:inherit;cursor:pointer;transition:background var(--kz-dur)}
+.osm-b:hover{background:var(--kz-c-hover)}.osm-b b{font-size:var(--kz-fs-s);font-weight:600}.osm-b span{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
+.osm-b[aria-busy=true]{color:var(--kz-c-text-2);cursor:progress}
 .osm-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);background:transparent;color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md);padding:0 14px;min-height:36px;cursor:pointer;transition:background var(--kz-dur),border-color var(--kz-dur)}
 .osm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.osm-btn.prim{background:var(--kz-c-accent);color:var(--kz-c-text-on-brand);border-color:var(--kz-c-accent)}.osm-btn.prim:hover{background:var(--kz-c-accent-hover);border-color:var(--kz-c-accent-hover)}.osm-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical) 45%,transparent)}
 :is(.osm-b,.osm-btn):focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
@@ -59,6 +60,7 @@ dialog.osm-dlg .osm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz
 .osm-pie-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.osm-pie-f .esp{flex:1}
 .osm-vacio{color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
 .osm-saltar{position:absolute;top:0;left:0;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media (max-width:900px){button.osm-saltar{display:none}}   /* en una columna la ficha reemplaza a la lista: no hay a dónde saltar */
 button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;clip-path:none;margin:0 0 var(--sp-2,8px);align-self:flex-start;border:1px solid var(--kz-c-focus)}
 /* barras de desplazamiento de las vistas de la app, con el tema */
 #view-config *,#view-mandos *,#view-oficina *{scrollbar-width:thin;scrollbar-color:var(--kz-c-border-strong) transparent}
@@ -225,7 +227,7 @@ table.osm-perm{width:100%;border-collapse:collapse}
 #view-config .osm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
 #view-config .osm-btn.q{border-color:transparent;color:var(--kz-c-critical-text);padding:0 var(--sp-1)}
 #view-config .osm-btn.q:hover{text-decoration:underline;text-underline-offset:3px}
-#view-config .osm-btn:disabled{opacity:.45;cursor:not-allowed}
+#view-config .osm-btn:disabled{background:var(--kz-c-surface);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
 #view-config .osm-btn[aria-busy=true]{cursor:progress}
 .osm-pg{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--kz-c-border);background:var(--kz-c-bg)}
 .osm-pg .est{margin-left:auto;font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
@@ -321,7 +323,7 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-tm-plan{margin:var(--sp-2) 0 0;padding-left:1.2em;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.6}
 .osm-tm-cod{display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center}
 .osm-tm-cod input{font:var(--kz-fs-s) var(--kz-font-ui);min-height:40px;padding:0 var(--sp-3);border-radius:10px;border:1px solid var(--kz-c-control-border);background:var(--kz-c-surface-raised);color:var(--kz-c-text);flex:1 1 200px;max-width:300px}
-.osm-tm-mc:disabled{opacity:.6;cursor:progress}
+.osm-tm-mc:disabled{background:var(--kz-c-surface);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:progress}
 /* Config · Marcas: documento de ejemplo con la marca (prefijo osm-mc-) */
 .osm-mc-doc{border-radius:10px;padding:18px 20px 14px;box-shadow:var(--kz-shadow-2);font:var(--kz-fs-s)/1.5 var(--kz-font-ui)}
 .osm-mc-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:12px}
@@ -397,7 +399,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const b = el("button", { type: "button", textContent: t }); b.dataset.view = v; b.setAttribute("aria-pressed", "false"); tabs.append(b);
   }
 
-  const vMandos = el("section", { className: "view", id: "view-mandos", ariaLabel: "Mandos del Personal OS" });
+  const vMandos = el("section", { className: "view", id: "view-mandos", ariaLabel: "Mandos de Korteza" });
   const vConfig = el("section", { className: "view", id: "view-config", ariaLabel: "Configuración" });
   const vOficina = el("section", { className: "view", id: "view-oficina", ariaLabel: "Oficina 3D de los agentes" });
   main.append(vOficina, vMandos, vConfig);
@@ -586,7 +588,12 @@ dialog.osm-dlg.ancho{max-width:600px}
   }
 
   function pintarInd() {
-    if (!inds.length) { pInd.replaceChildren(el("p", { className: "osm-vacio", textContent: "Sin indicadores declarados (config.json → servidor.indicadores)." })); return; }
+    if (!inds.length) {
+      const como = el("details", { className: "kz-como" }, el("summary", { textContent: "Cómo se configuran" }),
+        el("p", { textContent: "Se declaran en el archivo config.json de Korteza, en la sección servidor → indicadores: cada uno con su etiqueta y el comando que da su valor." }));
+      pInd.replaceChildren(el("p", { className: "osm-vacio", textContent: "Todavía no tienes indicadores: cifras tuyas que se leen al abrir la consola, como los PR que esperan revisión." }), como);
+      return;
+    }
     pInd.replaceChildren(...inds.map((i) => {
       const d = el("div", { className: "vital" }, el("div", { className: "k", textContent: i.etiqueta }), el("div", { className: "v", textContent: i.valor }), el("div", { className: "note", textContent: i.detalle || "" }));
       d.dataset.tono = i.tono || "neutro"; return d;
@@ -740,7 +747,9 @@ dialog.osm-dlg.ancho{max-width:600px}
   // ==================================================================== CONFIG · agentes
   // Lista por familia (filas con mascota y estado real) y ficha plana (objetivo, meta, límites, equipo, actividad,
   // memoria). La mascota sale de identidad-agente.js (la comparten consola, oficina, landing y video).
-  const AG_GRUPOS = { mios: "Tuyo", propios: "Del Personal OS", terceros: "De terceros", integrados: "Integrado de Claude Code" };
+  // Las descripciones de los agentes del plugin todavía nombran el producto por su nombre interno: en pantalla va la marca.
+  const marcaVisible = (lista) => (lista || []).forEach((a) => { for (const k of Object.keys(a)) if (typeof a[k] === "string") a[k] = a[k].replace(/\b(del|el|al) Personal OS\b/g, (m, p) => (p === "el" ? "" : "de ") + "Korteza").replace(/Personal OS/g, "Korteza").replace(/^ /, ""); });
+  const AG_GRUPOS = { mios: "Tuyo", propios: "De Korteza", terceros: "De terceros", integrados: "Integrado de Claude Code" };
   const AG_HERR = { lectura: "Leer archivos", edicion: "Editar archivos", terminal: "Terminal", web: "Web" };
   const AG_MODELOS = { inherit: "El de la sesión", sonnet: "Sonnet", opus: "Opus", haiku: "Haiku", fable: "Fable" };
   const IA = window.IdentidadAgente;
@@ -811,7 +820,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   async function agCargar(sel) {
     if (!ag.datos) conEsqueleto(agLista, 4);
-    try { const r = await fetch("/api/config/agentes"); if (!r.ok) throw new Error("respuesta " + r.status); ag.datos = await r.json(); }
+    try { const r = await fetch("/api/config/agentes"); if (!r.ok) throw new Error("respuesta " + r.status); ag.datos = await r.json(); marcaVisible(ag.datos.agentes); }
     catch (e) { errorCarga(agLista, "los agentes", e, () => agCargar(sel)); return; }
     agLista.removeAttribute("aria-busy");
     cuentas.agentes.textContent = ag.datos.agentes.length;
@@ -884,7 +893,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         el("td", { textContent: x.tarea || "tarea no registrada" }), el("td", { textContent: "sesión " + (x.sesion || "?") })))) : el("p", { className: "osm-vacio", textContent: "Sin ejecuciones registradas." })];
     const mem = el("div", {});
     const crudo = el("details", { className: "osm-mas", style: "margin-top:var(--sp-5)" }, el("summary", { textContent: "Instrucciones completas" }), el("div", { className: "osm-ver", style: "margin-top:8px", textContent: a.instrucciones || "" }));
-    const pie = a.candado ? notaI(a.grupo === "propios" ? "Lo mantiene el plugin del Personal OS: un cambio a mano se pierde en la próxima actualización."
+    const pie = a.candado ? notaI(a.grupo === "propios" ? "Lo mantiene el plugin de Korteza: un cambio a mano se pierde en la próxima actualización."
       : a.grupo === "integrados" ? "Viene integrado en Claude Code: no tiene archivo y no se edita." : "Lo mantiene otra herramienta o lo instalaste aparte. No se edita desde aquí.")
       : el("div", { className: "osm-pg" }, el("span", { className: "est" }), el("button", { type: "button", className: "osm-btn", textContent: "Editar ficha", onclick: () => agForm(a) }));
     agDet.replaceChildren(volver("agentes", "Agentes", () => agLista.querySelector('.osm-row[aria-current="true"]')), heroe,
@@ -917,7 +926,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("div", { className: "osm-ver", style: "max-height:60vh", textContent: r.contenido || "" }),
       editable ? el("div", { className: "osm-pg" },
         el("button", { type: "button", className: "osm-btn q", textContent: "Borrar", onclick: async () => {
-          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera del Personal OS y sale del índice del agente."))) return;
+          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente."))) return;
           const x = await accion("agente-conocimiento-borrar", { agente: a.nombre, slug: f.ruta.split("/")[1].slice(0, -3) }); decir(x.mensaje, x.ok ? "ok" : "error"); if (x.ok) agVer(a, true);
         } }), el("span", { className: "est" }),
         el("button", { type: "button", className: "osm-btn prim", textContent: "Editar", onclick: () => agConocimiento(a, { slug: f.ruta.split("/")[1].slice(0, -3), titulo: f.titulo, contenido: r.contenido }) })) : "");
@@ -1016,7 +1025,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       finally { bG.removeAttribute("aria-busy"); }
     });
     if (bB) bB.addEventListener("click", async () => {
-      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera del Personal OS (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva."))) return;
+      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera de Korteza (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva."))) return;
       const r = await accion("agente-borrar", { nombre: a.nombre }); decir(r.mensaje, r.ok ? "ok" : "error");
       if (r.ok) { ag.sucio = false; ag.actual = null; vacioDet(); await agCargar(); }
     });
@@ -1055,7 +1064,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const generados = () => { if (!pp.datos || !pp.datos.entregables) return null; const off = ppEfectivos(); return { on: pp.datos.entregables.length - off.size, total: pp.datos.entregables.length }; };
   function skPintar() {
     const todas = sk.datos.skills || [];
-    if (!todas.length) { skLista.replaceChildren(el("p", { className: "osm-vacio", textContent: "No encontré skills del Personal OS instaladas." })); return; }
+    if (!todas.length) { skLista.replaceChildren(el("p", { className: "osm-vacio", textContent: "No encontré skills de Korteza instaladas." })); return; }
     const q = sk.filtro || "";
     const l = q ? todas.filter((s) => [s.nombre, s.titulo, s.corto, s.que_hace, s.cuando].join(" ").toLowerCase().includes(q)) : todas;
     const hijos = [];
@@ -1149,7 +1158,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     if (!d.ruta_existe || !d.seccion || !d.entregables.length) {
       ppTodo.hidden = true; ppCuenta.textContent = ""; ppCuerpo.className = "";
       ppCuerpo.replaceChildren(vacio("Todavía no hay entregables", !d.ruta_existe
-        ? "No encuentro tu archivo de fuentes (fuentes.yaml) en la carpeta de configuración del Personal OS. Corre una vez la skill paso-a-produccion: la primera vez lo prepara y aquí aparecerán los entregables."
+        ? "No encuentro tu archivo de fuentes (fuentes.yaml) en la carpeta de configuración de Korteza. Corre una vez la skill paso-a-produccion: la primera vez lo prepara y aquí aparecerán los entregables."
         : "Tu fuentes.yaml todavía no tiene la lista de entregables de paso a producción. Corre una vez la skill paso-a-produccion (o copia su config-ejemplo.yaml) y aquí podrás prender y apagar cada uno."));
       return;
     }
@@ -1243,11 +1252,11 @@ dialog.osm-dlg.ancho{max-width:600px}
   const bdAyuda = el("dialog", { className: "osm-dlg ancho", ariaLabel: "Cómo funcionan los permisos de bases de datos" },
     el("h2", { textContent: "Bases de datos: cómo funcionan los permisos" }),
     el("div", { className: "osm-ayuda-t" },
-      el("p", { textContent: "Cada conexión guarda su servidor, usuario, contraseña, las bases que puede usar y sus permisos. Las que ya usaban tus herramientas se quedan donde estaban; las que creas aquí quedan en la carpeta del Personal OS. El nombre y las etiquetas los pones tú: la etiqueta dice qué es (producción, staging, QA o una tuya)." }),
+      el("p", { textContent: "Cada conexión guarda su servidor, usuario, contraseña, las bases que puede usar y sus permisos. Las que ya usaban tus herramientas se quedan donde estaban; las que creas aquí quedan en la carpeta de Korteza. El nombre y las etiquetas los pones tú: la etiqueta dice qué es (producción, staging, QA o una tuya)." }),
       el("p", {}, el("b", { textContent: "Cada acción tiene tres modos. " }), el("b", { textContent: "Bloqueado" }), ": Claude no la hace en esa base. ",
         el("b", { textContent: "Me pregunta" }), ": antes de correr te muestra la base de datos destino, el servidor y su IP, el usuario, qué hace y el SQL, y espera que aceptes. ",
         el("b", { textContent: "Automático" }), ": la corre sin preguntarte."),
-      el("p", {}, el("b", { textContent: "Claude no se conecta a la base. " }), "Escribe el SQL y lo corre el ejecutor del Personal OS, que solo arranca si el permiso de esta tabla lo deja. Las lecturas traen un máximo de filas; las escrituras corren en una transacción (si algo falla se deshace todo) y no arrancan sin su script de rollback."),
+      el("p", {}, el("b", { textContent: "Claude no se conecta a la base. " }), "Escribe el SQL y lo corre el ejecutor de Korteza, que solo arranca si el permiso de esta tabla lo deja. Las lecturas traen un máximo de filas; las escrituras corren en una transacción (si algo falla se deshace todo) y no arrancan sin su script de rollback."),
       el("p", {}, el("b", { textContent: "Quién lo hace cumplir. " }), "El guardia de Claude Code revisa cada comando antes de correrlo y el ejecutor vuelve a revisar el plan: si el SQL cambió después de tu OK, no corre. Los lectores de los proyectos (dbread, mongoread) leen esta misma tabla."),
       el("p", {}, el("b", { textContent: "Esta tabla manda. " }), "Para una conexión registrada aquí, lo que elijas vale también sobre las reglas de tu organización, incluso en producción. Los servidores que no registres siguen con las reglas de la organización."),
       el("p", {}, el("b", { textContent: "La contraseña. " }), "Se guarda en el almacén de credenciales de tu sistema (en Windows, el Administrador de credenciales), no en un archivo. No viaja al abrir la página. El botón del ojo la pide al servidor local de tu computador solo cuando lo pulsas y se vuelve a ocultar a los 30 segundos o al salir de la ficha. Para cambiarla, escribe la nueva y guarda; si dejas el campo vacío se conserva la que hay.")),
@@ -1514,7 +1523,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const tm = { datos: null, borrador: null, sucio: false, plan: null };
   const mcCaja = el("div", { className: "osm-tm" });
   const tmCaja = el("div", { className: "osm-tm" });
-  paneles.marcas.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Tus marcas para todo lo que genera el Personal OS: documentos, presentaciones, artefactos y la terminal. Cada una es laboral o personal; al generar algo se te pregunta cuál usar, con la del ámbito ya marcada." })), mcCaja);
+  paneles.marcas.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Tus marcas para todo lo que genera Korteza: documentos, presentaciones, artefactos y la terminal. Cada una es laboral o personal; al generar algo se te pregunta cuál usar, con la del ámbito ya marcada." })), mcCaja);
   paneles.terminal.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Prende o apaga el tema de una de tus marcas en Windows Terminal, Claude Code, PowerShell y CMD, y decide qué pasa con tus pestañas si la ventana se cierra sin querer. A la derecha ves cómo quedaría." })), tmCaja);
   const tmPie = pieGuardar(null);
   const mcPie = pieGuardar("Quitar marca");

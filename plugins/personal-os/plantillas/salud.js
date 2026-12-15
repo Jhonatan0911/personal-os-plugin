@@ -52,23 +52,38 @@
 .kzs-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text);background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .kzs-btn:hover:not(:disabled){border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
 .kzs-btn:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-.kzs-btn:disabled{opacity:.55;cursor:not-allowed}
+.kzs-btn:disabled,.kzs-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
 .kzs-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
 .kzs-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
 .kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
 .kzs-grupo{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:6px 16px 8px}
-.kzs-grupo h3{margin:10px 0 4px;font:500 var(--kz-fs-s) var(--kz-font-display);color:var(--kz-c-text)}
+.kzs-grupo h3{margin:12px 0 4px;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--kz-c-border)}
 .kzs-fila:first-of-type{border-top:0}
 .kzs-fila .kz-luz{margin-top:6px}
 .kzs-fila b{font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
-.kzs-est{font:600 var(--kz-fs-xs) var(--kz-font-mono);margin-left:8px}
+.kzs-est{font:600 var(--kz-fs-xs) var(--kz-font-ui);margin-left:8px}
 .kzs-est.ok{color:var(--kz-c-success-text)}.kzs-est.degradado{color:var(--kz-c-warning-text)}.kzs-est.caido{color:var(--kz-c-critical-text)}.kzs-est.apagado,.kzs-est.pendiente{color:var(--kz-c-text-2)}
 .kzs-det{grid-column:2;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.45;overflow-wrap:anywhere}
 .kzs-cuando{grid-column:2;font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
 .kzs-fila .kzs-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s)}
 .kzs-card{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.kzs-card h3{margin:0;font:500 var(--kz-fs-s) var(--kz-font-display);color:var(--kz-c-text)}
+.kzs-card h3,.kzs-tit{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
+.kzs-card h3+h3,.kzs-card .kzs-sub{margin-top:8px}
+/* Comportamiento: ajustes en una columna, separados por filete (formulario agrupado) */
+.kzs-ajustes{display:flex;flex-direction:column;width:min(760px,100%)}
+.kzs-ajuste{display:flex;flex-direction:column;gap:12px;padding:20px 0;border-top:1px solid var(--kz-c-border)}
+.kzs-ajuste:first-child{border-top:0;padding-top:4px}
+.kzs-ajuste p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55}
+#kzs-comp-exig #osm-exig{background:none;border:0;padding:0;border-radius:0;box-shadow:none}
+/* «Cómo se configura»: el detalle técnico plegado, fuera de la entrada */
+.kz-como{margin-top:-6px;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);max-width:75ch}
+.kz-como summary{cursor:pointer;color:var(--kz-c-text);text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
+.kz-como summary:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+.kz-como p{margin:6px 0 0;line-height:1.55}
+@media (max-width:600px){.kz-como summary{min-height:44px}}
+/* Acciones: la subpestaña ya la nombra; el panel no repite «Acciones» */
+#view-acciones #osm-acc-panel>.osm-k{display:none}
 .kzs-card p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55}
 .kzs-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
 .kzs-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:var(--kz-fs-s);margin:0}
@@ -89,6 +104,7 @@
 .kzs-vacio{color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
 #view-acciones #osm-acc-panel,#view-salud #osm-estado,#view-comportamiento #osm-exig{margin:0}
 #kz-ini-ind .osm-vitals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#kz-ini-ind .osm-vitals>.osm-vacio,#kz-ini-ind .osm-vitals>.kz-como{grid-column:1/-1;margin:0}
 #kz-ini-ind .vital{padding:10px 12px}
 #kz-ini-ind .vital .note{font-size:var(--kz-fs-xs)}
 .kzs-ts{display:grid;gap:4px;font-size:var(--kz-fs-s)}
@@ -99,7 +115,14 @@
 
   // ---------------------------------------------------------------- secciones: encabezado común
   const col = (id) => $("#kz-col-" + id);
-  const cabeza = (id, titulo, lede) => { const c = col(id); if (!c) return null; c.replaceChildren(titulo ? el("h2", { textContent: titulo }) : null, lede ? el("p", { className: "kz-lede", textContent: lede }) : null); return c; };
+  // Un solo patrón de cabecera para todas las subvistas: la subpestaña ya dice dónde estás; la vista abre con una
+  // entrada de una línea (para qué sirve) y, si hace falta, un «Cómo se configura» plegado con el detalle técnico.
+  const cabeza = (id, lede, como) => {
+    const c = col(id); if (!c) return null;
+    const hijos = [lede ? el("p", { className: "kz-lede", textContent: lede }) : null,
+      como ? el("details", { className: "kz-como" }, el("summary", { textContent: como[0] }), el("p", { textContent: como[1] })) : null].filter(Boolean);
+    c.replaceChildren(...hijos); return c;
+  };
 
   // ---------------------------------------------------------------- reubicar los paneles de consola-app y timesheet
   function reubicar() {
@@ -114,17 +137,19 @@
     const es = $("#osm-estado"), cEs = $("#kzs-salud-detalle");
     if (es && cEs && es.parentElement !== cEs) cEs.append(es);
   }
-  cabeza("timesheet", null, "Arma el borrador desde la bitácora, revísalo y acéptalo cuando esté bien. Nada se escribe antes de «Aceptar».");
-  cabeza("acciones", "Acciones", "Atajos del sistema y las acciones que declaraste en config.json → servidor.acciones. El brief y el barrido corren uno a la vez.");
-  const cSalud = cabeza("salud", "Salud del sistema", "Cada pieza de Korteza con su estado, desde cuándo y su último resultado. Solo lee; las acciones piden confirmación cuando tardan.");
+  cabeza("timesheet", "Arma el borrador desde la bitácora, revísalo y acéptalo cuando esté bien. Nada se escribe antes de «Aceptar».");
+  cabeza("acciones", "Atajos del sistema y los tuyos propios, a un clic. El brief y el barrido corren uno a la vez.",
+    ["Cómo se agregan las tuyas", "Se declaran en el archivo config.json de Korteza, en la sección servidor → acciones: cada una con su etiqueta, una ayuda corta y el comando que corre. Aparecen aquí al recargar."]);
+  const cSalud = cabeza("salud", "Cada pieza de Korteza con su estado, desde cuándo y su último resultado. Solo lee; las acciones piden confirmación cuando tardan.");
   const salBarra = el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", textContent: "Actualizar", onclick: () => cargarSalud(true) }), el("span", { className: "kzs-res", id: "kzs-sal-res" }));
   const salGrupos = el("div", { className: "kzs-grupos", id: "kzs-sal-grupos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo el estado…" }));
   if (cSalud) cSalud.append(salBarra, salGrupos, el("div", { id: "kzs-salud-detalle" }));
-  const cComp = cabeza("comportamiento", "Comportamiento", "Cuánto insiste Korteza y si está activo en tus sesiones de Claude.");
-  const osCard = el("section", { className: "kzs-card" }, el("h3", { textContent: "Korteza en tus sesiones" }),
+  const cComp = cabeza("comportamiento", "Cuánto insiste Korteza y si está activo en tus sesiones de Claude.");
+  const osCard = el("section", { className: "kzs-ajuste" }, el("h3", { className: "kzs-tit", textContent: "Korteza en tus sesiones" }),
     el("p", { id: "kzs-os-txt", textContent: "…" }),
     el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", id: "kzs-os-b", textContent: "…", onclick: () => { const b = $("#osm-os-b"); if (b) b.click(); } })));
-  if (cComp) cComp.append(el("div", { className: "kzs-dos" }, el("div", { id: "kzs-comp-exig" }), osCard));
+  // Formulario de ajustes agrupado en una columna legible (sin dos tarjetas cortas flotando en un área vacía).
+  if (cComp) cComp.append(el("div", { className: "kzs-ajustes" }, el("section", { className: "kzs-ajuste", id: "kzs-comp-exig" }), osCard));
   // El texto del estado de Korteza sigue al de la cabecera, que consola-app mantiene al día.
   const espejoOs = () => { const o = $("#osm-os"), b = $("#osm-os-b"); if (!o || !b) return;
     const act = /activo/.test(o.textContent) && !/pausa/.test(o.textContent);
@@ -133,7 +158,7 @@
   { const o = $("#osm-os"); if (o) new MutationObserver(espejoOs).observe(o, { childList: true, subtree: true, characterData: true }); espejoOs(); }
 
   // ---------------------------------------------------------------- Mantenimiento
-  const cMan = cabeza("mantenimiento", "Mantenimiento", "Reconstruir los datos de esta consola y los comandos de la terminal para el arranque y la salud del servidor.");
+  const cMan = cabeza("mantenimiento", "Reconstruir los datos de esta consola y los comandos de la terminal para el arranque y la salud del servidor.");
   if (cMan) {
     const bRec = el("button", { type: "button", className: "kzs-btn prim", textContent: "Reconstruir la consola" });
     const res = el("span", { className: "kzs-res" });
@@ -258,7 +283,7 @@
   new MutationObserver(() => { if (CORRE.brief || CORRE.barrido || CORRE.sueno) KZ.aplicarCandado(); }).observe(document.body, { childList: true, subtree: true });
 
   // ---------------------------------------------------------------- Telegram
-  const cTg = cabeza("telegram", "Telegram", "Habla con Korteza desde Telegram: consulta tu estado y deja notas. El bot solo responde a los chats que emparejas aquí.");
+  const cTg = cabeza("telegram", "Habla con Korteza desde Telegram: consulta tu estado y deja notas. El bot solo responde a los chats que emparejas aquí.");
   const tgCuerpo = el("div", { className: "kzs-dos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo…" }));
   if (cTg) cTg.append(tgCuerpo);
   let tokenIn = null;
@@ -275,7 +300,8 @@
         el("dt", { textContent: "Chats" }), el("dd", { textContent: String((t.chats || []).length) }),
         t.vivo && t.vivo.ultimo ? el("dt", { textContent: "Última respuesta" }) : null, t.vivo && t.vivo.ultimo ? el("dd", { textContent: hora(t.vivo.ultimo) }) : null),
       t.error ? el("p", { textContent: "Último error: " + t.error }) : null);
-    const bOn = el("button", { type: "button", className: "kzs-btn " + (t.activo ? "peligro" : "prim"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
+    // Una sola acción primaria por pantalla: sin token, «Guardar token»; con token y el bot apagado, «Encender el bot».
+    const bOn = el("button", { type: "button", className: "kzs-btn" + (t.activo ? " peligro" : t.token ? " prim" : ""), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
     bOn.addEventListener("click", async () => {
       const quiere = !t.activo;
       if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan."))) return;
@@ -287,7 +313,7 @@
     estado.append(el("div", { className: "kzs-barra" }, bOn));
 
     tokenIn = el("input", { type: "password", id: "kzs-tg-token", autocomplete: "off", spellcheck: "false", placeholder: t.token ? "Pega uno nuevo para reemplazarlo" : "123456:ABC…" });
-    const bTok = el("button", { type: "button", className: "kzs-btn prim", textContent: "Guardar token" });
+    const bTok = el("button", { type: "button", className: "kzs-btn" + (t.token ? "" : " prim"), textContent: t.token ? "Reemplazar token" : "Guardar token" });
     const resTok = el("span", { className: "kzs-res", role: "status" });
     bTok.addEventListener("click", async () => {
       if (!tokenIn.value.trim()) { resTok.textContent = "Pega el token que te dio @BotFather."; return; }
@@ -330,7 +356,7 @@
     // Los celulares conectados con la página anterior «Mi cerebro» se pueden desconectar aquí; solo si sigue encendido.
     if (SAL && SAL.componentes.some((c) => c.id === "movil")) {
       const caja = el("section", { className: "kzs-card" }, el("h3", { textContent: "Celulares conectados antes" }),
-        el("p", { textContent: "La página del celular se reemplazó por Telegram. Desconecta los que ya no uses y apágala en config.json → movil.activo." }));
+        el("p", { textContent: "La página del celular se reemplazó por Telegram. Desconecta aquí los que ya no uses." }));
       tgCuerpo.append(caja);
       try {
         const m = await getJ("/api/config/movil");
@@ -354,7 +380,7 @@
     const d = new Date(), f = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
     let b = null; try { b = JSON.parse(localStorage.getItem("os-ts-borrador-" + f) || "null"); } catch (_) { /* sin almacenamiento */ }
     const filas = b && Array.isArray(b.filas) ? b.filas.filter((x) => x.incluir !== false) : [];
-    const h = el("h3", {}, "Timesheet del día", el("button", { type: "button", className: "kz-link kz-mas", textContent: "Abrir en Operación", "data-ir": "timesheet" }));
+    const h = el("h3", {}, "Timesheet del día", el("button", { type: "button", className: "kz-link kz-mas", textContent: "Abrir", "aria-label": "Abrir el timesheet en Operación", "data-ir": "timesheet" }));
     p.replaceChildren(h, filas.length
       ? el("div", { className: "kzs-ts" }, ...filas.slice(0, 4).map((x) => el("div", {}, el("span", { textContent: (x.desde || "") + "–" + (x.hasta || "") + " " }), (x.jira ? x.jira + " · " : "") + (x.tarea || "").slice(0, 60))),
         el("p", { textContent: filas.length + " tramo(s) en borrador, sin aceptar." }))

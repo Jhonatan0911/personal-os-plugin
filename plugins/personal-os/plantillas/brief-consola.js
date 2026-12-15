@@ -19,7 +19,7 @@
   const horaDe = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
 
   document.head.append(el("style", { textContent: `
-.obr-gen{appearance:none;display:inline-flex;align-items:center;gap:8px;font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);background:var(--kz-c-accent);color:var(--kz-c-text-on-brand);border:1px solid var(--kz-c-accent);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+.obr-gen{appearance:none;display:inline-flex;align-items:center;gap:8px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);background:var(--kz-c-accent);color:var(--kz-c-text-on-brand);border:1px solid var(--kz-c-accent);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
 .obr-gen:hover{box-shadow:none}
 .obr-gen:focus-visible{outline:2px solid var(--kz-c-text);outline-offset:2px}
 .obr-gen[aria-busy=true]{background:var(--kz-c-surface-raised);color:var(--kz-c-accent);cursor:progress}
@@ -39,7 +39,7 @@
 @keyframes obr-va{0%{left:-30%}100%{left:100%}}
 @media (prefers-reduced-motion:reduce){.obr-barra .obr-prog::after{animation:none;left:0;width:100%;opacity:.6}}
 .obr-prio{background:var(--kz-c-surface);border:1px solid color-mix(in srgb,var(--kz-c-accent) 45%,transparent);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.obr-prio h2{margin:0;font-size:var(--kz-fs-m);font-weight:650}
+.obr-prio h2{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .obr-prio .obr-sub{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
 .obr-op{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:11px 13px;border:1px solid var(--kz-c-border);border-radius:12px;background:var(--kz-c-surface);cursor:pointer}
 .obr-op:hover{border-color:var(--kz-c-border-strong)}
@@ -47,8 +47,8 @@
 .obr-op>input[type=radio]{margin:3px 0 0;accent-color:var(--kz-c-accent);width:16px;height:16px}
 .obr-op .obr-v{font-size:var(--kz-fs-s);font-weight:600;line-height:1.4}
 .obr-op .obr-n{grid-column:2;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.5}
-.obr-op .obr-tag{display:inline-block;margin-left:8px;font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);border:1px solid var(--kz-c-border-strong);border-radius:20px;padding:1px 8px;vertical-align:2px}
-.obr-op .obr-amb{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
+.obr-op .obr-tag{display:inline-block;margin-left:8px;font:var(--kz-text-caption);color:var(--kz-c-text-2);border:1px solid var(--kz-c-border-strong);border-radius:20px;padding:1px 8px;vertical-align:2px}
+.obr-op .obr-amb{font:var(--kz-text-caption);color:var(--kz-c-text-2)}
 .obr-otra{grid-column:2;display:grid;gap:6px}
 .obr-otra input,.obr-otra select{font:inherit;font-size:var(--kz-fs-s);color:var(--kz-c-text);background:var(--kz-c-bg);border:1px solid var(--kz-c-border-strong);border-radius:9px;padding:8px 10px}
 .obr-otra input:focus-visible,.obr-otra select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:1px}
@@ -57,9 +57,9 @@
 .obr-btn{appearance:none;font:600 var(--kz-fs-s) var(--kz-font-ui);border-radius:10px;min-height:40px;padding:0 16px;background:transparent;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text);cursor:pointer}
 .obr-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
 .obr-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-.obr-btn:disabled{opacity:.45;cursor:not-allowed}
+.obr-btn:disabled,.obr-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
 .obr-btn:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-.obr-cambiar{appearance:none;background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:var(--kz-fs-xs);color:var(--kz-c-text);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.obr-cambiar{appearance:none;align-self:flex-start;text-align:left;background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:var(--kz-fs-xs);color:var(--kz-c-text);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* celular: área táctil mínima de 44 px */
 @media (max-width:600px){.obr-gen{min-height:44px}.obr-cambiar{display:inline-flex;align-items:center;min-height:44px;margin-top:0}}
 ` }));
@@ -131,7 +131,7 @@
 
   // ------------------------------------------------------------ 2. la pregunta de la prioridad #1
   const AMB = { laboral: "Laboral", personal: "Personal", ambas: "Ambas" };
-  const leer = (ruta) => fetch(ruta, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const leer = (ruta) => fetch(ruta, { cache: "no-store" }).then((r) => (r.ok && r.status !== 204 ? r.json() : null)).catch(() => null);
   let caja = null, enlace = null;
   // El enlace «Fijar / Cambiar la prioridad de hoy» solo se ve con la pregunta cerrada: abierta, sobra.
   const cerrar = () => { if (caja) caja.remove(); caja = null; if (enlace) enlace.hidden = false; };

@@ -21,28 +21,28 @@
   document.head.append(el("style", { textContent: `
 .tsm-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:16px}
 .tsm-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.tsm-cab h3{margin:0;font:600 var(--kz-fs-s) var(--kz-font-ui);flex:1}
+.tsm-cab h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text);flex:1}
 .tsm-nota{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin:0 0 10px;line-height:1.5}
 .tsm-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
-.tsm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.tsm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}.tsm-btn:disabled{opacity:.45;cursor:default}
+.tsm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.tsm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}.tsm-btn:disabled,.tsm-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:default}
 .tsm-btn:focus-visible,.tsm-panel input:focus-visible,.tsm-panel select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:1px}
 .tsm-panel input,.tsm-panel select{font:var(--kz-fs-s) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border);border-radius:8px;padding:5px 7px;min-width:0}
 .tsm-panel input[type=time]{width:92px}.tsm-panel input.clave{width:118px;font-family:var(--kz-font-mono)}
 .tsm-tabla{width:100%;border-collapse:collapse;font-size:var(--kz-fs-s)}
-.tsm-tabla th{font:600 var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2);text-align:left;padding:6px;border-bottom:1px solid var(--kz-c-border-strong)}
+.tsm-tabla th{font:var(--kz-text-caption);color:var(--kz-c-text-2);text-align:left;padding:6px;border-bottom:1px solid var(--kz-c-border-strong)}
 .tsm-tabla td{padding:5px 6px;border-bottom:1px solid var(--kz-c-border);vertical-align:middle}
 .tsm-tabla td.tarea input{width:100%}
 .tsm-tabla tr.fuera td{opacity:.4}
 .tsm-conf{font:var(--kz-fs-xs) var(--kz-font-mono);padding:2px 7px;border-radius:99px;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text-2);white-space:nowrap}
 .tsm-conf.alta{color:var(--kz-c-success-text);border-color:color-mix(in srgb,var(--kz-c-success) 40%,transparent)}.tsm-conf.baja{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 45%,transparent)}
 .tsm-huecos{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.tsm-huecos button{font:var(--kz-fs-xs) var(--kz-font-mono);background:none;border:1px dashed var(--kz-c-border-strong);color:var(--kz-c-text-2);border-radius:8px;padding:4px 8px;cursor:pointer}
+.tsm-huecos button{font:500 var(--kz-fs-xs) var(--kz-font-ui);background:none;border:1px dashed var(--kz-c-border-strong);color:var(--kz-c-text-2);border-radius:8px;padding:4px 8px;cursor:pointer}
 .tsm-huecos button:hover{border-color:var(--kz-c-text-2);color:var(--kz-c-text)}
 .tsm-pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}.tsm-pie .esp{flex:1}
 .tsm-res{font-size:var(--kz-fs-s)}.tsm-res.ok{color:var(--kz-c-success-text)}.tsm-res.error{color:var(--kz-c-critical-text)}
-.tsm-x{background:none;border:0;color:var(--kz-c-text-2);cursor:pointer;font-size:var(--kz-fs-s)}.tsm-x:hover{color:var(--kz-c-critical-text)}
+.tsm-x{background:none;border:0;color:var(--kz-c-text-2);cursor:pointer;font-size:var(--kz-fs-s);min-width:44px;min-height:44px}.tsm-x:hover{color:var(--kz-c-critical-text)}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.tsm-btn,.tsm-panel input,.tsm-panel select{min-height:44px}}
+@media (max-width:600px){.tsm-btn,.tsm-panel input,.tsm-panel select,.tsm-huecos button{min-height:44px}}
 ` }));
 
   const fecha = el("input", { type: "date", value: hoy(), ariaLabel: "Día del timesheet" });
@@ -69,7 +69,7 @@
     bGen.disabled = true; bGen.textContent = "Generando…";
     try {
       const r = await fetch("/api/timesheet/borrador?fecha=" + encodeURIComponent(f)); const j = await r.json();
-      if (r.status === 404) { cuerpo.innerHTML = '<p class="tsm-nota">El borrador de timesheet no está configurado (config.json → servidor.timesheet).</p>'; return; }
+      if (r.status === 404) { cuerpo.innerHTML = '<p class="tsm-nota">El borrador del timesheet todavía no está configurado en este equipo.</p><details class="kz-como"><summary>Cómo se configura</summary><p>En el archivo config.json de Korteza, sección servidor → timesheet: el comando que arma el borrador desde la bitácora y el que lo acepta.</p></details>'; return; }
       if (!r.ok || j.ok === false) throw new Error(j.mensaje || "respuesta " + r.status);
       B = { ...j, filas: (j.filas || []).map((x) => ({ ...x, incluir: true })) }; guardar(); pintar();
     } catch (e) { cuerpo.innerHTML = `<p class="tsm-res error">No pude generar el borrador: ${String(e.message).replace(/</g, "&lt;")}</p>`; }

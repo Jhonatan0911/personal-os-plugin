@@ -84,7 +84,7 @@
    KORTEZA · design system
    Construido sobre ../tokens.css (fuente única de color y tipografía).
    - Paleta «Implante»: negro puro, líneas finas en Cloud Dancer y el cian como único color de actividad
-     (lo que se enciende, la acción principal y el foco). Sin degradados.
+     (lo que se enciende, la acción principal y el foco). Sin degradados, salvo la órbita del logo.
    - Escalas 50-900: el 400 es el token del modo oscuro y el 700 el del modo claro; los claros mezclan
      con blanco y los oscuros con negro. La neutra sale de los tokens de base.
    - Tema oscuro por defecto; tema claro real con [data-theme="light"].
@@ -965,7 +965,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   #view-tarjetas{overflow-y:auto;padding:18px clamp(14px,3vw,26px) 26px;gap:16px}
   #view-tarjetas::-webkit-scrollbar{width:8px}
   #view-tarjetas::-webkit-scrollbar-thumb{background:var(--kz-c-border-strong);border-radius:8px}
-  .vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;flex:none}
+  .vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;flex:none}
   .vital{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
   .vital::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--kz-c-border-strong)}
   .vital.risk::before{background:var(--kz-c-critical)}
@@ -975,16 +975,19 @@ details.kz-code .kz-code__copy { top: 52px; }
   .vital .note{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:6px;min-height:16px}
   .vital.prio .v{font:600 var(--kz-fs-s)/1.35 var(--kz-font-ui);color:var(--kz-c-text)}
   .vital.prio .note{color:var(--kz-c-warning-text)}
-  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-items:start}
-  .pcard{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);overflow:hidden;display:flex;flex-direction:column}
-  .pcard-h{display:flex;align-items:center;gap:10px;padding:12px 15px;border-bottom:1px solid var(--kz-c-border)}
-  .pcard-h .dot{flex:none}
-  .pcard-h .t{font:var(--kz-text-h4);font-size:var(--kz-fs-m)}
-  .pcard-h .full{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-left:2px;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pcard-h .count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;font:700 var(--kz-fs-xs)/1 var(--kz-font-ui);color:var(--kz-c-text);background:var(--kz-c-border);flex:none}
-  .pcard .issues{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);padding:8px 15px 0;line-height:1.5}
-  .pcard ul{list-style:none;margin:0;padding:8px 6px 10px}
-  .pcard li{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px 9px;border-radius:10px}
+  /* Pendientes: lista agrupada por proyecto con filetes (sin tarjetas ni tarjetas dentro de tarjetas) */
+  .pend-resumen{margin:0;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
+  .cards{display:flex;flex-direction:column;gap:32px;width:min(1040px,100%)}
+  .pcard{display:flex;flex-direction:column;min-width:0}
+  .pcard-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:0 0 10px;border-bottom:1px solid var(--kz-c-border-strong)}
+  .pcard-h .t{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text);white-space:nowrap}
+  .pcard.personal .pcard-h .t{color:var(--kz-c-text-2)}
+  .pcard-h .full{font:var(--kz-text-body-s);color:var(--kz-c-text-2);flex:1 1 200px;min-width:0}
+  .pcard-h .count{font:var(--kz-text-caption);color:var(--kz-c-text-2);flex:none;white-space:nowrap}
+  .pcard ul{list-style:none;margin:0;padding:0}
+  .pcard li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 4px;border-bottom:1px solid var(--kz-c-border)}
+  .pcard li .lvl{justify-self:start}
+  @media (max-width:600px){ .pcard li{grid-template-columns:minmax(0,1fr);gap:6px} }
 
   .lvl{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:600 var(--kz-fs-xs)/1 var(--kz-font-ui);margin-top:0}
   .lvl::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
@@ -995,8 +998,8 @@ details.kz-code .kz-code__copy { top: 52px; }
   .pcard li .meta b{color:var(--kz-c-text-2);font-weight:500}
 
   /* ===== vista BITÁCORA (log pantalla completa, más reciente ARRIBA) ===== */
-  #view-log{overflow:hidden;align-items:center}
-  .log-col{width:min(920px,100%);flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 clamp(14px,3vw,26px)}
+  #view-log{overflow:hidden;align-items:stretch}
+  .log-col{width:min(1092px,100%);flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0 clamp(14px,3vw,26px)}
   .log-h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;padding:16px 4px 10px;flex:none}
   .log-h .t{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
   .log-h .t b{color:var(--kz-c-text);font-weight:600}
@@ -1006,7 +1009,8 @@ details.kz-code .kz-code__copy { top: 52px; }
   .syn{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:10px 6px;position:relative}
   .syn .rail{display:flex;flex-direction:column;align-items:center;width:5ch}
   .syn .time{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);font-variant-numeric:tabular-nums}
-  .syn .node{width:9px;height:9px;border-radius:50%;margin-top:6px;box-shadow:none;flex:none}
+  .syn .node{width:9px;height:9px;border-radius:50%;margin-top:6px;box-shadow:none;flex:none;background:var(--kz-c-text)}
+  .syn .node.personal{background:var(--kz-c-text-2)}
   .syn::after{content:"";position:absolute;left:calc(6px + 2.5ch);top:34px;bottom:-10px;width:1px;background:var(--kz-c-border);opacity:.7}
   .syn:last-child::after{display:none}
   .syn .body .lb{font-size:var(--kz-fs-s);color:var(--kz-c-text)}
@@ -1049,10 +1053,10 @@ details.kz-code .kz-code__copy { top: 52px; }
   .cx-det .id{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
   .cx-det h3{margin:4px 0 8px;font-size:var(--kz-fs-s);line-height:1.35}
   .cx-det p{margin:0 0 8px;color:var(--kz-c-text)}
-  .cx-det p b{color:var(--kz-c-text-2);font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);display:block;margin-bottom:2px}
-  .cx-det .meta{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
+  .cx-det p b{color:var(--kz-c-text-2);font:var(--kz-text-caption);display:block;margin-bottom:2px}
+  .cx-det .meta{font:var(--kz-text-caption);color:var(--kz-c-text-2)}
   .cx-det .links{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .cx-det .links button{appearance:none;font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);background:transparent;color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:999px;padding:2px 10px;cursor:pointer}
+  .cx-det .links button{appearance:none;font:500 var(--kz-fs-xs)/1.4 var(--kz-font-ui);background:transparent;color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:999px;padding:2px 10px;cursor:pointer}
   .cx-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
   .cx-side.quieto{overflow:hidden}
   #view-corteza .legend{left:14px;bottom:14px;flex-direction:column;gap:6px}
@@ -1101,14 +1105,19 @@ details.kz-code .kz-code__copy { top: 52px; }
   #hoy-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .hoy-h h2{font:400 var(--kz-fs-l)/1.3 var(--kz-font-display);margin:0}
   .hoy-h span{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-  .hoy-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-  .hoy-list button{appearance:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;
-    background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:12px;padding:11px 14px}
-  .hoy-list button:hover{border-color:var(--kz-c-border-strong);background:var(--kz-c-hover)}
-  .hoy-list button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+  /* Listas de la consola: filas con filete, sin una tarjeta con borde por ítem */
+  .hoy-list{list-style:none;margin:0;padding:0;display:grid;gap:0;border-top:1px solid var(--kz-c-border-strong)}
+  .hoy-list li{border-bottom:1px solid var(--kz-c-border)}
+  .hoy-list button{appearance:none;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:start;
+    background:transparent;border:0;border-radius:0;padding:13px 4px}
+  .hoy-list button:hover{background:var(--kz-c-hover)}
+  .hoy-list button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:-2px}
+  .hoy-list .lvl{justify-self:start}
   .hoy-list .lb{font-size:var(--kz-fs-s);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .hoy-list .meta{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:3px}
-  .hoy-list .pj{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);white-space:nowrap}
+  .hoy-list .pj{font:var(--kz-text-caption);color:var(--kz-c-text-2);white-space:nowrap}
+  .hoy-list li.empty{border-bottom:0}
+  @media (max-width:600px){ #hoy-list button{grid-template-columns:minmax(0,1fr);gap:6px} #hoy-list .pj{grid-column:auto} }
   .avisos{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:12px;padding:4px 14px}
   .avisos summary{cursor:pointer;font:600 var(--kz-fs-s)/1.4 var(--kz-font-ui);color:var(--kz-c-warning-text);padding:12px 0;min-height:44px}
   .avisos summary:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
@@ -1122,7 +1131,8 @@ details.kz-code .kz-code__copy { top: 52px; }
   .card-find:focus{outline:none;border-color:var(--kz-c-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--kz-c-focus) 28%,transparent)}
   .card-find{flex:1 1 220px;min-width:0;min-height:40px;background:var(--kz-c-bg);border:1px solid var(--kz-c-control-border);border-radius:var(--kz-radius-md);color:var(--kz-c-text);font:var(--kz-text-body-s);padding:8px 12px}
   [data-theme="light"] .card-find{background:var(--kz-c-surface)}
-  .pcard.foco{border-color:var(--kz-c-text);box-shadow:0 0 0 1px var(--kz-c-text)}
+  .pcard.foco .pcard-h{border-bottom-color:var(--kz-c-text)}
+  .pcard:focus-visible,.pcard li:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   .pcard li.foco{background:var(--kz-c-hover)}
   .lvl{white-space:nowrap}
   .stamp-btn{appearance:none;font:inherit;background:none;border:0;color:var(--kz-c-warning-text);cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
@@ -1165,7 +1175,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     #view-mapa .legend{flex-wrap:wrap}
     #view-mapa .legend span:nth-child(3){display:none}
   }
-  .abrir{display:inline-flex;align-items:center;min-height:32px;margin:2px 0 0 0;font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
+  .abrir{display:inline-flex;align-items:center;min-height:32px;margin:2px 0 0 0;font:500 var(--kz-fs-xs)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2)}
   .abrir:hover{text-decoration-thickness:2px}
   .pcard li:has(details[open]) .lb:not(.todo){display:none}
   .lb.todo{white-space:pre-line;max-width:75ch}
@@ -1184,7 +1194,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     #stamp{font-size:var(--kz-fs-xs)}
     .avisos summary,.hoy-list .meta{font-size:var(--kz-fs-xs)}
   }
-  @media (max-width:680px){ .abrir,.mas summary{min-height:44px} }
+  @media (max-width:680px){ .abrir,.mas summary{min-height:44px;min-width:44px} }
   .abrir{color:var(--kz-c-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
   .acc{column-gap:18px}
   .mas-items{margin:4px 10px 12px}
@@ -1221,6 +1231,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-cab .seg button{font-family:var(--kz-font-ui);font-size:var(--kz-fs-s)}
   /* Controles de la cabecera: botón secundario del design system en tamaño compacto */
   .kz-ctl{appearance:none;display:inline-flex;align-items:center;gap:8px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);color:var(--kz-c-text);background:transparent;border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md);padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap;transition:background var(--kz-dur),border-color var(--kz-dur)}
+  .kz-ctl[hidden]{display:none}
   .kz-ctl:hover{background:var(--kz-c-hover);border-color:var(--kz-c-text-2)}
   .kz-ctl:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   .kz-ctl svg{width:16px;height:16px;flex:none}
@@ -1241,6 +1252,14 @@ details.kz-code .kz-code__copy { top: 52px; }
   /* Contador neutro (badge del design system) */
   .kz-riel .kz-n{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;font:700 var(--kz-fs-xs)/1 var(--kz-font-ui);color:var(--kz-c-text);background:var(--kz-c-border)}
   .kz-riel .kz-n:empty{display:none}
+  .kz-riel .kz-rc{display:none}
+  /* Modo archivo: solo la tarjeta que explica qué abre el servidor; con servidor, sus tarjetas vivas */
+  .kz-sin-srv,.kz-archivo .kz-con-srv{display:none}
+  .kz-archivo .kz-sin-srv{display:grid}
+  .kz-ini-der .kz-card p.kz-ini-cmd{color:var(--kz-c-text)}
+  .kz-ini-cmd code{font:var(--kz-text-mono);font-size:var(--kz-fs-xs);background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-sm);padding:1px 6px}
+  .kz-mas{white-space:nowrap;flex:none}
+  @media (max-width:680px){ .kz-mas{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center} }
   .kz-area{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
   .kz-sub{flex:none;display:flex;align-items:center;gap:4px;padding:8px clamp(12px,2.4vw,22px) 0;border-bottom:1px solid var(--kz-c-border);overflow-x:auto;scrollbar-width:none}
   .kz-sub::-webkit-scrollbar{display:none}
@@ -1264,7 +1283,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-ini-der{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
   .kz-ini-der .kz-card{padding:16px 18px;gap:10px}
   .kz-ini-der .kz-card h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text);display:flex;align-items:center;gap:8px}
-  .kz-ini-der .kz-card h3 .kz-mas{margin-left:auto;font:500 var(--kz-fs-s)/1 var(--kz-font-ui)}
+  .kz-ini-der .kz-card h3 .kz-mas{margin-left:auto;font:500 var(--kz-fs-s)/1 var(--kz-font-ui);align-self:center}
   .kz-ini-der .kz-card p{margin:0;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
   /* Enlace de acción: color del texto, subrayado (como todo enlace de la marca) */
   .kz-link{appearance:none;background:none;border:0;padding:0 2px;color:var(--kz-c-text);font:500 var(--kz-fs-s) var(--kz-font-ui);cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;min-height:32px}
@@ -1275,7 +1294,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-sal-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}
   .kz-sal-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:var(--kz-fs-s);padding:6px 0;border-bottom:1px solid var(--kz-c-border)}
   .kz-sal-lista li:last-child{border-bottom:0}
-  .kz-sal-lista small{color:var(--kz-c-text-2);font:var(--kz-fs-xs) var(--kz-font-mono);white-space:nowrap}
+  .kz-sal-lista small{color:var(--kz-c-text-2);font:var(--kz-text-caption);white-space:nowrap}
   /* vistas nuevas (las llena salud.js con el servidor) */
   .kz-vista{overflow-y:auto}
   .kz-col{width:min(1180px,100%);margin:0 auto;padding:20px clamp(14px,3vw,26px) 34px;display:flex;flex-direction:column;gap:16px}
@@ -1318,6 +1337,9 @@ details.kz-code .kz-code__copy { top: 52px; }
     .kz-riel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:calc(62px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:4px 4px env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--kz-c-border);background:var(--kz-c-surface);z-index:20}
     .kz-riel button{flex:1 1 0;min-width:0;width:auto;height:54px;flex-direction:column;gap:2px;font-size:var(--kz-fs-xs);border-radius:var(--kz-radius-md)}
     .kz-riel button span:not(.kz-n){position:static;width:auto;max-width:100%;height:auto;clip-path:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .kz-riel button .kz-rc{display:block}
+    .kz-riel button:has(.kz-rc) .kz-rt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #kz-salud-chip .kz-txt{display:inline}
     .kz-riel button[aria-current="page"]::before{left:25%;right:25%;top:0;bottom:auto;width:auto;height:3px}
     .kz-riel .kz-n{position:absolute;top:2px;right:12%}
     header.kz-cab{gap:8px;padding:8px 10px}
@@ -1544,7 +1566,6 @@ details.kz-code .kz-code__copy { top: 52px; }
     <button data-view="telegram" aria-pressed="false">Telegram</button>
     <button data-view="comportamiento" aria-pressed="false">Comportamiento</button>
     <button data-view="mantenimiento" aria-pressed="false">Mantenimiento</button>
-    <button data-view="sinservidor" aria-pressed="false">Necesita el servidor</button>
   </div>
   <select class="scope-sel" id="scope-sel" aria-label="Ámbito"><option value="ambas">Ambas</option><option value="laboral">Laboral</option><option value="personal">Personal</option></select>
   <div class="seg scope" role="group" aria-label="Filtro de ámbito">
@@ -1582,9 +1603,12 @@ details.kz-code .kz-code__copy { top: 52px; }
       <details class="avisos" id="avisos"><summary id="avisos-s"></summary><ul id="avisos-l"></ul></details>
     </div>
     <aside class="kz-ini-der" aria-label="El sistema">
-      <section class="kz-card" id="kz-ini-salud"><h3>Salud del sistema <button type="button" class="kz-link kz-mas" data-ir="salud">Ver todo</button></h3><p id="kz-ini-salud-p">La salud del sistema necesita el servidor: corre <code>/consola</code>.</p></section>
-      <section class="kz-card" id="kz-ini-ind"><h3>Indicadores</h3><p>Tus indicadores (config.json → servidor.indicadores) se ven con el servidor.</p></section>
-      <section class="kz-card" id="kz-ini-ts"><h3>Timesheet del día <button type="button" class="kz-link kz-mas" data-ir="timesheet">Abrir en Operación</button></h3><p id="kz-ini-ts-p">El borrador del timesheet se arma con el servidor.</p></section>
+      <section class="kz-card kz-con-srv" id="kz-ini-salud"><h3>Salud del sistema <button type="button" class="kz-link kz-mas" data-ir="salud">Ver todo</button></h3><p id="kz-ini-salud-p">Leyendo el estado…</p></section>
+      <section class="kz-card kz-con-srv" id="kz-ini-ind"><h3>Indicadores</h3><p>Leyendo tus indicadores…</p></section>
+      <section class="kz-card kz-con-srv" id="kz-ini-ts"><h3>Timesheet del día <button type="button" class="kz-link kz-mas" data-ir="timesheet">Abrir</button></h3><p id="kz-ini-ts-p">Leyendo el borrador…</p></section>
+      <section class="kz-card kz-sin-srv" id="kz-ini-archivo"><h3>Esta demostración</h3>
+        <p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los agentes, la oficina 3D, Telegram y los ajustes.</p>
+        <p class="kz-ini-cmd">Después de instalarlo, escribe <code>/consola</code> en Claude Code.</p></section>
     </aside>
     </div>
   </section>
@@ -1599,7 +1623,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       <div class="float legend">
         <span><i class="dot" style="color:var(--kz-c-text)"></i>Laboral</span>
         <span><i class="dot" style="color:var(--kz-c-text-2)"></i>Personal</span>
-        <span><i class="dot" style="color:var(--kz-c-accent)"></i>Núcleo</span>
+        <span><i class="dot" style="color:var(--kz-c-accent)"></i>Korteza</span>
         <span><i class="dot" style="color:var(--kz-c-critical-text)"></i>Nivel 3 · alto, vencido o sin dueño</span>
         <span><i class="dot" style="color:var(--kz-c-warning-text)"></i>Nivel 2</span>
         <span><i class="dot" style="color:var(--kz-neutral-500)"></i>Nivel 1</span>
@@ -1648,12 +1672,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       <button type="button" class="chip" data-cf="todo" aria-pressed="true">Todos</button>
       <input class="card-find" id="card-find" type="search" placeholder="Buscar por id, proyecto o texto…" aria-label="Buscar un ítem">
     </div>
-    <div class="vitals" aria-label="Signos vitales">
-      <div class="vital risk"><div class="k" id="m-risk-k">Ítems activos</div><div class="v" id="m-risk">—</div><div class="note" id="m-risk-note"></div></div>
-      <div class="vital"><div class="k" id="m-cli-k">Proyectos en foco</div><div class="v" id="m-cli">—</div><div class="note" id="m-cli-note"></div></div>
-      <div class="vital"><div class="k">Bitácora de hoy</div><div class="v" id="m-syn">—</div><div class="note" id="m-syn-note">tramos registrados</div></div>
-      <div class="vital prio"><div class="k">Prioridad #1</div><div class="v" id="m-prio">—</div><div class="note" id="m-prio-note"></div></div>
-    </div>
+    <p class="pend-resumen" id="pend-resumen" aria-live="polite"></p>
     <div class="cards" id="cards"></div>
   </section>
 
@@ -1665,18 +1684,13 @@ details.kz-code .kz-code__copy { top: 52px; }
     </div>
   </section>
 
-  <!-- ===== Vistas de Korteza 6 que llena salud.js con el servidor (sin servidor, la de «necesita el servidor») ===== -->
+  <!-- ===== Vistas de Korteza 6 que llena salud.js con el servidor (abierta como archivo no aparecen en la navegación) ===== -->
   <section class="view kz-vista" id="view-timesheet" aria-label="Timesheet del día"><div class="kz-col" id="kz-col-timesheet"></div></section>
   <section class="view kz-vista" id="view-acciones" aria-label="Acciones"><div class="kz-col" id="kz-col-acciones"></div></section>
   <section class="view kz-vista" id="view-salud" aria-label="Salud del sistema"><div class="kz-col" id="kz-col-salud"></div></section>
   <section class="view kz-vista" id="view-telegram" aria-label="Telegram"><div class="kz-col" id="kz-col-telegram"></div></section>
   <section class="view kz-vista" id="view-comportamiento" aria-label="Comportamiento"><div class="kz-col" id="kz-col-comportamiento"></div></section>
   <section class="view kz-vista" id="view-mantenimiento" aria-label="Mantenimiento"><div class="kz-col" id="kz-col-mantenimiento"></div></section>
-  <section class="view kz-vista" id="view-sinservidor" aria-label="Necesita el servidor">
-    <div class="kz-sinsrv"><b id="kz-sinsrv-t">Esta sección necesita el servidor</b>
-      <p id="kz-sinsrv-p">Abriste la consola como archivo. Lo que lee o cambia el sistema en vivo se abre desde el servidor local.</p>
-      <code>/consola</code></div>
-  </section>
 </main>
 </div>
 </div>
@@ -1729,7 +1743,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
   // El núcleo es el nodo kind:'core'. Si faltara, se crea uno al centro para no dejar el mapa sin ancla.
   let CORE=NODES.find(n=>n.kind==='core');
-  if(!CORE){CORE={id:'__core',label:'NÚCLEO',full:'Korteza',kind:'core',scope:'both',fx:.5,fy:.5,r:15};NODES.unshift(CORE);byId[CORE.id]=CORE;}
+  if(!CORE){CORE={id:'__core',label:'Korteza',full:'Korteza',kind:'core',scope:'both',fx:.5,fy:.5,r:15};NODES.unshift(CORE);byId[CORE.id]=CORE;}
   const projsInScope=()=>NODES.filter(n=>n.kind!=='core'&&inScope(n.scope));
   // Los sub-nodos (con `parent`) no cuentan como proyecto propio en los signos vitales: cuelgan de su padre.
   const topProjsInScope=()=>projsInScope().filter(n=>!n.parent);
@@ -1780,18 +1794,9 @@ details.kz-code .kz-code__copy { top: 52px; }
   function refresh(){
     const its=itemsInScope();
     renderHoy(its);
-    const worst=its.reduce((a,r)=>Math.max(a,r.nivel),0);
     const projs=projsInScope();
-    const projsWithItems=new Set(its.map(i=>i.cli)).size;
-    const isPers=scope==='personal';
-    document.getElementById('m-risk-k').textContent=isPers?'Pendientes activos':'Ítems activos';
-    document.getElementById('m-cli-k').textContent=isPers?'Proyectos personales':'Proyectos en foco';
-    set('m-risk',its.length); document.getElementById('m-risk-note').textContent=its.length?`máx nivel ${worst}`:'sin ítems en este ámbito';
-    const tops=topProjsInScope();
-    set('m-cli',isPers?tops.length:projsWithItems);
-    document.getElementById('m-cli-note').textContent=isPers?tops.map(p=>p.label).join(' · '):[...new Set(its.map(i=>byId[i.cli].label))].join(' · ');
-    const st=SINAPSIS.filter(s=>inScope(s.scope)); set('m-syn',st.length);
-    const p=PRIO[scope]||sinFijar; set('m-prio',p.v||'sin fijar'); document.getElementById('m-prio-note').textContent=p.note||'';
+    const st=SINAPSIS.filter(s=>inScope(s.scope));
+    const p=PRIO[scope]||sinFijar;
     set('hoy-prio-v',p.v||'sin fijar'); document.getElementById('hoy-prio-note').textContent=p.note||'';
     document.getElementById('hoy-prio').classList.toggle('vieja',!!p.vieja||p.v==='sin fijar');
     set('map-prio-v',p.v||'sin fijar'); document.getElementById('map-prio-note').textContent=p.note||'';
@@ -1813,7 +1818,6 @@ details.kz-code .kz-code__copy { top: 52px; }
       return wb-wa;
     });
     for(const p of order){
-      const col=p.scope==='personal'?COL.personal:COL.laboral;
       const q=buscaCards;
       const rows=its.filter(i=>i.cli===p.id&&pasa(i,filtroCards)&&(!q||(i.id+' '+i.label+' '+i.estado+' '+p.label+' '+p.full).toLowerCase().includes(q))).sort((a,b)=>peso(b)-peso(a));
       if((filtroCards!=='todo'||q)&&!rows.length)continue;
@@ -1822,9 +1826,13 @@ details.kz-code .kz-code__copy { top: 52px; }
         `<li id="it-${esc(it.id)}"><span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span>`+
         `<div><div class="lb">${esc(it.label)}</div>`+`<div class="acc">`+(it.completo?`<details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details>`:'')+(it.archivo?`<a class="abrir" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">Abrir ↗</a>`:'')+`</div><div class="meta"><b>${esc(it.id)}</b> · ${esc(it.tag)} · ${esc(it.estado)}</div>`+
         `</div></li>`).join('');
-      const el=document.createElement('div');el.className='pcard';el.id='card-'+p.id;
-      el.innerHTML=`<div class="pcard-h"><i class="dot" style="color:${col}"></i>`+
-        `<span class="t" style="color:${col}">${esc(p.label)}</span><span class="full">${esc(p.full)}</span>`+
+      // Grupo de la lista: el nombre del proyecto y su descripción sin repetir el nombre; laboral y personal se
+      // distinguen por el tono del texto del tema (nunca por los colores fijos del lienzo).
+      const resto=String(p.full||'').replace(new RegExp('^'+String(p.label).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[·:-]?\\s*','i'),'');
+      const el=document.createElement('section');el.className='pcard '+(p.scope==='personal'?'personal':'laboral');el.id='card-'+p.id;
+      el.setAttribute('aria-label',p.label);
+      el.innerHTML=`<div class="pcard-h"><h3 class="t">${esc(p.label)}</h3>`+
+        `<span class="full">${resto&&resto!==p.label?esc(resto):''}</span>`+
         `<span class="count">${rows.length} ítem${rows.length===1?'':'s'}</span></div>`+
         (rows.length?`<ul>${lis}</ul>`+(rows.length>8&&!abiertas.has(p.id)?`<button type="button" class="chip mas-items" data-p="${esc(p.id)}">Ver los ${rows.length-8} restantes</button>`:''):'<div class="empty">sin ítems activos</div>');
       box.appendChild(el);
@@ -1832,9 +1840,12 @@ details.kz-code .kz-code__copy { top: 52px; }
     }
     vacioCards(box);
     const vistos=box.querySelectorAll('.pcard li[id]').length;
-    document.getElementById('tab-items').textContent=(filtroCards!=='todo'||buscaCards)?vistos+'/'+its.length:its.length;
-    document.getElementById('m-risk').textContent=(filtroCards!=='todo'||buscaCards)?vistos+' de '+its.length:its.length;
-    document.querySelector('.vitals').classList.toggle('filtrando',filtroCards!=='todo'||!!buscaCards);
+    const filtrando=filtroCards!=='todo'||!!buscaCards;
+    document.getElementById('tab-items').textContent=filtrando?vistos+'/'+its.length:its.length;
+    const nP=new Set(its.map(i=>i.cli)).size;
+    document.getElementById('pend-resumen').textContent=its.length
+      ?(filtrando?`${vistos} de ${its.length} ítems con este filtro`:`${its.length} ${its.length===1?'ítem':'ítems'} en ${nP} ${nP===1?'proyecto':'proyectos'}`)+' · por nivel; lo que vence hoy, primero'
+      :'Sin ítems activos en este ámbito.';
   }
 
   function vacioCards(box){
@@ -1850,10 +1861,9 @@ details.kz-code .kz-code__copy { top: 52px; }
     box.innerHTML=st.length?'':'<div class="empty">Sin entradas de la bitácora en este ámbito.</div>';
     for(const s of [...st].reverse()){
       const sc=s.scope==='personal'?'personal':'laboral';
-      const col=sc==='laboral'?COL.laboral:COL.personal;
       const el=document.createElement('div');el.className='syn';
-      el.innerHTML=`<div class="rail"><span class="time">${esc(s.t)}</span><span class="node" style="background:${col};color:${col}"></span></div>`+
-        `<div class="body"><div class="lb">${esc(s.label)}</div><span class="tag ${sc}">${sc}</span></div>`;
+      el.innerHTML=`<div class="rail"><span class="time">${esc(s.t)}</span><span class="node ${sc}"></span></div>`+
+        `<div class="body"><div class="lb">${esc(s.label)}</div><span class="tag ${sc}">${sc==='laboral'?'Laboral':'Personal'}</span></div>`;
       box.appendChild(el);
     }
   }
@@ -1993,7 +2003,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     // núcleo
     drawNode(pb.x,pb.y,brain.r,COL.core,1,true);
     ctx.fillStyle=COL.fondo;ctx.beginPath();ctx.arc(pb.x,pb.y,brain.r*0.42,0,7);ctx.fill();
-    drawChip(pb.x,pb.y+brain.r+20,brain.label||'NÚCLEO',COL.core,12.5);
+    drawChip(pb.x,pb.y+brain.r+20,'Korteza',COL.core,12.5);
     brain._sx=pb.x;brain._sy=pb.y;brain._sr=brain.r;
     ctx.globalAlpha=1;requestAnimationFrame(draw);
   }
@@ -2009,7 +2019,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     if(!hover)for(const n of NODES){if(inScope(n.scope)&&Math.hypot(mx-(n._sx||0),my-(n._sy||0))<(n._sr||6)+8){hover={t:'n',o:n};break;}}
     if(hover){const o=hover.o;
       if(hover.t==='i'){tip.querySelector('.lb').textContent=o.id+' · '+o.tag;tip.querySelector('.mt').textContent=byId[o.cli].label+' · nivel '+o.nivel+' · '+o.estado;tip.querySelector('.xd').textContent=o.label;}
-      else if(o.kind==='core'){tip.querySelector('.lb').textContent=o.label||'NÚCLEO';tip.querySelector('.mt').textContent='núcleo · '+(o.full||'Korteza');tip.querySelector('.xd').textContent='Segundo cerebro ejecutivo';}
+      else if(o.kind==='core'){tip.querySelector('.lb').textContent='Korteza';tip.querySelector('.mt').textContent='el centro del mapa';tip.querySelector('.xd').textContent='De aquí cuelgan tus proyectos y sus pendientes';}
       else{const nr=ITEMS.filter(it=>it.cli===o.id).length;
         const kind=o.parent?('sub-nodo de '+byId[o.parent].label):o.scope==='both'?'ítems sin proyecto en el mapa':(o.scope==='personal'?'proyecto personal':'proyecto laboral');
         tip.querySelector('.lb').textContent=o.full;tip.querySelector('.mt').textContent=kind+' · '+nr+(nr===1?' ítem':' ítems')+' · toca para verlos';tip.querySelector('.xd').textContent=o.issues||'';}
@@ -2076,7 +2086,11 @@ details.kz-code .kz-code__copy { top: 52px; }
 
     // ---- panel: sueño, lóbulos, búsqueda
     const sl=document.getElementById('cx-sleep');
-    sl.innerHTML=`<b>${esc(CZ.semanas||0)}</b> ${CZ.semanas===1?'semana':'semanas'} de bitácora consolidadas`+(CZ.ultimaSemana?` · la última, <b>${esc(CZ.ultimaSemana)}</b>`:'')+
+    // «2026-W47» → «la del 16 nov»: la semana ISO se dice por su lunes, en lenguaje de calendario.
+    const semanaLegible=w=>{const m=/^(\d{4})-W(\d{1,2})$/.exec(String(w||''));if(!m)return String(w||'');
+      const e4=new Date(+m[1],0,4), lun=new Date(e4); lun.setDate(e4.getDate()-((e4.getDay()+6)%7)+(+m[2]-1)*7);
+      return 'la del '+lun.toLocaleDateString('es',{day:'numeric',month:'short'}).replace('.','');};
+    sl.innerHTML=`<b>${esc(CZ.semanas||0)}</b> ${CZ.semanas===1?'semana':'semanas'} de bitácora consolidadas`+(CZ.ultimaSemana?` · la última, <b>${esc(semanaLegible(CZ.ultimaSemana))}</b>`:'')+
       `.<br><b>${PROP.length}</b> ${PROP.length===1?'propuesta':'propuestas'} esperando tu aprobación o un segundo caso.`+
       (CZ.validacion&&/^FALLA/i.test(CZ.validacion)?`<br><span class="bad">⚠ ${esc(CZ.validacion)}</span>`:'');
     let lobeSel=null,sel=null,find='';
@@ -2117,7 +2131,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       const side=document.getElementById('cx-side');
       if(innerWidth<=900&&n){ side.classList.add('leyendo'); requestAnimationFrame(()=>{side.scrollTop=0;det.scrollIntoView({block:'start'});}); }
       else side.classList.remove('leyendo');
-      det.innerHTML=((innerWidth<=900||find||lobeSel)?'<button type="button" class="volver" id="cx-volver">'+((find||lobeSel)?'← Volver a los resultados':'← Volver al cerebro')+'</button>':'')+`<div class="id">${esc(n.id)} · ${esc(t.n)} · ${n.estado==='propuesta'?'PROPUESTA':esc(n.nivel)}</div>`+
+      det.innerHTML=((innerWidth<=900||find||lobeSel)?'<button type="button" class="volver" id="cx-volver">'+((find||lobeSel)?'← Volver a los resultados':'← Volver a la corteza')+'</button>':'')+`<div class="id">${esc(n.id)} · ${esc(t.n)} · ${n.estado==='propuesta'?'PROPUESTA':esc(n.nivel)}</div>`+
         `<h3>${esc(n.titulo)}</h3>`+
         (n.regla?`<p><b>Regla</b>${esc(n.regla)}</p>`:'')+
         (n.porque?`<p><b>Por qué</b>${esc(n.porque)}</p>`:'')+
@@ -2165,7 +2179,9 @@ details.kz-code .kz-code__copy { top: 52px; }
       const r=cvs.getBoundingClientRect();if(!r.width||!r.height)return;
       if(Math.abs(r.width-W)<1&&Math.abs(r.height-H)<1&&G)return;
       dpr=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cvs.width=W*dpr;cvs.height=H*dpr;c2.setTransform(dpr,0,0,dpr,0,0);
-      const ancho=W>900?W-360:W, alto=W>900?H:H*0.58;
+      // En una columna el panel tapa la parte de abajo del lienzo: se dibuja solo en lo que queda libre encima de él.
+      const sideEl=document.getElementById('cx-side'), sr=W<=900&&sideEl&&sideEl.offsetParent?sideEl.getBoundingClientRect():null;
+      const ancho=W>900?W-360:W, alto=W>900?H:(sr?Math.max(220,sr.top-r.top-6):H*0.58);
       // Franja libre: debajo del encabezado (control y sus etiquetas) y encima del pie (sueño).
       const ley=document.querySelector('#view-corteza .legend'), lr=ley&&ley.offsetParent?ley.getBoundingClientRect():null, cr=cvs.getBoundingClientRect();
       const top=W>900?150:(W<560?(lr?lr.bottom-cr.top+70:40):120), bot=alto-(W>900?54:30);
@@ -2173,6 +2189,8 @@ details.kz-code .kz-code__copy { top: 52px; }
       let ry=(bot-top)/2-62, rx=Math.min(ancho*0.4,ry/0.62);
       ry=Math.min(ry,rx*0.72);
       ry=Math.max(ry,70);rx=Math.max(rx,110);
+      // el rótulo del sueño (debajo del óvalo) nunca queda bajo el panel
+      if(PROP.length){const lim=alto-cyC-34-24-14; if(ry>lim) ry=Math.max(48,lim);}
       const esc2=Math.max(.7,Math.min(1.5,rx/300));
       G={cx:cxC,cy:cyC,rx,ry,s:esc2};
       // neuronas: espiral dorada alrededor del centro de su lóbulo
@@ -2197,9 +2215,13 @@ details.kz-code .kz-code__copy { top: 52px; }
 
     let chips2=[];
     function chip(x,y,text,col,size,alpha){
-      c2.font=`600 ${Math.max(12,size)}px 'JetBrains Mono',Consolas,monospace`;c2.textAlign='center';c2.textBaseline='middle';
-      const w=c2.measureText(text).width+14,h=size+9;
-      let k=0; while(k<5&&chips2.some(c=>Math.abs(c.x-x)<(c.w+w)/2&&Math.abs(c.y-y)<(c.h+h)/2)){y-=h+2;k++;} chips2.push({x,y,w,h});c2.globalAlpha=alpha==null?.92:alpha;
+      const fs=Math.max(12,size);
+      c2.font=`600 ${fs}px 'JetBrains Mono',Consolas,monospace`;c2.textAlign='center';c2.textBaseline='middle';
+      const w=c2.measureText(text).width+14,h=fs+9;
+      // sin rótulos encimados: se busca hueco arriba y abajo, alternando, con 4 px de aire
+      const choca=yy=>chips2.some(c=>Math.abs(c.x-x)<(c.w+w)/2+4&&Math.abs(c.y-yy)<(c.h+h)/2+4);
+      if(choca(y)){const y0=y;for(let k=1;k<=6;k++){const a=y0-k*(h+4),b=y0+k*(h+4);if(!choca(a)){y=a;break;}if(!choca(b)){y=b;break;}}}
+      chips2.push({x,y,w,h});c2.globalAlpha=alpha==null?.92:alpha;
       c2.fillStyle=COL.sup;c2.strokeStyle=col+'66';c2.lineWidth=1;c2.beginPath();
       if(c2.roundRect)c2.roundRect(x-w/2,y-h/2,w,h,h/2);else c2.rect(x-w/2,y-h/2,w,h);c2.fill();c2.stroke();
       c2.fillStyle=col;c2.fillText(text,x,y+.5);c2.textBaseline='alphabetic';c2.globalAlpha=1;
@@ -2311,14 +2333,18 @@ details.kz-code .kz-code__copy { top: 52px; }
     {id:'ingenieria',t:'Ingeniería',ico:svgI('<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>'),subs:[
       {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Agentes',v:'config',tab:'agentes',srv:1},
       {id:'oficina',t:'Oficina 3D',v:'oficina',srv:1},{id:'bd',t:'Bases de datos',v:'config',tab:'bd',srv:1}]},
-    {id:'conocimiento',t:'Conocimiento',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
+    {id:'conocimiento',t:'Conocimiento',corto:'Saber',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
       {id:'corteza',t:'Corteza',v:'corteza',n:'tab-co'},{id:'aprendizaje',t:'Aprendizaje',v:'aprendizaje',srv:1},
       {id:'telegram',t:'Telegram',v:'telegram',srv:1}]},
-    {id:'administracion',t:'Administración',ico:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),subs:[
+    {id:'administracion',t:'Administración',corto:'Ajustes',ico:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),subs:[
       {id:'salud',t:'Salud del sistema',v:'salud',srv:1},{id:'comportamiento',t:'Comportamiento',v:'comportamiento',srv:1},
       {id:'marcas',t:'Marcas',v:'config',tab:'marcas',srv:1},{id:'terminal',t:'Terminal',v:'config',tab:'terminal',srv:1},
       {id:'uso',t:'Uso de IA',v:'uso',srv:1},{id:'mantenimiento',t:'Mantenimiento',v:'mantenimiento',srv:1}]},
   ];
+  // Abierta como archivo (sin servidor) solo se ofrece lo que funciona sin él: nada de subvistas que terminan en un
+  // aviso. Lo demás se explica una sola vez, en Inicio (tarjeta «Esta vista y el resto»).
+  document.documentElement.classList.toggle('kz-archivo',!SRV);
+  if(!SRV){ for(let i=EXP.length-1;i>=0;i--){ EXP[i].subs=EXP[i].subs.filter(s=>!s.srv); if(!EXP[i].subs.length) EXP.splice(i,1); } }
   const SUBS={}; EXP.forEach(e=>e.subs.forEach(s=>{s.exp=e;SUBS[s.id]=s;}));
   // Enlaces de antes → lugar nuevo (#hoy, #mapa, #tarjetas, #log, #mandos y la pestaña Celular de Config).
   const ALIAS={hoy:'inicio',mandos:'inicio',mapa:'pendientes/mapa',tarjetas:'pendientes',log:'bitacora',movil:'telegram',celular:'telegram'};
@@ -2328,7 +2354,8 @@ details.kz-code .kz-code__copy { top: 52px; }
   const riel=document.getElementById('kz-riel'), subTabs=document.getElementById('kz-sub-tabs'), subH=document.getElementById('kz-sub-h'), modo=document.getElementById('kz-modo');
   for(const e of EXP){
     const b=document.createElement('button'); b.type='button'; b.dataset.exp=e.id; b.title=e.titulo||e.t;
-    b.innerHTML=e.ico+'<span>'+esc(e.t)+'</span><span class="kz-n" id="kz-n-'+e.id+'"></span>';
+    // En la barra inferior del celular va el nombre corto (cabe entero); el lector de pantalla oye el completo.
+    b.innerHTML=e.ico+'<span class="kz-rt">'+esc(e.t)+'</span>'+(e.corto?'<span class="kz-rc" aria-hidden="true">'+esc(e.corto)+'</span>':'')+'<span class="kz-n" id="kz-n-'+e.id+'"></span>';
     b.addEventListener('click',()=>KZ.ir(ultimaDe[e.id]||e.subs[0].id)); riel.appendChild(b);
   }
   function pintarNav(){
@@ -2340,12 +2367,18 @@ details.kz-code .kz-code__copy { top: 52px; }
       for(const s of e.subs){
         const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.dataset.sub=s.id; b.id='kz-tab-'+s.id;
         b.innerHTML=esc(s.t)+(s.n?'<span class="kz-n" data-de="'+s.n+'"></span>':'');
-        if(s.srv&&!SRV){b.style.opacity='.62';b.title='Necesita el servidor: corre /consola';}
         b.addEventListener('click',()=>KZ.ir(s.id)); subTabs.appendChild(b);
       }
       copiarCuentas();
     }
     subTabs.querySelectorAll('[role=tab]').forEach(b=>{const s=b.dataset.sub===actual.id;b.setAttribute('aria-selected',String(s));b.tabIndex=s?0:-1;});
+    // La subpestaña activa siempre a la vista: se desplaza SOLO la tira (nunca la página ni el iframe que la contenga).
+    const tira=document.getElementById('kz-sub'), act=subTabs.querySelector('[aria-selected="true"]');
+    if(tira&&act&&tira.scrollWidth>tira.clientWidth){
+      const tr=tira.getBoundingClientRect(), br=act.getBoundingClientRect();
+      if(br.left<tr.left+8) tira.scrollLeft+=br.left-tr.left-16;
+      else if(br.right>tr.right-8) tira.scrollLeft+=br.right-tr.right+16;
+    }
     document.getElementById('kz-sub').hidden=e.id==='inicio';
     modo.hidden=actual.id!=='pendientes';
     modo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===modoPend)));
@@ -2371,10 +2404,10 @@ details.kz-code .kz-code__copy { top: 52px; }
     o=o||{}; const s=SUBS[id]||SUBS.inicio; pedido=s;
     if(s.id==='pendientes'&&o.modo) modoPend=o.modo==='mapa'?'mapa':'lista';
     let v=s.id==='pendientes'?(modoPend==='mapa'?'mapa':'tarjetas'):s.v;
-    if(s.srv&&!SRV||!document.getElementById('view-'+v)){
-      document.getElementById('kz-sinsrv-t').textContent=s.t+' necesita el servidor';
-      document.getElementById('kz-sinsrv-p').textContent='Abriste la consola como archivo. '+s.t+' lee o cambia el sistema en vivo: ábrela desde el servidor local con';
-      v='sinservidor';
+    // Una vista que no cargó (un script del servidor falló) no deja un callejón: se vuelve a Inicio y se dice por qué.
+    if(!document.getElementById('view-'+v)){
+      if(KZ.toast) setTimeout(()=>KZ.toast(s.t+' no está disponible ahora: recarga la página o corre /consola.','error'),0);
+      v='hoy'; pedido=SUBS.inicio;
     }
     if(v==='config'){
       if(!o.desdeHash){ try{history.replaceState(null,'','#config&'+s.tab);}catch(_){} }
@@ -2388,8 +2421,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     const act=document.querySelector('main>.view.active'); if(!act) return;
     const v=act.id.slice(5);
     let s=null;
-    if(v==='sinservidor') s=pedido||actual;
-    else if(v==='config'){ const t=document.querySelector('#view-config [role=tab][aria-selected="true"]'); const tab=t?t.dataset.tab:'agentes'; s=EXP.flatMap(e=>e.subs).find(x=>x.tab===tab)||SUBS.agentes; }
+    if(v==='config'){ const t=document.querySelector('#view-config [role=tab][aria-selected="true"]'); const tab=t?t.dataset.tab:'agentes'; s=EXP.flatMap(e=>e.subs).find(x=>x.tab===tab)||SUBS.agentes; }
     else if(v==='tarjetas'||v==='mapa'){ s=SUBS.pendientes; modoPend=v==='mapa'?'mapa':'lista'; }
     else s=EXP.flatMap(e=>e.subs).find(x=>x.v===v)||actual;
     actual=s; ultimaDe[s.exp.id]=s.id; pintarNav(); KZ.escribirHash();

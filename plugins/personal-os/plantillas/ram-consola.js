@@ -24,7 +24,7 @@
 .orm-banda.amarillo .orm-ico{color:var(--kz-c-warning-text)}.orm-banda.rojo .orm-ico,.orm-banda.muerto .orm-ico{color:var(--kz-c-critical-text)}
 .orm-banda strong{font-weight:650}
 .orm-banda code{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs)}
-.orm-banda .orm-cerrar{margin-left:auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0 4px}
+.orm-banda .orm-cerrar{margin:-10px -10px -10px auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0;min-width:44px;min-height:44px;flex:none}
 .orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 ` }));
 

@@ -34,6 +34,39 @@
   .ds-tooltip-row { padding-top: 40px; row-gap: 48px; }
   .ds-kpi-goal { font: var(--kz-text-caption); color: var(--kz-c-text-2); }
   .ds-modal-stage .kz-modal__dialog { width: 100%; max-width: 460px; }
+  /* O1 · marco real de la consola (riel, subpestañas, barra inferior). Solo ilustración: prefijo ds-frame */
+  .ds-frame { border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); overflow: hidden; background: var(--kz-c-bg); color: var(--kz-c-text); font: var(--kz-text-body-s); }
+  .ds-frame__top { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--kz-c-border); }
+  .ds-frame__top .kz-logo { margin-right: auto; }
+  .ds-frame__sep { color: var(--kz-c-text-2); border-left: 1px solid var(--kz-c-border); padding-left: 10px; }
+  .ds-scope { display: inline-flex; border: 1px solid var(--kz-c-border-strong); border-radius: 10px; padding: 2px; gap: 2px; }
+  .ds-scope span { padding: 6px 12px; border-radius: 8px; color: var(--kz-c-text-2); font-weight: 500; }
+  .ds-scope span[aria-current] { color: var(--kz-c-text); box-shadow: inset 0 0 0 1px var(--kz-c-text); font-weight: 600; }
+  .ds-ctl { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--kz-c-border-strong); border-radius: 10px; padding: 6px 12px; font-weight: 600; }
+  .ds-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--kz-c-success-text); }
+  .ds-frame__body { display: grid; grid-template-columns: 196px 1fr; min-height: 220px; }
+  .ds-rail { border-right: 1px solid var(--kz-c-border); padding: 12px 8px; display: grid; align-content: start; gap: 4px; }
+  .ds-rail span { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; color: var(--kz-c-text-2); font-weight: 500; }
+  .ds-rail span[aria-current] { color: var(--kz-c-text); background: var(--kz-c-hover); box-shadow: inset 3px 0 0 var(--kz-c-text); font-weight: 600; }
+  .ds-main { padding: 12px 20px; }
+  .ds-subs { display: flex; align-items: baseline; gap: 20px; border-bottom: 1px solid var(--kz-c-border); }
+  .ds-subs h4 { margin: 0 8px 0 0; font: var(--kz-text-h4); }
+  .ds-subs span { padding: 10px 0; color: var(--kz-c-text-2); font-weight: 500; }
+  .ds-subs span[aria-current] { color: var(--kz-c-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--kz-c-text); }
+  .ds-subs small { font: var(--kz-text-caption); color: var(--kz-c-text-2); margin-left: 4px; }
+  .ds-lede { margin: 12px 0 0; color: var(--kz-c-text-2); max-width: 60ch; }
+  .ds-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 24px; }
+  .ds-phone { width: 340px; font-size: var(--kz-fs-s); max-width: 100%; justify-self: center; border: 1px solid var(--kz-c-border-strong); border-radius: 22px; overflow: hidden; background: var(--kz-c-bg); display: flex; flex-direction: column; min-height: 300px; }
+  .ds-phone .ds-frame__top { padding: 8px 12px; gap: 8px; }
+  .ds-phone__subs { display: flex; gap: 18px; padding: 0 12px; border-bottom: 1px solid var(--kz-c-border); overflow: hidden; }
+  .ds-phone__subs span { padding: 12px 0; color: var(--kz-c-text-2); white-space: nowrap; }
+  .ds-phone__subs span[aria-current] { color: var(--kz-c-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--kz-c-text); }
+  .ds-phone__fill { flex: 1; padding: 12px; color: var(--kz-c-text-2); }
+  .ds-bar { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--kz-c-border); padding: 6px 4px 8px; }
+  .ds-bar span { display: grid; justify-items: center; gap: 4px; padding: 6px 0; border-radius: 10px; font: var(--kz-text-caption); font-size: 11px; color: var(--kz-c-text-2); min-height: 44px; min-width: 0; }
+  .ds-bar span[aria-current] { color: var(--kz-c-text); background: var(--kz-c-hover); box-shadow: inset 0 2px 0 var(--kz-c-text); font-weight: 600; }
+  .ds-sinsrv { display: grid; gap: 6px; border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); padding: 12px 14px; margin: 0; }
+  @media (max-width: 760px) { .ds-frame__body { grid-template-columns: 1fr; } .ds-rail { display: none; } .ds-frame__sep, .ds-frame__top .ds-scope { display: none; } .ds-subs { overflow-x: auto; scrollbar-width: none; } .ds-subs h4 { display: none; } .ds-subs span { white-space: nowrap; } }
 </style>
 </head>
 <body>
@@ -75,7 +108,7 @@
   <a href="#formulario">Campo con etiqueta y búsqueda</a>
   <a href="#navegacion">Lista, ruta y estado vacío</a>
   <div class="kz-doc-nav__group">Organismos</div>
-  <a href="#header">Encabezado de la consola</a>
+  <a href="#header">Encabezado y marco</a>
   <a href="#compromiso">Tarjeta de compromiso</a>
   <a href="#salud">Salud del sistema</a>
   <a href="#modal">Confirmación (modal)</a>
@@ -692,32 +725,59 @@
   <!-- ===================== ORGANISMOS ===================== -->
   <section class="kz-doc-section" id="header">
     <div class="kz-doc-section__head">
-      <h2 class="kz-h1"><span class="kz-doc-section__num">O1</span>Encabezado de la consola</h2>
-      <p class="kz-doc-section__lead">Logo, destinos principales y avisos. La página actual se subraya en el color del texto. En celular, los destinos se abren desde el botón de menú.</p>
+      <h2 class="kz-h1"><span class="kz-doc-section__num">O1</span>Encabezado y marco de la consola</h2>
+      <p class="kz-doc-section__lead">El marco que envuelve todas las vistas de la consola: encabezado con el ámbito, la salud y el tema; un riel con cinco experiencias; y, dentro de cada experiencia, sus subpestañas. En celular el riel pasa a una barra inferior. La experiencia y la subpestaña activas se marcan con un filete en el color del texto, nunca con cian.</p>
     </div>
     <div class="kz-demo">
-      <div class="kz-demo__head"><h3 class="kz-demo__title">Encabezado (header)</h3></div>
+      <div class="kz-demo__head"><h3 class="kz-demo__title">Escritorio y tableta (900 px o más)</h3></div>
       <div class="kz-demo__stage">
-        <div data-kz-src>
-          <header class="kz-header">
-            <button class="kz-btn kz-btn--ghost kz-btn--icon kz-header__menu" type="button" aria-label="Menú de la consola" aria-expanded="false" aria-controls="ds-header-nav" data-kz-header-menu><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-menu"/></svg></button>
-            <a class="kz-logo" href="#header"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></a>
-            <nav class="kz-header__nav" id="ds-header-nav" aria-label="Consola">
-              <a class="kz-header__link" href="#header" aria-current="page">Hoy</a>
-              <a class="kz-header__link" href="#header">Compromisos</a>
-              <a class="kz-header__link" href="#header">Memoria</a>
-              <a class="kz-header__link" href="#header">Configuración</a>
-            </nav>
-            <div class="kz-header__end">
-              <button class="kz-btn kz-btn--ghost kz-btn--icon kz-header__bell" type="button" aria-label="Avisos: 2 nuevos"><svg class="kz-icon" aria-hidden="true"><use href="#kz-i-bell"/></svg><span class="kz-badge">2</span></button>
-              <span class="kz-avatar kz-avatar--s">AE</span>
+        <div class="ds-frame" role="img" aria-label="Marco de la consola en escritorio: encabezado, riel con cinco experiencias y subpestañas de Operación">
+          <div class="ds-frame__top">
+            <span class="kz-logo kz-logo--s"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span><span class="ds-frame__sep">Consola</span></span>
+            <span class="ds-scope"><span aria-current="true">Ambas</span><span>Laboral</span><span>Personal</span></span>
+            <span class="ds-ctl"><i class="ds-dot"></i>Salud</span>
+            <span class="ds-ctl"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-moon"/></svg>Oscuro</span>
+          </div>
+          <div class="ds-frame__body">
+            <div class="ds-rail">
+              <span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-home"/></svg>Inicio</span>
+              <span aria-current="true"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check-circle"/></svg>Operación</span>
+              <span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-branch"/></svg>Ingeniería</span>
+              <span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-memory"/></svg>Conocimiento</span>
+              <span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-settings"/></svg>Administración</span>
             </div>
-          </header>
+            <div class="ds-main">
+              <div class="ds-subs"><h4>Operación diaria</h4><span aria-current="true">Pendientes<small>9</small></span><span>Bitácora<small>5</small></span><span>Timesheet</span><span>Acciones</span></div>
+              <p class="ds-lede">Cada subvista abre con una sola entrada en lenguaje de usuario; el detalle técnico va en «Cómo se configura», plegado.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div class="kz-demo__rules">
-        <div class="kz-demo__rule kz-demo__rule--do"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check"/></svg>Úsalo</strong><ul><li>Logo a la izquierda, de 4 a 5 destinos y avisos con contador neutro.</li><li>En celular y tableta (menos de 900 px) los destinos van tras el botón de menú, que los abre como lista bajo el encabezado, con objetivos de 44 px.</li></ul></div>
-        <div class="kz-demo__rule kz-demo__rule--dont"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg>Evítalo</strong><ul><li>Botón primario en el encabezado: compite con la acción de la página.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--do"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check"/></svg>Úsalo</strong><ul><li>Cinco experiencias fijas en el riel: Inicio, Operación, Ingeniería, Conocimiento y Administración.</li><li>Ámbito (Ambas, Laboral, Personal) como control segmentado; en celular pasa a una lista desplegable.</li><li>Salud como chip con punto de estado y texto; el tema, con su nombre al lado del icono.</li><li>Subpestañas con contador neutro; en celular la tira se desliza sola y la activa siempre queda a la vista.</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg>Evítalo</strong><ul><li>Botón primario o cian en el encabezado: compite con la acción de la página.</li><li>Atenuar con opacidad las subpestañas que no están disponibles: se ocultan.</li></ul></div>
+      </div>
+    </div>
+    <div class="kz-demo">
+      <div class="kz-demo__head"><h3 class="kz-demo__title">Celular y la consola abierta como archivo</h3></div>
+      <div class="kz-demo__stage">
+        <div class="ds-phones">
+          <div class="ds-phone" role="img" aria-label="Consola en celular: encabezado compacto, subpestañas y barra inferior con cinco destinos">
+            <div class="ds-frame__top"><span class="kz-logo kz-logo--s"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span><span class="ds-ctl"><i class="ds-dot"></i>Salud</span><span class="ds-ctl" aria-label="Tema"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-moon"/></svg></span></div>
+            <div class="ds-phone__subs"><span aria-current="true">Corteza</span><span>Aprendizaje</span><span>Telegram</span></div>
+            <div class="ds-phone__fill">Vista activa</div>
+            <div class="ds-bar"><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-home"/></svg>Inicio</span><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check-circle"/></svg>Operación</span><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-branch"/></svg>Ingeniería</span><span aria-current="true"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-memory"/></svg>Saber</span><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-settings"/></svg>Ajustes</span></div>
+          </div>
+          <div class="ds-phone" role="img" aria-label="Consola abierta como archivo: solo las experiencias que no necesitan el servidor y una tarjeta que lo explica">
+            <div class="ds-frame__top"><span class="kz-logo kz-logo--s"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span><span class="ds-ctl"><i class="ds-dot"></i>Salud</span></div>
+            <div class="ds-phone__fill"><p class="ds-sinsrv"><b>Esta vista y el resto</b><span>Abriste la consola como archivo: aquí ves pendientes, bitácora y corteza. Para abrirlo todo, escribe <code>/consola</code> en Claude Code.</span></p></div>
+            <div class="ds-bar" style="grid-template-columns:repeat(3,1fr)"><span aria-current="true"><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-home"/></svg>Inicio</span><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check-circle"/></svg>Operación</span><span><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-memory"/></svg>Saber</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="kz-demo__rules">
+        <div class="kz-demo__rule kz-demo__rule--do"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-check"/></svg>Úsalo</strong><ul><li>Por debajo de 900 px, barra inferior con nombres cortos (Saber, Ajustes) que caben enteros; cada destino mide al menos 44 px.</li><li>Sin el servidor local, el riel muestra solo lo que funciona sin él y una única tarjeta en Inicio lo explica. Ninguna subvista termina en un aviso de «necesita el servidor».</li></ul></div>
+        <div class="kz-demo__rule kz-demo__rule--dont"><strong><svg class="kz-icon kz-icon--s" aria-hidden="true"><use href="#kz-i-x"/></svg>Evítalo</strong><ul><li>Recortar con puntos suspensivos el nombre de un destino.</li><li>Un botón de solo icono sin nombre accesible.</li></ul></div>
       </div>
     </div>
   </section>

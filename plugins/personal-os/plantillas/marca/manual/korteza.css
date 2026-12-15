@@ -2,7 +2,7 @@
    KORTEZA · design system
    Construido sobre ../tokens.css (fuente única de color y tipografía).
    - Paleta «Implante»: negro puro, líneas finas en Cloud Dancer y el cian como único color de actividad
-     (lo que se enciende, la acción principal y el foco). Sin degradados.
+     (lo que se enciende, la acción principal y el foco). Sin degradados, salvo la órbita del logo.
    - Escalas 50-900: el 400 es el token del modo oscuro y el 700 el del modo claro; los claros mezclan
      con blanco y los oscuros con negro. La neutra sale de los tokens de base.
    - Tema oscuro por defecto; tema claro real con [data-theme="light"].

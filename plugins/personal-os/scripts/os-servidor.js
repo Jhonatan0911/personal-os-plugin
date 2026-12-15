@@ -1716,6 +1716,8 @@ const servidor = http.createServer((req, res) => {
       let r = estatico(STATE, ruta.slice('/estado'.length));
       // La oficina 3D viene en el plugin; una copia propia en la carpeta de estado manda sobre la del plugin.
       if (r.codigo === 404 && ruta === '/estado/oficina.html') r = estatico(PLANTILLAS, '/oficina.html');
+      // La prioridad del día y su propuesta son opcionales: si aún no existen, «sin contenido» y no un error en la consola.
+      if (r.codigo === 404 && /^\/estado\/_datos\/prioridad(-propuesta)?\.json$/.test(ruta)) return enviar(204, 'text/plain', '');
       return r.codigo === 200 ? enviar(200, r.tipo, r.cuerpo) : enviar(r.codigo, 'text/plain', String(r.codigo));
     }
     // La oficina 3D importa three.js por rutas absolutas /_vendor/...: primero la carpeta de estado, luego el plugin.

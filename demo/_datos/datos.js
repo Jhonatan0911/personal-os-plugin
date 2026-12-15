@@ -3,7 +3,7 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-12-15T06:14:49.629Z",
+ "generado": "2026-12-15T07:46:34.852Z",
  "fecha": "2026-12-15",
  "hito": {
   "etiqueta": "Entrega Cliente A",
@@ -13,8 +13,8 @@ window.ESTADO = {
  "NODES": [
   {
    "id": "brain",
-   "label": "CEREBRO",
-   "full": "Personal OS",
+   "label": "Korteza",
+   "full": "Korteza",
    "kind": "core",
    "scope": "both",
    "fx": 0.5,
@@ -24,7 +24,7 @@ window.ESTADO = {
   },
   {
    "id": "CLA",
-   "label": "CLIENTE A",
+   "label": "Cliente A",
    "full": "Cliente A · plataforma principal",
    "scope": "laboral",
    "fx": 0.74,
@@ -34,7 +34,7 @@ window.ESTADO = {
   },
   {
    "id": "CLB",
-   "label": "CLIENTE B",
+   "label": "Cliente B",
    "full": "Cliente B · integración",
    "scope": "laboral",
    "fx": 0.8,
@@ -44,8 +44,8 @@ window.ESTADO = {
   },
   {
    "id": "PROY",
-   "label": "PROY",
-   "full": "PROY · producto interno",
+   "label": "Producto",
+   "full": "Producto interno",
    "scope": "laboral",
    "fx": 0.6,
    "fy": 0.16,
@@ -54,7 +54,7 @@ window.ESTADO = {
   },
   {
    "id": "TRANS",
-   "label": "TRANSV",
+   "label": "Transversal",
    "full": "Transversal · lo que no cuelga de un solo cliente",
    "scope": "laboral",
    "fx": 0.86,
@@ -64,7 +64,7 @@ window.ESTADO = {
   },
   {
    "id": "LADO",
-   "label": "proyecto-lado",
+   "label": "Proyecto propio",
    "full": "Proyecto personal",
    "scope": "personal",
    "fx": 0.26,
@@ -74,7 +74,7 @@ window.ESTADO = {
   },
   {
    "id": "CURSO",
-   "label": "curso",
+   "label": "Curso",
    "full": "Curso · certificación",
    "scope": "personal",
    "fx": 0.34,

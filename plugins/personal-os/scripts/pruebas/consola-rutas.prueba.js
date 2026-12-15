@@ -2,7 +2,7 @@
 /*
  * Rutas de la consola: los enlaces viejos (#hoy, #mapa, #tarjetas, #log, #mandos, #config&…) abren su lugar nuevo
  * y las rutas nuevas abren su sección. Arma la consola de demostración (datos ficticios) en una carpeta temporal,
- * la abre en Edge sin ventana (sin servidor: lo que necesita el servidor debe mostrar «necesita el servidor») y lee
+ * la abre en Edge sin ventana (sin servidor: lo que lo necesita no aparece y su enlace lleva a Inicio, que explica cómo abrirlo todo) y lee
  * del DOM la ruta y la vista activas. Sin Edge, la prueba se salta y lo dice.
  *
  *   node consola-rutas.prueba.js
@@ -32,7 +32,8 @@ function abrir(hash) {
   const ruta = (dom.match(/<html[^>]*data-kz-ruta="([^"]*)"/) || [])[1] || null;
   const vista = (dom.match(/<section class="view[^"]*\bactive\b[^"]*" id="view-([a-z]+)"/) || dom.match(/id="view-([a-z]+)"[^>]*class="view[^"]*\bactive\b/) || [])[1] || null;
   const riel = (dom.match(/<button[^>]*data-exp="([a-z]+)"[^>]*aria-current="page"/) || [])[1] || null;
-  return { ruta, vista, riel };
+  const exps = [...dom.matchAll(/<button[^>]*data-exp="([a-z]+)"/g)].map((m) => m[1]);
+  return { ruta, vista, riel, exps, archivo: /<html[^>]*class="[^"]*\bkz-archivo\b/.test(dom), sinsrv: /id="view-sinservidor"/.test(dom) };
 }
 
 // [hash, ruta esperada, vista activa esperada, experiencia del riel]
@@ -46,10 +47,10 @@ const CASOS = [
   ['#corteza&personal', 'corteza', 'corteza', 'conocimiento'],
   ['#pendientes/mapa', 'pendientes/mapa', 'mapa', 'operacion'],
   ['#bitacora&laboral', 'bitacora', 'log', 'operacion'],
-  ['#config&skills', 'skills', 'sinservidor', 'ingenieria'],
-  ['#config&movil', 'telegram', 'sinservidor', 'conocimiento'],
-  ['#config&agentes/un-agente-que-no-existe', 'agentes', 'sinservidor', 'ingenieria'],
-  ['#salud', 'salud', 'sinservidor', 'administracion'],
+  ['#config&skills', 'inicio', 'hoy', 'inicio'],
+  ['#config&movil', 'inicio', 'hoy', 'inicio'],
+  ['#config&agentes/un-agente-que-no-existe', 'inicio', 'hoy', 'inicio'],
+  ['#salud', 'inicio', 'hoy', 'inicio'],
   ['#ruta-que-no-existe', 'inicio', 'hoy', 'inicio'],
 ];
 let fallos = 0;
@@ -59,6 +60,10 @@ const ctrlNeg = abrir('#nada');
 const controlOk = ctrl.vista === 'log' && ctrlNeg.vista !== 'log';
 console.log(`${controlOk ? 'OK   ' : 'FALLO'} control: #log abre la Bitácora y un hash inventado no (${ctrl.vista} / ${ctrlNeg.vista})`);
 if (!controlOk) fallos++;
+// Sin servidor: el riel solo ofrece lo que funciona sin él y no queda ninguna vista de aviso «necesita el servidor».
+const sinSrvOk = ctrl.archivo && !ctrl.sinsrv && ctrl.exps.length > 0 && !ctrl.exps.includes('ingenieria') && !ctrl.exps.includes('administracion');
+console.log(`${sinSrvOk ? 'OK   ' : 'FALLO'} sin servidor: riel con ${ctrl.exps.join(', ')}; sin vista de aviso`);
+if (!sinSrvOk) fallos++;
 for (const [hash, ruta, vista, riel] of CASOS) {
   const r = abrir(hash);
   const ok = r.ruta === ruta && r.vista === vista && r.riel === riel;
@@ -66,6 +71,6 @@ for (const [hash, ruta, vista, riel] of CASOS) {
   console.log(`${ok ? 'OK   ' : 'FALLO'} ${hash || '(sin hash)'} → ${ruta} · vista ${vista} · riel ${riel}${ok ? '' : `  (obtenido: ${r.ruta} · ${r.vista} · ${r.riel})`}`);
 }
 try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (_) { /* temporal */ }
-const total = CASOS.length + 1;
+const total = CASOS.length + 2;
 console.log(fallos ? `\n${fallos} FALLO(S) de ${total}` : `\nLos ${total} controles pasan.`);
 process.exit(fallos ? 1 : 0);

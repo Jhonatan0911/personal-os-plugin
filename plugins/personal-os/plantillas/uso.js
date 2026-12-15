@@ -23,24 +23,30 @@
   document.head.append(el("style", { textContent: `
 #view-uso{overflow:auto}
 #view-uso [hidden]{display:none!important}
-.uso-col{width:min(1120px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 34px;display:flex;flex-direction:column;gap:16px}
+.uso-col{width:min(1160px,100%);margin:0;padding:16px clamp(14px,3vw,44px) 34px;display:flex;flex-direction:column;gap:16px}
 .uso-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.uso-top h2{margin:0;font:600 var(--kz-fs-l) var(--kz-font-ui);flex:1}
+.uso-top .kz-lede{margin:0;flex:1 1 320px}
 .uso-top select,.uso-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
 .uso-btn:hover,.uso-top select:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-.uso-btn:disabled{opacity:.55;cursor:progress}
+.uso-btn:disabled{background:var(--kz-c-surface);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:progress}
 .uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-sello.error{color:var(--kz-c-critical-text)}
 .uso-btn:focus-visible,.uso-top select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-tile{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:14px 16px}
-.uso-tile .k{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
-.uso-tile .v{font:700 var(--kz-fs-xl) var(--kz-font-ui);margin:6px 0 2px;color:var(--kz-c-text)}
+.uso-tile .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
+.uso-tile .v{font:300 var(--kz-fs-xl)/1.1 var(--kz-font-display);margin:6px 0 2px;color:var(--kz-c-text);font-variant-numeric:tabular-nums}
 .uso-tile .s{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);line-height:1.45}
 .uso-meter{height:8px;border-radius:99px;background:var(--kz-c-surface-raised);overflow:hidden;margin:8px 0 4px;border:1px solid var(--kz-c-border)}
 .uso-meter i{display:block;height:100%;border-radius:99px;background:var(--kz-c-accent)}
 .uso-meter i.alto{background:var(--kz-c-warning-text)}.uso-meter i.critico{background:var(--kz-c-critical-text)}
 .uso-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:16px}
-.uso-panel h3{margin:0 0 4px;font:600 var(--kz-fs-s) var(--kz-font-ui)}
+.uso-panel h3{margin:0 0 4px;font:var(--kz-text-h4);color:var(--kz-c-text)}
+/* esqueleto mientras carga: la forma de la vista, sin cifras inventadas */
+.uso-esq{display:flex;flex-direction:column;gap:16px}
+.uso-esq i{display:block;border-radius:16px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);animation:uso-late 1.6s ease-in-out infinite}
+@keyframes uso-late{50%{background:var(--kz-c-hover)}}
+@media (prefers-reduced-motion:reduce){.uso-esq i{animation:none}}
+.uso-esq .fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-panel .nota{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin:0 0 12px;line-height:1.5}
 .uso-dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 @media (max-width:880px){.uso-dos{grid-template-columns:1fr}}
@@ -62,7 +68,7 @@
 .uso-chip small{color:var(--kz-c-text-2)}
 .uso-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
 .uso-os div{border:1px solid var(--kz-c-border);border-radius:12px;padding:10px 12px;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-os b{display:block;font-size:var(--kz-fs-m);color:var(--kz-c-text);margin-bottom:2px}
-.uso-cargando{padding:40px 10px;text-align:center;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
+.uso-cargando{padding:4px 0;text-align:left;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
 details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:10px}
 /* celular: área táctil mínima de 44 px */
 @media (max-width:600px){.uso-top select,.uso-btn{min-height:44px;min-width:44px}#view-uso summary{display:flex;align-items:center;min-height:44px}}
@@ -81,10 +87,12 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
   });
 
   const col = el("div", { className: "uso-col" });
-  const selSem = el("select", { ariaLabel: "Semana" }), bRef = el("button", { type: "button", className: "uso-btn", textContent: "Actualizar" });
+  const selSem = el("select", { ariaLabel: "Semana", hidden: true }), bRef = el("button", { type: "button", className: "uso-btn", textContent: "Actualizar" });
   const sello = el("span", { className: "uso-sello", ariaLive: "polite" });
-  const top = el("div", { className: "uso-top" }, el("h2", { textContent: "Uso de IA" }), sello, selSem, bRef);
-  const cuerpo = el("div", { className: "uso-col", style: "padding:0;width:100%" });
+  const top = el("div", { className: "uso-top" }, el("p", { className: "kz-lede", textContent: "Cuánto gastas por semana y en qué: el límite del plan, los tokens por día y por ámbito y lo que cuesta Korteza." }), sello, selSem, bRef);
+  const esqueleto = () => el("div", { className: "uso-esq", ariaBusy: "true", ariaLabel: "Cargando el uso de la semana" },
+    el("div", { className: "fila" }, ...[0, 1, 2, 3].map(() => el("i", { style: "height:118px" }))), el("i", { style: "height:300px" }), el("i", { style: "height:220px" }));
+  const cuerpo = el("div", { className: "uso-col", style: "padding:0;width:100%" }, esqueleto());
   col.append(top, cuerpo); vista.append(col);
   const tip = el("div", { className: "uso-tip", hidden: true }); document.body.append(tip);
 
@@ -97,7 +105,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
       if (!r.ok || !j.ok) throw new Error(j.mensaje || "respuesta " + r.status);
       if (j.indexando) {
         const p = j.progreso || {};
-        cuerpo.innerHTML = `<div class="uso-cargando">Leyendo tu historial de Claude Code por primera vez… ${p.total ? `${p.hechos} de ${p.total} registros` : ""}<br><small>Solo pasa una vez; después cada lectura procesa solo lo nuevo.</small></div>`;
+        cuerpo.replaceChildren(esqueleto()); cuerpo.insertAdjacentHTML("afterbegin", `<div class="uso-cargando">Leyendo tu historial de Claude Code por primera vez… ${p.total ? `${p.hechos} de ${p.total} registros` : ""}<br><small>Solo pasa una vez; después cada lectura procesa solo lo nuevo.</small></div>`);
         sondeo = setTimeout(cargar, 3000); return;
       }
       const antes = datos ? datos.totales.peticiones : null;
@@ -111,7 +119,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
   bRef.addEventListener("click", cargar);
 
   function pintar() {
-    const d = datos, t = d.totales, tot = t.total || 1;
+    const d = datos, t = d.totales, tot = t.total || 1; selSem.hidden = false;
     selSem.innerHTML = (d.semanas.includes(d.semana.inicio) ? d.semanas : [d.semana.inicio, ...d.semanas]).map((s) => `<option value="${s}"${s === d.semana.inicio ? " selected" : ""}>Semana del ${fecha(s)}</option>`).join("");
     const lim = d.limite && d.limite.semanal;
     const nivel = lim ? (lim.pct >= 90 ? "critico" : lim.pct >= 70 ? "alto" : "") : "";
@@ -120,7 +128,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
       <div class="uso-tile"><div class="k">Límite semanal del plan</div>${lim ? `<div class="v">${nf.format(lim.pct)} %</div><div class="uso-meter" role="img" aria-label="${nf.format(lim.pct)} % usado"><i class="${nivel}" style="width:${Math.min(100, lim.pct)}%"></i></div><div class="s">Reinicia ${esc(reinicio)}${d.limite.cincoHoras ? ` · ventana de 5 h: ${nf.format(d.limite.cincoHoras.pct)} %` : ""}</div>` : `<div class="v">—</div><div class="s">${porQueSinLimite(d.limite)}</div>`}</div>
       <div class="uso-tile"><div class="k">Tokens de la semana</div><div class="v">${M(t.total)}</div><div class="s">${d.sesiones} sesiones · ${M(t.peticiones)} respuestas<br>re-leído ${M(t.releido)} (${nf.format(100 * t.releido / tot)} %) · salida ${M(t.salida)}</div></div>
       <div class="uso-tile"><div class="k">Costo equivalente</div><div class="v">${d.costo ? USD(d.costo) : "—"}</div><div class="s">Lo que costaría por API, según Claude Code. Con un plan no se paga aparte: sirve para comparar.</div></div>
-      <div class="uso-tile"><div class="k">Costo del Personal OS</div><div class="v">~${nf.format(d.os.pct)} %</div><div class="s">de lo re-leído · ~${M(d.os.tokens)} tokens (estimado)<br>${d.os.conOS} sesiones con el OS, ${d.os.sinOS} sin</div></div>` });
+      <div class="uso-tile"><div class="k">Costo de Korteza</div><div class="v">~${nf.format(d.os.pct)} %</div><div class="s">de lo re-leído · ~${M(d.os.tokens)} tokens (estimado)<br>${d.os.conOS} sesiones con Korteza, ${d.os.sinOS} sin</div></div>` });
 
     // barras apiladas por día
     const pDias = el("div", { className: "uso-panel" });
@@ -144,12 +152,12 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
     // sesiones más pesadas
     const pTop = el("div", { className: "uso-panel" }, el("h3", { textContent: "Las sesiones que más gastaron" }),
       el("p", { className: "nota", textContent: "El peso lo pone sobre todo lo re-leído: cada respuesta vuelve a leer la conversación entera. Una sesión muy larga cuesta más que muchas cortas; compactar o empezar otra ahorra." }));
-    pTop.append(el("div", { style: "overflow:auto" }, el("table", { className: "uso-tabla", innerHTML: `<thead><tr><th>Sesión</th><th>Ámbito</th><th class="n">Tokens</th><th class="n">Salida</th><th class="n">Respuestas</th><th class="n">Costo eq.</th></tr></thead><tbody>${d.top.map((s) => `<tr><td>${esc(s.titulo)}<br><small style="color:var(--kz-c-text-2)">${esc(s.carpeta)}${s.os ? "" : " · sin Personal OS"}</small></td><td><span class="uso-chip"><i style="background:${COL[s.ambito]}"></i>${NOM[s.ambito]}${s.porTema ? " <small>por tema</small>" : ""}</span></td><td class="n">${M(s.total)}</td><td class="n">${M(s.salida)}</td><td class="n">${s.req}</td><td class="n">${s.costo ? USD(s.costo) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">Sin sesiones esta semana.</td></tr>'}</tbody>` })));
+    pTop.append(el("div", { style: "overflow:auto" }, el("table", { className: "uso-tabla", innerHTML: `<thead><tr><th>Sesión</th><th>Ámbito</th><th class="n">Tokens</th><th class="n">Salida</th><th class="n">Respuestas</th><th class="n">Costo eq.</th></tr></thead><tbody>${d.top.map((s) => `<tr><td>${esc(s.titulo)}<br><small style="color:var(--kz-c-text-2)">${esc(s.carpeta)}${s.os ? "" : " · sin Korteza"}</small></td><td><span class="uso-chip"><i style="background:${COL[s.ambito]}"></i>${NOM[s.ambito]}${s.porTema ? " <small>por tema</small>" : ""}</span></td><td class="n">${M(s.total)}</td><td class="n">${M(s.salida)}</td><td class="n">${s.req}</td><td class="n">${s.costo ? USD(s.costo) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">Sin sesiones esta semana.</td></tr>'}</tbody>` })));
 
     // costo del OS
-    const pOS = el("div", { className: "uso-panel" }, el("h3", { textContent: "¿Cuánto cuesta y cuánto rinde el Personal OS?" }),
-      el("p", { className: "nota", innerHTML: `Estimado: lo que va fijo en cada petición de una sesión con el OS (instrucciones globales, reglas siempre presentes y núcleo) más lo que inyectan los hooks y se vuelve a leer en cada turno. Lo que <b>ahorra</b> (menos vueltas, menos retrabajo) no se puede leer de estos registros: se ve comparando semanas con el OS encendido y apagado.` }),
-      el("div", { className: "uso-os", innerHTML: `<div><b>~${M(d.os.tokens)}</b>tokens atribuibles al OS</div><div><b>~${M(d.os.fijoPorPeticion)}</b>fijos por petición</div><div><b>~${M(d.os.hooks)}</b>de hooks re-leídos</div><div><b>~${nf.format(d.os.pct)} %</b>de lo re-leído en la semana</div>` }));
+    const pOS = el("div", { className: "uso-panel" }, el("h3", { textContent: "¿Cuánto cuesta y cuánto rinde Korteza?" }),
+      el("p", { className: "nota", innerHTML: `Estimado: lo que va fijo en cada petición de una sesión con Korteza (instrucciones globales, reglas siempre presentes y núcleo) más lo que inyectan los hooks y se vuelve a leer en cada turno. Lo que <b>ahorra</b> (menos vueltas, menos retrabajo) no se puede leer de estos registros: se ve comparando semanas con Korteza encendido y apagado.` }),
+      el("div", { className: "uso-os", innerHTML: `<div><b>~${M(d.os.tokens)}</b>tokens atribuibles a Korteza</div><div><b>~${M(d.os.fijoPorPeticion)}</b>fijos por petición</div><div><b>~${M(d.os.hooks)}</b>de hooks re-leídos</div><div><b>~${nf.format(d.os.pct)} %</b>de lo re-leído en la semana</div>` }));
 
     cuerpo.replaceChildren(tiles, el("div", { className: "uso-dos" }, pDias, pAmb), pTop, pOS);
   }

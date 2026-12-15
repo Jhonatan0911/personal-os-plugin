@@ -22,15 +22,16 @@
 .apr-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .apr-hud{position:absolute;top:12px;left:16px;right:16px;display:flex;align-items:center;gap:12px;pointer-events:none;z-index:3}
 .apr-hud>*{pointer-events:auto}
-.apr-cnt{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
-.apr-cnt b{color:var(--kz-c-warning-text);font-weight:600}
+.apr-cnt{font:var(--kz-text-body-s);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
+.apr-cnt b{color:var(--kz-c-text);font-weight:600}
 .apr-sueno .bad{color:var(--kz-c-critical-text)}.apr-sueno .ok{color:var(--kz-c-success-text)}
 .apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center}
 .apr-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
 .apr-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.apr-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-.apr-btn:disabled{opacity:.45;cursor:default}
+.apr-btn:disabled,.apr-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:default}
 .apr-btn:focus-visible,.apr-rb:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-.apr-chk{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);display:flex;gap:6px;align-items:center;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:10px;padding:6px 10px}
+.apr-chk{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);display:flex;gap:6px;align-items:center;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:10px;padding:6px 10px;cursor:pointer}
+.apr-chk input{accent-color:var(--kz-c-accent);margin:0}
 .apr-leg{position:absolute;top:50px;left:16px;width:262px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:12px 14px;z-index:3}
 .apr-leg h3{margin:0 0 8px;font:700 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2)}
 .apr-leg .it{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.apr-leg .it+.it{border-top:1px solid var(--kz-c-border)}
@@ -45,14 +46,15 @@
 .apr-chip{font:var(--kz-fs-xs) var(--kz-font-mono);padding:3px 8px;border-radius:99px;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text-2)}
 .apr-chip.c{color:var(--kz-c-accent);border-color:color-mix(in srgb,var(--kz-c-accent) 40%,transparent)}.apr-chip.p{color:var(--kz-c-text-2);border-color:color-mix(in srgb,var(--kz-c-text-2) 40%,transparent)}.apr-chip.w{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 40%,transparent)}
 .apr-stamp{position:absolute;top:14px;font:800 var(--kz-fs-m) var(--kz-font-ui);padding:4px 10px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}
-.apr-stamp.y{right:16px;color:var(--kz-c-success-text);border-color:var(--kz-c-success-text);transform:rotate(-12deg)}
-.apr-stamp.n{left:16px;color:var(--kz-c-critical-text);border-color:var(--kz-c-critical-text);transform:rotate(12deg)}
-.apr-stamp.c{left:50%;margin-left:-55px;color:var(--kz-c-warning-text);border-color:var(--kz-c-warning-text)}
+.apr-stamp.y{right:16px;color:var(--kz-c-accent);border-color:var(--kz-c-accent);transform:rotate(-12deg)}
+.apr-stamp.n{left:16px;color:var(--kz-c-text-2);border-color:var(--kz-c-text-2);transform:rotate(12deg)}
+.apr-stamp.c{left:50%;margin-left:-55px;color:var(--kz-c-text);border-color:var(--kz-c-text)}
 .apr-btns{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:18px;align-items:center;z-index:2}
 .apr-rb{width:58px;height:58px;border-radius:50%;border:2px solid var(--kz-c-border-strong);background:var(--kz-c-surface);font-size:var(--kz-fs-l);cursor:pointer;color:var(--kz-c-text);box-shadow:none}
-.apr-rb.n{color:var(--kz-c-critical-text)}.apr-rb.y{color:var(--kz-c-success-text);width:66px;height:66px}.apr-rb.c{color:var(--kz-c-warning-text);width:48px;height:48px;font-size:var(--kz-fs-l)}
+.apr-rb.n{color:var(--kz-c-text)}.apr-rb.y{color:var(--kz-c-text-on-brand);background:var(--kz-c-accent);border-color:var(--kz-c-accent);width:66px;height:66px}.apr-rb.c{color:var(--kz-c-text);width:48px;height:48px;font-size:var(--kz-fs-l)}
+.apr-rb:hover:not(:disabled){border-color:var(--kz-c-text-2)}
 .apr-rb.u,.apr-rb.s{width:44px;height:44px;font-size:var(--kz-fs-m);color:var(--kz-c-text-2)}
-.apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{opacity:.35;cursor:default}
+.apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{color:var(--kz-c-text-2);background:var(--kz-c-surface);border-color:var(--kz-c-border);border-style:dashed;cursor:default}
 .apr-hint{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);white-space:nowrap;z-index:2;pointer-events:none}
 .apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
 .apr-vacio h2{font:600 var(--kz-fs-l) var(--kz-font-ui);margin:0 0 8px}.apr-vacio p{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5;margin:0 0 14px}
@@ -71,6 +73,8 @@ dialog.apr-dlg::backdrop{background:var(--kz-c-overlay)}dialog.apr-dlg h2{margin
 dialog.apr-dlg p{margin:0 0 16px;color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5}
 dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
 @media (max-width:760px){.apr-leg{display:none}.apr-hint{display:none}}
+/* celular: área táctil mínima de 44 px */
+@media (max-width:600px){.apr-btn,.apr-chk{min-height:44px}.apr-chk input{width:20px;height:20px}}
 ` }));
 
   // ------------------------------------------------------------ pestaña y vista
@@ -103,9 +107,9 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
-    <div class="it"><span class="ic" style="color:var(--kz-c-success-text);border-color:var(--kz-c-success-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--kz-c-warning-text);border-color:var(--kz-c-warning-text)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
-    <div class="it"><span class="ic" style="color:var(--kz-c-critical-text);border-color:var(--kz-c-critical-text)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--kz-c-text-on-brand);background:var(--kz-c-accent);border-color:var(--kz-c-accent)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text-2);border-color:var(--kz-c-border-strong)">↷</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
   const hint = el("div", { className: "apr-hint", textContent: "desliza la tarjeta o usa las flechas · se aplica al tocar Finalizar lección, aunque no hayas terminado" });
   const deck = el("div", { className: "apr-deck" });
@@ -260,7 +264,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     }
     quedan.slice(0, 3).reverse().forEach((p, j, a) => {
       const prof = a.length - 1 - j, c = el("div", { className: "apr-card" });
-      c.style.transform = `translateY(${-prof * 12}px) scale(${1 - prof * 0.05})`; c.style.opacity = prof > 1 ? 0.5 : 1;
+      c.style.transform = `translateY(${-prof * 12}px) scale(${1 - prof * 0.05})`; c.style.opacity = 1; c.style.visibility = prof > 1 ? "hidden" : ""; if (prof > 0) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden");
       const tipo = p.ajusta ? `amplía ${p.ajusta}` : "nueva";
       c.innerHTML = `<div class="apr-chips"><span class="apr-chip c">${esc(p.id)}</span><span class="apr-chip">${esc(p.tema)}</span><span class="apr-chip p">${esc(tipo)}</span><span class="apr-chip">${p.casos} caso${p.casos === 1 ? "" : "s"}</span>${p.nivel === "criterio" ? '<span class="apr-chip">criterio</span>' : ""}${p.enEspera ? '<span class="apr-chip w">en espera</span>' : ""}</div>
         <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p>
@@ -374,11 +378,22 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     n5: RGB(TK("--kz-neutral-500")), n7: RGB(TK("--kz-neutral-700")), negro: RGB(TK("--kz-black")) }); };
   paleta();
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  let PILLS = [];
   function pill(g, x, y, txt, col) {
-    g.font = "600 12px Inter, system-ui, sans-serif"; const w = g.measureText(txt).width + 14; y = Math.max(y, 62);
+    g.font = "600 12px Inter, system-ui, sans-serif";
+    // En pantallas angostas el rótulo se recorta para caber entero.
+    while (txt.length > 8 && g.measureText(txt).width + 14 > W - 12) txt = txt.slice(0, -2).trimEnd() + "…";
+    const w = g.measureText(txt).width + 14; y = Math.max(y, 62);
     // Si la etiqueta caería debajo de la tarjeta, se corre hacia el lado libre de la nota.
     if (y > DECK.t - 14 && x + w / 2 > DECK.l && x - w / 2 < DECK.r) x = x < W / 2 ? DECK.l - w / 2 - 6 : DECK.r + w / 2 + 6;
     x = Math.min(Math.max(x, w / 2 + 6), W - w / 2 - 6);
+    // Nunca encima de la mascota ni de otro rótulo: se busca hueco arriba o abajo.
+    const RH = 52 * 1.45, tapa = (yy) => {
+      const cx = Math.max(x - w / 2, Math.min(HC.x, x + w / 2)), cy = Math.max(yy - 10, Math.min(HC.y, yy + 10));
+      return Math.hypot(cx - HC.x, cy - HC.y) < RH || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < 24);
+    };
+    if (tapa(y)) { const y0 = y; for (let k = 1; k <= 12; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a > 60 && !tapa(a)) { y = a; break; } if (b < DECK.t - 14 && !tapa(b)) { y = b; break; } } }
+    PILLS.push({ x, y, w });
     g.fillStyle = `rgba(${C.negro},.88)`; g.strokeStyle = `rgba(${C.n7},.25)`; g.lineWidth = 1; g.beginPath();
     if (g.roundRect) g.roundRect(x - w / 2, y - 10, w, 20, 10); else g.rect(x - w / 2, y - 10, w, 20);
     g.fill(); g.stroke(); g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(txt, x, y + 0.5); g.textBaseline = "alphabetic";
@@ -411,7 +426,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
       g.fillStyle = `rgba(${C.cloud},.9)`; g.font = "600 12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(b.p.id, x, y - 12);
     });
-    etiquetas.forEach((l) => pill(g, ...l));
+    PILLS = []; etiquetas.forEach((l) => pill(g, ...l));
     halo(g, HC.x, HC.y, 52, t / 1000, mood());
   }
 

@@ -84,7 +84,7 @@ const NODES = (Array.isArray(LAYOUT.nodos) ? LAYOUT.nodos : [])
 // La consola necesita un núcleo (kind "core") del que cuelgan los demás. Si el layout no lo trae,
 // se pone uno al centro en vez de dejar el mapa sin ancla.
 if (!NODES.some((n) => n.kind === 'core')) {
-  NODES.unshift({ id: 'brain', label: 'NÚCLEO', full: 'Personal OS', kind: 'core', scope: 'both', fx: 0.5, fy: 0.5, r: 15 });
+  NODES.unshift({ id: 'brain', label: 'Korteza', full: 'Korteza', kind: 'core', scope: 'both', fx: 0.5, fy: 0.5, r: 15 });
 }
 
 const byId = {};

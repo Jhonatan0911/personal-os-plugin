@@ -15,7 +15,7 @@
   // cuerpo: 0 redondo · 1 gota · 2 cápsula · 3 campana · 4 hexágono · 5 orgánico. remate: 0 orejas · 1 antena · 2 mechón · 3 nada.
   const FAMILIAS = {
     mios: { titulo: "Míos", libre: true, residente: true },
-    os: { titulo: "Personal OS", cuerpo: 0, remate: 0, color: "#F0EEE9", emblema: "sinapsis", residente: true },
+    os: { titulo: "Korteza", cuerpo: 0, remate: 0, color: "#F0EEE9", emblema: "sinapsis", residente: true },
     claude: { titulo: "Claude Code (integrados)", cuerpo: 1, remate: 3, color: "#C4B5A5", emblema: "estrella", residente: false },
     gsd: { titulo: "GSD", cuerpo: 2, remate: 1, color: "#D9D3C7", emblema: "g", residente: false },
     sueltos: { titulo: "Otros", cuerpo: 3, remate: 2, color: "#9AA1A8", emblema: null, residente: false },
