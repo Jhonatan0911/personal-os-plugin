@@ -2148,15 +2148,16 @@ details.kz-code .kz-code__copy { top: 52px; }
     const cvs=document.getElementById('cortex'),c2=cvs.getContext('2d'),tip2=document.getElementById('tip2');
     const empty=document.getElementById('cx-empty');
     const TEMAS={
-      metodo:{n:'Método',x:0,y:-.04,col:COL.ink},
-      arquitectura:{n:'Arquitectura',x:-.56,y:-.34,col:COL.ink},
-      backend:{n:'Backend',x:.02,y:-.6,col:COL.ink},
-      frontend:{n:'Frontend',x:.56,y:-.32,col:COL.ink},
-      seguridad:{n:'Seguridad',x:-.64,y:.24,col:COL.ink},
-      bd:{n:'Bases de datos',x:.64,y:.22,col:COL.ink},
-      pruebas:{n:'Pruebas',x:-.34,y:.6,col:COL.ink},
-      entorno:{n:'Entorno',x:.02,y:.64,col:COL.ink},
-      git:{n:'Git',x:.38,y:.58,col:COL.ink},
+      // Cada lóbulo tiene su color por tema: la Corteza es la única zona multicolor de la consola (excepción de la marca).
+      metodo:{n:'Método',x:0,y:-.04,col:'#35e0d0'},
+      arquitectura:{n:'Arquitectura',x:-.56,y:-.34,col:'#7cc4ff'},
+      backend:{n:'Backend',x:.02,y:-.6,col:'#4c9bff'},
+      frontend:{n:'Frontend',x:.56,y:-.32,col:'#a97bff'},
+      seguridad:{n:'Seguridad',x:-.64,y:.24,col:'#ff7a9a'},
+      bd:{n:'Bases de datos',x:.64,y:.22,col:'#f6c760'},
+      pruebas:{n:'Pruebas',x:-.34,y:.6,col:'#7ee0a1'},
+      entorno:{n:'Entorno',x:.02,y:.64,col:'#ff9a52'},
+      git:{n:'Git',x:.38,y:.58,col:'#c4a7ff'},
     };
     const temaDe=n=>TEMAS[n.tema]?n.tema:'metodo';
     if(!CZ||!Array.isArray(CZ.notas)){
