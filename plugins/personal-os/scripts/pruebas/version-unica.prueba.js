@@ -66,8 +66,14 @@ try {
 const cl = '# Changelog\n\n## 2.0.0 · Segunda\n\n- **Uno:** algo `x.y`. Más detalle.\n\n## 1.0.0 · Primera\n\n- Nada.\n';
 const lv = N.leerChangelog(cl);
 ok(lv.length === 2 && lv[0].version === '2.0.0' && lv[0].vinetas.length === 1, 'novedades: lee versiones y viñetas del CHANGELOG');
-ok(N.enLinea(N.resumir(lv[0].vinetas[0])) === '<b>Uno:</b> algo <code>x.y</code>.', 'novedades: resume a la negrita y la primera frase');
-ok(N.enLinea('<script>') === '&lt;script&gt;', 'novedades: escapa el HTML del CHANGELOG');
+ok(N.resumir('**Uno:** algo claro. Más detalle.') === '<b>Uno:</b> algo claro.', 'novedades: resume a la negrita y la primera frase');
+ok(N.resumir(lv[0].vinetas[0]) === null, 'novedades: una frase con código no se publica (y una negrita de una palabra no basta sola)');
+ok(N.resumir('**Marca nueva (`brand/`):** negro puro y texto claro.') === '<b>Marca nueva:</b> negro puro y texto claro.', 'novedades: quita los paréntesis técnicos');
+ok(N.resumir('**Salud del sistema:** pantalla nueva y `GET /api/salud` (solo lectura).') === '<b>Salud del sistema:</b> pantalla nueva (solo lectura).', 'novedades: quita el endpoint sumado con «y»');
+ok(N.resumir('**Botón nuevo en Aprendizaje:** lanza `sueno` de `config.json`.') === '<b>Botón nuevo en Aprendizaje.</b>', 'novedades: sin cuerpo apto queda la negrita si se entiende sola');
+ok(N.resumir('**Uno:** ' + 'palabra '.repeat(60) + 'fin.') === null, 'novedades: una frase larga no se corta con «…»: se omite');
+ok(N.resumir('Tom & Jerry.') === 'Tom &amp; Jerry.', 'novedades: escapa el HTML del CHANGELOG');
+ok(N.lineas({ entrada: '', vinetas: Array(9).fill(0).map((_, i) => `Frase número ${i} completa.`) }).length === 5, 'novedades: como mucho 5 líneas por versión');
 
 // ---------- El repo real ----------
 const real = V.comprobar(RAIZ);
@@ -75,8 +81,10 @@ console.log(`Versión de plugin.json: ${real.version} · ${real.cnt.comandos} co
 ok(real.fallos.length === 0, 'repo real: landing y README dicen la versión de plugin.json y los conteos reales' + (real.fallos.length ? '\n      ' + real.fallos.join('\n      ') : ''));
 try {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const { html: nuevo } = N.construir(html, fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8'), 6);
+  const { html: nuevo } = N.construir(html, fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8'), N.POR_DEFECTO);
   ok(nuevo === html, 'repo real: Novedades al día con CHANGELOG.md (si no: node scripts/generar-novedades.js)');
+  const bloque = html.slice(html.indexOf('<!--kz:novedades:inicio-->'), html.indexOf('<!--kz:novedades:fin-->'));
+  ok(!/<code>|…|→/.test(bloque), 'repo real: Novedades sin código, sin frases cortadas con «…» y sin flechas');
   const ultima = N.leerChangelog(fs.readFileSync(path.join(RAIZ, 'CHANGELOG.md'), 'utf8'))[0];
   ok(ultima && ultima.version === real.version, `repo real: la última versión del CHANGELOG (${ultima && ultima.version}) es la de plugin.json`);
 } catch (e) { ok(false, 'novedades: ' + e.message); }

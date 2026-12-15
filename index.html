@@ -41,8 +41,10 @@ code{font-size:var(--kz-fs-s);background:var(--kz-c-code-bg);border:1px solid va
 :is(h2,h3) code{font-size:inherit}
 b,strong{font-weight:600;color:var(--kz-c-text)}
 .ld-num{display:inline-block;min-width:1.6em;font:500 var(--kz-fs-s)/1 var(--kz-font-mono);color:var(--kz-c-text-2)}
-.ld-k{font:var(--kz-text-caption);color:var(--kz-c-text-2);margin-top:var(--kz-space-2)}
-.ld-desde{font:var(--kz-text-caption);color:var(--kz-c-text-2)}
+/* Enlace dentro de un texto: su zona táctil llega a 44 px sin mover la línea */
+.ld-tap{padding-block:14px}
+.ld-ext{display:inline-flex;align-items:center;gap:6px}
+.ld-ext .kz-icon{width:16px;height:16px}
 
 /* ---- Portada: como la del manual. Sigue al tema; la red es un racimo en la esquina con el único pulso ---- */
 .ld-portada{min-height:0;align-content:start;gap:var(--kz-space-6);padding:var(--kz-space-5) 0 var(--kz-space-12)}
@@ -54,6 +56,7 @@ html[data-theme="light"] .ld-si-oscuro,html:not([data-theme="light"]) .ld-si-cla
 .ld-h1{max-width:12ch}
 .ld-lead{max-width:58ch}
 .ld-colofon{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:var(--kz-space-2)}
+.ld-colofon a{display:inline-flex;align-items:center;min-height:44px}
 .ld-quick{display:grid;gap:var(--kz-space-3);max-width:680px;padding:var(--kz-space-4);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface);border:1px solid var(--kz-c-border)}
 .ld-quick ol{margin:0;padding-left:20px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);display:grid;gap:var(--kz-space-1)}
 
@@ -92,10 +95,6 @@ html[data-theme="light"] .ld-si-oscuro,html:not([data-theme="light"]) .ld-si-cla
 .ld-principio p:first-child{font:400 var(--kz-fs-l)/1.35 var(--kz-font-display);color:var(--kz-c-text)}
 .ld-principio p+p{margin-top:10px;color:var(--kz-c-text-2)}
 
-/* ---- Experiencias ---- */
-.ld-exp h3{display:flex;align-items:baseline;gap:var(--kz-space-2)}
-.ld-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ld-chips code{font-size:var(--kz-fs-xs);padding:3px 8px}
 
 /* ---- Plegables ---- */
 details.ld-more{margin-top:var(--kz-space-4);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface)}
@@ -105,11 +104,17 @@ details.ld-more>summary::before{content:"";width:8px;height:8px;border-right:2px
 details.ld-more[open]>summary::before{transform:rotate(45deg)}
 details.ld-more>.ld-in{padding:4px 16px 16px}
 
-/* ---- A fondo ---- */
+/* ---- Cada función, con un ejemplo (dentro de «Qué se instala») ---- */
+.ld-deeps{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--kz-space-8);align-items:start;border-bottom:1px solid var(--kz-c-border)}
+@media (min-width:1024px){.ld-deeps{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-deep-body{padding-left:0}}
+.ld-masd{display:grid;grid-template-columns:minmax(0,1fr);gap:0 var(--kz-space-4);align-items:start}
+.ld-masd details.ld-more{margin-top:var(--kz-space-3)}
+@media (min-width:1024px){.ld-masd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ld-upd{margin-top:var(--kz-space-8)}
 details.ld-deep{border-top:1px solid var(--kz-c-border)}
-details.ld-deep>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:18px 0;align-items:start}
+details.ld-deep>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:18px 0;align-items:center}
 details.ld-deep>summary::-webkit-details-marker{display:none}
-details.ld-deep>summary::before{content:"+";grid-row:span 2;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--kz-radius-sm);border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text);font:500 var(--kz-fs-m)/1 var(--kz-font-mono)}
+details.ld-deep>summary::before{content:"+";width:28px;height:28px;display:grid;place-items:center;border-radius:var(--kz-radius-sm);border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text);font:500 var(--kz-fs-m)/1 var(--kz-font-mono)}
 details.ld-deep[open]>summary::before{content:"−"}
 details.ld-deep>summary:hover .t{text-decoration:underline;text-underline-offset:3px}
 details.ld-deep .t{font:600 var(--kz-fs-m)/1.35 var(--kz-font-ui);color:var(--kz-c-text)}
@@ -162,7 +167,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .ld-live .chrome{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--kz-c-border);color:var(--kz-c-text-2);font:500 var(--kz-fs-xs)/1.3 var(--kz-font-mono);flex-wrap:wrap}
 .ld-live .chrome i{background:var(--kz-c-border-strong)}
 .ld-live .chrome>span{margin-left:6px;flex:1;min-width:120px}
-.ld-live iframe{display:block;width:100%;height:min(720px,80vh);border:0;background:var(--kz-c-bg)}
+.ld-live iframe{display:block;width:100%;height:min(640px,72vh);border:0;background:var(--kz-c-bg)}
 .ld-live-shot{display:none;color:var(--kz-c-text)}
 .ld-live-shot img{display:block;width:100%;height:auto}
 .ld-live-shot span{display:flex;align-items:center;min-height:48px;padding:0 14px;font:var(--kz-text-body-s);border-top:1px solid var(--kz-c-border)}
@@ -198,14 +203,15 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .eq-anat{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
 .eq-anat .eq-m{width:140px;height:140px;cursor:default}
 .eq-reglas{list-style:none;margin:0;padding:0;display:grid;gap:9px;color:var(--kz-c-text-2)}
-.eq-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
-.eq-caja{background:var(--kz-c-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:14px}
-.eq-caja .eq-k{margin:0}
-.eq-caja p{margin-top:6px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-.eq-ofi{margin:24px 0 0;border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
-.eq-ofi img{display:block;width:100%;height:auto}
-.eq-ofi figcaption{padding:12px 16px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-@media (max-width:640px){.eq-fam{grid-template-columns:1fr}.eq-anat{grid-template-columns:1fr;justify-items:center}.eq-dos{grid-template-columns:1fr}.eq-m{width:52px;height:52px}}
+.eq-par{display:grid;gap:var(--kz-space-6);margin-top:var(--kz-space-6);align-items:start}
+.eq-par>*{margin-top:0}
+@media (min-width:1024px){.eq-par{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.eq-par .eq-anat{grid-template-columns:110px 1fr}.eq-par .eq-anat .eq-m{width:104px;height:104px}}
+/* La oficina es una escena clara: va enmarcada como una ventana de la consola, con su paspartú del fondo del sistema */
+.eq-ofi{margin:0}
+.eq-ofi .marco{padding:var(--kz-space-3);background:var(--kz-c-bg)}
+.eq-ofi img{display:block;width:100%;height:auto;border-radius:var(--kz-radius-md);border:1px solid var(--kz-c-border-strong)}
+.eq-ofi figcaption{padding:12px 16px;font:var(--kz-text-body-s);color:var(--kz-c-text-2);border-top:1px solid var(--kz-c-border)}
+@media (max-width:640px){.eq-fam{grid-template-columns:1fr}.eq-anat{grid-template-columns:1fr;justify-items:center}.eq-m{width:52px;height:52px}}
 
 /* ---- Instalar ---- */
 .ld-steps{list-style:none;margin:0;padding:0}
@@ -218,6 +224,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .ld-ref .row:first-child{border-top:0}
 .ld-ref .row>code{justify-self:start}
 @media (max-width:520px){.ld-ref .row{grid-template-columns:1fr;gap:2px}}
+@media (min-width:1024px){.ld-ref--2{grid-template-columns:repeat(2,minmax(0,1fr))}.ld-ref--2 .row:nth-child(2){border-top:0}.ld-ref--2 .row:nth-child(odd){border-right:1px solid var(--kz-c-border)}.ld-ref--2 .row{grid-template-columns:minmax(0,150px) 1fr}}
 .ld-tbl{border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);background:var(--kz-c-surface)}
 .ld-tbl .kz-table th,.ld-tbl .kz-table td{vertical-align:top}
 .ld-tbl .kz-table td{color:var(--kz-c-text-2)}
@@ -228,6 +235,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .ld-chlog h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font:600 var(--kz-fs-m)/1.4 var(--kz-font-ui)}
 .ld-chlog h3 .v{font:500 var(--kz-fs-s)/1 var(--kz-font-mono);color:var(--kz-c-text-2)}
 .ld-chlog ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);max-width:90ch}
+.ld-mas{margin-top:var(--kz-space-4)}
 
 /* ---- Cierre y pie ---- */
 .ld-cierre{position:relative;isolation:isolate;overflow:clip;margin-top:var(--kz-space-16);padding:var(--kz-space-16) 0 var(--kz-space-12);border-top:1px solid var(--kz-c-border);display:grid;gap:var(--kz-space-6)}
@@ -263,7 +271,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <h1 class="kz-display ld-h1"><span class="kz-sr-only">Korteza: </span>Intelligence in&nbsp;Motion.</h1>
       <p class="kz-body-l kz-muted ld-lead">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams, <b>y te avisa antes de que algo se te pase</b>. Aprende contigo, pero solo lo que tú apruebas.</p>
       <div class="kz-hero__actions">
-        <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar →</a>
+        <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar</a>
         <a class="kz-btn kz-btn--secondary kz-btn--l" href="#consola">Probar la consola</a>
       </div>
     </div>
@@ -288,11 +296,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <li><a href="#como-aprende">Aprende</a></li>
       <li><a href="#sec-equipo">Equipo</a></li>
       <li><a href="#why">Por qué</a></li>
-      <li><a href="#fondo">A fondo</a></li>
       <li><a href="#privacidad">Privacidad</a></li>
       <li><a href="#inst">Instalar</a></li>
       <li><a href="#cmds">Qué trae</a></li>
-      <li><a href="#upd">Actualizar</a></li>
       <li><a href="#novedades">Novedades</a></li>
     </ul>
   </nav>
@@ -300,15 +306,15 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <!-- ===================== 2 · Principio y garantías ===================== -->
   <section class="ld-sec" id="principio" aria-labelledby="principio-t">
     <h2 id="principio-t">El código escribe el estado; el modelo propone.</h2>
-    <p class="ld-sub">No es un chat: es una red de seguridad operativa que corre al abrir sesión y en cada prompt. Lo que queda escrito lo escriben scripts con reglas verificables; el modelo lee, cruza y <b>propone</b>.</p>
+    <p class="ld-sub">No es un chat: es una red de seguridad operativa que corre al abrir sesión y cada vez que le escribes. Lo que queda escrito lo escriben programas con reglas verificables; el modelo lee, cruza y <b>propone</b>.</p>
     <div class="ld-principio">
       <p>Lo que entra a tu memoria, a Jira o a tu correo lo decides tú.</p>
       <p>El sueño semanal propone lecciones y tú las apruebas. Los agentes redactan y revisan, pero no envían ni publican. El status de Jira es la evidencia; el comentario de alguien no lo es.</p>
     </div>
     <div class="kz-cols kz-cols--3">
-      <article class="kz-cols__item"><span class="ld-num">1</span><h3 class="kz-cols__title">Aprobación explícita</h3><p class="kz-cols__text">Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
-      <article class="kz-cols__item"><span class="ld-num">2</span><h3 class="kz-cols__title">Un guardia de producción como red de prevención</h3><p class="kz-cols__text">Un hook frena comandos contra producción, ramas protegidas y escrituras en BD según tus reglas, fuera del modelo. Es una red, no un muro: la protección de fondo son los permisos reales de tus bases.</p></article>
-      <article class="kz-cols__item"><span class="ld-num">3</span><h3 class="kz-cols__title">Tu estado vive en tus archivos</h3><p class="kz-cols__text">Notas Markdown con sus campos al inicio, en tu carpeta: una por riesgo, compromiso, decisión, alcance y persona. Las lees en cualquier editor y los scripts las validan al escribir.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Aprobación explícita</h3><p class="kz-cols__text">Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Un guardia de producción como red de prevención</h3><p class="kz-cols__text">Un guardia que corre fuera del modelo frena los comandos contra producción, las ramas protegidas y las escrituras en bases de datos, según tus reglas. Es una red, no un muro: la protección de fondo son los permisos reales de tus bases.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Tu estado vive en tus archivos</h3><p class="kz-cols__text">Notas de texto en tu carpeta: una por riesgo, compromiso, decisión, alcance y persona. Las lees en cualquier editor, y se validan cada vez que se escriben.</p></article>
     </div>
   </section>
 
@@ -316,67 +322,47 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <section class="ld-sec" id="experiencias" aria-labelledby="experiencias-t">
     <span class="ld-ancla" id="que"></span>
     <h2 id="experiencias-t">Cuatro experiencias, no una lista de skills</h2>
-    <p class="ld-sub">Todo lo que trae está ordenado por lo que quieres hacer. La consola usa el mismo orden.</p>
+    <p class="ld-sub">Ordenado por lo que quieres hacer, igual que la consola. La lista completa está en <a class="ld-tap" href="#cmds">Qué se instala</a>.</p>
     <div class="kz-cols kz-cols--2">
       <article class="kz-cols__item ld-exp" id="exp-operacion">
-        <h3 class="kz-cols__title"><span class="ld-num">1</span>Operación diaria</h3>
+        <h3 class="kz-cols__title">Operación diaria</h3>
         <p class="kz-cols__text">Lo que vence, lo que prometiste y lo que hiciste hoy.</p>
         <ul class="ld-lista">
-          <li><b>Vigía:</b> cruza cada alcance prometido punto por punto contra Jira al abrir sesión y avisa lo que va a fallar antes del día de la entrega.</li>
-          <li><b>Hitos:</b> en cada prompt te recuerda lo que vence hoy, mañana o ya venció con el cliente.</li>
-          <li><b>Brief:</b> resumen ejecutivo del día, reconciliado con Jira, Outlook y Teams en solo lectura, y su <b>tablero</b> en HTML.</li>
-          <li><b>Bitácora y horas:</b> cada prompt queda con su hora y cada tramo cuelga de una issue; arma el borrador del timesheet desde la bitácora y tú lo revisas y lo aceptas.</li>
+          <li><b>Vigila tus entregas:</b> al abrir sesión revisa punto por punto cada entrega prometida contra Jira y te avisa lo que va a fallar antes del día de la entrega.</li>
+          <li><b>Te recuerda las fechas:</b> cada vez que le escribes, te pone enfrente lo que vence hoy, mañana o ya venció con el cliente.</li>
+          <li><b>Te resume el día:</b> cruza Jira, Outlook y Teams sin escribir en ellos y te deja un tablero para mirar o compartir.</li>
+          <li><b>Lleva tu bitácora y tus horas:</b> anota lo que haces con su hora y su tarea, y de ahí arma el borrador de tu registro de horas para que lo revises.</li>
         </ul>
-        <p class="ld-k">Skills</p>
-        <div class="ld-chips"><code>brief-diario</code><code>reconciliar</code><code>cerrar-tarea</code><code>tablero-diario</code><code>consola-neuronal</code><code>timesheet</code><code>redactar</code><code>worklist-lider</code></div>
-        <p class="ld-k">Comandos</p>
-        <div class="ld-chips"><code>/brief</code><code>/vigia</code><code>/tablero</code><code>/timesheet</code><code>/consola</code></div>
-        <p class="ld-k">Agentes</p>
-        <div class="ld-chips"><code>brief-jira</code><code>brief-outlook</code><code>brief-teams</code><code>redactor-correos</code></div>
       </article>
       <article class="kz-cols__item ld-exp" id="exp-ingenieria">
-        <h3 class="kz-cols__title"><span class="ld-num">2</span>Ingeniería</h3>
+        <h3 class="kz-cols__title">Ingeniería</h3>
         <p class="kz-cols__text">Tus herramientas de líder técnico y tu equipo.</p>
         <ul class="ld-lista">
-          <li><b>Planear:</b> sprint con el código revisado por agentes, matriz de tiempos y un revisor adversarial. Nada se escribe en Jira sin tu OK.</li>
-          <li><b>Entregar:</b> el PR contra sus criterios de aceptación, certificación funcional, paquete de paso a producción y regresión guiada.</li>
-          <li><b>Equipo:</b> quién sabe de qué, quién está libre y el status de la célula con Gantt en días hábiles.</li>
-          <li><b>Repos:</b> mesas de trabajo multi-repo, migración de ramas e informe de un sistema para cualquier lector.</li>
+          <li><b>Planea el sprint:</b> revisa el código antes de estimar, usa tu tabla de tiempos y pasa un revisor que busca lo sobreestimado. Nada se escribe en Jira sin tu OK.</li>
+          <li><b>Entrega con evidencia:</b> revisa cada cambio contra sus criterios de aceptación, certifica las pruebas y arma el paquete para salir a producción.</li>
+          <li><b>Mira a tu equipo:</b> quién sabe de qué, quién está libre y el cronograma de todos en días hábiles.</li>
+          <li><b>Ordena los repositorios:</b> arma mesas de trabajo con varios a la vez, migra ramas y escribe el informe de un sistema para cualquier lector.</li>
         </ul>
-        <p class="ld-k">Skills</p>
-        <div class="ld-chips"><code>planear-sprint</code><code>revisar-pr</code><code>certificar-funcional</code><code>paso-a-produccion</code><code>mapa-criticidad</code><code>regresion-guiada</code><code>mesa-nueva</code><code>migrar-ramas</code><code>informe-desarrollo</code><code>status-celula</code><code>personas</code><code>auditar-ux-ui</code></div>
-        <p class="ld-k">Comandos</p>
-        <div class="ld-chips"><code>/quien</code><code>/status-celula</code><code>/probar-en-pc2</code></div>
-        <p class="ld-k">Agentes</p>
-        <div class="ld-chips"><code>revisor-estimacion</code><code>refutador-requerimiento</code></div>
       </article>
       <article class="kz-cols__item ld-exp" id="exp-conocimiento">
-        <h3 class="kz-cols__title"><span class="ld-num">3</span>Conocimiento</h3>
+        <h3 class="kz-cols__title">Conocimiento</h3>
         <p class="kz-cols__text">Lo que sabes, lo que aprendes y cómo lo encuentras.</p>
         <ul class="ld-lista">
-          <li><b>Corteza:</b> tus lecciones técnicas como notas cortas con su porqué, que entran a Claude Code por tipo de archivo en cualquier proyecto.</li>
-          <li><b>Sueño y Aprendizaje:</b> cada semana se proponen lecciones a partir de tu bitácora; tú decides en la consola cuáles entran.</li>
-          <li><b>Búsqueda:</b> busca por significado en tus notas antes de abrir el código, y nunca dice «no existe» sin haber barrido todas las fuentes.</li>
-          <li><b>Retomar:</b> checkpoint y retomar por proyecto o por frente, sin que dos pestañas se pisen. Desde fuera, le preguntas por Telegram si lo enciendes.</li>
+          <li><b>Guarda tus lecciones:</b> notas cortas con su porqué que Claude tiene presentes en cualquier proyecto, justo cuando tocas el tipo de archivo al que aplican.</li>
+          <li><b>Aprende contigo:</b> cada semana propone lecciones a partir de tu bitácora y tú decides cuáles entran.</li>
+          <li><b>Busca por significado:</b> encuentra en tus notas lo que ya sabes antes de abrir el código, y nunca dice «no existe» sin haber buscado en todas partes.</li>
+          <li><b>Te deja retomar:</b> cierras un tramo de trabajo y mañana vuelves al mismo punto, aunque tengas varios frentes abiertos. Si lo enciendes, le preguntas desde el celular por Telegram.</li>
         </ul>
-        <p class="ld-k">Skills</p>
-        <div class="ld-chips"><code>retomar</code><code>checkpoint</code></div>
-        <p class="ld-k">Comandos</p>
-        <div class="ld-chips"><code>/buscar</code></div>
       </article>
       <article class="kz-cols__item ld-exp" id="exp-administracion">
-        <h3 class="kz-cols__title"><span class="ld-num">4</span>Administración</h3>
+        <h3 class="kz-cols__title">Administración</h3>
         <p class="kz-cols__text">Que el sistema esté sano, cueste lo justo y se vea como tu marca.</p>
         <ul class="ld-lista">
-          <li><b>Salud del sistema:</b> en la consola, qué está caído, desde cuándo y qué hacer.</li>
-          <li><b>Encender y pausar</b> en todas tus sesiones, y el <b>dial de exigencia</b>, de «fácil» a «cuartel».</li>
-          <li><b>Uso de IA:</b> tokens por semana y por día, reparto laboral y personal, sesiones más pesadas, costo equivalente, cuánto pesa el propio plugin y el límite semanal de tu plan.</li>
-          <li><b>Marcas, terminal y reglas:</b> tus marcas en todo lo que genera, tu terminal vestida y el registro de reglas de tu organización con su guardia.</li>
+          <li><b>Te dice si algo se cayó:</b> qué dejó de funcionar, desde cuándo y qué hacer.</li>
+          <li><b>Se enciende y se pausa</b> en todas tus sesiones, y tú eliges cuánto aprieta: de «fácil» a «cuartel».</li>
+          <li><b>Mide cuánto gastas:</b> tokens por día y por semana, lo laboral frente a lo personal, cuánto pesa el propio plugin y cuánto te queda del límite de tu plan.</li>
+          <li><b>Lleva tu marca:</b> tus colores en todo lo que genera y en tu terminal, y las reglas de tu organización con su guardia.</li>
         </ul>
-        <p class="ld-k">Skills</p>
-        <div class="ld-chips"><code>reglas-organizacion</code><code>maestro-skills</code></div>
-        <p class="ld-k">Comandos</p>
-        <div class="ld-chips"><code>/os-setup</code><code>/os-on</code><code>/os-off</code><code>/exigencia</code><code>/marca-terminal</code></div>
       </article>
     </div>
   </section>
@@ -388,16 +374,15 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <p class="ld-sub">Tu estado en una sola vista local: lo que vence, tu bitácora, tu corteza y tu aprendizaje. Lo que aprendes en el trabajo te sirve en tus proyectos y al revés, pero las alarmas de la empresa no te persiguen a casa.</p>
     <div class="ld-live" role="region" aria-label="Consola real con datos de ejemplo">
       <div class="chrome"><i></i><i></i><i></i><span>/consola, demostración<span class="ld-solo-esc-t">: tócala</span></span>
-        <a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="#como-aprende">Saltar ↓</a><a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="demo/consola.html#corteza" target="_blank" rel="noopener">Pantalla completa ↗</a></div>
+        <a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="#como-aprende">Saltar la demostración</a><a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc ld-ext" href="demo/consola.html#corteza" target="_blank" rel="noopener">Pantalla completa<svg class="kz-icon" viewBox="0 0 24 24" role="img" aria-label="(abre en otra pestaña)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
       <a class="ld-live-shot" href="demo/consola.html#corteza" target="_blank" rel="noopener">
         <img src="assets/consola-corteza.jpg" alt="La vista Corteza de la consola: lóbulos de lecciones por tema, el arco de control y el sueño" loading="lazy" width="1180" height="720">
-        <span>Abrir la consola en pantalla completa ↗</span>
+        <span class="ld-ext">Abrir la consola en pantalla completa<svg class="kz-icon" viewBox="0 0 24 24" role="img" aria-label="(abre en otra pestaña)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
       </a>
       <iframe src="demo/consola.html#corteza"title="Consola de Korteza con datos de ejemplo" loading="lazy"></iframe>
     </div>
-    <p class="ld-cap">Es la consola de verdad, la que abre <code>/consola</code>, generada por el mismo build con un estado de ejemplo. <span class="ld-solo-esc-t">Toca una neurona, busca una lección y cambia el ámbito a <b>Personal</b>.</span><span class="ld-solo-m">Ábrela en pantalla completa para tocar las neuronas, buscar una lección y cambiar el ámbito.</span></p>
+    <p class="ld-cap">Es la consola de verdad, la que abre <code>/consola</code>, con datos ficticios. <span class="ld-solo-esc-t">Toca una neurona, busca una lección y cambia el ámbito a <b>Personal</b>.</span><span class="ld-solo-m">Ábrela en pantalla completa para tocar las neuronas, buscar una lección y cambiar el ámbito.</span> La tuya es una <b>vista local</b>, igual que el tablero: se genera desde tu estado y <b>nunca se publica</b>.</p>
     <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/consola</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /consola" type="button" data-copy="/consola">Copiar</button></div>
-    <p class="ld-note" style="margin-top:14px">La consola es una <b>vista local</b>, igual que el tablero: se genera desde tu estado y <b>nunca se publica</b>. La demostración de arriba usa datos ficticios.</p>
   </section>
 
   <!-- ===================== 5 · Cómo aprende ===================== -->
@@ -407,10 +392,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <div class="ld-vid ld-vid--lado" id="sec-aprende">
       <div>
-        <p class="ld-desde">Desde la 5.0, con el plan «Cerebro real»</p>
         <h3 id="aprende">Ahora aprende.</h3>
-        <p class="ld-prose" style="margin-top:10px">Lo que le dices queda en una nota, la nota se parte en trozos y cada trozo se vuelve un vector con un modelo que corre en tu PC. La próxima vez que preguntes, aunque sea con otras palabras, busca por significado en tus notas antes de abrir el código.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con los trozos y se encienden los más parecidos. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo y el cierre del video conserva el nombre de antes.</p></div></details>
+        <p class="ld-prose" style="margin-top:10px">Lo que le dices queda en una nota, la nota se parte en trozos y un modelo que corre en tu PC convierte cada trozo en su significado. La próxima vez que preguntes, aunque sea con otras palabras, busca por significado en tus notas antes de abrir el código.</p>
+        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con los trozos y se encienden los más parecidos. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo.</p></div></details>
       </div>
       <figure class="ld-reel">
         <video src="assets/como-aprende.mp4" poster="assets/como-aprende.jpg" autoplay muted loop playsinline preload="metadata"
@@ -421,10 +405,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <div class="ld-vid ld-vid--lado" id="sec-suena">
       <div>
-        <p class="ld-desde">Desde la 3.17: el sueño semanal</p>
         <h3 id="suena">Ahora sueña.</h3>
         <p class="ld-prose" style="margin-top:10px">Cada viernes repasa tu semana, junta los errores que se repiten y te propone la lección. Si la apruebas, entra a tu <b>corteza</b> y te acompaña en <b>todos</b> tus proyectos: los de la empresa y los tuyos.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">El viernes a las 17:30 la bitácora de la semana muestra cinco veces el mismo error en proyectos de la empresa y personales. El sistema se va a dormir, junta esos casos y propone una lección: «Lo que el código puede calcular no se le pregunta al modelo». Tú la apruebas, entra a la corteza y queda disponible en todos tus proyectos. Al cambiar a una sesión personal se apaga el control de la empresa; el saber no. Cierra con «Ahora sueña» y el comando /consola; el cierre conserva el nombre de antes.</p></div></details>
+        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">El viernes a las 17:30 la bitácora de la semana muestra cinco veces el mismo error en proyectos de la empresa y personales. El sistema se va a dormir, junta esos casos y propone una lección: «Lo que el código puede calcular no se le pregunta al modelo». Tú la apruebas, entra a la corteza y queda disponible en todos tus proyectos. Al cambiar a una sesión personal se apaga el control de la empresa; el saber no. Cierra con «Ahora sueña» y el comando /consola.</p></div></details>
       </div>
       <figure class="ld-reel">
         <video src="assets/ahora-suena.mp4" poster="assets/ahora-suena.jpg" autoplay muted loop playsinline preload="metadata"
@@ -435,57 +418,57 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <div class="kz-cols kz-cols--2 ld-cols-sep">
       <article class="kz-cols__item"><h3 class="kz-cols__title">Corteza: saber común</h3><p class="kz-cols__text">Tu banco de lecciones técnicas, una nota atómica cada una: el <b>título es la regla</b>, con su porqué, el caso donde nació y cuándo no aplica. Entran a Claude Code <b>por tipo de archivo</b>, en cualquier proyecto, de la empresa o tuyo.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Control por ámbito</h3><p class="kz-cols__text">El <b>ámbito</b> (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal callan el vigía de correo, el de reglas y el núcleo de la empresa. El guardia de producción sigue activo.</p></article>
       <article class="kz-cols__item" id="tres-casos"><h3 class="kz-cols__title">El sueño semanal</h3><p class="kz-cols__text">Cada viernes un proceso de solo lectura repasa la semana de bitácora y <b>propone</b> lecciones nuevas o ajustes. Nada entra a tu corteza sin que lo apruebes en Aprendizaje. Cuando un ajuste junta tres casos o más, el sueño propone subir la lección a regla dura, pero solo sube si tú la apruebas con «aprender»; con «como criterio» queda como consideración. Los casos son la evidencia para proponerla; no la aprueban.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Aprendizaje: tu lección</h3><p class="kz-cols__text">Las propuestas se responden en la pestaña <b>Aprendizaje</b>, una tarjeta a la vez: <b>aprender</b> (entra como regla), <b>como criterio</b>, <b>descartar</b> u <b>omitir</b>. Nada se escribe hasta «Finalizar lección», nada se borra y al final ves las conexiones nuevas en tu corteza.</p></article>
     </div>
-    <details class="ld-more"><summary>Cómo cuida lo que sabe</summary><div class="ld-in">
+    <details class="ld-more"><summary>Cómo cuida lo que sabe y de dónde sale la idea</summary><div class="ld-in">
       <div class="kz-cols kz-cols--3">
+        <article class="kz-cols__item"><h3 class="kz-cols__title">Aprendizaje: tu lección</h3><p class="kz-cols__text">Las propuestas se responden en la pestaña <b>Aprendizaje</b>, una tarjeta a la vez: <b>aprender</b> (entra como regla), <b>como criterio</b>, <b>descartar</b> u <b>omitir</b>. Nada se escribe hasta «Finalizar lección», nada se borra y al final ves las conexiones nuevas en tu corteza.</p></article>
+        <article class="kz-cols__item"><h3 class="kz-cols__title">Control por ámbito</h3><p class="kz-cols__text">El <b>ámbito</b> (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal se callan los avisos de correo, de reglas y de la empresa. El guardia de producción sigue activo.</p></article>
         <article class="kz-cols__item"><h3 class="kz-cols__title">Olvidar archivando</h3><p class="kz-cols__text">Nada se borra. Un diario se archiva solo cuando su semana ya está consolidada, y cada ajuste de una lección deja su versión anterior en el historial.</p></article>
         <article class="kz-cols__item"><h3 class="kz-cols__title">Integridad contextual</h3><p class="kz-cols__text">Lo que cruza de contexto es la lección <b>abstraída</b>. Una lista de términos confidenciales (clientes, servidores, personas) bloquea las lecciones de la corteza que los nombren.</p></article>
         <article class="kz-cols__item"><h3 class="kz-cols__title">Tu criterio primero</h3><p class="kz-cols__text">Antes de proponer una arquitectura, Claude te pregunta qué harías tú y después contrasta. En lo operativo propone directo.</p></article>
       </div>
-    </div></details>
-    <details class="ld-more"><summary>De dónde sale la idea</summary><div class="ld-in"><p class="ld-prose">Corteza prefrontal y neocórtex: el control depende del contexto, el saber no. La consolidación durante el sueño (sistemas de aprendizaje complementarios) y las memorias de razonamiento de los agentes de 2025 (ReasoningBank, ACE) inspiran el sueño semanal. La integridad contextual de Nissenbaum define qué puede cruzar de un contexto a otro.</p></div></details>
+      <p class="ld-prose" style="margin-top:var(--kz-space-4)">Corteza prefrontal y neocórtex: el control depende del contexto, el saber no. La consolidación durante el sueño (sistemas de aprendizaje complementarios) y las memorias de razonamiento de los agentes de 2025 (ReasoningBank, ACE) inspiran el sueño semanal. La integridad contextual de Nissenbaum define qué puede cruzar de un contexto a otro.</p></div></details>
   </section>
 
   <!-- ===================== 6 · Tiene equipo ===================== -->
   <section class="ld-sec" id="sec-equipo" aria-labelledby="equipo">
-    <p class="ld-desde">Desde la 4.0: agentes con cara, oficio y memoria</p>
     <h2 id="equipo">Tiene equipo.</h2>
-    <p class="ld-sub">Cada subagente de Claude Code tiene su <b>mascota</b>, su <b>ficha</b> (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> en Markdown que crece con cada trabajo. En la consola los ves trabajar, y en la <b>oficina 3D</b> tienen escritorio.</p>
-    <figure class="ld-reel">
-      <video src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
-        aria-label="Video: un agente revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
-      <button type="button" class="ld-reel-abrir" data-video="assets/tiene-equipo.mp4" aria-label="Ver «Ahora tiene equipo» completo y con sonido"></button>
-    </figure>
-    <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el agente revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
+    <div class="ld-vid ld-vid--lado">
+      <div>
+        <p class="ld-prose">Cada agente de Claude Code tiene su <b>mascota</b>, su <b>ficha</b> (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> que crece con cada trabajo: lo que debe saber lo escribes tú y lo que aprendió lo anota él al terminar. Los tuyos se crean y editan en la consola, donde los ves trabajar; en la <b>oficina 3D</b> tienen escritorio.</p>
+        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el agente revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
+      </div>
+      <figure class="ld-reel">
+        <video src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
+          aria-label="Video: un agente revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
+        <button type="button" class="ld-reel-abrir" data-video="assets/tiene-equipo.mp4" aria-label="Ver «Ahora tiene equipo» completo y con sonido"></button>
+      </figure>
+    </div>
 
     <div class="eq-escena" aria-labelledby="eq-fam-t">
       <h3 class="eq-k" id="eq-fam-t">Cada familia se reconoce de un vistazo</h3>
       <div class="eq-fams" id="eq-fams"></div>
       <p class="eq-pista">Toca o pasa el cursor sobre una mascota: se pone a trabajar. En la consola lo hacen solas, cuando el agente trabaja de verdad.</p>
     </div>
-    <div class="eq-escena">
-      <h3 class="eq-k">De dónde sale cada rasgo</h3>
-      <div class="eq-anat">
-        <div id="eq-anat-m" aria-hidden="true"></div>
-        <ul class="eq-reglas">
-          <li><b>Su nombre</b> le da la cara: ojos, boca y un matiz del color. Siempre la misma, sin dibujar nada.</li>
-          <li><b>Su oficio</b> le pone el accesorio: lupa para el que revisa, gafas para el arquitecto, pluma para el que redacta.</li>
-          <li><b>Su familia</b> le da el cuerpo, el color base y el emblema del pecho. El color es el campo oficial <code>color</code> de Claude Code.</li>
-          <li><b>Su estado es real</b>: un hook registra cuándo arranca y termina cada subagente, y la mascota rebota mientras trabaja.</li>
-        </ul>
+    <div class="eq-par">
+      <div class="eq-escena">
+        <h3 class="eq-k">De dónde sale cada rasgo</h3>
+        <div class="eq-anat">
+          <div id="eq-anat-m" aria-hidden="true"></div>
+          <ul class="eq-reglas">
+            <li><b>Su nombre</b> le da la cara: ojos, boca y un matiz del color. Siempre la misma, sin dibujar nada.</li>
+            <li><b>Su oficio</b> le pone el accesorio: lupa para el que revisa, gafas para el arquitecto, pluma para el que redacta.</li>
+            <li><b>Su familia</b> le da el cuerpo, el color base y el emblema del pecho; el color es el que le das en Claude Code.</li>
+            <li><b>Su estado es real</b>: Korteza anota cuándo empieza y termina cada agente, y la mascota rebota mientras trabaja.</li>          </ul>
+        </div>
       </div>
-      <div class="eq-dos">
-        <div class="eq-caja"><h4 class="eq-k">La ficha</h4><p>Oficio, lema, objetivo, meta de cierre y límites, como un compañero con contrato. Los tuyos se crean y editan en la consola, en Ingeniería, Agentes; los de Korteza y los de terceros llevan candado.</p></div>
-        <div class="eq-caja"><h4 class="eq-k">La memoria</h4><p>Usa la memoria nativa de Claude Code (<code>memory: user</code>). <b>Conocimiento</b>: lo escribes tú. <b>Experiencia</b>: la escribe el agente al terminar. Todo en Markdown en <code>~/.claude/agent-memory/&lt;agente&gt;/</code>.</p></div>
-      </div>
+      <figure class="ld-live eq-ofi">
+        <div class="chrome"><i></i><i></i><i></i><span>Oficina 3D, en la consola</span></div>
+        <div class="marco"><img src="assets/oficina-agentes.png" alt="Oficina 3D: escritorios con las mascotas de los agentes residentes, cada una con el color y el accesorio de su familia" loading="lazy" width="1920" height="1080"></div>
+        <figcaption>Tus agentes y los de Korteza tienen escritorio fijo; los demás entran de visita solo mientras trabajan. Se apaga con un botón si quieres aliviar la carga del equipo.</figcaption>
+      </figure>
     </div>
-    <figure class="eq-ofi">
-      <img src="assets/oficina-agentes.png" alt="Oficina 3D: escritorios con las mascotas de los agentes residentes, cada una con el color y el accesorio de su familia" loading="lazy" width="1920" height="1080">
-      <figcaption>La oficina: tus agentes y los de Korteza tienen escritorio fijo; los demás entran de visita solo mientras trabajan. Se apaga con un botón si quieres aliviar carga, y el pie de la consola muestra cuánta RAM usa.</figcaption>
-    </figure>
   </section>
 
   <!-- ===================== 7 · Por qué importa ===================== -->
@@ -497,247 +480,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Entra un correo con «URGENTE» y lo tomas de inmediato.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Esa incidencia ya tiene dueño y no es tu punto. Toca la ventana de tu entrega: quédate en lo #1.»</p></div></div>
       <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Le prometes una fecha al cliente sobre la marcha.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Estimaste para 2 personas y vas con 1. Valida el esfuerzo antes de aceptar, y avisa hoy, no el día de la entrega.»</p></div></div>
       <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>El desarrollador dice que el punto 4 «ya quedó». Lo das por hecho.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«En Jira, PROY-151 sigue en <i>Por hacer</i>. El status es la evidencia; el comentario no. El día de la entrega, quien mire Jira solo verá el campo.»</p></div></div>
-      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Tu jefe te pregunta en el pasillo qué avanzaste esta semana. Titubeas.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Aquí está, sale de la bitácora: 3 avances en tu #1, el riesgo que comunicaste el martes y el compromiso que sigues esperando del cliente.»</p></div></div>
     </div>
-  </section>
-
-  <!-- ===================== 8 · A fondo ===================== -->
-  <section class="ld-sec" aria-labelledby="fondo">
-    <h2 id="fondo">A fondo, función por función</h2>
-    <p class="ld-sub">Ábrela cuando la necesites: cada una trae un ejemplo con datos ficticios.</p>
-
-    <p class="ld-grupo">Operación diaria</p>
-    <details class="ld-deep" id="ej">
-      <summary><span class="t">Un brief de verdad</span><span class="d">Esto es lo que ves al correr <code>/brief</code> por la mañana. Ejemplo con datos ficticios.</span></summary>
-      <div class="ld-deep-body">
-        <div class="ld-term" role="figure" aria-label="Ejemplo de salida del brief">
-          <div class="chrome"><i></i><i></i><i></i><span>claude-code — brief del día</span></div>
-          <div class="body">
-<div class="ln"><span class="pr">&gt; </span><span class="cm">/brief</span></div>
-<div class="ln"><span class="cmt"># re-poniendo el estado — martes 1 dic · semana 9/13</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="h1p">⬤ PRIORIDAD #1</span></div>
-<div class="ln">  PROY-142 · Portal de pagos — <span class="arg">vence en 5 días</span></div>
-<div class="ln">  <span class="lblrow">estimado 2 devs, ejecutando con 1 · riesgo R-03</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="crit">⚠ RIESGOS ABIERTOS (3)</span></div>
-<div class="ln">  <span class="crit">crítico</span>  PROY-142  alcance ampliado sin ajustar la fecha</div>
-<div class="ln">           <span class="rec">→ acordar mínimo de salida + reporte diario</span></div>
-<div class="ln">  <span class="med">medio</span>    API-88    dependencia externa sin confirmar</div>
-<div class="ln">  <span class="low">bajo</span>     DOC-12    documentación pendiente hace 2 semanas</div>
-<div class="ln"> </div>
-<div class="ln"><span class="med">⏰ VENCIDO / VENCE HOY</span></div>
-<div class="ln">  INT-30 vencido hace 4 días · PROY-142 vence en 5 días</div>
-<div class="ln"> </div>
-<div class="ln"><span class="cm">📨 COMPROMISOS ESPERANDO RESPUESTA (2)</span></div>
-<div class="ln">  C-01 certificación del cliente — 11 días sin respuesta</div>
-<div class="ln">  C-04 definición de alcance — bloquea la fase 3</div>
-<div class="ln"> </div>
-<div class="ln"><span class="h1p">Mi recomendación para hoy:</span></div>
-<div class="ln">  1. comunica hoy el riesgo de fecha de PROY-142 (5 min, preventivo)</div>
-<div class="ln">  2. bloque real en el #1 — nada compite con él</div>
-<div class="ln">  3. no absorbas INT-30: ya tiene dueño</div>
-          </div>
-        </div>
-        <p class="ld-note">Ese mismo brief regenera un <b>tablero visual en HTML</b> (<code>/tablero</code>): lo abres con doble clic o lo compartes. Vive local y nunca se publica. Lo leen tres agentes de <b>solo lectura</b> (Jira, Outlook y Teams).</p>
-      </div>
-    </details>
-    <details class="ld-deep" id="vigia">
-      <summary><span class="t">Vigía de compromisos, punto por punto</span><span class="d">Se vigila el punto prometido, no la issue. Corre al abrir cada sesión y a pedido con <code>/vigia</code>.</span></summary>
-      <div class="ld-deep-body">
-        <p class="ld-note"><b>Por qué existe.</b> Un alcance de 10 puntos se descubrió roto el día de la entrega: cuatro puntos sin responsable, uno sin ticket y cinco «hechos» que en Jira seguían sin empezar. Las señales llevaban días sueltas en el tablero; nadie las había conectado con la promesa.</p>
-        <ul class="ld-lista">
-          <li><b>Un alcance = una nota</b> en <code>estado/alcances/</code> con su <b>fuente viva</b> declarada (el Excel, el acta, la JQL). Los puntos no se copian: se leen de la fuente.</li>
-          <li><b>Se cruza todos los días hábiles</b>, y el resultado se escribe en la nota (<code>verificado_el</code> y contadores). Un alcance que no se cruza hoy está sin vigilancia.</li>
-          <li><b>Por clave, nunca por título.</b> Dos puntos fusionados en una issue se declaran en la nota, para que no salgan «sin ticket» existiendo.</li>
-          <li><b>Punto sin issue, sin responsable o sin fecha = riesgo nivel 3 desde el día uno</b>, no al vencer.</li>
-          <li><b>El status de Jira es la evidencia</b>; el comentario del desarrollador no lo es. Si difieren, se dicen los dos.</li>
-          <li><b>«Redefinido» no es un cierre.</b> Los estados que Jira cuenta como hechos sin serlo se listan aparte y con su nombre.</li>
-          <li><b>Un bloqueo de un tercero que nadie persigue es un incumplimiento propio</b>: se dice desde cuándo se pidió el insumo y a quién.</li>
-          <li><b>Promesas sin nota</b>: el vigía lee la bitácora y te muestra los «te lo confirmo el viernes» que nunca se volvieron alcance.</li>
-        </ul>
-        <div class="ld-term" role="figure" aria-label="Ejemplo de salida del vigía de compromisos">
-          <div class="chrome"><i></i><i></i><i></i><span>sessionstart — vigía de compromisos</span></div>
-          <div class="body">
-<div class="ln"><span class="h1p">⚠️ VIGÍA DE COMPROMISOS — 2026-12-03</span></div>
-<div class="ln"><span class="lblrow">Alcances vigilados: 2 activos de 2 · Críticos: 3 · Alertas: 1 · Exigencia: estricto</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="crit">🔴 CRÍTICO — esto incumple una promesa con fecha</span></div>
-<div class="ln">- A-001 · Cliente A — 2 puntos sin responsable (5 y 8)</div>
-<div class="ln">  <span class="rec">→ asignar dueño hoy: es riesgo nivel 3 desde el día uno</span></div>
-<div class="ln">- A-001 · Cliente A — punto 2 sin issue</div>
-<div class="ln">  <span class="rec">→ crear la issue y anotar su clave en la nota</span></div>
-<div class="ln">- A-001 · Cliente A — PROY-151 «hecho» según el dev, en Jira «Por hacer»</div>
-<div class="ln">  <span class="rec">→ manda el status; mover la issue o corregir el avance</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="med">🟡 Alerta</span></div>
-<div class="ln">- A-002 · Cliente B — punto 6 bloqueado: insumo pedido el 25/11, sin seguimiento</div>
-<div class="ln">  <span class="rec">→ volver a pedirlo hoy y dejar constancia</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="per">👁 Posibles compromisos SIN DECLARAR (bitácora)</span></div>
-<div class="ln">- 2026-12-02 — «le confirmo a Cliente B la fecha del piloto el viernes»</div>
-<div class="ln"> </div>
-<div class="ln"><span class="cmt"># cada CRÍTICO se atiende o se declara por escrito por qué no</span></div>
-          </div>
-        </div>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/vigia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /vigia" type="button" data-copy="/vigia">Copiar</button></div>
-      </div>
-    </details>
-    <details class="ld-deep" id="hitos">
-      <summary><span class="t">Hitos con fecha en cada prompt</span><span class="d">Una publicación al cliente que vive en la prosa de una nota también se olvida. Por eso cada prompt trae los hitos de hoy, mañana y los vencidos.</span></summary>
-      <div class="ld-deep-body">
-        <div class="ld-term" role="figure" aria-label="Ejemplo del bloque de hitos y las tres recomendaciones">
-          <div class="chrome"><i></i><i></i><i></i><span>userpromptsubmit — hitos con fecha</span></div>
-          <div class="body">
-<div class="ln"><span class="med">⏰ HITOS CON FECHA (vigía, cada prompt)</span></div>
-<div class="ln">- hoy · A-001 · Publicar en pruebas los puntos 1-4</div>
-<div class="ln">- mañana · A-002 · Sesión de validación con Cliente B</div>
-<div class="ln">- vencido hace 2 días · C-07 · Enviar acta firmada <span class="lblrow">(compromiso)</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="pr">&gt; </span>sigo con el refactor del servicio de reportes</div>
-<div class="ln"> </div>
-<div class="ln"><span class="h1p">Mi recomendación para hoy:</span></div>
-<div class="ln">  1. publica en pruebas los puntos 1-4 de A-001 <span class="arg">(Cliente A, vence hoy)</span></div>
-<div class="ln">  2. envía el acta de C-07: ya va 2 días tarde</div>
-<div class="ln">  3. después, el refactor interno</div>
-          </div>
-        </div>
-        <p class="ld-note"><b>La regla de las 3 recomendaciones:</b> lo del cliente de hoy va antes que lo interno, salvo que ya esté hecho con evidencia.</p>
-      </div>
-    </details>
-    <details class="ld-deep" id="horas">
-      <summary><span class="t">Bitácora y horas trazables</span><span class="d">Cuando tu jefe pregunta «¿qué avanzaste?», no improvisas: lo lees de la bitácora. Y el borrador del timesheet sale de ahí mismo.</span></summary>
-      <div class="ld-deep-body">
-        <div class="ld-term" role="figure" aria-label="Ejemplo de la bitácora respondiendo qué se hizo">
-          <div class="chrome"><i></i><i></i><i></i><span>claude-code — bitácora</span></div>
-          <div class="body">
-<div class="ln"><span class="pr">&gt; </span>¿qué hice en las últimas 2 horas?</div>
-<div class="ln"> </div>
-<div class="ln"><span class="cmt"># antes de responder, resuelve el ámbito</span></div>
-<div class="ln">  ¿laboral, personal o ambas?   <span class="arg">→ laboral</span></div>
-<div class="ln">  ¿detalle o resumen?           <span class="arg">→ resumen</span></div>
-<div class="ln"> </div>
-<div class="ln"><span class="h1p">⬤ LABORAL — últimas 2h</span></div>
-<div class="ln">  10:05  Portal de pagos: diagnóstico del error de facturación</div>
-<div class="ln">  10:40  Confirmación contra BD del parámetro faltante</div>
-<div class="ln">  11:15  Reporte de avance publicado en el ticket PROY-142</div>
-<div class="ln"> </div>
-<div class="ln"><span class="lblrow"># lo personal (proyectos propios) queda fuera de este recuento</span></div>
-<div class="ln"><span class="rec">listo para tu 1:1 — sin inventar, sale de la bitácora</span></div>
-          </div>
-        </div>
-        <p class="ld-note">Un hook registra <b>cada prompt con su hora</b>; el resumen de lo que se hizo se anexa al cerrar cada turno. Al preguntar, primero separa <b>laboral</b> de <b>personal</b>: a tu jefe le muestras exactamente lo que le corresponde.</p>
-        <h3 class="ld-h3" style="margin:4px 0 0">Una línea de timesheet (TS) por tramo, colgada de una issue</h3>
-        <div class="ld-term" role="figure" aria-label="Ejemplo de línea TS en la bitácora">
-          <div class="chrome"><i></i><i></i><i></i><span>estado/bitacora/2026-12-03.md</span></div>
-          <div class="body">
-<div class="ln"><span class="h1p">## 09:30</span></div>
-<div class="ln">- Ajuste del filtro de reportes: el rango de fechas excluía el último día.</div>
-<div class="ln">- <b>TS:</b> <span class="arg">08:00-09:30</span> | <span class="cm">PROY-142</span> | Desarrollo | Cliente A | est=2h | Ajuste del filtro de reportes | commit abc123</div>
-          </div>
-        </div>
-        <ul class="ld-lista">
-          <li><b>Se valida al escribir</b>: rango que avanza, clave con formato de issue, y categoría y cliente que existan en tu configuración. Si no cuadra, la línea no entra.</li>
-          <li><b>Sin issue no se arranca</b>: cada tramo de trabajo cuelga de una clave de Jira.</li>
-          <li><b>Nunca se rellenan horas.</b> <code>/timesheet</code> arma el borrador del día desde las líneas TS, mide la cobertura con issue, <b>declara los huecos</b> y exporta a CSV o XLSX cuando tú lo aceptas. Nunca envía nada.</li>
-        </ul>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/timesheet</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /timesheet" type="button" data-copy="/timesheet">Copiar</button></div>
-      </div>
-    </details>
-
-    <p class="ld-grupo">Ingeniería</p>
-    <details class="ld-deep" id="equipo-lider">
-      <summary><span class="t">Tu equipo, a la vista</span><span class="d">Para quien lidera: quién sabe de qué, quién está libre y cuánto cuesta de verdad lo que se pide.</span></summary>
-      <div class="ld-deep-body">
-        <div class="kz-cols kz-cols--2">
-          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/quien</code></h3><p class="kz-cols__text">Módulo de personas: quién sabe de qué, quién está libre y qué hacía cada quien. «¿Quién conoce el módulo de reportes y está libre esta semana?» → Ana, con 2 días hábiles libres.</p></article>
-          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/status-celula</code></h3><p class="kz-cols__text">Tablero del equipo con <b>cronograma Gantt de ocupación</b> en días hábiles (con los festivos que configures): Luis ocupado hasta el jueves con PROY-142, Ana libre desde el martes.</p></article>
-          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>planear-sprint</code></h3><p class="kz-cols__text">Mapea el código con agentes y clasifica cada pedido: <i>existe, existe con diferencia, en otra rama o cliente, nuevo, solo parametrización o contradice la historia</i>. Lo parte en subtareas y lo estima con una matriz de tiempos para devs que usan IA de copiloto.</p></article>
-          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>revisor-estimacion</code></h3><p class="kz-cols__text">Agente adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
-        </div>
-      </div>
-    </details>
-
-    <p class="ld-grupo">Conocimiento</p>
-    <details class="ld-deep" id="buscar">
-      <summary><span class="t">Nunca «no existe» sin haber buscado</span><span class="d">Afirmar que algo no está escrito exige barrer todas las fuentes, no una carpeta.</span></summary>
-      <div class="ld-deep-body">
-        <div class="ld-scn"><div class="drift"><p class="lbl">Sin el hook</p><p>«El acuerdo del equipo no dice nada sobre eso.» Se buscó en una sola carpeta; la regla estaba en otra.</p></div><div class="catch"><p class="lbl">Con Korteza</p><p>El hook <code>Stop</code> frena <b>una vez</b> esa respuesta si en el turno no se corrió la búsqueda. Primero <code>/buscar</code>; después, si de verdad no aparece, se dice dónde se buscó.</p></div></div>
-        <p class="ld-prose"><code>/buscar</code> barre tu estado, el núcleo y las skills del plugin, tus instrucciones globales y la memoria persistente, y las carpetas extra que declares en la configuración (de los PDF y archivos de Office compara el nombre). Sin distinguir mayúsculas ni tildes.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/buscar</span> <span class="arg">"acuerdo de equipo" "reglas del equipo"</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /buscar &quot;acuerdo de equipo&quot; &quot;reglas del equipo&quot;" type="button" data-copy='/buscar "acuerdo de equipo" "reglas del equipo"'>Copiar</button></div>
-      </div>
-    </details>
-    <details class="ld-deep" id="notas">
-      <summary><span class="t">Estado en notas-objeto</span><span class="d">Una nota por riesgo, compromiso, decisión, alcance y persona, con sus campos al inicio del archivo. Los scripts la leen; tú la lees en cualquier editor.</span></summary>
-      <div class="ld-deep-body">
-        <div class="ld-term" role="figure" aria-label="Ejemplo de nota de alcance con frontmatter">
-          <div class="chrome"><i></i><i></i><i></i><span>estado/alcances/A-001-reportes.md</span></div>
-          <div class="body">
-<div class="ln"><span class="cmt">---</span></div>
-<div class="ln"><span class="cm">id:</span> A-001</div>
-<div class="ln"><span class="cm">nombre:</span> Ajustes del módulo de reportes (10 puntos)</div>
-<div class="ln"><span class="cm">cliente:</span> Cliente A</div>
-<div class="ln"><span class="cm">fecha_entrega:</span> <span class="arg">2026-12-15</span></div>
-<div class="ln"><span class="cm">fuente:</span></div>
-<div class="ln">  <span class="cm">jql:</span> 'project = PROY AND labels = alcance-reportes'</div>
-<div class="ln"><span class="cm">verificado_el:</span> <span class="arg">2026-12-03</span></div>
-<div class="ln"><span class="cm">puntos_total:</span> 10   <span class="cm">puntos_sin_issue:</span> 1</div>
-<div class="ln"><span class="cm">puntos_sin_responsable:</span> 2   <span class="cm">puntos_bloqueados:</span> 1</div>
-<div class="ln"><span class="cm">hitos:</span></div>
-<div class="ln">  - "2026-12-05 | Publicar en pruebas los puntos 1-4 | pendiente"</div>
-<div class="ln"><span class="cmt">---</span></div>
-          </div>
-        </div>
-        <ul class="ld-lista">
-          <li><b>Carpetas con contrato</b>: <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>handoff/</code>, <code>timesheet/</code>.</li>
-          <li><b>Las decisiones son append-only</b>: una decisión no se edita, se reemplaza con otra que la cite.</li>
-          <li><b>IDs estables</b> (<code>R-03</code>, <code>C-07</code>, <code>A-001</code>) para cruzarlas entre el brief, el vigía y la consola.</li>
-        </ul>
-      </div>
-    </details>
-    <details class="ld-deep" id="handoff">
-      <summary><span class="t">Checkpoint y retomar, por frentes</span><span class="d">Cerrar un tramo dejándolo retomable, y volver mañana sin releer todo.</span></summary>
-      <div class="ld-deep-body">
-        <div class="kz-cols kz-cols--2">
-          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">checkpoint</span><h3 class="kz-cols__title">Cierra el tramo</h3><p class="kz-cols__text">En un proyecto normal deja un <code>HANDOFF.md</code> en la raíz.</p>
-            <ol class="ld-lista"><li>En raíces con varios frentes escribe solo <code>handoff/&lt;frente&gt;.md</code>.</li><li>Actualiza su fila del índice generado, <b>con candado</b>: dos pestañas no se pisan.</li><li>Guarda en memoria y deja commit si es repo git.</li></ol></article>
-          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">retomar</span><h3 class="kz-cols__title">Vuelve al contexto</h3><p class="kz-cols__text">Lee el handoff, la memoria y git, y entrega pendientes priorizados.</p>
-            <ol class="ld-lista"><li>Con varios frentes, primero muestra el índice.</li><li><b>Pregunta de qué frente vas a hablar</b> antes de leer nada.</li><li>Solo entonces carga ese frente.</li></ol></article>
-        </div>
-      </div>
-    </details>
-
-    <p class="ld-grupo">Administración</p>
-    <details class="ld-deep" id="dial">
-      <summary><span class="t">Dial de exigencia</span><span class="d">Cuánto aprieta el sistema. Cada nivel mueve números verificables del vigía; si un nivel no cambia un número, no existe.</span></summary>
-      <div class="ld-deep-body">
-        <div class="kz-scroll-x ld-tbl">
-          <table class="kz-table">
-            <thead><tr><th scope="col">Nivel</th><th scope="col">Días sin cruzar tolerados</th><th scope="col">Ventana crítica</th><th scope="col">Vencidos listados</th><th scope="col">Además</th></tr></thead>
-            <tbody>
-              <tr><td>fácil</td><td>3</td><td>2 días</td><td>3</td><td>No rastrea promesas sin declarar; una sola recomendación al cierre.</td></tr>
-              <tr><td>normal</td><td>2</td><td>3 días</td><td>5</td><td>No repite lo ya dicho hoy salvo que haya cambiado.</td></tr>
-              <tr><td>estricto <span class="kz-badge">por defecto</span></td><td>1</td><td>5 días</td><td>8</td><td>Cruza todos los días hábiles; exige issue, responsable y fecha antes de aceptar trabajo.</td></tr>
-              <tr><td>cuartel (el máximo)</td><td>0</td><td>10 días</td><td>todos</td><td>Los CRÍTICOS se atienden antes que cualquier petición; avisa también en fin de semana.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/exigencia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /exigencia" type="button" data-copy="/exigencia">Copiar</button></div>
-      </div>
-    </details>
-    <details class="ld-deep" id="marcas">
-      <summary><span class="t">Tus marcas, en todo lo que genera</span><span class="d">Informes, presentaciones, artefactos y la terminal salen con la marca que elijas: laboral o personal, nunca asumida.</span></summary>
-      <div class="ld-deep-body">
-        <ul class="ld-lista">
-          <li><b>Consola, Administración, Marcas</b>: cada marca con su nombre, lema, 12 colores, logo para documentos, marca de agua e ícono, y su <b>ámbito, laboral o personal</b>. Una predeterminada por ámbito, con un documento de ejemplo y la terminal a la vista mientras la editas.</li>
-          <li><b>Antes de generar</b> un informe, una presentación o un artefacto, te pregunta qué marca usar mostrando todas, con la del ámbito del documento ya marcada, y la opción «Sin marca».</li>
-          <li><b>Tu organización puede repartir su marca</b> dentro del plugin, cifrada (AES-256 con clave derivada por scrypt). Quien tenga el código la abre en la consola con sus colores y su logo; un código equivocado no abre nada y el código no se guarda. Sin código, empiezas desde 5 paletas de referencia.</li>
-          <li><b>Consola, Administración, Terminal</b>: prende o apaga el tema de una de tus marcas en Windows Terminal (pestañas, colores, ícono y marca de agua), en Claude Code (línea de estado, barras en los mensajes, bienvenida) y en el prompt de PowerShell y CMD, con previsualización antes de guardar.</li>
-          <li><b>Restaurar pestañas</b>: si la ventana se cierra sin querer, al abrirla vuelven las mismas pestañas, cada una en su carpeta, y cerrar varias pide confirmación.</li>
-        </ul>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/marca-terminal</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /marca-terminal" type="button" data-copy="/marca-terminal">Copiar</button></div>
-      </div>
-    </details>
   </section>
 
   <!-- ===================== 9 · Privacidad y límites ===================== -->
@@ -760,23 +503,43 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin marketplace add Jhonatan0911/personal-os-plugin" type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin">Copiar</button></div></li>
       <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">2</span>Instala el plugin</h3><p class="kz-cols__text">Formato <code>plugin@marketplace</code>. El id técnico sigue siendo <code>personal-os</code>.</p>
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin install personal-os@everest-personal-os" type="button" data-copy="/plugin install personal-os@everest-personal-os">Copiar</button></div></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">3</span>Reinicia Claude Code</h3><p class="kz-cols__text">Los hooks (arranque, cada prompt y cierre de turno) se cargan al iniciar la sesión. Requieren <code>node</code> en el PATH.</p></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">3</span>Reinicia Claude Code</h3><p class="kz-cols__text">Así se cargan las automatizaciones que corren al abrir sesión, en cada mensaje y al cerrar cada turno. Necesitan Node.js instalado.</p></li>
       <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">4</span>Siembra tu estado</h3><p class="kz-cols__text">Crea tu carpeta de estado <b>privada</b> y tu configuración. Puedes correrlo otra vez: nunca pisa nada.</p>
         <details class="ld-more" style="margin-top:0"><summary>Qué crea</summary><div class="ld-in"><p class="ld-prose">Las carpetas <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>_datos/</code>, <code>handoff/</code> y <code>timesheet/</code>; <code>config/fuentes.yaml</code> con espacios para llenar (el ID de tu sitio de Jira y el de tu cuenta, tus proyectos y tu equipo), y <code>~/.claude/personal-os/config.json</code> con tu zona horaria, los festivos de tu país y la jornada del timesheet.</p></div></details>
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/os-setup</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /os-setup" type="button" data-copy="/os-setup">Copiar</button></div></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">5</span>Conecta tus fuentes</h3><p class="kz-cols__text">Activa en Claude Code los MCP de <b>Atlassian</b> (Jira) y <b>Microsoft&nbsp;365</b> (Outlook y Teams), y completa los marcadores de <code>fuentes.yaml</code>.</p>
-        <p class="ld-note">Sin estos MCP conectados funciona la parte local (bitácora, notas, vigía), pero <b>el brief no puede leer</b> Jira, Outlook ni Teams.</p></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">5</span>Conecta tus fuentes</h3><p class="kz-cols__text">Activa en Claude Code los conectores de <b>Atlassian</b> (Jira) y <b>Microsoft&nbsp;365</b> (Outlook y Teams), y completa los espacios de tu archivo de fuentes, el que creó el paso anterior.</p>
+        <p class="ld-note">Sin estos conectores funciona la parte local (bitácora, notas, vigía), pero <b>el brief no puede leer</b> Jira, Outlook ni Teams.</p></li>
       <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">6</span>Arranca el día</h3><p class="kz-cols__text">Pide el brief: lee tu estado, cruza tus fuentes y te pone enfrente tu prioridad número uno (la #1), lo vencido y los riesgos.</p>
         <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/brief</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /brief" type="button" data-copy="/brief">Copiar</button></div></li>
     </ol>
+    <details class="ld-more ld-upd" id="upd"><summary>¿Ya lo tienes? Así se actualiza</summary><div class="ld-in">
+    <div class="kz-cols kz-cols--2">
+      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">Como usuario</span><h3 class="kz-cols__title">Traer la última versión</h3>
+        <ol class="ld-lista">
+          <li>Refresca el catálogo: <code>/plugin marketplace update</code></li>
+          <li>Actualiza el plugin: <code>/plugin install personal-os@everest-personal-os</code></li>
+          <li>Reinicia la sesión para cargar los cambios.</li>
+          <li>Corre <code>/os-setup</code> otra vez: siembra lo nuevo sin tocar lo tuyo.</li>
+        </ol></article>
+      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">De Personal OS a Korteza</span><h3 class="kz-cols__title">No cambia nada en tu instalación</h3>
+        <p class="kz-cols__text">Cambia el nombre y la cara. El id del plugin (<code>personal-os</code>), el marketplace, la carpeta <code>~/.claude/personal-os</code>, tus comandos y tus archivos de estado siguen iguales. La 6.0 llega con la misma actualización de siempre.</p></article>
+    </div>
+    <p class="ld-note" style="margin-top:14px"><b>Si vienes de la 1.x:</b> tus <code>riesgos.md</code> y <code>compromisos.md</code> no se tocan. Pásalos a notas-objeto cuando quieras; el brief puede ayudarte.</p>
+    <h3 class="ld-h3">Si mantienes tu propio fork del plugin</h3>
+      <ol class="ld-lista">
+        <li>Edita el archivo en su carpeta (<code>commands/</code>, <code>skills/</code>…).</li>
+        <li>Sube el número en <code>plugin.json</code> y en <code>marketplace.json</code> (<code>version</code>), anota el cambio en <code>CHANGELOG.md</code> y corre <code>node scripts/estampar-version.js</code> y <code>node scripts/generar-novedades.js</code>.</li>
+        <li>Confirma con <code>git commit</code> y publica con <code>git push</code>; tus usuarios corren <em>marketplace update</em>.</li>
+      </ol>
+    </div></details>
   </section>
 
   <section class="ld-sec" aria-labelledby="cmds">
     <h2 id="cmds">Qué se instala</h2>
-    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.0.0</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> agentes y <span data-kz-conteo="hooks">9</span> hooks. Las escrituras en Jira, correo y bases de datos se confirman antes.</p>
+    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.0.0</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> agentes y <span data-kz-conteo="hooks">9</span> hooks. Más abajo, cada función con un ejemplo.</p>
 
     <h3 class="ld-h3">Comandos</h3>
-    <div class="ld-ref">
+    <div class="ld-ref ld-ref--2">
       <div class="row"><code>/brief</code><span>Brief operativo del día (también escribiendo «brief»)</span></div>
       <div class="row"><code>/vigia</code><span>Cruza los alcances punto por punto</span></div>
       <div class="row"><code>/tablero</code><span>Tablero visual del día en HTML</span></div>
@@ -793,6 +556,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>/marca-terminal</code><span>Viste tu terminal con una de tus marcas</span></div>
     </div>
 
+    <div class="ld-masd">
     <details class="ld-more"><summary>Skills de Operación diaria <span class="kz-badge">8</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>brief-diario</code><span>El brief, con cierre por evidencia</span></div>
       <div class="row"><code>reconciliar</code><span>Pone el estado al día con las fuentes</span></div>
@@ -833,6 +597,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>revisor-estimacion</code><span>Revisor adversarial del plan</span></div>
       <div class="row"><code>refutador-requerimiento</code><span>Refuta lo que va contra norma o producto</span></div>
     </div></div></details>
+    </div>
     <details class="ld-more"><summary>Hooks <span class="kz-badge" data-kz-conteo="hooks">9</span></summary><div class="ld-in">
       <div class="kz-scroll-x ld-tbl">
         <table class="kz-table">
@@ -849,90 +614,281 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         </table>
       </div>
     </div></details>
-  </section>
 
-  <section class="ld-sec" aria-labelledby="upd">
-    <h2 id="upd">Actualizar</h2>
-    <p class="ld-sub">Dos caminos según de qué lado estás: quien usa el plugin, o quien lo mantiene.</p>
-    <div class="kz-cols kz-cols--2">
-      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">Como usuario</span><h3 class="kz-cols__title">Traer la última versión</h3>
-        <ol class="ld-lista">
-          <li>Refresca el catálogo: <code>/plugin marketplace update</code></li>
-          <li>Actualiza el plugin: <code>/plugin install personal-os@everest-personal-os</code></li>
-          <li>Reinicia la sesión para cargar los cambios.</li>
-          <li>Corre <code>/os-setup</code> otra vez: siembra lo nuevo sin tocar lo tuyo.</li>
-        </ol></article>
-      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">De Personal OS a Korteza</span><h3 class="kz-cols__title">No cambia nada en tu instalación</h3>
-        <p class="kz-cols__text">Cambia el nombre y la cara. El id del plugin (<code>personal-os</code>), el marketplace, la carpeta <code>~/.claude/personal-os</code>, tus comandos y tus archivos de estado siguen iguales. La 6.0 llega con la misma actualización de siempre.</p></article>
+    <h3 class="ld-h3" id="fondo">Cada función, con un ejemplo</h3>
+    <p class="ld-prose">Ábrela cuando la necesites: los ejemplos usan datos ficticios.</p>
+    <div class="ld-deeps">
+    <details class="ld-deep" id="ej">
+      <summary><span class="t">Un brief de verdad</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Esto es lo que ves al correr <code>/brief</code> por la mañana. Ejemplo con datos ficticios.</p>
+        <div class="ld-term" role="figure" aria-label="Ejemplo de salida del brief">
+          <div class="chrome"><i></i><i></i><i></i><span>claude-code — brief del día</span></div>
+          <div class="body">
+<div class="ln"><span class="pr">&gt; </span><span class="cm">/brief</span></div>
+<div class="ln"><span class="cmt"># re-poniendo el estado — martes 1 dic · semana 9/13</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="h1p">⬤ PRIORIDAD #1</span></div>
+<div class="ln">  PROY-142 · Portal de pagos — <span class="arg">vence en 5 días</span></div>
+<div class="ln">  <span class="lblrow">estimado 2 devs, ejecutando con 1 · riesgo R-03</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="crit">⚠ RIESGOS ABIERTOS (3)</span></div>
+<div class="ln">  <span class="crit">crítico</span>  PROY-142  alcance ampliado sin ajustar la fecha</div>
+<div class="ln">           <span class="rec">→ acordar mínimo de salida + reporte diario</span></div>
+<div class="ln">  <span class="med">medio</span>    API-88    dependencia externa sin confirmar</div>
+<div class="ln">  <span class="low">bajo</span>     DOC-12    documentación pendiente hace 2 semanas</div>
+<div class="ln"> </div>
+<div class="ln"><span class="med">⏰ VENCIDO / VENCE HOY</span></div>
+<div class="ln">  INT-30 vencido hace 4 días · PROY-142 vence en 5 días</div>
+<div class="ln"> </div>
+<div class="ln"><span class="cm">📨 COMPROMISOS ESPERANDO RESPUESTA (2)</span></div>
+<div class="ln">  C-01 certificación del cliente — 11 días sin respuesta</div>
+<div class="ln">  C-04 definición de alcance — bloquea la fase 3</div>
+<div class="ln"> </div>
+<div class="ln"><span class="h1p">Mi recomendación para hoy:</span></div>
+<div class="ln">  1. comunica hoy el riesgo de fecha de PROY-142 (5 min, preventivo)</div>
+<div class="ln">  2. bloque real en el #1 — nada compite con él</div>
+<div class="ln">  3. no absorbas INT-30: ya tiene dueño</div>
+          </div>
+        </div>
+        <p class="ld-note">Ese mismo brief regenera un <b>tablero visual en HTML</b> (<code>/tablero</code>): lo abres con doble clic o lo compartes. Vive local y nunca se publica. Lo leen tres agentes de <b>solo lectura</b> (Jira, Outlook y Teams).</p>
+      </div>
+    </details>
+    <details class="ld-deep" id="vigia">
+      <summary><span class="t">Vigía de compromisos, punto por punto</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Se vigila el punto prometido, no la issue. Corre al abrir cada sesión y a pedido con <code>/vigia</code>.</p>
+        <p class="ld-note"><b>Por qué existe.</b> Un alcance de 10 puntos se descubrió roto el día de la entrega: cuatro puntos sin responsable, uno sin ticket y cinco «hechos» que en Jira seguían sin empezar. Las señales llevaban días sueltas en el tablero; nadie las había conectado con la promesa.</p>
+        <ul class="ld-lista">
+          <li><b>Un alcance = una nota</b> en <code>estado/alcances/</code> con su <b>fuente viva</b> declarada (el Excel, el acta, la JQL). Los puntos no se copian: se leen de la fuente.</li>
+          <li><b>Se cruza todos los días hábiles</b>, y el resultado se escribe en la nota (<code>verificado_el</code> y contadores). Un alcance que no se cruza hoy está sin vigilancia.</li>
+          <li><b>Por clave, nunca por título.</b> Dos puntos fusionados en una issue se declaran en la nota, para que no salgan «sin ticket» existiendo.</li>
+          <li><b>Punto sin issue, sin responsable o sin fecha = riesgo nivel 3 desde el día uno</b>, no al vencer.</li>
+          <li><b>El status de Jira es la evidencia</b>; el comentario del desarrollador no lo es. Si difieren, se dicen los dos.</li>
+          <li><b>«Redefinido» no es un cierre.</b> Los estados que Jira cuenta como hechos sin serlo se listan aparte y con su nombre.</li>
+          <li><b>Un bloqueo de un tercero que nadie persigue es un incumplimiento propio</b>: se dice desde cuándo se pidió el insumo y a quién.</li>
+          <li><b>Promesas sin nota</b>: el vigía lee la bitácora y te muestra los «te lo confirmo el viernes» que nunca se volvieron alcance.</li>
+        </ul>
+        <div class="ld-term" role="figure" aria-label="Ejemplo de salida del vigía de compromisos">
+          <div class="chrome"><i></i><i></i><i></i><span>sessionstart — vigía de compromisos</span></div>
+          <div class="body">
+<div class="ln"><span class="h1p">⚠️ VIGÍA DE COMPROMISOS — 2026-12-03</span></div>
+<div class="ln"><span class="lblrow">Alcances vigilados: 2 activos de 2 · Críticos: 3 · Alertas: 1 · Exigencia: estricto</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="crit">🔴 CRÍTICO — esto incumple una promesa con fecha</span></div>
+<div class="ln">- A-001 · Cliente A — 2 puntos sin responsable (5 y 8)</div>
+<div class="ln">  <span class="rec">→ asignar dueño hoy: es riesgo nivel 3 desde el día uno</span></div>
+<div class="ln">- A-001 · Cliente A — punto 2 sin issue</div>
+<div class="ln">  <span class="rec">→ crear la issue y anotar su clave en la nota</span></div>
+<div class="ln">- A-001 · Cliente A — PROY-151 «hecho» según el dev, en Jira «Por hacer»</div>
+<div class="ln">  <span class="rec">→ manda el status; mover la issue o corregir el avance</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="med">🟡 Alerta</span></div>
+<div class="ln">- A-002 · Cliente B — punto 6 bloqueado: insumo pedido el 25/11, sin seguimiento</div>
+<div class="ln">  <span class="rec">→ volver a pedirlo hoy y dejar constancia</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="per">👁 Posibles compromisos SIN DECLARAR (bitácora)</span></div>
+<div class="ln">- 2026-12-02 — «le confirmo a Cliente B la fecha del piloto el viernes»</div>
+<div class="ln"> </div>
+<div class="ln"><span class="cmt"># cada CRÍTICO se atiende o se declara por escrito por qué no</span></div>
+          </div>
+        </div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/vigia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /vigia" type="button" data-copy="/vigia">Copiar</button></div>
+      </div>
+    </details>
+    <details class="ld-deep" id="hitos">
+      <summary><span class="t">Hitos con fecha en cada prompt</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Una publicación al cliente que vive en la prosa de una nota también se olvida. Por eso cada prompt trae los hitos de hoy, mañana y los vencidos.</p>
+        <div class="ld-term" role="figure" aria-label="Ejemplo del bloque de hitos y las tres recomendaciones">
+          <div class="chrome"><i></i><i></i><i></i><span>userpromptsubmit — hitos con fecha</span></div>
+          <div class="body">
+<div class="ln"><span class="med">⏰ HITOS CON FECHA (vigía, cada prompt)</span></div>
+<div class="ln">- hoy · A-001 · Publicar en pruebas los puntos 1-4</div>
+<div class="ln">- mañana · A-002 · Sesión de validación con Cliente B</div>
+<div class="ln">- vencido hace 2 días · C-07 · Enviar acta firmada <span class="lblrow">(compromiso)</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="pr">&gt; </span>sigo con el refactor del servicio de reportes</div>
+<div class="ln"> </div>
+<div class="ln"><span class="h1p">Mi recomendación para hoy:</span></div>
+<div class="ln">  1. publica en pruebas los puntos 1-4 de A-001 <span class="arg">(Cliente A, vence hoy)</span></div>
+<div class="ln">  2. envía el acta de C-07: ya va 2 días tarde</div>
+<div class="ln">  3. después, el refactor interno</div>
+          </div>
+        </div>
+        <p class="ld-note"><b>La regla de las 3 recomendaciones:</b> lo del cliente de hoy va antes que lo interno, salvo que ya esté hecho con evidencia.</p>
+      </div>
+    </details>
+    <details class="ld-deep" id="horas">
+      <summary><span class="t">Bitácora y horas trazables</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Cuando tu jefe pregunta «¿qué avanzaste?», no improvisas: lo lees de la bitácora. Y el borrador del timesheet sale de ahí mismo.</p>
+        <div class="ld-term" role="figure" aria-label="Ejemplo de la bitácora respondiendo qué se hizo">
+          <div class="chrome"><i></i><i></i><i></i><span>claude-code — bitácora</span></div>
+          <div class="body">
+<div class="ln"><span class="pr">&gt; </span>¿qué hice en las últimas 2 horas?</div>
+<div class="ln"> </div>
+<div class="ln"><span class="cmt"># antes de responder, resuelve el ámbito</span></div>
+<div class="ln">  ¿laboral, personal o ambas?   <span class="arg">→ laboral</span></div>
+<div class="ln">  ¿detalle o resumen?           <span class="arg">→ resumen</span></div>
+<div class="ln"> </div>
+<div class="ln"><span class="h1p">⬤ LABORAL — últimas 2h</span></div>
+<div class="ln">  10:05  Portal de pagos: diagnóstico del error de facturación</div>
+<div class="ln">  10:40  Confirmación contra BD del parámetro faltante</div>
+<div class="ln">  11:15  Reporte de avance publicado en el ticket PROY-142</div>
+<div class="ln"> </div>
+<div class="ln"><span class="lblrow"># lo personal (proyectos propios) queda fuera de este recuento</span></div>
+<div class="ln"><span class="rec">listo para tu 1:1 — sin inventar, sale de la bitácora</span></div>
+          </div>
+        </div>
+        <p class="ld-note">Un hook registra <b>cada prompt con su hora</b>; el resumen de lo que se hizo se anexa al cerrar cada turno. Al preguntar, primero separa <b>laboral</b> de <b>personal</b>: a tu jefe le muestras exactamente lo que le corresponde.</p>
+        <h3 class="ld-h3" style="margin:4px 0 0">Una línea de timesheet (TS) por tramo, colgada de una issue</h3>
+        <div class="ld-term" role="figure" aria-label="Ejemplo de línea TS en la bitácora">
+          <div class="chrome"><i></i><i></i><i></i><span>estado/bitacora/2026-12-03.md</span></div>
+          <div class="body">
+<div class="ln"><span class="h1p">## 09:30</span></div>
+<div class="ln">- Ajuste del filtro de reportes: el rango de fechas excluía el último día.</div>
+<div class="ln">- <b>TS:</b> <span class="arg">08:00-09:30</span> | <span class="cm">PROY-142</span> | Desarrollo | Cliente A | est=2h | Ajuste del filtro de reportes | commit abc123</div>
+          </div>
+        </div>
+        <ul class="ld-lista">
+          <li><b>Se valida al escribir</b>: rango que avanza, clave con formato de issue, y categoría y cliente que existan en tu configuración. Si no cuadra, la línea no entra.</li>
+          <li><b>Sin issue no se arranca</b>: cada tramo de trabajo cuelga de una clave de Jira.</li>
+          <li><b>Nunca se rellenan horas.</b> <code>/timesheet</code> arma el borrador del día desde las líneas TS, mide la cobertura con issue, <b>declara los huecos</b> y exporta a CSV o XLSX cuando tú lo aceptas. Nunca envía nada.</li>
+        </ul>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/timesheet</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /timesheet" type="button" data-copy="/timesheet">Copiar</button></div>
+      </div>
+    </details>
+    <details class="ld-deep" id="equipo-lider">
+      <summary><span class="t">Tu equipo, a la vista</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Para quien lidera: quién sabe de qué, quién está libre y cuánto cuesta de verdad lo que se pide.</p>
+        <div class="kz-cols kz-cols--2">
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/quien</code></h3><p class="kz-cols__text">Módulo de personas: quién sabe de qué, quién está libre y qué hacía cada quien. «¿Quién conoce el módulo de reportes y está libre esta semana?» → Ana, con 2 días hábiles libres.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/status-celula</code></h3><p class="kz-cols__text">Tablero del equipo con <b>cronograma Gantt de ocupación</b> en días hábiles (con los festivos que configures): Luis ocupado hasta el jueves con PROY-142, Ana libre desde el martes.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>planear-sprint</code></h3><p class="kz-cols__text">Mapea el código con agentes y clasifica cada pedido: <i>existe, existe con diferencia, en otra rama o cliente, nuevo, solo parametrización o contradice la historia</i>. Lo parte en subtareas y lo estima con una matriz de tiempos para devs que usan IA de copiloto.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>revisor-estimacion</code></h3><p class="kz-cols__text">Agente adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
+        </div>
+      </div>
+    </details>
+    <details class="ld-deep" id="buscar">
+      <summary><span class="t">Nunca «no existe» sin haber buscado</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Afirmar que algo no está escrito exige barrer todas las fuentes, no una carpeta.</p>
+        <div class="ld-scn"><div class="drift"><p class="lbl">Sin el hook</p><p>«El acuerdo del equipo no dice nada sobre eso.» Se buscó en una sola carpeta; la regla estaba en otra.</p></div><div class="catch"><p class="lbl">Con Korteza</p><p>El hook <code>Stop</code> frena <b>una vez</b> esa respuesta si en el turno no se corrió la búsqueda. Primero <code>/buscar</code>; después, si de verdad no aparece, se dice dónde se buscó.</p></div></div>
+        <p class="ld-prose"><code>/buscar</code> barre tu estado, el núcleo y las skills del plugin, tus instrucciones globales y la memoria persistente, y las carpetas extra que declares en la configuración (de los PDF y archivos de Office compara el nombre). Sin distinguir mayúsculas ni tildes.</p>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/buscar</span> <span class="arg">"acuerdo de equipo" "reglas del equipo"</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /buscar &quot;acuerdo de equipo&quot; &quot;reglas del equipo&quot;" type="button" data-copy='/buscar "acuerdo de equipo" "reglas del equipo"'>Copiar</button></div>
+      </div>
+    </details>
+    <details class="ld-deep" id="notas">
+      <summary><span class="t">Estado en notas-objeto</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Una nota por riesgo, compromiso, decisión, alcance y persona, con sus campos al inicio del archivo. Los scripts la leen; tú la lees en cualquier editor.</p>
+        <div class="ld-term" role="figure" aria-label="Ejemplo de nota de alcance con frontmatter">
+          <div class="chrome"><i></i><i></i><i></i><span>estado/alcances/A-001-reportes.md</span></div>
+          <div class="body">
+<div class="ln"><span class="cmt">---</span></div>
+<div class="ln"><span class="cm">id:</span> A-001</div>
+<div class="ln"><span class="cm">nombre:</span> Ajustes del módulo de reportes (10 puntos)</div>
+<div class="ln"><span class="cm">cliente:</span> Cliente A</div>
+<div class="ln"><span class="cm">fecha_entrega:</span> <span class="arg">2026-12-15</span></div>
+<div class="ln"><span class="cm">fuente:</span></div>
+<div class="ln">  <span class="cm">jql:</span> 'project = PROY AND labels = alcance-reportes'</div>
+<div class="ln"><span class="cm">verificado_el:</span> <span class="arg">2026-12-03</span></div>
+<div class="ln"><span class="cm">puntos_total:</span> 10   <span class="cm">puntos_sin_issue:</span> 1</div>
+<div class="ln"><span class="cm">puntos_sin_responsable:</span> 2   <span class="cm">puntos_bloqueados:</span> 1</div>
+<div class="ln"><span class="cm">hitos:</span></div>
+<div class="ln">  - "2026-12-05 | Publicar en pruebas los puntos 1-4 | pendiente"</div>
+<div class="ln"><span class="cmt">---</span></div>
+          </div>
+        </div>
+        <ul class="ld-lista">
+          <li><b>Carpetas con contrato</b>: <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>handoff/</code>, <code>timesheet/</code>.</li>
+          <li><b>Las decisiones son append-only</b>: una decisión no se edita, se reemplaza con otra que la cite.</li>
+          <li><b>IDs estables</b> (<code>R-03</code>, <code>C-07</code>, <code>A-001</code>) para cruzarlas entre el brief, el vigía y la consola.</li>
+        </ul>
+      </div>
+    </details>
+    <details class="ld-deep" id="handoff">
+      <summary><span class="t">Checkpoint y retomar, por frentes</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Cerrar un tramo dejándolo retomable, y volver mañana sin releer todo.</p>
+        <div class="kz-cols kz-cols--2">
+          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">checkpoint</span><h3 class="kz-cols__title">Cierra el tramo</h3><p class="kz-cols__text">En un proyecto normal deja un <code>HANDOFF.md</code> en la raíz.</p>
+            <ol class="ld-lista"><li>En raíces con varios frentes escribe solo <code>handoff/&lt;frente&gt;.md</code>.</li><li>Actualiza su fila del índice generado, <b>con candado</b>: dos pestañas no se pisan.</li><li>Guarda en memoria y deja commit si es repo git.</li></ol></article>
+          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">retomar</span><h3 class="kz-cols__title">Vuelve al contexto</h3><p class="kz-cols__text">Lee el handoff, la memoria y git, y entrega pendientes priorizados.</p>
+            <ol class="ld-lista"><li>Con varios frentes, primero muestra el índice.</li><li><b>Pregunta de qué frente vas a hablar</b> antes de leer nada.</li><li>Solo entonces carga ese frente.</li></ol></article>
+        </div>
+      </div>
+    </details>
+    <details class="ld-deep" id="dial">
+      <summary><span class="t">Dial de exigencia</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Cuánto aprieta el sistema. Cada nivel mueve números verificables del vigía; si un nivel no cambia un número, no existe.</p>
+        <div class="kz-scroll-x ld-tbl">
+          <table class="kz-table">
+            <thead><tr><th scope="col">Nivel</th><th scope="col">Días sin cruzar tolerados</th><th scope="col">Ventana crítica</th><th scope="col">Vencidos listados</th><th scope="col">Además</th></tr></thead>
+            <tbody>
+              <tr><td>fácil</td><td>3</td><td>2 días</td><td>3</td><td>No rastrea promesas sin declarar; una sola recomendación al cierre.</td></tr>
+              <tr><td>normal</td><td>2</td><td>3 días</td><td>5</td><td>No repite lo ya dicho hoy salvo que haya cambiado.</td></tr>
+              <tr><td>estricto <span class="kz-badge">por defecto</span></td><td>1</td><td>5 días</td><td>8</td><td>Cruza todos los días hábiles; exige issue, responsable y fecha antes de aceptar trabajo.</td></tr>
+              <tr><td>cuartel (el máximo)</td><td>0</td><td>10 días</td><td>todos</td><td>Los CRÍTICOS se atienden antes que cualquier petición; avisa también en fin de semana.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/exigencia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /exigencia" type="button" data-copy="/exigencia">Copiar</button></div>
+      </div>
+    </details>
+    <details class="ld-deep" id="marcas">
+      <summary><span class="t">Tus marcas, en todo lo que genera</span></summary>
+      <div class="ld-deep-body">
+        <p class="ld-prose">Informes, presentaciones, artefactos y la terminal salen con la marca que elijas: laboral o personal, nunca asumida.</p>
+        <ul class="ld-lista">
+          <li><b>Consola, Administración, Marcas</b>: cada marca con su nombre, lema, 12 colores, logo para documentos, marca de agua e ícono, y su <b>ámbito, laboral o personal</b>. Una predeterminada por ámbito, con un documento de ejemplo y la terminal a la vista mientras la editas.</li>
+          <li><b>Antes de generar</b> un informe, una presentación o un artefacto, te pregunta qué marca usar mostrando todas, con la del ámbito del documento ya marcada, y la opción «Sin marca».</li>
+          <li><b>Tu organización puede repartir su marca</b> dentro del plugin, cifrada (AES-256 con clave derivada por scrypt). Quien tenga el código la abre en la consola con sus colores y su logo; un código equivocado no abre nada y el código no se guarda. Sin código, empiezas desde 5 paletas de referencia.</li>
+          <li><b>Consola, Administración, Terminal</b>: prende o apaga el tema de una de tus marcas en Windows Terminal (pestañas, colores, ícono y marca de agua), en Claude Code (línea de estado, barras en los mensajes, bienvenida) y en el prompt de PowerShell y CMD, con previsualización antes de guardar.</li>
+          <li><b>Restaurar pestañas</b>: si la ventana se cierra sin querer, al abrirla vuelven las mismas pestañas, cada una en su carpeta, y cerrar varias pide confirmación.</li>
+        </ul>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/marca-terminal</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /marca-terminal" type="button" data-copy="/marca-terminal">Copiar</button></div>
+      </div>
+    </details>
     </div>
-    <p class="ld-note" style="margin-top:14px"><b>Si vienes de la 1.x:</b> tus <code>riesgos.md</code> y <code>compromisos.md</code> no se tocan. Pásalos a notas-objeto cuando quieras; el brief puede ayudarte.</p>
-    <details class="ld-more"><summary>¿Mantienes tu propio fork del plugin?</summary><div class="ld-in">
-      <ol class="ld-lista">
-        <li>Edita el archivo en su carpeta (<code>commands/</code>, <code>skills/</code>…).</li>
-        <li>Sube el número en <code>plugin.json</code> y en <code>marketplace.json</code> (<code>version</code>), anota el cambio en <code>CHANGELOG.md</code> y corre <code>node scripts/estampar-version.js</code> y <code>node scripts/generar-novedades.js</code>.</li>
-        <li>Confirma con <code>git commit</code> y publica con <code>git push</code>; tus usuarios corren <em>marketplace update</em>.</li>
-      </ol>
-    </div></details>
   </section>
 
   <!-- ===================== 11 · Novedades (generadas desde CHANGELOG.md) ===================== -->
   <section class="ld-sec" aria-labelledby="novedades">
     <h2 id="novedades">Novedades</h2>
-    <p class="ld-sub">Las últimas versiones, tomadas del <a href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">CHANGELOG completo</a>.</p>
+    <p class="ld-sub">Las últimas versiones, en pocas palabras. El detalle técnico de cada una está en el CHANGELOG.</p>
 <!--kz:novedades:inicio-->
     <!-- Generado por scripts/generar-novedades.js desde CHANGELOG.md. No se edita a mano. -->
     <article class="ld-chlog">
       <h3><span class="v">6.0.0</span> Korteza: marca nueva, consola por experiencias y bot de Telegram</h3>
       <ul>
-        <li><b>Marca «Implante» (<code>brand/</code>):</b> negro puro, texto Cloud Dancer (PANTONE 11-4201) y el cian como único color de actividad; modo claro sobre Cloud Dancer con cian profundo.</li>
-        <li><b>Consola por experiencias:</b> riel con Inicio, Operación diaria, Ingeniería, Conocimiento y Administración (iconos en tableta, barra inferior en celular), tema claro y oscuro (<code>kz-consola-tema</code>), chip de salud y un solo diálogo de confirmación.</li>
-        <li><b>Salud del sistema:</b> pantalla nueva y <code>GET /api/salud/sistema</code> (solo lectura).</li>
-        <li><b>Telegram:</b> pantalla nueva en Conocimiento (el token nunca se muestra) y el bot que pregunta al cerebro y manda notas y tareas al PC1 y al PC2. <b>Desconectar celulares</b> pasó a Telegram y solo aparece si <code>movil.activo</code> sigue encendido.</li>
-        <li><b>Brief, barrido y sueño</b> pasan por el candado de un solo trabajo a la vez.</li>
-        <li><b>Oficina 3D</b> y three.js vienen en el plugin, sin red; el hook <code>agente-log.js</code> (SubagentStart y SubagentStop) también.</li>
-        <li><b>Marca sincronizada:</b> <code>scripts/sincronizar-marca.js</code> copia la marca de <code>brand/</code> a <code>plantillas/marca/</code> y la incrusta en la consola; <code>--comprobar</code> falla si algo difiere.</li>
-        <li><b>Mascotas de los agentes</b> en tonos neutros cálidos (sin cian); los nombres de color de Config cambian, las claves guardadas no.</li>
-        <li><b>Landing:</b> rehecha con el design system; la consola de demostración embebida ya no arrastra la página al cargar; textos de privacidad que dicen la verdad (vectores, ruta y título legibles en Supabase, Telegram sin cifrado de extremo a extremo, la pasada…</li>
-        <li><b>Demo:</b> <code>demo/generar.js</code> acepta <code>--salida</code> y <code>--conservar</code>.</li>
+        <li>El plugin se presenta como Korteza (antes Personal OS).</li>
+        <li><b>Marca «Implante»:</b> negro puro, texto Cloud Dancer (PANTONE 11-4201) y el cian como único color de actividad; modo claro sobre Cloud Dancer con cian profundo.</li>
+        <li><b>Consola por experiencias:</b> riel con Inicio, Operación diaria, Ingeniería, Conocimiento y Administración (iconos en tableta, barra inferior en celular), tema claro y oscuro, chip de salud y un solo diálogo de confirmación.</li>
+        <li><b>Salud del sistema:</b> pantalla nueva (solo lectura).</li>
+        <li><b>Telegram:</b> pantalla nueva en Conocimiento y el bot que pregunta al cerebro y manda notas y tareas al PC1 y al PC2.</li>
       </ul>
     </article>
     <article class="ld-chlog">
       <h3><span class="v">5.3.3</span> El último sueño se dice solo con su fecha</h3>
-      <ul>
-        <li><b>Pestaña Aprendizaje:</b> la cabecera muestra «último sueño: &lt;fecha y hora&gt;» sin el código de semana ISO, que no le decía nada a quien lo lee.</li>
-      </ul>
     </article>
     <article class="ld-chlog">
       <h3><span class="v">5.3.2</span> Las lecciones del sueño entran sin pisar la nota que amplían, y se puede soñar desde Aprendizaje</h3>
       <ul>
-        <li><b>Normalización de las propuestas (<code>corteza-aprender.js --normalizar</code>, y sola en <code>listar</code> y antes de <code>decidir</code>):</b> el sueño es un modelo y a veces escribe <code>**Regla (se suma a CO-0xx).**</code>, <code>**Regla (amplía CO-0xx).**</code> o <code>**Casos nuevos.**</code>.</li>
-        <li><b>Botón «Soñar» en la pestaña Aprendizaje:</b> lanza la acción <code>sueno</code> de <code>config.json → servidor.acciones</code> como trabajo de fondo, uno a la vez (también desde Mandos), con confirmación.</li>
-        <li><b>Pruebas:</b> <code>corteza-aprender.prueba.js</code> (14 controles): las variantes del sueño se normalizan, lo que ya está en forma y un archivo roto no se tocan, se respeta CRLF, es idempotente y al aplicar el ajuste la regla vigente se conserva, se suma lo nuevo y la…</li>
+        <li><b>Normalización de las propuestas.</b></li>
+        <li><b>Botón «Soñar» en la pestaña Aprendizaje.</b></li>
       </ul>
     </article>
     <article class="ld-chlog">
       <h3><span class="v">5.3.1</span> La bitácora de dos equipos se une sola</h3>
       <ul>
-        <li><b>Cerebro en la nube:</b> si dos equipos escriben la bitácora del mismo día entre una sincronización y la siguiente, ya no queda un archivo <code>.conflicto</code>: se unen por bloques <code>## HH:MM</code>.</li>
+        <li><b>Cerebro en la nube.</b></li>
       </ul>
     </article>
-    <article class="ld-chlog">
-      <h3><span class="v">5.3.0</span> El worker compila y prueba solo, y el otro equipo sabe en qué quedaste</h3>
-      <ul>
-        <li><b><code>probar-en-worker.js</code> y el comando <code>/probar-en-pc2</code>:</b> lo empujado en este equipo se trae en el worker, se compila y se prueba allá y el resumen vuelve.</li>
-        <li><b>La bitácora viaja por el cerebro:</b> la sincronización con la nube tiene su propia lista de carpetas fuera (<code>SALTAR_SYNC</code> en <code>lib/cerebro-sync.js</code>), que ya no excluye <code>bitacora</code>; el grafo sigue sin indexarla.</li>
-        <li><b>El handoff viaja por el cerebro:</b> <code>handoff.js espejo</code> deja una copia en <code>&lt;estado&gt;/handoffs/&lt;clave&gt;.md</code> (multi-frente: <code>&lt;estado&gt;/handoffs/&lt;clave&gt;/&lt;frente&gt;.md</code>; el home es <code>home</code>) con <code>ruta_origen</code>, <code>equipo</code>, <code>actualizado</code> (ISO con zona) y <code>frente</code>…</li>
-        <li><b>La memoria de Claude viaja por el cerebro:</b> tercera raíz de la sincronización, <code>memoria</code> = <code>~/.claude/projects</code> (<code>config.json → cerebro.memoria_claude</code>, con <code>activo</code> y <code>dir</code>).</li>
-        <li><b>Pruebas:</b> <code>probar-en-worker.prueba.js</code> (repos git temporales y un ejecutor ssh falso): paso 0 (sin commit, sin subir, remota adelante, HEAD separado, sin upstream), detección de <code>.sln</code> y <code>package.json</code>, cifras de dotnet en español e inglés y de jest, logs…</li>
-      </ul>
-    </article>
-    <article class="ld-chlog">
-      <h3><span class="v">5.2.2</span> El log dice por qué falló la sincronización del cerebro</h3>
-      <ul>
-        <li><b>Servidor de la consola:</b> cuando la pasada horaria de <code>cerebro-nube.js --sync --aplicar</code> falla, el log ya no queda en «Command failed»: anota el código de salida, si se cortó por tiempo, las últimas líneas de la salida de error y los FALLOS que imprimió la…</li>
-      </ul>
-    </article>
-    <p class="ld-cap"><a href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">Ver todas las versiones en el CHANGELOG →</a></p>
+    <p class="ld-mas"><a class="kz-btn kz-btn--secondary" href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">Ver todas las versiones en el CHANGELOG</a></p>
 <!--kz:novedades:fin-->
   </section>
 
@@ -941,7 +897,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
          data-kz-red data-seed="5" data-count="12" data-region="0.15 0.02 0.98 0.9" data-fade="0.5" data-active="1" data-scale="0.85"></svg>
     <p>Organiza. Decide. Ejecuta. Aprende.</p>
     <div class="kz-hero__actions">
-      <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar →</a>
+      <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar</a>
       <a class="kz-btn kz-btn--secondary kz-btn--l" href="https://github.com/Jhonatan0911/personal-os-plugin">Ver en GitHub</a>
     </div>
   </div>
@@ -1050,9 +1006,6 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     visor.addEventListener('close', function(){ vv.pause(); });
     visor.addEventListener('click', function(e){ if(e.target === visor) cerrar(); });
   }
-
-  // En celular el texto del video es chico: su transcripción va abierta.
-  if(matchMedia('(max-width:680px)').matches) document.querySelectorAll('details.ld-tx').forEach(function(d){ d.open = true; });
 
   // El menú marca la sección en la que estás.
   var enlaces = [].slice.call(document.querySelectorAll('.ld-toc a[href^="#"]'));

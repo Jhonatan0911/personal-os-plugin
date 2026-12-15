@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /*
- * Novedades de la landing generadas desde CHANGELOG.md (decisión 8 de Korteza 6: nunca más a mano).
+ * Novedades de la landing generadas desde CHANGELOG.md (nunca a mano).
  *
- * Toma las últimas N versiones (por defecto 6) del CHANGELOG de la raíz y escribe su HTML entre las marcas
+ * Toma las últimas N versiones (por defecto 4) del CHANGELOG de la raíz y escribe su HTML entre las marcas
  *   <!--kz:novedades:inicio-->  …  <!--kz:novedades:fin-->
- * de index.html. Cada versión muestra su título y cada viñeta resumida (su negrita inicial y la primera frase).
+ * de index.html. Cada versión muestra su título (lo que va tras «·» en «## X.Y.Z · Título») y hasta 5 líneas en
+ * lenguaje de usuario: la primera frase del párrafo de entrada y, por viñeta, su negrita y su primera frase.
+ * Una frase con código, rutas, nombres de archivo, endpoints, opciones de línea de comandos o identificadores
+ * técnicos no se publica: primero se le quitan los paréntesis técnicos y, si sigue sin ser apta, la viñeta queda
+ * solo con su negrita (si dice algo por sí sola) o se omite. Nunca se corta una frase a la mitad.
  *
  * Uso (desde la raíz del repo):
  *   node scripts/generar-novedades.js               regenera el bloque
@@ -21,73 +25,134 @@ const LANDING = path.join(RAIZ, 'index.html');
 const ENLACE = 'https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md';
 const INICIO = '<!--kz:novedades:inicio-->';
 const FIN = '<!--kz:novedades:fin-->';
-const MAX_VINETA = 260;
+const POR_DEFECTO = 4;
+const MAX_LINEAS = 5;
+const MAX_FRASE = 220;
+/** Viñetas que no le hablan a quien usa el plugin. */
+const OMITIR = /^(pruebas?|demo|landing)$/i;
+
+/** Lo que delata texto escrito para el sistema y no para la persona. */
+const JERGA = new RegExp([
+  '`',                                                     // código
+  '\\b[\\w.-]+\\.(?:js|json|md|ya?ml|py|html|css|ps1|sln|jsonl|wav|mp4)\\b', // nombres de archivo
+  '\\b(?:GET|POST|PUT|PATCH|DELETE)\\b',                     // endpoints
+  '/api/', '(?:^|\\s)--\\w', '(?:^|\\s)~/', '<[a-z]',        // rutas y opciones
+  '\\b[a-z]+[A-Z]\\w*', '\\b[A-Z][a-z]+[A-Z]\\w*',           // camelCase y PascalCase pegados
+  '\\b\\w+_\\w+\\b',                                         // snake_case
+  '\\b\\w+/\\w+',                                            // rutas
+  '→', '›',
+  '\\b(?:ISO|JWT|CRLF|LF|SQL|ssh|npm|dotnet|jest|NuGet|frontmatter|hook|hooks|worker|endpoint|token|scrypt|AES)\\b',
+].join('|'));
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Markdown mínimo a texto plano: quita negritas, cursivas y enlaces. */
+const plano = (md) => md.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*/g, '').replace(/(^|\s)_([^_]+)_/g, '$1$2').trim();
+const apta = (t) => !JERGA.test(t);
 
-/** Markdown en línea mínimo: `código`, **negrita** y [texto](enlace) → texto. Escapa todo lo demás. */
-function enLinea(md) {
-  // La negrita puede envolver `código`: los ** se alternan fuera del código y la etiqueta queda balanceada.
-  let abierta = false;
-  const html = md.split(/(`[^`]*`)/).map((p) => {
-    if (/^`[^`]*`$/.test(p)) return '<code>' + esc(p.slice(1, -1)) + '</code>';
-    return esc(p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')).replace(/\*\*/g, () => { abierta = !abierta; return abierta ? '<b>' : '</b>'; });
-  }).join('');
-  return abierta ? html + '</b>' : html;
-}
-
-/** Recorta una viñeta a su negrita inicial más la primera frase, sin cortar un `código` ni una **negrita**. */
-function resumir(texto) {
-  let t = texto.trim();
-  const m = t.match(/^(\*\*[^*]+\*\*[:.]?\s*)([\s\S]*)$/);
-  const cabeza = m ? m[1] : '', resto = m ? m[2] : t;
-  // primera frase: hasta un punto seguido de espacio y mayúscula/«, fuera de `código`
-  let corte = -1, enCodigo = false;
-  for (let i = 0; i < resto.length; i++) {
-    const c = resto[i];
+/** Primera frase: hasta un punto seguido de espacio y mayúscula, fuera de `código` y de paréntesis. */
+function primeraFrase(t) {
+  let enCodigo = false, par = 0;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
     if (c === '`') enCodigo = !enCodigo;
-    if (!enCodigo && c === '.' && /\s/.test(resto[i + 1] || '') && /[A-ZÁÉÍÓÚÑ«(¿`]/.test(resto[i + 2] || '')) { corte = i + 1; break; }
+    else if (!enCodigo && c === '(') par++;
+    else if (!enCodigo && c === ')') par = Math.max(0, par - 1);
+    else if (!enCodigo && !par && c === '.' && /\s/.test(t[i + 1] || '') && /[A-ZÁÉÍÓÚÑ«¿*`]/.test(t[i + 2] || '')) return t.slice(0, i + 1);
   }
-  let frase = corte > 0 ? resto.slice(0, corte) : resto;
-  if ((cabeza + frase).length > MAX_VINETA) {
-    let lim = Math.max(40, MAX_VINETA - cabeza.length);
-    let s = frase.slice(0, lim);
-    if ((s.match(/`/g) || []).length % 2) s = s.slice(0, s.lastIndexOf('`'));
-    if ((s.match(/\*\*/g) || []).length % 2) s = s.slice(0, s.lastIndexOf('**'));
-    frase = s.replace(/[\s,;:(–-]+\S*$/, '') + '…';
-  }
-  return cabeza + frase;
+  return t;
 }
 
-/** Lee el CHANGELOG: [{ version, titulo, vinetas: [texto] }] en el orden del archivo. */
+/** Quita los paréntesis que traen jerga y arregla los espacios que dejan. */
+function sinParentesisTecnicos(t) {
+  let antes;
+  do { antes = t; t = t.replace(/\s*\(([^()]*)\)/g, (m, dentro) => (apta(dentro) ? m : '')); } while (t !== antes);
+  return t.replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+/** Deja una frase publicable o null: sin jerga, completa y de largo razonable. */
+function frasePublicable(md) {
+  // «pantalla nueva y `GET /api/…`»: el código que solo se suma con «y»/«o» sale sin dañar la frase
+  let f = sinParentesisTecnicos(primeraFrase(md.trim()).replace(/\s+(?:y|o)\s+`[^`]+`(?=[\s,.;:)]|$)/g, ''));
+  if (!apta(f)) {
+    // a veces la primera parte, hasta el punto y coma, sí es apta y es una oración completa
+    const k = f.indexOf(';');
+    if (k > 20) { const corta = f.slice(0, k).trim() + '.'; if (apta(corta)) f = corta; else return null; } else return null;
+  }
+  f = plano(f);
+  if (f.length > MAX_FRASE) {
+    const k = f.indexOf(';');
+    if (k > 20 && k < MAX_FRASE) f = f.slice(0, k).trim() + '.'; else return null;
+  }
+  if (!/[.!?»)]$/.test(f)) f += '.';
+  return f;
+}
+
+/** Una viñeta en lenguaje de usuario, o null si no tiene nada publicable. */
+function resumir(vineta) {
+  const t = vineta.trim();
+  const m = t.match(/^\*\*([^*]+?)\*\*\s*([:.])?\s*([\s\S]*)$/);
+  if (!m) { const f = frasePublicable(t); return f ? esc(f) : null; }
+  const cabezaRaw = m[1].replace(/[:.]\s*$/, '').trim();
+  const esEtiqueta = m[2] === ':' || /:\s*$/.test(m[1]);
+  if (!esEtiqueta) {
+    // la negrita es el comienzo de la oración: «**Brief, barrido y sueño** pasan por…»
+    const f = frasePublicable(cabezaRaw + ' ' + m[3]);
+    return f ? esc(f) : null;
+  }
+  const cabeza = plano(sinParentesisTecnicos(cabezaRaw));
+  if (!cabeza || !apta(cabeza) || OMITIR.test(cabeza)) return null;
+  const f = m[3] ? frasePublicable(m[3]) : null;
+  if (f) return `<b>${esc(cabeza)}:</b> ${esc(f)}`;
+  // sin cuerpo publicable, la negrita sola solo vale si se entiende por sí misma
+  return cabeza.split(/\s+/).length >= 3 ? `<b>${esc(cabeza)}.</b>` : null;
+}
+
+/** Lee el CHANGELOG: [{ version, titulo, entrada, vinetas: [texto] }] en el orden del archivo. */
 function leerChangelog(texto) {
   const out = [];
   let actual = null, vin = null;
-  for (const linea of texto.replace(/\r\n/g, '\n').split('\n')) {
+  for (const linea of texto.replace(/^﻿/, '').replace(/\r\n/g, '\n').split('\n')) {
     const h = linea.match(/^##\s+(\d+\.\d+\.\d+)\s*(?:·|-|—)?\s*(.*)$/);
-    if (h) { actual = { version: h[1], titulo: h[2].trim(), vinetas: [] }; out.push(actual); vin = null; continue; }
+    if (h) { actual = { version: h[1], titulo: h[2].trim(), entrada: '', vinetas: [] }; out.push(actual); vin = null; continue; }
     if (!actual) continue;
     if (/^##\s/.test(linea)) { actual = null; continue; }
     const v = linea.match(/^[-*]\s+(.*)$/);
     if (v) { vin = v[1]; actual.vinetas.push(vin); continue; }
     if (vin !== null && /^\s+\S/.test(linea)) { actual.vinetas[actual.vinetas.length - 1] += ' ' + linea.trim(); continue; }
-    if (!linea.trim()) vin = null;
+    if (!linea.trim()) { vin = null; continue; }
+    if (!actual.vinetas.length && !actual.entrada) actual.entrada = linea.trim();
+  }
+  return out;
+}
+
+/** Las líneas publicables de una versión: la entrada (si es apta) y las viñetas, hasta MAX_LINEAS. */
+function lineas(v) {
+  const out = [];
+  const entrada = v.entrada ? frasePublicable(v.entrada) : null;
+  if (entrada) out.push(esc(entrada));
+  for (const t of v.vinetas) {
+    if (out.length >= MAX_LINEAS) break;
+    const r = resumir(t);
+    if (r && !out.includes(r)) out.push(r);
   }
   return out;
 }
 
 function generarBloque(versiones) {
-  const filas = versiones.map((v) => [
-    '    <article class="ld-chlog">',
-    `      <h3><span class="v">${esc(v.version)}</span> ${enLinea(v.titulo)}</h3>`,
-    v.vinetas.length ? '      <ul>\n' + v.vinetas.map((t) => `        <li>${enLinea(resumir(t))}</li>`).join('\n') + '\n      </ul>' : '',
-    '    </article>',
-  ].filter(Boolean).join('\n'));
+  const filas = versiones.map((v) => {
+    const ls = lineas(v);
+    return [
+      '    <article class="ld-chlog">',
+      `      <h3><span class="v">${esc(v.version)}</span> ${esc(plano(v.titulo))}</h3>`,
+      ls.length ? '      <ul>\n' + ls.map((l) => `        <li>${l}</li>`).join('\n') + '\n      </ul>' : '',
+      '    </article>',
+    ].filter(Boolean).join('\n');
+  });
   return [
     INICIO,
     '    <!-- Generado por scripts/generar-novedades.js desde CHANGELOG.md. No se edita a mano. -->',
     ...filas,
-    `    <p class="ld-cap"><a href="${ENLACE}">Ver todas las versiones en el CHANGELOG →</a></p>`,
+    `    <p class="ld-mas"><a class="kz-btn kz-btn--secondary" href="${ENLACE}">Ver todas las versiones en el CHANGELOG</a></p>`,
     FIN,
   ].join('\n');
 }
@@ -103,7 +168,7 @@ function construir(html, changelog, n) {
 function main() {
   const args = process.argv.slice(2);
   const k = args.indexOf('--versiones');
-  const n = k >= 0 ? Math.max(1, parseInt(args[k + 1], 10) || 6) : 6;
+  const n = k >= 0 ? Math.max(1, parseInt(args[k + 1], 10) || POR_DEFECTO) : POR_DEFECTO;
   const html = fs.readFileSync(LANDING, 'utf8');
   const { html: nuevo, versiones } = construir(html, fs.readFileSync(CHANGELOG, 'utf8'), n);
   if (args.includes('--comprobar')) {
@@ -115,5 +180,5 @@ function main() {
   console.log(`Novedades: ${versiones.map((v) => v.version).join(', ')}${nuevo === html ? ' (sin cambios)' : ''}`);
 }
 
-module.exports = { leerChangelog, resumir, enLinea, generarBloque, construir };
+module.exports = { leerChangelog, resumir, frasePublicable, lineas, generarBloque, construir, JERGA, POR_DEFECTO };
 if (require.main === module) main();
