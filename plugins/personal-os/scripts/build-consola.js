@@ -543,12 +543,13 @@ const salidaDatos =
 
 // Plantilla: la del plugin. Si el usuario tiene una copia en config/consola.html y es distinta, se
 // ACTUALIZA sola a la del plugin (con respaldo), para que nadie se quede con un diseño viejo sin saberlo.
-// Excepción: una copia marcada con el texto `consola-personalizada` es diseño propio y no se toca.
+// Excepción: una copia con `<meta name="consola-personalizada">` es diseño propio y no se toca. Se exige
+// la etiqueta y no la palabra suelta, porque el comentario de la plantilla explica el mecanismo y la nombra.
 const rutaPlantillaUsuario = path.join(CONFIG_DIR, 'consola.html');
 const rutaPlantillaPlugin = path.join(comun.PLUGIN_ROOT, 'plantillas', 'consola.html');
 const tplPlugin = comun.leerTexto(rutaPlantillaPlugin, null);
 let tplUsuario = comun.leerTexto(rutaPlantillaUsuario, null);
-if (tplUsuario && tplPlugin && tplUsuario !== tplPlugin && !/consola-personalizada/.test(tplUsuario)) {
+if (tplUsuario && tplPlugin && tplUsuario !== tplPlugin && !/<meta\b[^>]*\bname\s*=\s*["']?consola-personalizada\b/i.test(tplUsuario)) {
   if (DRY) {
     console.log(`(dry-run) config/consola.html es distinta a la del plugin: se actualizaría con respaldo.`);
   } else {
