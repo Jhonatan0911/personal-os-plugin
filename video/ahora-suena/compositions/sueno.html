@@ -2,8 +2,8 @@
   <style>
     #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #F0EEE9; }
     .s-case { position: absolute; left: 312px; height: 40px; display: flex; align-items: center; gap: 22px; }
-    .s-dot { width: 26px; height: 26px; border-radius: 50%; background: #F4C152; flex: none; }
-    .s-txt { font-family: "JetBrains Mono", monospace; font-size: 27px; color: #F4C152; white-space: nowrap; }
+    .s-dot { width: 26px; height: 26px; border-radius: 50%; background: #F0EEE9; flex: none; }
+    .s-txt { font-family: "JetBrains Mono", monospace; font-size: 27px; color: #F0EEE9; white-space: nowrap; }
     #s-syn { position: absolute; inset: 0; width: 1920px; height: 1080px; }
     .s-card { position: absolute; left: 360px; top: 210px; width: 1200px; height: 470px; border-radius: 14px;
       background: #0E0E0F; border: 1px solid #3A3A3D; padding: 44px 56px; }
@@ -53,7 +53,7 @@
         const l = document.createElementNS(NS, "line");
         l.setAttribute("id", "s-l" + k); l.setAttribute("x1", meta[i].x1); l.setAttribute("y1", meta[i].y1);
         l.setAttribute("x2", meta[j].x1); l.setAttribute("y2", meta[j].y1);
-        l.setAttribute("stroke", "#F4C152"); l.setAttribute("stroke-width", "2"); l.setAttribute("opacity", "0");
+        l.setAttribute("stroke", "#A8A59E"); l.setAttribute("stroke-width", "2"); l.setAttribute("opacity", "0");
         const len = Math.hypot(meta[j].x1 - meta[i].x1, meta[j].y1 - meta[i].y1);
         l.setAttribute("stroke-dasharray", len); l.setAttribute("stroke-dashoffset", len);
         svg.appendChild(l); k++;
