@@ -1,0 +1,52 @@
+/* Korteza · tokens de marca. Fuente única de color y tipografía de la marca.
+   Paleta «Implante»: negro puro, líneas finas en Cloud Dancer y un solo color de actividad, el cian.
+   El único degradado es el del logo: dos cianes cercanos. */
+:root {
+  /* Base · modo oscuro (por defecto) */
+  --kz-black: #000000;        /* fondo */
+  --kz-surface: #0E0E0F;      /* superficies */
+  --kz-line: #262628;         /* bordes y divisores */
+  --kz-cloud: #F0EEE9;        /* texto · Cloud Dancer (PANTONE 11-4201), nunca blanco puro */
+  --kz-muted: #A8A59E;        /* texto secundario */
+  --kz-cyan: #2DDCEB;         /* el único color de actividad: lo que se enciende, la acción principal, el foco */
+  --kz-on-cyan: #000000;      /* texto sobre el cian: siempre negro */
+
+  /* Base · modo claro */
+  --kz-paper: #F0EEE9;        /* fondo claro = Cloud Dancer */
+  --kz-white: #FFFFFF;        /* superficies claras */
+  --kz-line-light: #DDD8CD;
+  --kz-ink: #121212;          /* texto claro */
+  --kz-muted-light: #55524C;
+  --kz-cyan-deep: #0B6C77;    /* el cian del tema claro (5,29:1 sobre Cloud Dancer) */
+  --kz-on-cyan-deep: #FFFFFF;
+
+  /* Degradado del logo: SOLO en la órbita del isotipo, dos paradas cercanas de cian (nunca hacia azul ni violeta).
+     Botones, texto, fondos, bordes y la red van en cian sólido. */
+  --kz-logo-gradient: linear-gradient(135deg, #2DDCEB 0%, #12B3C4 100%);        /* 12,55:1 a 8,27:1 sobre negro */
+  --kz-logo-gradient-light: linear-gradient(135deg, #0B6C77 0%, #085A63 100%);  /* 5,29:1 a 6,83:1 sobre Cloud Dancer */
+
+  /* Funcionales · oscuro */
+  --kz-success: #5FD49A;
+  --kz-critical: #FF8A75;
+  --kz-warning: #F4C152;
+  --kz-info: #8EC5FF;
+  /* Funcionales · claro */
+  --kz-success-deep: #1F7A43;
+  --kz-critical-deep: #B42318;
+  --kz-warning-deep: #8A5A00;
+  --kz-info-deep: #24599E;
+
+  /* Alias deprecados: la landing (index.html de la raíz) aún los usa. No usar en piezas nuevas.
+     --kz-gradient ya no es un degradado: es el cian sólido escrito como imagen para no romper
+     background-clip:text ni border-image. */
+  --kz-deep-space: var(--kz-black);
+  --kz-light: var(--kz-cloud);
+  --kz-cyan-dot: var(--kz-cyan);
+  --kz-gradient: linear-gradient(var(--kz-cyan), var(--kz-cyan));
+
+  /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
+     Los archivos van empaquetados en fonts/fonts.css, sin red. */
+  --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
+  --kz-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --kz-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}

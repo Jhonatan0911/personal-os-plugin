@@ -3,8 +3,8 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-11-22T02:32:30.310Z",
- "fecha": "2026-11-21",
+ "generado": "2026-12-15T06:06:27.620Z",
+ "fecha": "2026-12-15",
  "hito": {
   "etiqueta": "Entrega Cliente A",
   "fecha": "2026-12-15"
@@ -147,9 +147,9 @@ window.ESTADO = {
    "cli": "CLB",
    "clase": "compromiso",
    "nivel": 3,
-   "fecha": "2026-11-19",
+   "fecha": "2026-12-13",
    "atraso": 2,
-   "estado": "vencido hace 2 d (2026-11-19)",
+   "estado": "vencido hace 2 d (2026-12-13)",
    "tag": "espera a tercero",
    "label": "Certificación del cliente. Pedida hace 11 días.",
   },
@@ -158,7 +158,7 @@ window.ESTADO = {
    "cli": "CLA",
    "clase": "compromiso",
    "nivel": 2,
-   "fecha": "2026-11-24",
+   "fecha": "2026-12-18",
    "atraso": 0,
    "estado": "abierto",
    "tag": "compromiso",
@@ -169,7 +169,7 @@ window.ESTADO = {
    "cli": "CURSO",
    "clase": "compromiso",
    "nivel": 2,
-   "fecha": "2026-11-25",
+   "fecha": "2026-12-19",
    "atraso": 0,
    "estado": "abierto",
    "tag": "compromiso",
@@ -191,8 +191,8 @@ window.ESTADO = {
    "cli": "CLA",
    "clase": "alcance",
    "nivel": 3,
-   "estado": "entrega 2026-11-27 (en 5 háb.) · 1 punto(s) sin dueño",
-   "fecha": "2026-11-27",
+   "estado": "entrega 2026-12-21 (en 4 háb.) · 1 punto(s) sin dueño",
+   "fecha": "2026-12-21",
    "atraso": 0,
    "tag": "alcance",
    "label": "Ajustes del módulo de reportes (10 puntos). Diez puntos prometidos con fecha.",
@@ -229,17 +229,17 @@ window.ESTADO = {
   "laboral": {
    "v": "A-001 · entrega de reportes",
    "note": "vence en 4 días hábiles",
-   "fecha": "2026-11-21"
+   "fecha": "2026-12-15"
   },
   "ambas": {
    "v": "A-001 · entrega de reportes",
    "note": "vence en 4 días hábiles",
-   "fecha": "2026-11-21"
+   "fecha": "2026-12-15"
   },
   "personal": {
    "v": "Curso · módulo 2",
    "note": "examen el viernes",
-   "fecha": "2026-11-21"
+   "fecha": "2026-12-15"
   }
  },
  "CORTEZA": {
@@ -254,7 +254,7 @@ window.ESTADO = {
     "casos": 5,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Lo que el código puede calcular no se le pregunta al modelo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -274,7 +274,7 @@ window.ESTADO = {
     "casos": 6,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Se verifica el artefacto, no el exit code. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -295,7 +295,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Antes de construir, nombrar la herramienta que ya existe. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -315,7 +315,7 @@ window.ESTADO = {
     "casos": 4,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "No afirmar que algo no existe sin buscar en todas las fuentes. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -337,7 +337,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un síntoma en el destino no prueba dónde está la causa. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -358,7 +358,7 @@ window.ESTADO = {
     "casos": 5,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una cifra se lee en su fuente. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -378,7 +378,7 @@ window.ESTADO = {
     "casos": 6,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Lo que puede fallar en silencio lleva testigo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -398,7 +398,7 @@ window.ESTADO = {
     "casos": 6,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una instrucción ambigua e irreversible se confirma antes. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -419,7 +419,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un error repetible se corrige en el mecanismo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -441,7 +441,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un documento declara su lector y su propósito. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -462,7 +462,7 @@ window.ESTADO = {
     "casos": 6,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Lo que ya existe se lee o se reutiliza, no se copia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -483,7 +483,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Se integra contra el contrato real. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -507,7 +507,7 @@ window.ESTADO = {
      "**/*.ts"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Las dependencias apuntan al dominio. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -531,7 +531,7 @@ window.ESTADO = {
      "**/*.ts"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Reglas de negocio fuera de los controladores. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -556,7 +556,7 @@ window.ESTADO = {
      "**/*.ts"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Dependencias por constructor, como interfaz. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -580,7 +580,7 @@ window.ESTADO = {
      "**/*.ts"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Servicios externos detrás de una interfaz propia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -605,7 +605,7 @@ window.ESTADO = {
      "**/*.ts"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Integraciones externas con reintentos y tiempo límite. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -629,7 +629,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Errores manejados en un solo punto. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -654,7 +654,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Logs sin datos personales ni secretos. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -678,7 +678,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una homologación cruza por identificador estable. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -702,7 +702,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una hoja generada se verifica como la verá quien la recibe. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -727,7 +727,7 @@ window.ESTADO = {
      "**/*.html"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Librerías de UI de terceros detrás de wrappers propios. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -752,7 +752,7 @@ window.ESTADO = {
      "**/*.html"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un solo punto de acceso HTTP. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -776,7 +776,7 @@ window.ESTADO = {
      "**/*.html"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Tipado estricto, sin any. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -800,7 +800,7 @@ window.ESTADO = {
      "**/*.html"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Nada se guarda hasta el botón Guardar. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -823,7 +823,7 @@ window.ESTADO = {
      "**/*.html"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una vista de planeación solo afirma lo que dicen sus datos. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -849,7 +849,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Consultas siempre parametrizadas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -874,7 +874,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Los secretos nunca van en el código. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -900,7 +900,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Nunca datos reales de personas en pruebas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -926,7 +926,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Las personas se identifican por su cuenta, no por su nombre. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -950,7 +950,7 @@ window.ESTADO = {
      "**/*.py"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Permisos verificados en el servidor, no en la pantalla. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -974,7 +974,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Instantes con zona; fechas de calendario sin hora. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -996,7 +996,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Scripts idempotentes con su reversa. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1018,7 +1018,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un script, un objeto, un cambio. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1042,7 +1042,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Antes de migrar, se compara contra lo que corre. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1066,7 +1066,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una regla sobre datos se apoya en su distribución medida. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1090,7 +1090,7 @@ window.ESTADO = {
      "**/*.sql"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Tablas vivas e históricas separadas por su frontera. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1114,7 +1114,7 @@ window.ESTADO = {
      "**/*Tests.cs"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un verificador se prueba con casos de control. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1137,7 +1137,7 @@ window.ESTADO = {
      "**/*Tests.cs"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Un PR se juzga contra sus criterios de aceptación. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1160,7 +1160,7 @@ window.ESTADO = {
      "**/*.js"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Lo que escriben otros se normaliza; lo ilegible se denuncia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1183,7 +1183,7 @@ window.ESTADO = {
      "**/*.js"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "En Windows, los builds van por PowerShell. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1208,7 +1208,7 @@ window.ESTADO = {
      "**/*.js"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Rutas de servicio entre comillas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1231,7 +1231,7 @@ window.ESTADO = {
      "**/.gitignore"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Antes de documentar un repositorio, primero fetch. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1254,7 +1254,7 @@ window.ESTADO = {
      "**/.gitignore"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Operaciones sobre repos ajenos: simuladas y respaldadas. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1278,7 +1278,7 @@ window.ESTADO = {
      "**/.gitignore"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "En trabajo paralelo, push por subtarea. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1303,7 +1303,7 @@ window.ESTADO = {
      "**/*.js"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Una exclusión que no coincide aborta. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1324,7 +1324,7 @@ window.ESTADO = {
     "casos": 3,
     "aplica": [],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Lo capturado que no llegó se denuncia. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",
@@ -1347,7 +1347,7 @@ window.ESTADO = {
      "**/.gitignore"
     ],
     "fuentes": 1,
-    "creado": "2026-11-21",
+    "creado": "2026-12-15",
     "aprobada": "",
     "regla": "Commit por nombre de archivo con sesiones en paralelo. (Lección de ejemplo de la demostración: en tu corteza aquí va tu regla completa, accionable y verificable.)",
     "porque": "Cada lección nace de casos reales de tu bitácora; el porqué es lo que permite aplicarla bien en otro contexto.",

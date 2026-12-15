@@ -16,16 +16,16 @@
   const hora = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
 
   document.head.append(el("style", { textContent: `
-.orm-banda{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:flex-start;padding:10px 16px;font-size:13.5px;line-height:1.5;border-bottom:1px solid var(--line);color:var(--ink)}
+.orm-banda{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:flex-start;padding:10px 16px;font-size:var(--kz-fs-s);line-height:1.5;border-bottom:1px solid var(--kz-c-border);color:var(--kz-c-text)}
 .orm-banda[hidden]{display:none}
-.orm-banda.amarillo{background:var(--r1-suave,rgba(255,193,77,.14));border-bottom-color:var(--r1,#ffc14d)}
-.orm-banda.rojo,.orm-banda.muerto{background:rgba(255,95,126,.14);border-bottom-color:var(--r3,#ff5f7e)}
+.orm-banda.amarillo{background:var(--r1-suave,color-mix(in srgb,var(--kz-c-warning) 14%,transparent));border-bottom-color:var(--kz-c-warning-text)}
+.orm-banda.rojo,.orm-banda.muerto{background:color-mix(in srgb,var(--kz-c-critical) 14%,transparent);border-bottom-color:var(--kz-c-critical-text)}
 .orm-banda .orm-ico{flex:none;width:18px;height:18px;margin-top:1px}
-.orm-banda.amarillo .orm-ico{color:var(--r1,#ffc14d)}.orm-banda.rojo .orm-ico,.orm-banda.muerto .orm-ico{color:var(--r3,#ff5f7e)}
+.orm-banda.amarillo .orm-ico{color:var(--kz-c-warning-text)}.orm-banda.rojo .orm-ico,.orm-banda.muerto .orm-ico{color:var(--kz-c-critical-text)}
 .orm-banda strong{font-weight:650}
-.orm-banda code{font-family:var(--mono);font-size:12px}
-.orm-banda .orm-cerrar{margin-left:auto;appearance:none;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;padding:0 4px}
-.orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+.orm-banda code{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs)}
+.orm-banda .orm-cerrar{margin-left:auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0 4px}
+.orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 ` }));
 
   const ICO = '<svg class="orm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';

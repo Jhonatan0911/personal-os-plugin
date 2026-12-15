@@ -26,15 +26,17 @@
     3. Geometría redondeada (RoundedBoxGeometry) -> los cantos vivos son lo que delata a una caja.
     4. Texturas con grano (madera, yeso, tela, alfombra) -> ninguna superficie de color liso.
 -->
+<!-- marca Implante: korteza.css trae las fuentes, los tokens base y los semánticos por tema -->
+<link rel="stylesheet" href="/plantillas/marca/manual/korteza.css">
+<script>
+  // Mismo tema que la consola (misma clave): oscuro por omisión.
+  try { document.documentElement.dataset.theme = localStorage.getItem('kz-consola-tema') === 'light' ? 'light' : 'dark'; } catch (_) { document.documentElement.dataset.theme = 'dark'; }
+</script>
 <style>
-  /* Paleta clara y natural, a juego con la escena: hueso, salvia, madera. */
-  :root{
-    --papel:#f4f2ec; --tarjeta:#fbfaf6; --tinta:#2b3038; --suave:#6b7480; --tenue:#9aa2ac;
-    --linea:#e2ded3; --acento:#6fa08c;
-  }
+  /* Marca Implante: los tokens de /plantillas/marca/manual/korteza.css; la escena toma el fondo del tema. */
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--papel);color:var(--tinta);
-    font:14px/1.5 ui-sans-serif,system-ui,"Segoe UI",sans-serif;overflow:hidden}
+  html,body{margin:0;height:100%;background:var(--kz-c-bg);color:var(--kz-c-text);
+    font:var(--kz-fs-s)/1.5 var(--kz-font-ui);overflow:hidden}
   /* El canvas NO pasa por debajo del panel: si lo hiciera, la sala de juntas quedaría escondida
      detrás de él y los clics caerían en un sitio distinto del que se ve. */
   /* Un <canvas> es elemento reemplazado: left/right NO lo estiran (se queda en 300×150). Por eso
@@ -42,48 +44,49 @@
   #lienzo{position:fixed;top:0;left:0;width:calc(100vw - 322px);height:100vh;display:block}
   @media (max-width:900px){ #lienzo{width:100vw} #panel{display:none} }
   header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-    padding:10px 16px;background:linear-gradient(#f4f2ecf2,#f4f2ec00);pointer-events:none}
-  header h1{margin:0;font-size:15px;letter-spacing:.2px;font-weight:650}
-  header .sub{color:var(--tenue);font-size:12px}
-  .chip{pointer-events:auto;background:var(--tarjeta);border:1px solid var(--linea);border-radius:999px;
-    padding:5px 11px;font-size:12px;color:var(--suave);cursor:pointer;
-    box-shadow:0 1px 2px #2b303810;transition:border-color .15s,color .15s}
-  .chip:hover{border-color:#c9d3cb}
-  .chip[aria-pressed=true]{color:#25604f;border-color:#8fbfaa;background:#eaf4ef}
+    padding:10px 16px;background:var(--kz-c-bg);border-bottom:1px solid var(--kz-c-border);pointer-events:none}
+  header h1{margin:0;font:600 var(--kz-fs-m)/1.2 var(--kz-font-display)}
+  header .sub{color:var(--kz-c-text-2);font-size:var(--kz-fs-xs)}
+  .chip{pointer-events:auto;background:var(--kz-c-surface);border:1px solid var(--kz-c-control-border);border-radius:999px;
+    padding:0 12px;min-height:32px;font:500 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2);cursor:pointer;
+    transition:border-color .15s,color .15s,background .15s}
+  .chip:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
+  .chip[aria-pressed=true]{color:var(--kz-c-text);border-color:var(--kz-c-text);background:var(--kz-c-hover)}
+  .chip:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   .grupo{pointer-events:auto;display:flex;gap:5px;margin-left:6px;flex-wrap:wrap}
-  #panel{position:fixed;right:14px;top:52px;width:296px;max-height:calc(100% - 76px);overflow:auto;
-    z-index:5;background:#fbfaf6f2;border:1px solid var(--linea);border-radius:14px;padding:13px;
-    box-shadow:0 6px 22px #2b303814}
-  #panel h2{margin:0 0 8px;font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--tenue)}
+  #panel{position:fixed;right:14px;top:64px;width:296px;max-height:calc(100% - 88px);overflow:auto;
+    z-index:5;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);padding:14px}
+  #panel h2{margin:0 0 8px;font:600 var(--kz-fs-xs)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2)}
   #panel h2.sig{margin-top:14px}
-  .ag{display:flex;gap:9px;padding:8px 0;border-top:1px solid #ece8dd}
+  .ag{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--kz-c-border)}
   .ag:first-of-type{border-top:0}
-  .ag .pip{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;box-shadow:0 0 0 2px #ffffffcc}
-  .ag .n{font-weight:620;font-size:12.5px}
-  .ag .m{color:var(--tenue);font-size:11.5px}
-  .vacio{color:var(--suave);font-size:12.5px;padding:6px 0}
-  #avisos{margin-top:10px;padding-top:9px;border-top:1px solid var(--linea);color:#9a7b28;font-size:11.5px}
+  .ag .pip{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;box-shadow:0 0 0 2px var(--kz-c-surface)}
+  .ag .n{font-weight:600;font-size:var(--kz-fs-s)}
+  .ag .m{color:var(--kz-c-text-2);font-size:var(--kz-fs-xs)}
+  .vacio{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);padding:6px 0}
+  #avisos{margin-top:10px;padding-top:9px;border-top:1px solid var(--kz-c-border);color:var(--kz-c-warning-text);font-size:var(--kz-fs-xs)}
   #avisos:empty{display:none}
-  footer{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:9px 16px;color:var(--tenue);
-    font-size:11.5px;background:linear-gradient(#f4f2ec00,#f4f2ecf2);pointer-events:none}
-  #ayuda{position:fixed;left:14px;bottom:34px;z-index:5;color:var(--suave);font-size:11.5px;
-    background:#fbfaf6e6;border:1px solid var(--linea);border-radius:10px;padding:7px 11px;pointer-events:none}
-  #ayuda b{color:var(--tinta);font-weight:620}
+  footer{position:fixed;bottom:0;left:0;right:0;z-index:5;padding:9px 16px;color:var(--kz-c-text-2);
+    font-size:var(--kz-fs-xs);background:var(--kz-c-bg);border-top:1px solid var(--kz-c-border);pointer-events:none}
+  #ayuda{position:fixed;left:14px;bottom:44px;z-index:5;color:var(--kz-c-text-2);font-size:var(--kz-fs-xs);
+    background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:7px 11px;pointer-events:none}
+  #ayuda b{color:var(--kz-c-text);font-weight:600}
   /* Etiqueta que sigue al puntero: convierte "se puede pulsar" en algo visible sin explicarlo. */
-  #pista{position:fixed;z-index:7;display:none;pointer-events:none;background:#2b3038ee;color:#f7f5ee;
-    border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:600;box-shadow:0 3px 10px #2b303826}
-  kbd{background:#eeebe1;border:1px solid var(--linea);border-radius:4px;padding:0 4px;font:inherit;color:var(--suave)}
-  #error{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:#f4f2ecf7;padding:32px}
-  #error h2{color:#b1495c;margin:0 0 10px}
-  pre{background:#fbfaf6;border:1px solid var(--linea);padding:12px;border-radius:10px;overflow:auto;color:var(--suave)}
+  #pista{position:fixed;z-index:7;display:none;pointer-events:none;background:var(--kz-c-surface-raised);color:var(--kz-c-text);
+    border:1px solid var(--kz-c-border-strong);border-radius:8px;padding:5px 9px;font-size:var(--kz-fs-xs);font-weight:600;box-shadow:var(--kz-shadow-2)}
+  kbd{background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border);border-radius:4px;padding:0 4px;font:inherit;color:var(--kz-c-text-2)}
+  #error{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:var(--kz-c-bg);padding:32px}
+  #error h2{color:var(--kz-c-critical-text);margin:0 0 10px}
+  pre{background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);padding:12px;border-radius:10px;overflow:auto;color:var(--kz-c-text-2);font-family:var(--kz-font-mono)}
+  #fallo{background:var(--kz-c-critical-subtle);border:1px solid var(--kz-c-critical);color:var(--kz-c-text)}
+  .tenue{color:var(--kz-c-text-2)}
 
   /* MODO EMBEBIDO (?embebida=1, dentro del iframe de la consola): la consola ya pone el título y el
      contexto; aquí solo quedan los controles mínimos flotando sobre la escena. */
-  body.embebida header{background:none;padding:8px 10px;gap:6px}
+  body.embebida header{background:none;border:0;padding:8px 10px;gap:6px}
   body.embebida header h1, body.embebida header .sub, body.embebida #panel,
   body.embebida footer, body.embebida #ayuda{display:none}
   body.embebida .grupo{margin-left:0}
-  body.embebida .chip{background:#fbfaf6e6;padding:4px 10px}
   body.embebida #lienzo{width:100vw}
 </style>
 </head>
@@ -127,15 +130,14 @@
 <footer id="pie"></footer>
 
 <div id="fallo" style="position:fixed;left:14px;bottom:80px;z-index:8;display:none;max-width:min(680px,92vw);
-  background:#fdeef0;border:1px solid #e8b5be;color:#8f2f42;border-radius:10px;padding:10px 13px;
-  font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap"></div>
+  border-radius:10px;padding:10px 13px;font:12px/1.55 var(--kz-font-mono);white-space:pre-wrap"></div>
 
 <div id="error"><div class="caja" style="max-width:620px">
   <h2>Esto no se abre con doble clic</h2>
   <p>La oficina necesita el servidor local del Personal OS: three.js solo se distribuye como módulos ES y
      el navegador los bloquea por <code>file://</code>. Arráncalo así:</p>
   <pre>node automation/os-servidor.js</pre>
-  <p style="color:#9aa2ac">Luego entra a <code>http://127.0.0.1:7318/estado/oficina.html</code> (o ábrela desde la consola).</p>
+  <p class="tenue">Luego entra a <code>http://127.0.0.1:7318/estado/oficina.html</code> (o ábrela desde la consola).</p>
 </div></div>
 
 <script>
@@ -232,6 +234,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 
 const escena = new THREE.Scene();
+{ const fondo = getComputedStyle(document.documentElement).getPropertyValue('--kz-c-bg').trim(); if (fondo) P.cielo = new THREE.Color(fondo).getHex(); }
 escena.background = new THREE.Color(P.cielo);
 escena.fog = new THREE.Fog(P.cielo, 44, 96);
 

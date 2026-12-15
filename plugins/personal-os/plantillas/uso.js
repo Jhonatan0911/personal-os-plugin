@@ -3,8 +3,8 @@
  *
  * Cuánto se gasta por semana y en qué: límite del plan (si la línea de estado lo guarda), tokens por día y por ámbito
  * (laboral, personal, mixto), las sesiones más pesadas y el costo estimado del propio Personal OS. Datos: GET /api/uso.
- * Clases con prefijo uso- (CO-099). Colores de los ámbitos validados para modo oscuro y daltonismo (dataviz):
- * laboral #4c9bff · personal #b86ad6 · mixto #c98a2e; siempre con leyenda y etiqueta, nunca solo el color.
+ * Clases con prefijo uso- (CO-099). Los ámbitos van en tres tonos del color del texto de la marca (el cian queda para
+ * la actividad): laboral pleno, personal secundario, mixto tenue; siempre con leyenda y etiqueta, nunca solo el color.
  */
 (function () {
   "use strict";
@@ -13,7 +13,7 @@
   if (!tabs || !main) return;
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const COL = { laboral: "#4c9bff", personal: "#b86ad6", mixto: "#c98a2e" };
+  const COL = { laboral: "var(--kz-c-text)", personal: "var(--kz-c-text-2)", mixto: "color-mix(in srgb, var(--kz-c-text) 32%, transparent)" };
   const NOM = { laboral: "Laboral", personal: "Personal", mixto: "Mixto" };
   const nf = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 1 });
   const M = (n) => n >= 1e9 ? nf.format(n / 1e9) + " mil M" : n >= 1e6 ? nf.format(n / 1e6) + " M" : n >= 1e3 ? nf.format(n / 1e3) + " mil" : String(Math.round(n));
@@ -25,45 +25,47 @@
 #view-uso [hidden]{display:none!important}
 .uso-col{width:min(1120px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 34px;display:flex;flex-direction:column;gap:16px}
 .uso-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.uso-top h2{margin:0;font:600 18px var(--sans);flex:1}
-.uso-top select,.uso-btn{appearance:none;font:600 12.5px var(--sans);background:var(--panel-2);color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
-.uso-btn:hover,.uso-top select:hover{border-color:var(--synapse)}
+.uso-top h2{margin:0;font:600 var(--kz-fs-l) var(--kz-font-ui);flex:1}
+.uso-top select,.uso-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
+.uso-btn:hover,.uso-top select:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
 .uso-btn:disabled{opacity:.55;cursor:progress}
-.uso-sello{font-size:12px;color:var(--muted-2)}.uso-sello.error{color:var(--r3)}
-.uso-btn:focus-visible,.uso-top select:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+.uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-sello.error{color:var(--kz-c-critical-text)}
+.uso-btn:focus-visible,.uso-top select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.uso-tile{background:linear-gradient(180deg,rgba(17,26,41,.75),rgba(15,22,34,.75));border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.uso-tile .k{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.uso-tile .v{font:700 26px var(--sans);margin:6px 0 2px;color:var(--ink)}
-.uso-tile .s{font-size:12.5px;color:var(--muted-2);line-height:1.45}
-.uso-meter{height:8px;border-radius:99px;background:var(--panel-2);overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}
-.uso-meter i{display:block;height:100%;border-radius:99px;background:var(--synapse)}
-.uso-meter i.alto{background:var(--r2,#ff9a52)}.uso-meter i.critico{background:var(--r3)}
-.uso-panel{background:linear-gradient(180deg,rgba(17,26,41,.75),rgba(15,22,34,.75));border:1px solid var(--line);border-radius:16px;padding:16px}
-.uso-panel h3{margin:0 0 4px;font:600 15px var(--sans)}
-.uso-panel .nota{font-size:12.5px;color:var(--muted-2);margin:0 0 12px;line-height:1.5}
+.uso-tile{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:14px 16px}
+.uso-tile .k{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
+.uso-tile .v{font:700 var(--kz-fs-xl) var(--kz-font-ui);margin:6px 0 2px;color:var(--kz-c-text)}
+.uso-tile .s{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);line-height:1.45}
+.uso-meter{height:8px;border-radius:99px;background:var(--kz-c-surface-raised);overflow:hidden;margin:8px 0 4px;border:1px solid var(--kz-c-border)}
+.uso-meter i{display:block;height:100%;border-radius:99px;background:var(--kz-c-accent)}
+.uso-meter i.alto{background:var(--kz-c-warning-text)}.uso-meter i.critico{background:var(--kz-c-critical-text)}
+.uso-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:16px}
+.uso-panel h3{margin:0 0 4px;font:600 var(--kz-fs-s) var(--kz-font-ui)}
+.uso-panel .nota{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin:0 0 12px;line-height:1.5}
 .uso-dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
 @media (max-width:880px){.uso-dos{grid-template-columns:1fr}}
-.uso-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted-2);margin-bottom:8px}
+.uso-ley{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-bottom:8px}
 .uso-ley span{display:inline-flex;align-items:center;gap:6px}.uso-ley i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .uso-svg{width:100%;height:auto;display:block;overflow:visible}
-.uso-svg text{fill:var(--muted-2);font:11px var(--sans)}
-.uso-tip{position:fixed;pointer-events:none;background:var(--panel);border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font-size:12.5px;color:var(--ink);z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4);min-width:150px}
-.uso-tip b{display:block;margin-bottom:4px}.uso-tip .f{display:flex;justify-content:space-between;gap:12px;color:var(--muted-2)}.uso-tip .f i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
+.uso-svg text{fill:var(--kz-c-text-2);font:var(--kz-fs-xs) var(--kz-font-ui)}
+.uso-tip{position:fixed;pointer-events:none;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:8px 10px;font-size:var(--kz-fs-xs);color:var(--kz-c-text);z-index:50;box-shadow:var(--kz-shadow-2);min-width:150px}
+.uso-tip b{display:block;margin-bottom:4px}.uso-tip .f{display:flex;justify-content:space-between;gap:12px;color:var(--kz-c-text-2)}.uso-tip .f i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:6px}
 .uso-amb{display:flex;flex-direction:column;gap:12px}
-.uso-amb .fila .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}.uso-amb .fila .t b{font-weight:600}
-.uso-amb .barra{height:12px;border-radius:4px;background:var(--panel-2);overflow:hidden}
+.uso-amb .fila .t{display:flex;justify-content:space-between;font-size:var(--kz-fs-s);margin-bottom:5px}.uso-amb .fila .t b{font-weight:600}
+.uso-amb .barra{height:12px;border-radius:4px;background:var(--kz-c-surface-raised);overflow:hidden}
 .uso-amb .barra i{display:block;height:100%;border-radius:4px}
-.uso-tabla{width:100%;border-collapse:collapse;font-size:13px}
-.uso-tabla th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line-strong)}
-.uso-tabla td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.uso-tabla td.n,.uso-tabla th.n{text-align:right;font-family:var(--mono);white-space:nowrap}
-.uso-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}.uso-chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
-.uso-chip small{color:var(--muted)}
+.uso-tabla{width:100%;border-collapse:collapse;font-size:var(--kz-fs-s)}
+.uso-tabla th{font:600 var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2);text-align:left;padding:8px 8px;border-bottom:1px solid var(--kz-c-border-strong)}
+.uso-tabla td{padding:8px;border-bottom:1px solid var(--kz-c-border);vertical-align:top}
+.uso-tabla td.n,.uso-tabla th.n{text-align:right;font-family:var(--kz-font-mono);white-space:nowrap}
+.uso-chip{display:inline-flex;align-items:center;gap:6px;font-size:var(--kz-fs-xs);white-space:nowrap}.uso-chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.uso-chip small{color:var(--kz-c-text-2)}
 .uso-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
-.uso-os div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted-2)}.uso-os b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
-.uso-cargando{padding:40px 10px;text-align:center;color:var(--muted-2);font-size:14px}
-details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);margin-top:10px}
+.uso-os div{border:1px solid var(--kz-c-border);border-radius:12px;padding:10px 12px;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-os b{display:block;font-size:var(--kz-fs-m);color:var(--kz-c-text);margin-bottom:2px}
+.uso-cargando{padding:40px 10px;text-align:center;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
+details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:10px}
+/* celular: área táctil mínima de 44 px */
+@media (max-width:600px){.uso-top select,.uso-btn{min-height:44px;min-width:44px}#view-uso summary{display:flex;align-items:center;min-height:44px}}
 ` }));
 
   // ------------------------------------------------------------ pestaña y vista
@@ -142,7 +144,7 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
     // sesiones más pesadas
     const pTop = el("div", { className: "uso-panel" }, el("h3", { textContent: "Las sesiones que más gastaron" }),
       el("p", { className: "nota", textContent: "El peso lo pone sobre todo lo re-leído: cada respuesta vuelve a leer la conversación entera. Una sesión muy larga cuesta más que muchas cortas; compactar o empezar otra ahorra." }));
-    pTop.append(el("div", { style: "overflow:auto" }, el("table", { className: "uso-tabla", innerHTML: `<thead><tr><th>Sesión</th><th>Ámbito</th><th class="n">Tokens</th><th class="n">Salida</th><th class="n">Respuestas</th><th class="n">Costo eq.</th></tr></thead><tbody>${d.top.map((s) => `<tr><td>${esc(s.titulo)}<br><small style="color:var(--muted)">${esc(s.carpeta)}${s.os ? "" : " · sin Personal OS"}</small></td><td><span class="uso-chip"><i style="background:${COL[s.ambito]}"></i>${NOM[s.ambito]}${s.porTema ? " <small>por tema</small>" : ""}</span></td><td class="n">${M(s.total)}</td><td class="n">${M(s.salida)}</td><td class="n">${s.req}</td><td class="n">${s.costo ? USD(s.costo) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">Sin sesiones esta semana.</td></tr>'}</tbody>` })));
+    pTop.append(el("div", { style: "overflow:auto" }, el("table", { className: "uso-tabla", innerHTML: `<thead><tr><th>Sesión</th><th>Ámbito</th><th class="n">Tokens</th><th class="n">Salida</th><th class="n">Respuestas</th><th class="n">Costo eq.</th></tr></thead><tbody>${d.top.map((s) => `<tr><td>${esc(s.titulo)}<br><small style="color:var(--kz-c-text-2)">${esc(s.carpeta)}${s.os ? "" : " · sin Personal OS"}</small></td><td><span class="uso-chip"><i style="background:${COL[s.ambito]}"></i>${NOM[s.ambito]}${s.porTema ? " <small>por tema</small>" : ""}</span></td><td class="n">${M(s.total)}</td><td class="n">${M(s.salida)}</td><td class="n">${s.req}</td><td class="n">${s.costo ? USD(s.costo) : "—"}</td></tr>`).join("") || '<tr><td colspan="6">Sin sesiones esta semana.</td></tr>'}</tbody>` })));
 
     // costo del OS
     const pOS = el("div", { className: "uso-panel" }, el("h3", { textContent: "¿Cuánto cuesta y cuánto rinde el Personal OS?" }),
@@ -168,7 +170,7 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
     const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "uso-svg"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Tokens por día y por ámbito");
     let h = "";
-    for (let i = 0; i <= 4; i++) { const v = techo * i / 4, y = pt + alto - alto * i / 4; h += `<line x1="${pl}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="rgba(120,150,200,.12)"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end">${M(v)}</text>`; }
+    for (let i = 0; i <= 4; i++) { const v = techo * i / 4, y = pt + alto - alto * i / 4; h += `<line x1="${pl}" x2="${W - 8}" y1="${y}" y2="${y}" stroke="var(--kz-c-border)"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end">${M(v)}</text>`; }
     const bw = Math.min(56, ancho / dias.length * 0.6);
     dias.forEach((x, i) => {
       const cx = pl + ancho * (i + 0.5) / dias.length; let y = pt + alto;
@@ -185,7 +187,7 @@ details.uso-det summary{cursor:pointer;font-size:12.5px;color:var(--muted-2);mar
     svg.addEventListener("mousemove", (e) => {
       const r = e.target.closest && e.target.closest(".hit"); if (!r) { tip.hidden = true; return; }
       const x = dias[+r.dataset.i];
-      tip.innerHTML = `<b>${fecha(x.dia)}</b>${["laboral", "personal", "mixto"].map((k) => `<div class="f"><span><i style="background:${COL[k]}"></i>${NOM[k]}</span><span>${M(x[k])}</span></div>`).join("")}<div class="f" style="margin-top:4px;color:var(--ink)"><span>Total</span><span>${M(x.laboral + x.personal + x.mixto)}</span></div>`;
+      tip.innerHTML = `<b>${fecha(x.dia)}</b>${["laboral", "personal", "mixto"].map((k) => `<div class="f"><span><i style="background:${COL[k]}"></i>${NOM[k]}</span><span>${M(x[k])}</span></div>`).join("")}<div class="f" style="margin-top:4px;color:var(--kz-c-text)"><span>Total</span><span>${M(x.laboral + x.personal + x.mixto)}</span></div>`;
       tip.hidden = false; tip.style.left = Math.min(innerWidth - 190, e.clientX + 14) + "px"; tip.style.top = e.clientY + 14 + "px";
     });
     svg.addEventListener("mouseleave", () => { tip.hidden = true; });

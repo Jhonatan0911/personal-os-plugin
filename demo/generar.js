@@ -8,6 +8,7 @@
  *
  *   node demo/generar.js        → demo/consola.html + demo/_datos/datos.js
  *   node demo/generar.js --salida <carpeta>  → la misma demo en otra carpeta (capturas y pruebas)
+ *   node demo/generar.js --salida <carpeta> --conservar  → además deja el estado de ejemplo para el servidor
  */
 'use strict';
 const fs = require('fs');
@@ -115,5 +116,8 @@ const datos = fs.readFileSync(path.join(EST, '_datos', 'datos.js'), 'utf8')
   // La demo no enlaza a archivos: en la web no existen.
   .replace(/\n\s*"archivo": "[^"]*",?/g, '');
 fs.writeFileSync(path.join(OUT, '_datos', 'datos.js'), datos.replace('ARCHIVO PRIVADO: no se publica ni se sube a ningún servicio.', 'DEMOSTRACIÓN con datos ficticios: se publica en la landing.'), 'utf8');
-fs.rmSync(TMP, { recursive: true, force: true });
+// --conservar: deja el estado de ejemplo para levantar el servidor contra él (capturas de las vistas con servidor):
+//   PERSONAL_OS_HOME=<home> node plugins/personal-os/scripts/os-servidor.js --puerto 7390
+if (process.argv.includes('--conservar')) console.log('\nEstado de ejemplo conservado. PERSONAL_OS_HOME =', HOME);
+else fs.rmSync(TMP, { recursive: true, force: true });
 console.log('\nDemo escrita en', OUT);
