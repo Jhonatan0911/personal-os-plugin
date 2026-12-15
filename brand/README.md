@@ -10,6 +10,7 @@ Sin «™» hasta la revisión en la SIC.
 | `logo-monochrome.svg` | Un solo color (`currentColor`): sellos, impresión, fondos claros. |
 | `favicon.svg` | Ícono de pestaña: fondo Deep Space y trazo más grueso para 16-32 px. |
 | `tokens.css` | Colores y tipografías: la fuente única de la marca. |
+| `fonts/` | Fuentes empaquetadas en woff2 (latin y latin-ext, sin red): Ubuntu 300/400/500/700 e itálica 400, Inter y JetBrains Mono variables (400-700). `fonts.css` trae los `@font-face`; licencias en `UFL.txt` (Ubuntu) y `OFL.txt` (Inter y JetBrains Mono). |
 | `banner.html` | Banner 1344×756 para la landing y redes; se exporta a PNG con un navegador sin ventana. |
 | `manual/index.html` | **Manual de marca e identidad**: posicionamiento, isotipo, logotipo, construcción, tamaños, versiones, usos incorrectos, paleta, degradado, tipografía, iconografía, voz y aplicaciones. |
 | `manual/design-system.html` | **Design System (Atomic Design)**: fundamentos (escalas 50-900, semánticos oscuro/claro, contraste WCAG en vivo, espacio, radios, elevación, texto), átomos, moléculas y organismos vivos con «Úsalo / Evítalo» y su HTML copiable. |
@@ -20,9 +21,11 @@ Sin «™» hasta la revisión en la SIC.
 
 ## Usar el sistema en otra página
 ```html
+<link rel="stylesheet" href="brand/fonts/fonts.css">
 <link rel="stylesheet" href="brand/manual/korteza.css">
 <script src="brand/manual/korteza.js"></script>
 ```
+`korteza.css` ya importa `fonts/fonts.css`; quien use solo `tokens.css` enlaza `brand/fonts/fonts.css` aparte (rutas relativas: copiar la carpeta `fonts/` completa).
 Tema: oscuro por defecto; `<html data-theme="light">` lo fuerza claro. En las páginas del manual, `?theme=dark|light` en la URL manda sobre lo guardado.
 
 ## Regenerar los PDF
@@ -36,7 +39,8 @@ Imprime en tema oscuro, A4 horizontal, una sección por página. En el PDF el te
 ## Reglas
 - **El degradado** `#00D4FF → #397BFF → #985CFF` se usa solo en el isotipo, la acción principal y un acento por pantalla.
 - **Fondo:** Deep Space `#081020`, superficies `#171F32`. Texto `#F8FAFC`, secundario `#A9B4CC`.
-- **Tipografía:** Space Grotesk (títulos), Inter (interfaz), JetBrains Mono (datos y código).
+- **Tipografía:** Ubuntu (títulos y logotipo; 300, 400, 500, 700), Inter (interfaz), JetBrains Mono (datos y código).
+  Siempre desde `fonts/fonts.css`, nunca desde Google Fonts: la marca funciona sin red.
 - **Lema:** «Intelligence in Motion.» El cierre en español es «Organiza. Decide. Ejecuta. Aprende.».
 - **Los textos solo prometen lo que el código hace.** Nada de «evita todos los errores» ni «trazabilidad total»
   (auditoría externa del 13/12, H1 y H11).

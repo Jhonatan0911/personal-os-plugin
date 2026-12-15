@@ -19,8 +19,9 @@
   /* El degradado se reserva para el isotipo, la acción principal y el acento de marca */
   --kz-gradient: linear-gradient(135deg, var(--kz-cyan) 0%, var(--kz-blue) 50%, var(--kz-violet) 100%);
 
-  /* Tipografía */
-  --kz-font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
+     Los archivos van empaquetados en fonts/fonts.css, sin red. */
+  --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
   --kz-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
   --kz-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 }

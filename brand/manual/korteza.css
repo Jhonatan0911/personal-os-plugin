@@ -6,6 +6,7 @@
    - Tema oscuro por defecto; tema claro real con [data-theme="light"].
    - Componentes con prefijo kz- y clases tipo BEM. Mobile-first.
    ===================================================================== */
+@import url("../fonts/fonts.css");
 @import url("../tokens.css");
 
 :root {
@@ -36,8 +37,8 @@
   --kz-text-display: 700 clamp(40px, 6vw, 64px)/1.04 var(--kz-font-display);
   --kz-text-h1: 700 clamp(32px, 4.2vw, 44px)/1.1 var(--kz-font-display);
   --kz-text-h2: 700 clamp(26px, 3vw, 32px)/1.15 var(--kz-font-display);
-  --kz-text-h3: 600 24px/1.25 var(--kz-font-display);
-  --kz-text-h4: 600 20px/1.3 var(--kz-font-display);
+  --kz-text-h3: 500 24px/1.25 var(--kz-font-display);
+  --kz-text-h4: 500 20px/1.3 var(--kz-font-display);
   --kz-text-body-l: 400 18px/1.55 var(--kz-font-ui);
   --kz-text-body: 400 16px/1.55 var(--kz-font-ui);
   --kz-text-body-s: 400 14px/1.5 var(--kz-font-ui);

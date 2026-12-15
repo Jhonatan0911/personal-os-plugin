@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <title>Korteza · banner</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <style>
   html, body { margin: 0; background: var(--kz-deep-space); }
@@ -39,6 +38,11 @@
     border: 1px solid rgba(0,212,255,.45); border-radius: 999px; font-size: 21px; font-weight: 600; white-space: nowrap; }
   .kzb-foot em { font-style: normal; color: var(--kz-cyan); }
   .kzb-foot em + em { color: var(--kz-violet); }
+  /* Al imprimir, el texto degradado (background-clip: text) deja marcos finos en Chrome: va en color sólido, como en el manual */
+  @media print {
+    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kzb-copy h1 span { background: none !important; color: var(--kz-cyan) !important; -webkit-text-fill-color: currentColor; }
+  }
 </style>
 </head>
 <body>

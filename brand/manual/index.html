@@ -6,16 +6,14 @@
 <title>KORTEZA · Manual de marca e identidad</title>
 <meta name="description" content="Manual de marca de KORTEZA: isotipo, logotipo, color, tipografía, voz y aplicaciones.">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="korteza.css">
 <script src="korteza.js"></script>
 <style>
   /* Solo de esta página */
   .mb-cover-title { max-width: 14ch; }
   .mb-attr { display: grid; gap: 6px; }
-  .mb-attr b { font: 600 17px/1.3 var(--kz-font-display); color: var(--kz-c-text); }
+  .mb-attr b { font: 500 17px/1.3 var(--kz-font-display); color: var(--kz-c-text); }
   .mb-sizes { width: 100%; display: flex; align-items: flex-end; gap: 32px; flex-wrap: wrap; justify-content: center; }
   .mb-sizes figure { margin: 0; display: grid; justify-items: center; gap: 10px; font: 500 12px/1 var(--kz-font-mono); color: inherit; }
   .mb-noise { background:
@@ -151,7 +149,7 @@
     <div class="kz-doc-section__head">
       <span class="kz-doc-section__num">03</span>
       <h2 class="kz-h1">Logotipo</h2>
-      <p class="kz-doc-section__lead">KORTEZA en Space Grotesk Bold, mayúsculas, tracking +8 %. El isotipo, una barra degradada vertical y el nombre forman el logotipo horizontal; el apilado se usa en formatos cuadrados.</p>
+      <p class="kz-doc-section__lead">KORTEZA en Ubuntu Bold, mayúsculas, tracking +8 %. El isotipo, una barra degradada vertical y el nombre forman el logotipo horizontal; el apilado se usa en formatos cuadrados.</p>
     </div>
     <div class="kz-grid kz-grid--2">
       <div class="kz-spec">
@@ -398,19 +396,19 @@
     <div class="kz-doc-section__head">
       <span class="kz-doc-section__num">10</span>
       <h2 class="kz-h1">Tipografía</h2>
-      <p class="kz-doc-section__lead">Tres familias libres de Google Fonts, cada una con un trabajo. Si no cargan, el sistema cae en Segoe UI / system-ui y Cascadia Code / Consolas.</p>
+      <p class="kz-doc-section__lead">Tres familias libres, empaquetadas con la marca en <code>brand/fonts/</code> (woff2, sin red), cada una con un trabajo. Ubuntu va con la Ubuntu Font Licence; Inter y JetBrains Mono, con la SIL Open Font License. Si no cargan, el sistema cae en Segoe UI / system-ui y Cascadia Code / Consolas.</p>
     </div>
     <div class="kz-grid kz-grid--3">
-      <div class="kz-card"><div class="kz-overline">Títulos</div><div class="mb-font" style="font-family:var(--kz-font-display);font-weight:700">Aa</div><b class="kz-h4">Space Grotesk</b><p class="kz-card__body">500 · 600 · 700. Titulares, el nombre KORTEZA y cifras grandes.</p><p class="mb-glyphs" style="font-family:var(--kz-font-display)">ABCDEFGHIJKLMNÑ 0123456789</p></div>
+      <div class="kz-card"><div class="kz-overline">Títulos</div><div class="mb-font" style="font-family:var(--kz-font-display);font-weight:700">Aa</div><b class="kz-h4">Ubuntu</b><p class="kz-card__body">300 · 400 · 500 · 700. Titulares, el logotipo KORTEZA y cifras grandes.</p><p class="mb-glyphs" style="font-family:var(--kz-font-display)">ABCDEFGHIJKLMNÑ 0123456789</p></div>
       <div class="kz-card"><div class="kz-overline">Interfaz</div><div class="mb-font" style="font-family:var(--kz-font-ui);font-weight:600">Aa</div><b class="kz-h4">Inter</b><p class="kz-card__body">400 · 500 · 600 · 700. Texto corrido, botones, formularios y navegación.</p><p class="mb-glyphs" style="font-family:var(--kz-font-ui)">abcdefghijklmnñ ¿?¡! áéíóú</p></div>
       <div class="kz-card"><div class="kz-overline">Datos</div><div class="mb-font" style="font-family:var(--kz-font-mono);font-weight:500">Aa</div><b class="kz-h4">JetBrains Mono</b><p class="kz-card__body">400 · 500 · 600. Claves (DEMO-123), horas, HEX, código y rutas.</p><p class="mb-glyphs" style="font-family:var(--kz-font-mono)">C-012 · 08:45 · #397BFF</p></div>
     </div>
     <h3 class="kz-doc-sub">Escala</h3>
     <div>
-      <div class="kz-type-row"><span class="kz-type-row__meta">Display · Space Grotesk 700<br>64/1.04</span><span class="kz-display">Intelligence in Motion.</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">Display · Ubuntu 700<br>64/1.04</span><span class="kz-display">Intelligence in Motion.</span></div>
       <div class="kz-type-row"><span class="kz-type-row__meta">H1 · 700 · 44/1.1</span><span class="kz-h1">Compromisos de la semana</span></div>
       <div class="kz-type-row"><span class="kz-type-row__meta">H2 · 700 · 32/1.15</span><span class="kz-h2">Salud del sistema</span></div>
-      <div class="kz-type-row"><span class="kz-type-row__meta">H3 · 600 · 24/1.25</span><span class="kz-h3">Riesgos abiertos</span></div>
+      <div class="kz-type-row"><span class="kz-type-row__meta">H3 · Ubuntu 500 · 24/1.25</span><span class="kz-h3">Riesgos abiertos</span></div>
       <div class="kz-type-row"><span class="kz-type-row__meta">Body · Inter 400 · 16/1.55</span><span class="kz-body">El punto 3 del Proyecto Demo sigue sin responsable; vence el viernes.</span></div>
       <div class="kz-type-row"><span class="kz-type-row__meta">Caption · Inter 500 · 12/1.4</span><span class="kz-caption">Última verificación: hoy 08:45 (hora local)</span></div>
       <div class="kz-type-row"><span class="kz-type-row__meta">Mono · JetBrains 400 · 14/1.5</span><span class="kz-mono">DEMO-123 · En QA · 2,5 h</span></div>
