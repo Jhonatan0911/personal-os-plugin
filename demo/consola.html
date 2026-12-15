@@ -1091,6 +1091,9 @@ details.kz-code .kz-code__copy { top: 52px; }
   .cx-empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:30px;text-align:center;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
   .cx-side.quieto{overflow:hidden}
   #view-corteza .legend{left:14px;bottom:14px;flex-direction:column;gap:6px}
+  /* Sin rótulos del control en el lienzo (vista angosta), la leyenda dice dónde están sus nombres. */
+  #view-corteza .cx-ley-ctl{display:none}
+  #view-corteza.cx-pagina .cx-ley-ctl{display:inline-flex;flex-basis:100%}
   .cx-res{margin:0;font-size:var(--kz-fs-s);line-height:1.45;color:var(--kz-c-text-2)}
   .cx-res b{color:var(--kz-c-text);font-weight:600}
   /* Lienzo angosto (lo decide el ancho real del lienzo, no el de la ventana: en la landing la consola va en un
@@ -1321,6 +1324,11 @@ details.kz-code .kz-code__copy { top: 52px; }
   /* Modo archivo: solo la tarjeta que explica qué abre el servidor; con servidor, sus tarjetas vivas */
   .kz-sin-srv,.kz-archivo .kz-con-srv{display:none}
   .kz-archivo .kz-sin-srv{display:grid}
+  /* Como archivo (o demostración) la columna derecha solo tendría esta tarjeta: va arriba, a todo el ancho, y la
+     lista ocupa la retícula completa (sin columna vacía). */
+  .kz-archivo .kz-ini{grid-template-columns:minmax(0,1fr)}
+  .kz-archivo .kz-ini-der{order:-1;position:static}
+  .kz-archivo #kz-ini-archivo{grid-template-columns:minmax(0,1fr);gap:6px}
   .kz-ini-der .kz-card p.kz-ini-cmd{color:var(--kz-c-text)}
   .kz-ini-cmd code{font:var(--kz-text-mono);font-size:var(--kz-fs-xs);background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-sm);padding:1px 6px}
   .kz-mas{white-space:nowrap;flex:none}
@@ -1739,7 +1747,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     <div class="canvas-shell">
       <canvas id="cortex" aria-label="Corteza: cada neurona es una lección y su color es su tema; los lóbulos son temas; las líneas, notas relacionadas"></canvas>
       <div class="tip" id="tip2"><div class="lb"></div><div class="mt"></div><div class="xd"></div></div>
-      <div class="float cx-head"><div class="k">El saber es común · el control va por ámbito</div><div class="v" id="cx-msg"></div></div>
+      <div class="float cx-head"><div class="k">El saber es común; el control va por ámbito</div><div class="v" id="cx-msg"></div></div>
       <div class="float legend">
         <span class="cx-ley-nota">El color de cada neurona es su tema</span>
         <span><i class="dot dot--tenue"></i>Relleno: regla dura</span>
@@ -1749,14 +1757,15 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
         <span><i class="dot dot--texto dot--cuadro"></i>Control de la empresa</span>
         <span><i class="dot dot--hueco dot--cuadro"></i>Control en todas las sesiones</span>
         <span><i class="dot dot--n700 dot--cuadro"></i>Silenciado</span>
+        <span class="cx-ley-ctl">Los rombos son el control: sus nombres están en el panel, en «Control en este ámbito»; toca uno para leerlo</span>
       </div>
       <aside class="float cx-side" id="cx-side" aria-label="Detalle de la corteza">
         <p class="cx-res" id="cx-res"></p>
         <input class="cx-find" id="cx-find" type="search" placeholder="Buscar una lección…" aria-label="Buscar una lección">
         <div class="cx-det" id="cx-det"></div>
+        <div class="cx-sec"><div class="t">Lóbulos</div><div class="cx-lobes" id="cx-lobes"></div></div>
         <div class="cx-sec"><div class="t">Repaso semanal</div><div class="cx-sleep" id="cx-sleep"></div></div>
         <div class="cx-sec"><div class="t" id="cx-ctl-t">Control en este ámbito</div><ul class="cx-ctl" id="cx-ctl"></ul></div>
-        <div class="cx-sec"><div class="t">Lóbulos</div><div class="cx-lobes" id="cx-lobes"></div></div>
       </aside>
       <div class="cx-empty" id="cx-empty"></div>
     </div>
@@ -1795,7 +1804,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
 </div>
 
 <footer>
-  <span class="live"><b></b>Demostración · estado de ejemplo, sin datos reales</span>
+  <span class="live"><b></b>Demostración con un estado de ejemplo, sin datos reales.</span>
   <span id="stamp"></span>
 </footer>
 
@@ -1888,7 +1897,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     const vv=document.getElementById('ver-venc'); if(vv) vv.addEventListener('click',()=>{const bt=document.querySelector('.hoy-nums button[data-f="vencido"]');bt.click();bt.focus();});
     for(const it of lista.slice(0,tope)){
       const li=document.createElement('li'),b=document.createElement('button');b.type='button';
-      b.innerHTML=`<span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span><div><div class="lb">${esc(it.label)}</div><div class="meta">${esc(it.estado)} · <b class="kz-cod">${esc(it.id)}</b></div></div><span class="pj">${esc(byId[it.cli].label)}</span>`;
+      b.innerHTML=`<span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span><div><div class="lb">${esc(it.label)}</div><div class="meta" title="Código ${esc(it.id)}">${esc(it.estado)}</div></div><span class="pj">${esc(byId[it.cli].label)}</span>`;
       b.addEventListener('click',()=>abrirCard(it.cli,it.id));li.appendChild(b);ul.appendChild(li);
     }
   }
@@ -1898,11 +1907,12 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     const projs=projsInScope();
     const st=SINAPSIS.filter(s=>inScope(s.scope));
     const p=PRIO[scope]||sinFijar;
-    // El código (A-001) no encabeza el título: el título dice qué es y el código va tenue en la línea de abajo.
-    const pm=/^([A-Z]{1,5}-\d+)\s*·\s*(.+)$/.exec(p.v||''), pT=pm?pm[2].charAt(0).toUpperCase()+pm[2].slice(1):(p.v||'sin fijar'), pN=(p.note||'')+(pm?(p.note?' · ':'')+pm[1]:'');
+    // El código (A-001) no se muestra: el título dice qué es y el código queda en el detalle al pasar el cursor.
+    const pm=/^([A-Z]{1,5}-\d+)\s*·\s*(.+)$/.exec(p.v||''), pT=pm?pm[2].charAt(0).toUpperCase()+pm[2].slice(1):(p.v||'sin fijar'), pN=p.note||'';
     set('hoy-prio-v',pT); document.getElementById('hoy-prio-note').textContent=pN;
     document.getElementById('hoy-prio').classList.toggle('vieja',!!p.vieja||p.v==='sin fijar');
     set('map-prio-v',pT); document.getElementById('map-prio-note').textContent=pN;
+    for(const id of ['hoy-prio-v','map-prio-v']){const x=document.getElementById(id); if(pm) x.title='Código '+pm[1]; else x.removeAttribute('title');}
     document.getElementById('graph-scope').textContent='ámbito · '+scope;
     document.getElementById('map-empty').style.display=its.length?'none':'block';
     document.getElementById('stream-count').textContent=st.length+' hoy'+(E.generado?' · hasta las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'');
@@ -1927,7 +1937,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       const vis8=(rows.length>8&&!abiertas.has(p.id)&&!q&&filtroCards==='todo')?rows.slice(0,8):rows;
       const lis=vis8.map(it=>
         `<li id="it-${esc(it.id)}"><span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span>`+
-        `<div>`+(it.archivo?`<a class="lb pend-a" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">${esc(it.label)}<span class="kz-sr-only"> (abre la nota)</span></a>`:`<div class="lb">${esc(it.label)}</div>`)+(it.completo?`<div class="acc"><details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details></div>`:'')+`<div class="meta">${esc(it.tag)} · ${esc(it.estado)} · <b class="kz-cod">${esc(it.id)}</b></div>`+
+        `<div>`+(it.archivo?`<a class="lb pend-a" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">${esc(it.label)}<span class="kz-sr-only"> (abre la nota)</span></a>`:`<div class="lb">${esc(it.label)}</div>`)+(it.completo?`<div class="acc"><details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details></div>`:'')+`<div class="meta" title="Código ${esc(it.id)}">${esc(it.tag)}, ${esc(it.estado)}</div>`+
         `</div></li>`).join('');
       // Grupo de la lista: el nombre del proyecto y su descripción sin repetir el nombre; laboral y personal se
       // distinguen por el tono del texto del tema (nunca por los colores fijos del lienzo).
@@ -2101,8 +2111,13 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     // proyectos (etiqueta tipo chip, legible sobre las aristas)
     projs.forEach((c,i)=>{const vis=inScope(c.scope),p=drift(c,t,4.5,i),col=nodeCol(c);
       drawNode(p.x,p.y,c.r,col,vis?1:.06,false);c._sx=p.x;c._sy=p.y;c._sr=c.r;
-      if(vis){drawChip(p.x,p.y+c.r+19,c.label,col,12.5);const ch=chipsDibujados[chipsDibujados.length-1];if(ch)ch.id=c.id;}
-      if(vis&&c.resumen){drawChip(p.x,p.y+c.r+42,W>=600?`${c.resumen.n} ítems`+(c.resumen.venc?` · ${c.resumen.venc} vencidos`:''):`${c.resumen.n}`+(c.resumen.venc?` · ${c.resumen.venc} venc.`:''),c.resumen.venc?COL.r3:COL.ink,11);const cr=chipsDibujados[chipsDibujados.length-1];if(cr)cr.id=c.id;}
+    });
+    // El rótulo de cada proyecto no tapa otros puntos: se prueba debajo, encima y a los lados; si en el celular no
+    // hay hueco, no se dibuja (el proyecto se lee al tocarlo y en la vista Lista).
+    projs.forEach((c)=>{if(!inScope(c.scope))return;const col=nodeCol(c),p={x:c._sx,y:c._sy};
+      const pos=chipProyecto(c,p,projs);
+      if(pos){drawChip(pos[0],pos[1],c.label,col,12.5);const ch=chipsDibujados[chipsDibujados.length-1];if(ch)ch.id=c.id;}
+      if(c.resumen&&(W>=600||(pos&&c._chipK===0))){drawChip(p.x,(pos?pos[1]:p.y+c.r+19)+23,W>=600?`${c.resumen.n} ítems`+(c.resumen.venc?` · ${c.resumen.venc} vencidos`:''):`${c.resumen.n}`+(c.resumen.venc?` · ${c.resumen.venc} venc.`:''),c.resumen.venc?COL.r3:COL.ink,11);const cr=chipsDibujados[chipsDibujados.length-1];if(cr)cr.id=c.id;}
     });
     for(const r of rotulos)rotular(r,projs);
     // núcleo
@@ -2117,6 +2132,18 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
   // La posición elegida se recuerda mientras siga libre, para que no salte de un cuadro a otro.
   // El título se recorta solo si no cabe: primero se prueba entero (hasta 56 letras) y, si no hay hueco, la versión corta.
   const tituloCorto=(it,max)=>{const t=String(it.label||it.id).split(/\.\s/)[0].replace(/\.$/,'');return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t;};
+  function chipProyecto(c,p,projs){
+    ctx.font=`600 12.5px ${FUENTE_MAPA}`;const w=ctx.measureText(c.label).width+16,h=22.5;
+    const puntos=[CORE,...projs.filter(n=>n!==c&&inScope(n.scope)),...ITEMS.filter(i=>!i.oculto&&i._sx!=null&&i.ref&&inScope(i.ref.scope))];
+    const tapa=(x,y)=>puntos.some(n=>{if(n._sx==null)return false;const cx=Math.max(x-w/2,Math.min(n._sx,x+w/2)),cy=Math.max(y-h/2,Math.min(n._sy,y+h/2));return Math.hypot(n._sx-cx,n._sy-cy)<(n._sr||6)+3;});
+    const choca=(x,y)=>chipsDibujados.some(q=>Math.abs(q.x-x)<(q.w+w)/2+2&&Math.abs(q.y-y)<(q.h+h)/2+2);
+    const fuera=(x,y)=>x-w/2<4||x+w/2>W-4||y-h/2<52||y+h/2>H-pieMapa()-4;
+    const cand=[[p.x,p.y+c.r+19],[p.x,p.y-c.r-19],[p.x+c.r+w/2+8,p.y],[p.x-c.r-w/2-8,p.y],[p.x,p.y+c.r+42],[p.x,p.y-c.r-42]];
+    const libre=k=>{const [x,y]=cand[k];return !fuera(x,y)&&!choca(x,y)&&!tapa(x,y);};
+    let k=c._chipK;if(k==null||!libre(k)){k=-1;for(let j=0;j<cand.length;j++)if(libre(j)){k=j;break;}}
+    if(k<0){c._chipK=null;return W>=600?cand[0]:null;}
+    c._chipK=k;return cand[k];
+  }
   function rotular(o,projs){
     // De más largo a más corto: se queda con el primero que encuentra hueco.
     const corto=tituloCorto(o.it,26);
@@ -2252,7 +2279,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       // Mismo criterio que la barra del lóbulo: se cuentan las vigentes; las propuestas se dicen aparte.
       const nP=res.filter(n=>n.estado==='propuesta').length, nV=res.length-nP;
       det.innerHTML='<div class="meta">'+nV+(nV===1?' vigente':' vigentes')+(nP?' y '+nP+' por aprobar':'')+(lobeSel?' en '+esc(TEMAS[lobeSel].n):'')+(find?' con «'+esc(find)+'»':'')+'</div><div class="res">'+
-        res.slice(0,40).map(n=>'<button type="button" data-id="'+esc(n.id)+'">'+esc(n.titulo)+' <span class="kz-cod">'+esc(n.id)+'</span></button>').join('')+'</div>';
+        res.slice(0,40).map(n=>'<button type="button" data-id="'+esc(n.id)+'" title="Lección '+esc(n.id)+'">'+esc(n.titulo)+'</button>').join('')+'</div>';
       det.querySelectorAll('.res button').forEach(b=>b.addEventListener('click',()=>detalle(porId[b.dataset.id])));
     };
     document.getElementById('cx-find').addEventListener('input',ev=>{find=ev.target.value.trim().toLowerCase();sel=null;});
@@ -2671,8 +2698,8 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
   let hito='';
   if(E.hito&&E.hito.fecha){
     const dd=daysTo(E.hito.fecha);
-    hito=dd<0?' · <span class="kz-hito-vencido">hito vencido</span>'
-      :' · '+esc(E.hito.etiqueta||'Hito')+' '+(dd===0?'hoy':'en '+dd+' d');
+    hito=dd<0?'. <span class="kz-hito-vencido">El hito ya pasó</span>'
+      :'. '+esc(E.hito.etiqueta||'Hito')+' '+(dd===0?'hoy':dd===1?'mañana':'en '+dd+' días');
   }
   const frescura=[];
   if(false) frescura.push('Los datos son del '+esc(fCorta(E.fecha))+', no de hoy: corre /consola para regenerarlos.');
@@ -2686,10 +2713,10 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
   }else av.hidden=true;
   document.getElementById('stamp').innerHTML=
     (E.fecha!==hoy
-      ? '<b class="stamp-viejo" title="Para ponerlos al día corre: '+esc(CMD)+'">'+ICO_AVISO+'Datos del '+esc(fCorta(E.fecha))+', no de hoy<span class="cmd"> · corre '+esc(CMD)+'</span></b>'
-      : '<span class="larga">datos de ejemplo · </span>'+(E.generado?'a las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):''))
+      ? '<b class="stamp-viejo" title="Para ponerlos al día corre: '+esc(CMD)+'">'+ICO_AVISO+'Datos del '+esc(fCorta(E.fecha))+', no de hoy<span class="cmd">: corre '+esc(CMD)+'</span></b>'
+      : '<span class="larga">Datos de ejemplo, </span>'+(E.generado?'a las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):''))
     + hito
-    + (avisos.length ? ' · <button type="button" class="stamp-btn" id="stamp-av">'+avisos.length+(avisos.length===1?' aviso':' avisos')+'</button>' : '');
+    + (avisos.length ? '. <button type="button" class="stamp-btn" id="stamp-av">'+avisos.length+(avisos.length===1?' aviso':' avisos')+'</button>' : '');
   const sb=document.getElementById('stamp-av');
   if(sb) sb.addEventListener('click',()=>{ KZ.ir('inicio'); av.open=true; av.scrollIntoView({block:'center'}); document.getElementById('avisos-s').focus(); });
 })();

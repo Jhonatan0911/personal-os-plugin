@@ -79,7 +79,8 @@
   #sinRotulo{position:fixed;right:14px;bottom:44px;z-index:5;margin:0;max-width:min(420px,calc(100vw - 28px));background:var(--kz-c-surface);
     border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:7px 11px;color:var(--kz-c-text);font-size:var(--kz-fs-xs);line-height:1.45;pointer-events:none}
   #sinRotulo[hidden]{display:none}
-  body.embebida #sinRotulo{bottom:10px;right:10px}
+  /* Dentro de la consola, abajo a la derecha está «Apagar la oficina»: el aviso va a la izquierda para no taparlo */
+  body.embebida #sinRotulo{bottom:10px;left:10px;right:auto;max-width:min(420px,calc(100vw - 210px))}
   kbd{background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border);border-radius:4px;padding:0 4px;font:inherit;color:var(--kz-c-text-2)}
   #error{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:var(--kz-c-bg);padding:32px}
   #error h2{color:var(--kz-c-critical-text);margin:0 0 10px}
@@ -561,7 +562,7 @@ function ajustarEtiquetas() { for (const sp of ETIQUETAS) medirEtiqueta(sp); }
 // agente). Solo si tampoco cabe se oculta; los agentes que quedan sin rótulo se listan en #sinRotulo.
 const _v = new THREE.Vector3();
 const DESPLAZOS = [0, 1, -1, 2, -2, 3];
-let sinRotuloAntes = '';
+let sinRotuloAntes = '', pistaAngostaAntes = null, agenteSenalado = null;
 function despejarEtiquetas() {
   const el = renderer.domElement, w = el.clientWidth, h = el.clientHeight, puestas = [], sinRotulo = [];
   const lista = [...ETIQUETAS].filter((sp) => sp.visible && sp.parent && (() => { let p = sp; while (p) { if (!p.visible) return false; p = p.parent; } return true; })())
@@ -572,20 +573,28 @@ function despejarEtiquetas() {
     const libre = (y) => y - alto / 2 >= 0 && y + alto / 2 <= h && !puestas.some((p) => Math.abs(p.x - o.x) < (p.w + ancho) / 2 + 2 && Math.abs(p.y - y) < (p.h + alto) / 2 + 1);
     // el último desplazo que funcionó va primero, para que el rótulo no salte de un cuadro a otro
     const orden = o.sp.userData.k ? [o.sp.userData.k, ...DESPLAZOS.filter((k) => k !== o.sp.userData.k)] : DESPLAZOS;
-    const k = o.z > 1 ? null : orden.find((kk) => libre(o.y - kk * (alto + 2)));
+    // En pantallas angostas solo se rotula el agente señalado: los nombres de todos se amontonarían.
+    const angosta = w < 600 && o.sp.userData.agente && o.sp.userData.agente !== agenteSenalado;
+    const k = o.z > 1 || angosta ? null : orden.find((kk) => libre(o.y - kk * (alto + 2)));
     const puesta = k !== undefined && k !== null;
     o.sp.material.opacity = puesta ? 1 : 0;
     o.sp.userData.k = puesta ? k : 0;
     // center.y = 0.5 es el centro; restarle k sube el sprite k alturas en pantalla
     o.sp.center.set(0.5, 0.5 - (puesta ? k * (alto + 2) / alto : 0));
     if (puesta) puestas.push({ x: o.x, y: o.y - k * (alto + 2), w: ancho, h: alto });
-    else if (o.sp.userData.agente && o.z <= 1) sinRotulo.push(o.sp.userData.agente);
+    else if (o.sp.userData.agente && o.z <= 1 && !angosta) sinRotulo.push(o.sp.userData.agente);
   }
   const txt = sinRotulo.sort().join(', ');
   if (txt !== sinRotuloAntes) {
     sinRotuloAntes = txt;
     const caja = document.getElementById('sinRotulo');
     if (caja) { caja.textContent = txt ? 'Sin espacio para su nombre: ' + txt : ''; caja.hidden = !txt; }
+  }
+  const pistaAngosta = w < 600 && !agenteSenalado && masc.size > 0;
+  if (pistaAngosta !== pistaAngostaAntes) {
+    pistaAngostaAntes = pistaAngosta;
+    const caja = document.getElementById('sinRotulo');
+    if (caja && !sinRotuloAntes) { caja.textContent = pistaAngosta ? 'Toca un agente para ver su nombre.' : ''; caja.hidden = !pistaAngosta; }
   }
 }
 
@@ -899,7 +908,9 @@ function maquinaCafe(x, z) {
  * los materiales se cachean por color. Las piezas pequeñas usan una esfera unitaria escalada.
  */
 
-const MOV = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.15 : 1;
+// Con «reducir movimiento» los agentes quedan quietos: sin rebote ni respiración, y van a su sitio sin caminar.
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOV = QUIETO ? 0 : 1;
 const EJE_Z = new THREE.Vector3(0, 0, 1);
 const TALLA = 1.4;   // las mascotas miden ~1 a escala 1: junto a un escritorio de 2 m se perdían
 
@@ -1428,7 +1439,7 @@ function encuadrar(clave, inmediato = false) {
 
 function avanzarViaje(dt) {
   if (!viaje) return;
-  viaje.t = Math.min(1, viaje.t + dt / viaje.dur);
+  viaje.t = QUIETO ? 1 : Math.min(1, viaje.t + dt / viaje.dur);
   const e = viaje.t < .5 ? 2 * viaje.t * viaje.t : 1 - Math.pow(-2 * viaje.t + 2, 2) / 2;
   centroFoco.lerpVectors(viaje.c0, viaje.c1, e);
   cajaFoco.min.lerpVectors(viaje.k0.min, viaje.k1.min, e);
@@ -1603,7 +1614,7 @@ function moverHacia(m, obj, dt) {
   const d = Math.hypot(dx, dz);
   m.caminando = d > .06;
   if (m.caminando) {
-    const v = Math.min(d, 2.6 * dt);
+    const v = QUIETO ? d : Math.min(d, 2.6 * dt);
     g.position.x += (dx / d) * v; g.position.z += (dz / d) * v;
     m.rumbo = Math.atan2(dx, dz);
   } else {
@@ -1765,7 +1776,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   // Al volver se relee el catálogo (pudo cambiar en ⚙ Config) y se retoma el bucle.
   cargarAgentes().then(() => { sincronizar(); pintarPanel(); })
-    .catch((e) => window.__ofiFallo('fallo al recargar agentes', (e && e.message) || String(e)));
+    .catch((e) => { if (!saliendo && aLaVista()) window.__ofiFallo('fallo al recargar agentes', (e && e.message) || String(e)); });
   arrancarBucle();
 });
 // ---- Único gesto de la escena: CLIC en una zona para enfocarla -------------------------------
@@ -1796,6 +1807,9 @@ renderer.domElement.addEventListener('pointerup', (ev) => {
   arrastre.abajo = false;
   try { renderer.domElement.releasePointerCapture(ev.pointerId); } catch (_) {}
   if (!eraClic) return;
+  // En pantallas angostas, tocar un agente muestra su nombre (los rótulos de todos no caben).
+  const ag = agenteBajoPuntero(ev);
+  if (renderer.domElement.clientWidth < 600 && ag) { agenteSenalado = ag === agenteSenalado ? null : ag; return; }
   const z = zonaBajoPuntero(ev);
   // Pulsar la sala ya enfocada, o el suelo fuera de las salas, devuelve a la vista general.
   encuadrar(!z || z === vistaActual ? 'todo' : z);
@@ -1818,8 +1832,19 @@ renderer.domElement.addEventListener('wheel', (ev) => {
 }, { passive: false });
 
 // Resaltado al pasar por encima: sin esto nadie adivina que las salas se pueden pulsar.
+/** Nombre visible del agente bajo el puntero, o null. */
+function agenteBajoPuntero(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  rayo.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), camara);
+  const grupos = [...masc.values()].map((m) => m.grupo).filter(Boolean);
+  const golpe = rayo.intersectObjects(grupos, true)[0];
+  if (!golpe) return null;
+  for (const m of masc.values()) { let o = golpe.object; while (o) { if (o === m.grupo) return m.nom.userData.agente; o = o.parent; } }
+  return null;
+}
 renderer.domElement.addEventListener('pointermove', (ev) => {
   if (arrastre.abajo) return;
+  if (renderer.domElement.clientWidth < 600 && ev.pointerType === 'mouse') agenteSenalado = agenteBajoPuntero(ev);
   const z = zonaBajoPuntero(ev);
   zonaBajoCursor = z;
   renderer.domElement.style.cursor = z && z !== vistaActual ? 'pointer' : 'default';
@@ -1879,7 +1904,10 @@ function actualizarResaltado() {
     // El sondeo arranca AQUÍ: `sincronizar` necesita los escritorios y las plazas ya construidos.
     setInterval(refrescar, 5000);
   } catch (e) {
-    window.__ofiFallo('fallo al arrancar', (e && (e.stack || e.message)) || String(e));
+    // Salir de la oficina mientras carga aborta la consulta: eso no es un fallo. Si la página se descargó o la vista
+    // ya no está a la vista, el temporizador no llega a correr o lo descarta.
+    if (saliendo || !aLaVista()) return;
+    setTimeout(() => { if (saliendo || !aLaVista()) return; window.__ofiFallo('fallo al arrancar', (e && (e.stack || e.message)) || String(e)); }, 400);
   }
 })();
 </script>

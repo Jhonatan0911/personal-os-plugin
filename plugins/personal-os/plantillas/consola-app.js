@@ -44,9 +44,8 @@
 .osm-b .osm-b-v{flex:none;font:600 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md,10px);padding:6px 14px;min-height:36px;display:inline-flex;align-items:center}
 .osm-b:hover .osm-b-v{border-color:var(--kz-c-text)}
 .osm-b[aria-busy=true]{color:var(--kz-c-text-2);cursor:progress}
-/* Botones: los del DS (kz-btn). Solo el matiz de peligro (texto crítico) y el de quitar son propios de la app. */
-.kz-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
-.kz-btn.q{color:var(--kz-c-critical-text)}
+/* Botones: todos los del DS (kz-btn). Lo destructivo (borrar, quitar, revocar) va con kz-btn--danger, en el pie y en su confirmación. */
+.kz-btn--danger:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 /* Deshabilitado: el rótulo se sigue leyendo (AA) aunque el botón no responda */
 .kz-btn:disabled{color:var(--kz-c-text-2)}
 .osm-b:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
@@ -111,6 +110,12 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 .osm-split-vacio:has(>.osm-det>.osm-vacio-caja:only-child){grid-template-columns:1fr}
 .osm-split-vacio>.osm-det:has(>.osm-vacio-caja:only-child){display:none}
 .osm-det{min-width:0}
+/* Escritorio ancho: la lista crece y se reparte en columnas, y la ficha (o su vacío) ocupa toda su columna */
+@media (min-width:1280px){
+  .osm-split{grid-template-columns:minmax(340px,1fr) minmax(0,1.1fr)}
+  .osm-lista .osm-ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:var(--sp-2)}
+  .osm-det>.osm-vacio-caja{max-width:none}
+}
 /* escritorio: la ficha se queda a la vista junto a la lista y se desplaza sola si es larga (al elegir no se mueve la página) */
 @media (min-width:901px){.osm-det{position:sticky;top:0;max-height:var(--cfg-h,80vh);overflow:auto;overscroll-behavior:contain;padding-right:var(--sp-2)}}
 .osm-search{display:flex;align-items:center;gap:var(--sp-2);background:var(--kz-c-bg);border:1px solid var(--kz-c-control-border);border-radius:var(--kz-radius-md);padding:0 var(--sp-3);min-height:42px;margin:0 0 var(--sp-2)}
@@ -240,8 +245,6 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-aviso-c.amb{background:var(--kz-c-warning-subtle)}
 .osm-aviso-c svg{flex:none;margin-top:1px;color:var(--kz-c-critical-text)}.osm-aviso-c.amb svg{color:var(--kz-c-warning-text)}
 /* pie de guardado: [Quitar] … [estado] [Descartar] [Guardar]; fijo abajo mientras hay cambios */
-#view-config .kz-btn.q{padding:0 var(--sp-1)}
-#view-config .kz-btn.q:hover{text-decoration:underline;text-underline-offset:3px}
 .kz-btn[aria-busy=true]{cursor:progress}
 .osm-pg{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--kz-c-border);background:var(--kz-c-bg)}
 .osm-pg .est{margin-left:auto;font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
@@ -492,23 +495,29 @@ dialog.osm-dlg.ancho{max-width:600px}
       const r = $("#osm-ram"); if (!r) return;
       const srv = window.__osRec && window.__osRec.servidor_mb;
       const pag = performance && performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
-      const of = ofEncendida() ? (vOficina.classList.contains("active") ? "oficina corriendo" : "oficina en pausa") : "oficina apagada";
+      const of = ofEncendida() ? (vOficina.classList.contains("active") ? "la oficina está corriendo" : "la oficina está en pausa") : "la oficina está apagada";
       // En el pie, una frase de usuario; el desglose (servidor y página) queda en el detalle al pasar el cursor.
       const total = (srv || 0) + (pag || 0);
-      r.textContent = [total ? `Korteza usa unos ${total} MB de memoria` : null, of].filter(Boolean).join(" · ");
+      const frase = [total ? `Korteza usa unos ${total} MB de memoria` : null, of].filter(Boolean).join("; ");
+      r.textContent = frase.charAt(0).toUpperCase() + frase.slice(1) + ".";
       r.title = "Detalle: " + [srv != null ? `servidor local ${srv} MB (memoria real del proceso)` : null, pag != null ? `esta página ~${pag} MB (memoria JavaScript que reporta el navegador; no incluye GPU)` : null].filter(Boolean).join(" · ") + ". La oficina solo consume mientras su pestaña está abierta y encendida.";
     } catch (_) { /* el pie nunca rompe la consola */ }
   }
   if (footer) footer.insertBefore(pie, footer.lastElementChild);
-  const decir = (t, tono) => { const l = $("#osm-linea"); l.textContent = t ? "· " + t : ""; l.className = tono || ""; };
+  const decir = (t, tono, detalle) => { const l = $("#osm-linea"); l.textContent = t ? "· " + t : ""; l.className = tono || ""; if (detalle) l.title = detalle; else l.removeAttribute("title"); };
 
   const dlg = el("dialog", { className: "osm-dlg kz-modal__dialog" }, el("h2", { className: "kz-modal__title" }), el("p", { className: "kz-modal__text" }),
     el("div", { className: "kz-modal__actions" }, el("button", { type: "button", className: "kz-btn kz-btn--secondary", textContent: "Cancelar" }), el("button", { type: "button", className: "kz-btn kz-btn--primary", textContent: "Confirmar" })));
   document.body.append(dlg);
-  function confirmar(titulo, texto, textoSi) {
+  // Verbos que destruyen o quitan algo: su confirmación va con el botón de peligro (marca: el rojo es estado o peligro).
+  const VERBO_PELIGRO = /^(Borrar|Quitar|Eliminar|Descartar|Revocar|Desconectar|Apagar|Reemplazar|Sí, descartar|Sí, cambiar)/i;
+  function confirmar(titulo, texto, textoSi, opc) {
     dlg.querySelector("h2").textContent = titulo; dlg.querySelector("p").textContent = texto;
     const [no, si] = dlg.querySelectorAll("button");
     si.textContent = textoSi || "Confirmar";
+    const peligro = opc && opc.peligro != null ? !!opc.peligro : VERBO_PELIGRO.test(si.textContent);
+    si.className = "kz-btn " + (peligro ? "kz-btn--danger" : "kz-btn--primary");
+    dlg.classList.toggle("peligro", peligro);
     return new Promise((ok) => {
       const fin = (v) => { dlg.close(); si.onclick = no.onclick = null; ok(v); };
       si.onclick = () => fin(true); no.onclick = () => fin(false);
@@ -519,7 +528,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   // El mismo diálogo para toda la consola (timesheet, salud, Telegram): una sola forma de confirmar.
   window.KZ = window.KZ || {};
   window.KZ.confirmar = confirmar;
-  window.KZ.decir = (t, tono) => decir(t, tono);
+  window.KZ.decir = (t, tono, detalle) => decir(t, tono, detalle);
 
   const reportar = (m) => { try { fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ m: String(m).slice(0, 1500) }) }); } catch (_) { /* nada */ } };
   addEventListener("error", (e) => reportar(`${e.message} @${e.filename}:${e.lineno}`));
@@ -527,20 +536,20 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   async function accion(id, cuerpo) {
     const r = await fetch(`/api/accion/${id}`, { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo || {}) });
-    let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+    let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: mensajeHttp(r.status), codigo: "HTTP " + r.status }; }
     if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
     return j;
   }
   async function correr(id, o) {
     o = o || {};
-    if (o.confirmar && !(await confirmar(o.etiqueta || id, o.confirmar, o.verbo || o.etiqueta || "Confirmar"))) return;
+    if (o.confirmar && !(await confirmar(o.etiqueta || id, o.confirmar, o.verbo || o.etiqueta || "Confirmar", o.peligro != null ? { peligro: o.peligro } : null))) return;
     if (o.boton) o.boton.setAttribute("aria-busy", "true");
     decir(`${o.etiqueta || id}: en marcha…`, "trab");
     try {
       const r = await accion(id, o.cuerpo);
-      decir(`${o.etiqueta || id}: ${r.mensaje || (r.ok ? "hecho" : "falló")}`, r.ok ? "ok" : "error");
+      decir(`${o.etiqueta || id}: ${r.mensaje || (r.ok ? "hecho" : "no se pudo")}`, r.ok ? "ok" : "error", r.codigo ? "Detalle técnico: " + r.codigo : null);
       if (r.ok && o.recargar) setTimeout(() => location.reload(), 600);
-    } catch (e) { decir(`${o.etiqueta || id}: ${e.message}`, "error"); }
+    } catch (e) { decir(`${o.etiqueta || id}: la consola no logra hablar con su servidor local; vuelve a abrirla con /consola`, "error", "Detalle técnico: " + e.message); }
     finally { if (o.boton) o.boton.removeAttribute("aria-busy"); refrescar(); }
   }
 
@@ -633,11 +642,17 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   async function refrescar() {
     try {
-      const [e, i] = await Promise.all([fetch("/api/estado").then((r) => r.json()), fetch("/api/indicadores").then((r) => r.json())]);
+      const leer = (u) => fetch(u).then((r) => { if (!r.ok) { const x = new Error("HTTP " + r.status + " en " + u); x.status = r.status; throw x; } return r.json(); });
+      const [e, i] = await Promise.all([leer("/api/estado"), leer("/api/indicadores")]);
       inds = Array.isArray(i) ? i : []; est = e; window.__osRec = e.recursos || null; pintarInd(); pintar(); pintarRam();
-    } catch (_) {
-      filas.servidor.textContent = "sin respuesta"; filas.servidor.className = "val osm-error";
-      decir("el servidor no responde (revisa con os-servidor.js --salud)", "error");
+    } catch (x) {
+      if (x && x.status) {
+        filas.servidor.textContent = "con error"; filas.servidor.className = "val osm-error";
+        decir("el servidor local tuvo un error al leer el estado; vuelve a intentar en un momento", "error", "Detalle técnico: " + x.message);
+      } else {
+        filas.servidor.textContent = "sin respuesta"; filas.servidor.className = "val osm-error";
+        decir("la consola no logra hablar con su servidor local; vuelve a abrirla con /consola en Claude Code", "error", "Detalle técnico: GET /api/estado sin respuesta (" + (x && x.message) + "). Comprobación por terminal: node os-servidor.js --salud");
+      }
     }
   }
   $("#osm-os-b").addEventListener("click", () => {
@@ -676,7 +691,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const est = el("span", { className: "est", role: "status" }); est.setAttribute("aria-live", "polite");
     const g = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary g", textContent: "Guardar", disabled: true });
     const d = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary d", textContent: o.cancelar ? "Cancelar" : "Descartar", disabled: !o.cancelar });
-    const q = quitar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: quitar }) : null;
+    const q = quitar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger q", textContent: quitar }) : null;
     const caja = el("div", { className: "osm-pg" }, ...[q, est, d, g].filter(Boolean));
     return { caja, est, g, d, q,
       sucio() { est.textContent = "● Sin guardar"; est.className = "est sucio"; g.disabled = false; d.disabled = false; caja.classList.add("sucio"); },
@@ -692,15 +707,28 @@ dialog.osm-dlg.ancho{max-width:600px}
   const esqueleto = (n) => Array.from({ length: n || 4 }, () => { const d = el("div", { className: "osm-esq" }); d.setAttribute("aria-hidden", "true"); return d; });
   const conEsqueleto = (caja, n) => { caja.setAttribute("aria-busy", "true"); caja.replaceChildren(...esqueleto(n), el("span", { className: "osm-saltar", role: "status", textContent: "Cargando…" })); };
   // Error en lenguaje claro; el mensaje técnico va plegado
+  // Un solo modelo de error en toda la consola (lo usan también Salud, Telegram, Uso y Aprendizaje por KZ.errorCarga):
+  // qué no se pudo leer, qué hacer, «Reintentar» y el código técnico plegado en «Detalle técnico».
   const errorCarga = (caja, que, e, reintentar) => {
     caja.removeAttribute("aria-busy");
-    const red = /fetch|network|red|Failed/i.test(String(e && e.message));
+    const msg = String(e && e.message || e || "");
+    const red = /fetch|network|Failed|abort/i.test(msg) && !/respuesta \d|HTTP \d/.test(msg);
     caja.replaceChildren(el("div", { className: "osm-err-caja", role: "alert" }, svg("alerta"), el("div", {},
       el("b", { textContent: `No pude leer ${que}.` }),
-      el("span", { textContent: red ? "No pude hablar con el servidor local de la consola. Revisa que siga corriendo (Ajustes › Salud del sistema) y vuelve a intentar." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
-      el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reintentar", onclick: reintentar }),
-      el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: String(e && e.message || e) })))));
+      el("span", { textContent: red ? "La consola no logra hablar con su servidor local. Vuelve a abrirla con /consola en Claude Code y reintenta." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
+      reintentar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reintentar", onclick: reintentar }) : "",
+      el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: msg || "sin detalle" })))));
   };
+  window.KZ.errorCarga = errorCarga;
+  // Mensaje humano para una respuesta HTTP sin cuerpo legible; el código queda para el detalle técnico.
+  const mensajeHttp = (status) => status === 403 ? "el servidor se reinició: recarga la página (Ctrl+R)"
+    : status === 404 ? "esa función no está en este servidor: vuelve a abrir la consola con /consola"
+      : status >= 500 ? "el servidor local tuvo un error; vuelve a intentar en un momento"
+        : "el servidor local no respondió como se esperaba; vuelve a intentar";
+  window.KZ.mensajeHttp = mensajeHttp;
+  // Un fallo de red o un código HTTP no se le muestran al usuario tal cual: se dice qué pasó y qué hacer.
+  const humano = (e) => { const m = String(e && e.message || e || ""); return /Failed to fetch|NetworkError|Load failed|^HTTP \d|^respuesta \d/i.test(m) ? "la consola no logra hablar con su servidor local; vuelve a abrirla con /consola" : m; };
+  window.KZ.humano = humano;
   // El componente de vacío de toda la consola: título, una línea y, si hay, su acción. Lo usan también Uso, Timesheet
   // y Terminal por KZ.vacio (una sola forma de decir «aquí todavía no hay nada»).
   const vacio = (titulo, texto, ...acciones) => el("div", { className: "osm-vacio-caja" }, el("b", { textContent: titulo }), el("span", { textContent: texto }), ...acciones.filter(Boolean));
@@ -861,8 +889,12 @@ dialog.osm-dlg.ancho{max-width:600px}
   async function agCargar(sel) {
     if (!ag.datos) conEsqueleto(agLista, 4);
     try { const r = await fetch("/api/config/agentes"); if (!r.ok) throw new Error("respuesta " + r.status); ag.datos = await r.json(); marcaVisible(ag.datos.agentes); }
-    catch (e) { errorCarga(agLista, "los agentes", e, () => agCargar(sel)); return; }
-    agLista.removeAttribute("aria-busy"); bNuevoListo();
+    catch (e) {
+      // Un solo mensaje: la caja de error. Sin «Cargando…» en el botón ni la ficha vacía al lado.
+      errorCarga(agLista, "los agentes", e, () => agCargar(sel));
+      bNuevo.hidden = true; agDet.hidden = true; return;
+    }
+    agLista.removeAttribute("aria-busy"); bNuevo.hidden = false; agDet.hidden = false; bNuevoListo();
     cuentas.agentes.textContent = ag.datos.agentes.length;
     agPintar();
     const quiere = sel || (!ag.restaurado && ag.pedido) || (!ag.restaurado && ult.ag);
@@ -965,7 +997,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: f.titulo }), el("span", { className: "osm-slug", textContent: `${a.nombre} · ${f.ruta}` })),
       el("div", { className: "osm-ver osm-ver-alto", textContent: r.contenido || "" }),
       editable ? el("div", { className: "osm-pg" },
-        el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: "Borrar", onclick: async () => {
+        el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger q", textContent: "Borrar", onclick: async () => {
           if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente.", "Borrar"))) return;
           const x = await accion("agente-conocimiento-borrar", { agente: a.nombre, slug: f.ruta.split("/")[1].slice(0, -3) }); decir(x.mensaje, x.ok ? "ok" : "error"); if (x.ok) agVer(a, true);
         } }), el("span", { className: "est" }),
@@ -1061,7 +1093,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         const r = await accion("agente-guardar", c);
         if (!r.ok) { err.textContent = r.mensaje; err.hidden = false; err.scrollIntoView({ block: "nearest" }); decir("agente: " + r.mensaje, "error"); P.sucio(); return; }
         ag.sucio = false; decir(r.mensaje, "ok"); await agCargar(c.nombre);
-      } catch (e) { err.textContent = e.message; err.hidden = false; P.sucio(); }
+      } catch (e) { err.textContent = humano(e); err.hidden = false; P.sucio(); }
       finally { bG.removeAttribute("aria-busy"); }
     });
     if (bB) bB.addEventListener("click", async () => {
@@ -1089,8 +1121,8 @@ dialog.osm-dlg.ancho{max-width:600px}
   async function skCargar() {
     if (!sk.datos) conEsqueleto(skLista, 6);
     try { const r = await fetch("/api/config/skills"); if (!r.ok) throw new Error("respuesta " + r.status); sk.datos = await r.json(); }
-    catch (e) { errorCarga(skLista, "las skills", e, skCargar); return; }
-    skLista.removeAttribute("aria-busy");
+    catch (e) { errorCarga(skLista, "las skills", e, skCargar); skDet.hidden = true; return; }
+    skLista.removeAttribute("aria-busy"); skDet.hidden = false;
     cuentas.skills.textContent = sk.datos.skills.length;
     const atajo = skDet.querySelector(".osm-vacio-caja .kz-btn"); if (atajo) atajo.hidden = !sk.datos.skills.some((x) => x.ajustes);
     skPintar();
@@ -1240,7 +1272,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     ppCuerpo.setAttribute("aria-busy", "true"); ppEstado("Guardando…");
     try {
       const r = await fetch("/api/config/paso-produccion", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ omitir }) });
-      let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+      let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: mensajeHttp(r.status), codigo: "HTTP " + r.status }; }
       if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
       if (!j.ok) throw new Error(j.mensaje || "no se pudo guardar");
       const set = new Set(j.omitir);
@@ -1252,7 +1284,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       ppPintar(); if (sk.datos) skPintar();
       const vuelta = foco && $("#osm-pp-" + foco); if (vuelta) vuelta.focus();
       return true;
-    } catch (e) { ppEstado("No se guardó: " + e.message, "error"); return false; }
+    } catch (e) { ppEstado("No se guardó: " + humano(e), "error"); return false; }
     finally { ppCuerpo.removeAttribute("aria-busy"); }
   }
   async function ppDeshacer() {
@@ -1325,8 +1357,8 @@ dialog.osm-dlg.ancho{max-width:600px}
   async function bdCargar(sel) {
     if (!bd.datos) conEsqueleto(bdLista, 2);
     try { const r = await fetch("/api/config/bd"); if (!r.ok) throw new Error("respuesta " + r.status); bd.datos = await r.json(); }
-    catch (e) { errorCarga(bdLista, "las conexiones", e, () => bdCargar(sel)); return; }
-    bdLista.removeAttribute("aria-busy");
+    catch (e) { errorCarga(bdLista, "las conexiones", e, () => bdCargar(sel)); bdDet.hidden = true; return; }
+    bdLista.removeAttribute("aria-busy"); bdDet.hidden = false;
     cuentas.bd.textContent = bd.datos.conexiones.length;
     bdPintar();
     if (sel) { const c = bd.datos.conexiones.find((x) => x.id === sel); if (c) bdVer(c, true, true); return; }
@@ -1404,7 +1436,7 @@ dialog.osm-dlg.ancho{max-width:600px}
           const j = await r.json();
           if (!j.ok) throw new Error(r.status === 403 ? "el servidor se reinició: recarga la página" : j.mensaje || "no se pudo leer");
           iPwd.value = j.password; pwdRevelada = true;
-        } catch (e) { P.error(e.message); return; }
+        } catch (e) { P.error(humano(e)); return; }
       }
       iPwd.type = "text"; bOjo.ariaLabel = "Ocultar la contraseña"; bOjo.setAttribute("aria-pressed", "true");
       let quedan = 30; ojoT.textContent = quedan + " s";
@@ -1447,7 +1479,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         const r = await fetch("/api/config/bd/etiqueta", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ etiqueta: v }) });
         const j = await r.json(); if (!j.ok) throw new Error(j.mensaje);
         bd.datos.etiquetas_propias = j.etiquetas_propias; sel.add(j.etiqueta); iEtq.value = ""; cajaNueva.hidden = true; bMas.setAttribute("aria-expanded", "false"); pintarEtq(); marcar();
-      } catch (e) { errEtq.textContent = e.message; errEtq.hidden = false; }
+      } catch (e) { errEtq.textContent = humano(e); errEtq.hidden = false; }
     };
     bEtq.addEventListener("click", crearEtq);
     iEtq.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); crearEtq(); } if (ev.key === "Escape") { cajaNueva.hidden = true; bMas.setAttribute("aria-expanded", "false"); bMas.focus(); } });
@@ -1515,11 +1547,11 @@ dialog.osm-dlg.ancho{max-width:600px}
       P.ocupado(""); P.g.textContent = "Guardando…"; P.g.setAttribute("aria-busy", "true");
       try {
         const r = await fetch("/api/config/bd/guardar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo) });
-        let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+        let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: mensajeHttp(r.status), codigo: "HTTP " + r.status }; }
         if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
         if (!j.ok) throw new Error(j.mensaje || "no se pudo guardar");
         bd.sucio = false; bd.guardadoEn = { id: j.id, hora: hora() }; await bdCargar(j.id);
-      } catch (e) { P.error(e.message); P.g.disabled = false; }
+      } catch (e) { P.error(humano(e)); P.g.disabled = false; }
       finally { P.g.textContent = "Guardar"; P.g.removeAttribute("aria-busy"); }
     });
     if (P.q) P.q.addEventListener("click", async () => {
@@ -1529,7 +1561,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         const j = await r.json(); if (!j.ok) throw new Error(j.mensaje);
         bd.sucio = false; bd.actual = null; await bdCargar();
         bdDet.replaceChildren(vacio("Conexión quitada", j.mensaje));
-      } catch (e) { P.error(e.message); }
+      } catch (e) { P.error(humano(e)); }
     });
     const motorTxt = MOTOR_ES[c.motor] || c.motor;
     bdDet.replaceChildren(
@@ -1667,7 +1699,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   // ==================================================================== pestaña MARCAS
   async function mcEnviar(cuerpo) {
     const r = await fetch("/api/config/marcas", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo) });
-    let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+    let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: mensajeHttp(r.status), codigo: "HTTP " + r.status }; }
     if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
     if (!j.ok) throw new Error(j.mensaje || "no se pudo");
     return j;
@@ -1684,7 +1716,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       aviso.hidden = true; if (!i.value.trim()) { aviso.textContent = "Escribe el código."; aviso.hidden = false; return; }
       b.disabled = true; b.textContent = "Probando…";
       try { const j = await mcEnviar({ accion: "codigo", codigo: i.value }); i.value = ""; mc.datos = j; mc.ver = Date.now(); mc.aviso = `${j.mensaje[0].toUpperCase()}${j.mensaje.slice(1)}. Ya puedes usarla en tus documentos y elegirla en la pestaña Terminal.`; mcPintar(); mcRefrescarTerminal(); }
-      catch (e) { i.value = ""; aviso.textContent = e.message; aviso.hidden = false; b.disabled = false; b.textContent = "Desbloquear"; }
+      catch (e) { i.value = ""; aviso.textContent = humano(e); aviso.hidden = false; b.disabled = false; b.textContent = "Desbloquear"; }
     };
     b.addEventListener("click", ir); i.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); ir(); } });
     return el("section", { className: "osm-tm-sec" },
@@ -1701,7 +1733,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       const amb = el("select", { id: "osm-mc-ref-amb" }, el("option", { value: "laboral", textContent: "Laboral" }), el("option", { value: "personal", textContent: "Personal" }));
       const refs = (d.referencias || []).map((r) => {
         const btn = el("button", { type: "button", className: "osm-tm-mc" }, tmSwatch(r.colores), el("span", { className: "n" }, r.nombre, el("small", { textContent: `${r.colores.principal} · sin logo: lo subes después` })));
-        btn.addEventListener("click", async () => { btn.disabled = true; try { const j = await mcEnviar({ accion: "referencia", referencia: r.id, ambito: amb.value }); mc.datos = j; mc.aviso = null; mcPintar(); mcRefrescarTerminal(); mcEditar(j.marcas.find((y) => y.id === j.id)); } catch (e) { btn.disabled = false; mcPie.error(e.message); } });
+        btn.addEventListener("click", async () => { btn.disabled = true; try { const j = await mcEnviar({ accion: "referencia", referencia: r.id, ambito: amb.value }); mc.datos = j; mc.aviso = null; mcPintar(); mcRefrescarTerminal(); mcEditar(j.marcas.find((y) => y.id === j.id)); } catch (e) { btn.disabled = false; mcPie.error(humano(e)); } });
         return el("li", {}, btn);
       });
       izq.append(el("section", { className: "osm-tm-sec" }, el("h3", { textContent: "Crea tu primera marca" }),
@@ -1781,7 +1813,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         const r = new FileReader(); r.onload = () => { e.imgs[tipo] = r.result; mcSucio(); mcPintar(); }; r.readAsDataURL(a);
       });
       const subir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: actual ? "Cambiar" : "Subir PNG" }); subir.addEventListener("click", () => f.click());
-      const quitar = actual ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: "Quitar" }) : "";
+      const quitar = actual ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger q", textContent: "Quitar" }) : "";
       if (quitar) quitar.addEventListener("click", () => { e.imgs[tipo] = null; mcSucio(); mcPintar(); });
       return [el("p", { className: "osm-tm-l", textContent: `${titulo} · ${ayuda}` }),
         el("div", { className: "osm-tm-img" + (cuadrado ? " ico" : "") }, el("span", { className: "pv" }, actual ? el("img", { src: actual, alt: titulo }) : "sin imagen"), subir, quitar, f)];
@@ -1837,14 +1869,14 @@ dialog.osm-dlg.ancho{max-width:600px}
       await mcEditar(j.marcas.find((y) => y.id === j.id));
       mcPie.limpio(j.plan ? "Guardada y aplicada a la terminal" : "Guardada");
       mcRefrescarTerminal();
-    } catch (err) { mcPie.error("No se guardó: " + err.message); mcPie.g.disabled = false; }
+    } catch (err) { mcPie.error("No se guardó: " + humano(err)); mcPie.g.disabled = false; }
   });
   mcPie.d.addEventListener("click", () => { const e = mc.ed; if (!e) return; mc.ed = null; mcEditar(e.id ? mc.datos.marcas.find((y) => y.id === e.id) : null); });
   mcPie.q.addEventListener("click", async () => {
     const e = mc.ed; if (!e || !e.id) return;
     if (!(await confirmar("Quitar marca", `Se borra «${e.marca.nombre}» de tus marcas. Sus imágenes quedan en la carpeta de marcas por si las necesitas.`, "Quitar marca"))) return;
     try { mc.datos = await mcEnviar({ accion: "quitar", id: e.id }); mc.ed = null; mc.ver = Date.now(); mc.aviso = "Marca quitada."; mcPintar(); mcRefrescarTerminal(); }
-    catch (err) { mcPie.error("No se quitó: " + err.message); }
+    catch (err) { mcPie.error("No se quitó: " + humano(err)); }
   });
 
   // ==================================================================== pestaña TERMINAL
@@ -1888,12 +1920,12 @@ dialog.osm-dlg.ancho{max-width:600px}
     tmPie.ocupado("Aplicando…"); tmPie.g.setAttribute("aria-busy", "true");
     try {
       const r = await fetch("/api/config/terminal", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(tm.borrador) });
-      let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: `respuesta ${r.status}` }; }
+      let j; try { j = await r.json(); } catch (_) { j = { ok: false, mensaje: mensajeHttp(r.status), codigo: "HTTP " + r.status }; }
       if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
       if (!j.ok) throw new Error(j.mensaje || "no se pudo aplicar");
       tm.datos = j; tm.plan = j.plan || null; tm.sucio = false; tm.borrador = tmDesdeDatos();
       tmPintar(); tmPie.limpio("Aplicado. Abre una consola nueva para verlo"); if (mc.datos) mcPintar();
-    } catch (e) { tmPie.error("No se aplicó: " + e.message); tmPie.g.disabled = false; }
+    } catch (e) { tmPie.error("No se aplicó: " + humano(e)); tmPie.g.disabled = false; }
     finally { tmPie.g.removeAttribute("aria-busy"); }
   });
 

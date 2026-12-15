@@ -18,19 +18,27 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   document.head.append(el("style", { textContent: `
-#view-aprendizaje{overflow:hidden}
+/* El lienzo vive en .apr-in: si la cabecera crece (celular), el lienzo conserva su altura útil y la vista se desplaza. */
+#view-aprendizaje{overflow-x:hidden;overflow-y:auto}
+.apr-in{position:relative;flex:1 0 auto;min-height:100%}
 #view-aprendizaje [hidden]{display:none!important}
 .apr-cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-.apr-hud{position:absolute;top:12px;left:16px;right:16px;display:flex;align-items:center;gap:12px;pointer-events:none;z-index:3}
-.apr-hud>*{pointer-events:auto}
+/* Cabecera del lienzo en flujo: contador, repaso, acciones, la leyenda compacta y la ayuda. El lienzo se dibuja debajo
+   de lo que ocupe (se mide), así nada se monta sobre las neuronas en ningún ancho. */
+.apr-top{position:absolute;top:12px;left:16px;right:16px;display:flex;flex-direction:column;gap:6px;z-index:3;pointer-events:none}
+.apr-top>*{pointer-events:auto}
+.apr-hud{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.apr-sueno{flex:1 1 200px;min-width:0}
+.apr-legc{display:none;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;list-style:none;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
+.apr-legc b{color:var(--kz-c-text);font-weight:600}
 .apr-cnt{font:var(--kz-text-body-s);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
 .apr-cnt b{color:var(--kz-c-text);font-weight:600}
 .apr-sueno .bad{color:var(--kz-c-critical-text)}.apr-sueno .ok{color:var(--kz-c-success-text)}
-.apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .apr-rb:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .apr-chk{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);display:flex;gap:6px;align-items:center;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:10px;padding:6px 10px;cursor:pointer}
 .apr-chk input{accent-color:var(--kz-c-accent);margin:0}
-.apr-leg{position:absolute;top:50px;left:16px;width:262px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:12px 14px;z-index:3}
+.apr-leg{position:absolute;top:96px;left:16px;width:262px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:12px 14px;z-index:3}
 .apr-leg h3{margin:0 0 8px;font:700 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2)}
 .apr-leg .it{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.apr-leg .it+.it{border-top:1px solid var(--kz-c-border)}
 .apr-leg .ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:var(--kz-fs-s);border:2px solid;background:var(--kz-c-surface)}
@@ -53,7 +61,7 @@
 .apr-rb:hover:not(:disabled){border-color:var(--kz-c-text-2)}
 .apr-rb.u,.apr-rb.s{width:44px;height:44px;font-size:var(--kz-fs-m);color:var(--kz-c-text-2)}
 .apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{color:var(--kz-c-text-2);background:var(--kz-c-surface);border-color:var(--kz-c-border);border-style:dashed;cursor:default}
-.apr-hint{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);white-space:nowrap;z-index:2;pointer-events:none}
+.apr-hint{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);text-align:center;pointer-events:none!important}
 .apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
 .apr-vacio h2{font:600 var(--kz-fs-l) var(--kz-font-ui);margin:0 0 8px}.apr-vacio p{color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5;margin:0 0 14px}
 .apr-fin{position:absolute;inset:0;z-index:5;background:var(--kz-c-bg)}
@@ -70,7 +78,9 @@ dialog.apr-dlg{background:var(--kz-c-surface);color:var(--kz-c-text);border:1px 
 dialog.apr-dlg::backdrop{background:var(--kz-c-overlay)}dialog.apr-dlg h2{margin:0 0 8px;font:600 var(--kz-fs-m) var(--kz-font-ui)}
 dialog.apr-dlg p{margin:0 0 16px;color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5}
 dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
-@media (max-width:760px){.apr-leg{display:none}.apr-hint{display:none}}
+/* Bajo 1100 px la leyenda grande taparía rótulos: pasa a una línea compacta en la cabecera (en flujo). */
+@media (max-width:1100px){.apr-leg{display:none}.apr-legc{display:flex}}
+@media (max-width:760px){.apr-hint{display:none}}
 /* celular: área táctil mínima de 44 px */
 @media (max-width:600px){.apr-chk{min-height:44px}.apr-chk input{width:20px;height:20px}}
 ` }));
@@ -104,6 +114,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   bSonar.dataset.trabajo = "sueno";   // salud.js lo deja deshabilitado mientras el sueño corre (uno a la vez)
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
+  const legc = el("ul", { className: "apr-legc", ariaLabel: "Tus respuestas", innerHTML: '<li title="Entra a la corteza como la propuso el repaso semanal"><b>✓ Aprender</b> →</li><li title="Entra como criterio: se tiene en cuenta, no obliga"><b>★ Criterio</b> ↑</li><li title="No entra; se archiva sin borrar"><b>✕ Descartar</b> ←</li><li title="Sigue pendiente para la próxima lección"><b>↷ Omitir</b> ↓</li>' });
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el repaso semanal.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
@@ -119,7 +130,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const fcv = el("canvas", { className: "apr-cv" }), fTop = el("div", { className: "apr-fin-top", textContent: "sinapsis nuevas" });
   const fUi = el("div", { className: "apr-fin-ui" });
   fin.append(fcv, fTop, fUi);
-  vista.append(cv, hud, leg, hint, deck, btns, vacio, fin);
+  const top = el("div", { className: "apr-top" }, hud, legc, hint);
+  const inner = el("div", { className: "apr-in" }, cv, top, leg, deck, btns, vacio, fin);
+  vista.append(inner);
+  new ResizeObserver(() => { if (vista.classList.contains("active")) colocar(); }).observe(top);
 
   const dlg = el("dialog", { className: "apr-dlg" }, el("h2"), el("p"), el("div", { className: "pie" },
     el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cancelar" }), el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Sí, aplicar" })));
@@ -138,7 +152,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
 
   // ------------------------------------------------------------ estado
   const S = { datos: null, cola: [], idx: 0, dec: {}, omit: {}, hist: [], born: [], titulos: {}, mood: "talk", moodT: 0, cargando: false, enviando: false };
-  const linea = (t, tono) => { const l = document.getElementById("osm-linea"); if (l) { l.textContent = t ? "· " + t : ""; l.className = tono || ""; } };
+  const linea = (t, tono, detalle) => { if (window.KZ && KZ.decir) return KZ.decir(t, tono, detalle); const l = document.getElementById("osm-linea"); if (l) { l.textContent = t ? "· " + t : ""; l.className = tono || ""; } };
   const corto = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + "…" : s || "");
   const setMood = (m, ms) => { S.mood = m; S.moodT = ms ? performance.now() + ms : 0; };
   const mood = () => { if (S.moodT && performance.now() > S.moodT) { S.moodT = 0; S.mood = "talk"; } return S.mood; };
@@ -148,12 +162,17 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     if (S.cargando) return; S.cargando = true;
     try {
       const r = await fetch("/api/aprendizaje"); const j = await r.json();
-      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
+      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("HTTP " + r.status + " en /api/aprendizaje"));
       const b0 = leerBorrador(); if (b0 && typeof b0.espera === "boolean") chkEsp.checked = b0.espera;
       S.datos = j; S.titulos = Object.fromEntries(j.corteza.map((n) => [n.id, n.titulo]));
       pintarSueno(j.sueno);
       armarCola(); colocar(); pintar();
-    } catch (e) { S.datos = null; vacio.innerHTML = `<h2>No pude leer las propuestas</h2><p>${esc(e.message)}</p>`; vacio.hidden = false; deck.hidden = btns.hidden = true; }
+    } catch (e) {
+      S.datos = null; deck.hidden = btns.hidden = true; hint.hidden = true; vacio.hidden = false; cnt.textContent = ""; infoSueno.textContent = "";
+      // La caja de error única de la consola (Reintentar y Detalle técnico).
+      if (window.KZ && KZ.errorCarga) KZ.errorCarga(vacio, "las lecciones propuestas", e, () => { S.cargando = false; cargar(); });
+      else vacio.innerHTML = `<h2>No pude leer las lecciones propuestas</h2><p>Vuelve a intentar en un momento.</p>`;
+    }
     S.cargando = false;
   }
 
@@ -175,7 +194,12 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     if (!s) { infoSueno.innerHTML = ""; return; }
     if (s.en_curso) { infoSueno.innerHTML = `repaso semanal en curso desde las ${esc(horaCorta(s.desde))}: lee la semana y escribe lecciones (tarda unos minutos)`; seguirSueno(); return; }
     const u = s.ultimo;
-    if (!u) { infoSueno.innerHTML = "Aún no hay repaso semanal en este equipo"; return; }
+    if (!u) {
+      // Sin registro del último repaso: si hay propuestas, vienen de un repaso; si no, se invita a correrlo.
+      const n = ((S.datos && S.datos.propuestas) || []).length;
+      infoSueno.textContent = n ? `${pl(n, "lección propuesta", "lecciones propuestas")} por el repaso semanal` : "Aún no hay repaso semanal en este equipo";
+      return;
+    }
     const val = u.validacion === "falla" ? ' · <span class="bad">sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
     infoSueno.innerHTML = `último repaso semanal: <b>${esc(fechaHora(u.fin))}</b>${val}`;
   }
@@ -198,10 +222,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     try {
       const r = await fetch("/api/accion/sueno-lanzar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: "{}" });
       const j = await r.json();
-      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
+      if (!r.ok || !j.ok) throw new Error(j.mensaje || ("HTTP " + r.status));
       linea(j.mensaje || "repaso semanal lanzado", "trab");
       pintarSueno(Object.assign({}, S.sueno, j, { en_curso: true, disponible: true }));
-    } catch (e) { linea("no pude lanzar el repaso semanal: " + e.message, "error"); pintarSueno(S.sueno); }
+    } catch (e) { linea("no pude lanzar el repaso semanal; vuelve a intentar en un momento", "error", "Detalle técnico: " + e.message); pintarSueno(S.sueno); }
   }
   bSonar.addEventListener("click", sonar);
   function armarCola() {
@@ -263,12 +287,13 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     quedan.slice(0, 3).reverse().forEach((p, j, a) => {
       const prof = a.length - 1 - j, c = el("div", { className: "apr-card" });
       c.style.transform = `translateY(${-prof * 12}px) scale(${1 - prof * 0.05})`; c.style.opacity = 1; c.style.visibility = prof > 1 ? "hidden" : ""; if (prof > 0) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden");
-      // El código de la lección no encabeza: va tenue debajo del título. Lo que amplía se dice por su título.
+      // Lo que amplía se dice por su título, no por su código.
       const tipo = p.ajusta ? (S.titulos[p.ajusta] ? `amplía «${corto(S.titulos[p.ajusta], 28)}»` : "amplía una lección") : "nueva";
       c.innerHTML = `<div class="apr-chips"><span class="apr-chip c">${esc(p.tema)}</span><span class="apr-chip p">${esc(tipo)}</span><span class="apr-chip">${p.casos} caso${p.casos === 1 ? "" : "s"}</span>${p.nivel === "criterio" ? '<span class="apr-chip">criterio</span>' : ""}${p.enEspera ? '<span class="apr-chip w">en espera</span>' : ""}</div>
-        <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p><p class="apr-id">${esc(p.id)}</p>
+        <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p>
         <div class="apr-stamp y">APRENDER</div><div class="apr-stamp n">DESCARTAR</div><div class="apr-stamp c">CRITERIO</div>`;
-      if (p.ajusta && S.titulos[p.ajusta]) c.title = `Amplía ${p.ajusta}: ${S.titulos[p.ajusta]}`;
+      // El código de la lección no se muestra: queda en el detalle al pasar el cursor.
+      c.title = `Lección ${p.id}` + (p.ajusta && S.titulos[p.ajusta] ? `; amplía ${p.ajusta}: ${S.titulos[p.ajusta]}` : "");
       deck.append(c); if (prof === 0) arrastre(c);
     });
   }
@@ -323,31 +348,37 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (bien.length) borrarBorrador();
       if (!bien.length) { S.enviando = false; pintar(); return; }
       final(bien, (j.resultados || []).filter((y) => !y.ok));
-    } catch (e) { linea("no se pudo aplicar: " + e.message, "error"); S.enviando = false; pintar(); }
+    } catch (e) { linea("no se pudo aplicar la lección; tus respuestas siguen aquí, vuelve a intentar", "error", "Detalle técnico: " + e.message); S.enviando = false; pintar(); }
   };
 
   // ------------------------------------------------------------ dibujo
-  let W = 0, H = 0, ctx = null, LIVE = {}, LEDGES = [], HC = { x: 0, y: 0 }, DECK = { l: 0, r: 0, t: 0 };
-  function medir(c) { const d = devicePixelRatio || 1, r = vista.getBoundingClientRect(); c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d); const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); return { g, w: r.width, h: r.height }; }
+  let TOP = 62, LEG = { w: 0, h: 0 }, W = 0, H = 0, ctx = null, LIVE = {}, LEDGES = [], HC = { x: 0, y: 0 }, DECK = { l: 0, r: 0, t: 0 };
+  function medir(c) { const d = devicePixelRatio || 1, r = inner.getBoundingClientRect(); c.width = Math.max(1, r.width * d); c.height = Math.max(1, r.height * d); const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); return { g, w: r.width, h: r.height }; }
   function rng(s) { return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
   function colocar() {
+    // Lo que ocupa la cabecera (en flujo) se mide: el lienzo útil empieza debajo y conserva al menos 280 px sobre la tarjeta.
+    TOP = Math.round(top.getBoundingClientRect().height) + 12 + 10;
+    const minH = TOP + 280 + 88 + 215 + 16;
+    inner.style.minHeight = minH + "px";
     const m = medir(cv); ctx = m.g; W = m.w; H = m.h; if (!W || !H) return;
+    leg.style.top = TOP + "px";
     const dTop = H - 88 - 215 - 16, dw = Math.min(225, (W - 32) / 2) + 14;
-    HC = { x: W / 2, y: Math.max(140, (56 + dTop) / 2) }; DECK = { l: W / 2 - dw, r: W / 2 + dw, t: dTop };
-    const legW = W > 760 ? 300 : 0, legH = 345;
+    HC = { x: W / 2, y: Math.max(TOP + 76, (TOP + dTop) / 2) }; DECK = { l: W / 2 - dw, r: W / 2 + dw, t: dTop };
+    const lr = leg.getBoundingClientRect(), legW = lr.width ? lr.width + 30 : 0, legH = lr.height ? TOP + lr.height + 10 : 0;
+    LEG = { w: legW, h: legH };
     const ids = [...new Set([...((S.datos && S.datos.corteza) || []).map((n) => n.id), ...S.cola.flatMap((p) => p.enlaces.concat(p.ajusta ? [p.ajusta] : []))])].sort();
     const r = rng(7), md = Math.max(40, Math.sqrt(((W - 80) * (H - 150)) / Math.max(1, ids.length)) * 0.62), pts = [], prev = LIVE; LIVE = {};
     for (const id of ids) {
       let best = null, bd = -1;
       for (let k = 0; k < 80; k++) {
-        const x = 40 + r() * (W - 80), y = 64 + r() * (H - 104);
+        const x = 40 + r() * (W - 80), y = TOP + 30 + r() * Math.max(20, H - TOP - 70);
         if (x > DECK.l && x < DECK.r && y > DECK.t - 12) continue;
         if (Math.hypot(x - HC.x, y - HC.y) < 125) continue;
         if (x < legW && y < legH) continue;
         const dd = pts.length ? Math.min(...pts.map((p) => Math.hypot(p.x - x, p.y - y))) : 1e9;
         if (dd > bd) { bd = dd; best = { x, y }; } if (dd > md) break;
       }
-      if (!best) best = { x: 40 + r() * (W - 80), y: 64 + r() * Math.max(40, DECK.t - 90) };
+      if (!best) best = { x: 40 + r() * (W - 80), y: TOP + 30 + r() * Math.max(40, DECK.t - TOP - 50) };
       pts.push(best); const o = prev[id];
       LIVE[id] = { id, label: S.titulos[id] || "", x: best.x, y: best.y, f: o ? o.f : 0, hot: o ? o.hot : 0 };
     }
@@ -367,7 +398,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (!mv) break;
     }
     if (y > DECK.t - 24 && x > DECK.l && x < DECK.r) y = DECK.t - 28;
-    if (W > 760 && x < 312 && y < 345) x = 312;
+    if (LEG.w && x < LEG.w + 12 && y < LEG.h) x = LEG.w + 12;
     b.x = x; b.y = y;
   }
   // Colores del lienzo: los tokens de la marca como «r,g,b». Cian = actividad; Cloud Dancer = texto; ámbar = criterio.
@@ -377,7 +408,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     n5: RGB(TK("--kz-neutral-500")), n7: RGB(TK("--kz-neutral-700")), negro: RGB(TK("--kz-black")) }); };
   paleta();
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-  let PILLS = [];
+  let PILLS = [], PUNTOS = [];   // PUNTOS: neuronas rotuladas; ningún rótulo se monta sobre ellas
   // Radio del núcleo: más chico en el celular, donde el lienzo es bajo y los rótulos necesitan aire.
   const haloR = () => (W < 600 ? 40 : 52);
   const recortar = (g, txt, max) => { while (txt.length > 8 && g.measureText(txt).width + 14 > max) txt = txt.slice(0, -2).trimEnd() + "…"; return txt; };
@@ -386,23 +417,23 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const x0 = x, completo = txt;
     // Se recorta solo si no cabe en el lienzo (o pasa de 560 px).
     txt = recortar(g, completo, Math.min(W - 12, 560));
-    let w = g.measureText(txt).width + 14; y = Math.max(y, 62);
+    let w = g.measureText(txt).width + 14; y = Math.max(y, TOP);
     // Si la etiqueta caería debajo de la tarjeta, se corre hacia el lado libre de la nota.
     if (y > DECK.t - 14 && x + w / 2 > DECK.l && x - w / 2 < DECK.r) x = x < W / 2 ? DECK.l - w / 2 - 6 : DECK.r + w / 2 + 6;
     x = Math.min(Math.max(x, w / 2 + 6), W - w / 2 - 6);
     // Nunca encima del núcleo ni de otro rótulo: se busca hueco arriba o abajo.
     const RH = haloR() * 1.45, tapa = (yy) => {
       const cx = Math.max(x - w / 2, Math.min(HC.x, x + w / 2)), cy = Math.max(yy - 10, Math.min(HC.y, yy + 10));
-      return Math.hypot(cx - HC.x, cy - HC.y) < RH || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < 24);
+      return Math.hypot(cx - HC.x, cy - HC.y) < RH || (LEG.w && x - w / 2 < LEG.w && yy - 10 < LEG.h) || PUNTOS.some(([px, py]) => Math.abs(px - x) < w / 2 + 9 && Math.abs(py - yy) < 17) || PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - yy) < 24);
     };
-    if (tapa(y)) { const y0 = y; for (let k = 1; k <= 12; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a > 60 && !tapa(a)) { y = a; break; } if (b < DECK.t - 14 && !tapa(b)) { y = b; break; } } }
+    if (tapa(y)) { const y0 = y; for (let k = 1; k <= 12; k++) { const a = y0 - k * 12, b = y0 + k * 12; if (a > TOP - 2 && !tapa(a)) { y = a; break; } if (b < DECK.t - 14 && !tapa(b)) { y = b; break; } } }
     // Sin hueco arriba ni abajo (lienzo bajo, en el celular): el rótulo va del lado de su neurona, entre el núcleo y
     // el borde, recortado a ese espacio. Así nunca queda encima del núcleo.
     if (tapa(y)) {
       const der = x0 >= HC.x, ini = der ? HC.x + RH + 4 : 6, fin = der ? W - 6 : HC.x - RH - 4;
       txt = recortar(g, completo, fin - ini); w = g.measureText(txt).width + 14;
       x = der ? Math.max(ini + w / 2, Math.min(x0, fin - w / 2)) : Math.min(fin - w / 2, Math.max(x0, ini + w / 2));
-      y = Math.max(y, 62);
+      y = Math.max(y, TOP);
       for (let k = 0; k <= 8 && PILLS.some((p) => Math.abs(p.x - x) < (p.w + w) / 2 + 4 && Math.abs(p.y - y) < 24); k++) y += 24;
       if (w > fin - ini + 1) return;   // ni recortado cabe: el título sigue en la tarjeta
     }
@@ -442,7 +473,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
       rotuloDentro(g, corto(b.p.titulo || b.p.id, W < 600 ? 30 : 48), x, y - 12, `rgba(${C.cloud},.9)`, "600 12px Inter, system-ui, sans-serif");
     });
-    PILLS = []; etiquetas.forEach((l) => pill(g, ...l));
+    PILLS = []; PUNTOS = etiquetas.map((l) => [l[0], l[1] + 18]); etiquetas.forEach((l) => pill(g, ...l));
     halo(g, HC.x, HC.y, haloR(), quieto ? 0 : t / 1000, mood());
   }
 

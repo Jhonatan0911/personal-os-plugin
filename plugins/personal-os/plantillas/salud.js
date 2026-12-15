@@ -29,14 +29,18 @@
     return n;
   }
   const decir = (t, tono) => (KZ.decir ? KZ.decir(t, tono) : KZ.toast ? KZ.toast(t, tono) : null);
+  const humanoE = (e) => (KZ.humano ? KZ.humano(e) : String(e && e.message || e));
   const confirmar = (t, x, si) => (KZ.confirmar ? KZ.confirmar(t, x, si) : Promise.resolve(window.confirm(t + "\n\n" + x)));
   async function post(ruta, cuerpo) {
     const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo || {}) });
-    const j = await r.json().catch(() => ({ ok: false, mensaje: "respuesta " + r.status }));
+    const j = await r.json().catch(() => ({ ok: false, mensaje: KZ.mensajeHttp ? KZ.mensajeHttp(r.status) : "el servidor local tuvo un error", codigo: "HTTP " + r.status }));
     if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
     if (!r.ok && j.ok !== false) j.ok = false;
     return j;
   }
+  // El error de carga es el mismo de toda la consola (caja con «Reintentar» y «Detalle técnico»).
+  const errorEn = (caja, que, e, reintentar) => (KZ.errorCarga ? KZ.errorCarga(caja, que, e, reintentar)
+    : caja.replaceChildren(el("p", { className: "kzs-vacio", textContent: "No pude leer " + que + "." })));
   const getJ = (ruta) => fetch(ruta, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("respuesta " + r.status))));
   const hora = (iso) => {
     if (!iso) return null;
@@ -176,7 +180,7 @@
     bRec.addEventListener("click", async () => {
       if (bRec.disabled) return; bRec.disabled = true; res.textContent = "Reconstruyendo…";
       try { const j = await post("/api/accion/consola-build"); res.textContent = j.ok ? "Lista: recargando…" : "No se pudo: " + (j.mensaje || "sin detalle"); if (j.ok) setTimeout(() => location.reload(), 700); }
-      catch (e) { res.textContent = "No se pudo: " + e.message; }
+      catch (e) { res.textContent = "No se pudo: " + humanoE(e); }
       finally { bRec.disabled = false; }
     });
     // Cada tarea dicha para el usuario; el comando exacto queda plegado en «Ver el comando», con «Copiar» a su lado.
@@ -249,7 +253,7 @@
           const j = await post("/api/accion/" + c.accion.id);
           decir((j.ok || j.en_curso ? "" : "No se pudo: ") + (j.mensaje || (j.ok ? c.accion.etiqueta + ": listo" : "sin detalle")), j.ok || j.en_curso ? (j.en_curso ? "trab" : "ok") : "error");
           if (c.accion.id === "consola-build" && j.ok) setTimeout(() => location.reload(), 700);
-        } catch (e) { decir("No se pudo: " + e.message, "error"); }
+        } catch (e) { decir("No se pudo: " + humanoE(e), "error"); }
         finally { b.disabled = false; vigilarTrabajos(); cargarSalud(); }
       });
     }
@@ -266,7 +270,7 @@
     for (const c of SAL.componentes) (porGrupo[c.grupo] = porGrupo[c.grupo] || []).push(c);
     salGrupos.replaceChildren(...Object.keys(GRUPOS).filter((g) => porGrupo[g]).map((g) =>
       el("section", { className: "kzs-grupo", "aria-label": GRUPOS[g] }, el("h3", { textContent: GRUPOS[g] }), ...porGrupo[g].map(filaSalud))));
-    $("#kzs-sal-res").textContent = "Leído " + hora(SAL.generado) + " · se actualiza cada minuto";
+    $("#kzs-sal-res").textContent = "Leído " + hora(SAL.generado) + ", se actualiza cada minuto"; $("#kzs-sal-res").removeAttribute("title");
     // chip de la cabecera, insignia del riel y resumen de Inicio
     const n = SAL.avisos || 0, chip = $("#kz-salud-chip");
     if (chip) {
@@ -294,7 +298,13 @@
   async function cargarSalud(aMano) {
     if (cargando) return; cargando = true;
     try { SAL = await getJ("/api/salud/sistema"); pintarSalud(); if (aMano) decir("Salud del sistema actualizada", "ok"); }
-    catch (e) { const r = $("#kzs-sal-res"); if (r) r.textContent = "No pude leer la salud: " + e.message; const chip = $("#kz-salud-chip"); if (chip) { chip.hidden = false; chip.querySelector(".kz-luz").className = "kz-luz caido"; $("#kz-salud-txt").textContent = "Sin servidor"; } }
+    catch (e) {
+      const r = $("#kzs-sal-res");
+      // Con una lectura anterior se conserva y se dice, en neutro, que no se pudo actualizar; sin ella, la caja de error.
+      if (SAL) { if (r) { r.textContent = "No pude actualizar a las " + new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) + "; ves lo último leído."; r.title = "Detalle técnico: " + e.message; } }
+      else { if (r) r.textContent = ""; errorEn(salGrupos, "la salud del sistema", e, () => cargarSalud(true)); }
+      const pa = $("#kzs-man-arranque"); if (pa && !SAL) pa.textContent = "No pude leerlo ahora: la salud del sistema no respondió. Vuelve a intentar desde Salud del sistema.";
+      const chip = $("#kz-salud-chip"); if (chip) { chip.hidden = false; chip.querySelector(".kz-luz").className = "kz-luz caido"; $("#kz-salud-txt").textContent = "Sin servidor"; } }
     finally { cargando = false; }
   }
 
@@ -335,7 +345,7 @@
     // no se repinta mientras el usuario escribe el token (CO-096)
     if (tokenIn && (document.activeElement === tokenIn || tokenIn.value)) return;
     let t;
-    try { t = await getJ("/api/config/telegram"); } catch (e) { tgCuerpo.replaceChildren(el("p", { className: "kzs-vacio", textContent: "No pude leer Telegram: " + e.message })); return; }
+    try { t = await getJ("/api/config/telegram"); } catch (e) { errorEn(tgCuerpo, "la configuración de Telegram", e, cargarTelegram); return; }
     const estado = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Estado" }),
       el("dl", { className: "kzs-kv" },
         el("dt", { textContent: "Bot" }), el("dd", {}, el("span", { className: "kz-luz " + (t.activo ? (t.token ? "ok" : "caido") : ""), "aria-hidden": "true" }), " ", t.activo ? "encendido" : "apagado"),
@@ -344,12 +354,12 @@
         t.vivo && t.vivo.ultimo ? el("dt", { textContent: "Última respuesta" }) : null, t.vivo && t.vivo.ultimo ? el("dd", { textContent: hora(t.vivo.ultimo) }) : null),
       t.error ? el("p", { textContent: "Último error: " + t.error }) : null);
     // Una sola acción primaria por pantalla: sin token, «Guardar token»; con token y el bot apagado, «Encender el bot».
-    const bOn = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.activo ? " kz-btn--secondary peligro" : t.token ? " kz-btn--primary" : " kz-btn--secondary"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
+    const bOn = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.activo ? " kz-btn--danger" : t.token ? " kz-btn--primary" : " kz-btn--secondary"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
     bOn.addEventListener("click", async () => {
       const quiere = !t.activo;
       if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan.", quiere ? "Encender el bot" : "Apagar el bot"))) return;
       bOn.disabled = true;
-      const j = await post("/api/config/telegram/activo", { activo: quiere }).catch((e) => ({ ok: false, mensaje: e.message }));
+      const j = await post("/api/config/telegram/activo", { activo: quiere }).catch((e) => ({ ok: false, mensaje: humanoE(e) }));
       decir(j.ok ? (quiere ? "Bot encendido" : "Bot apagado") : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error");
       cargarTelegram(); cargarSalud();
     });
@@ -361,7 +371,7 @@
     bTok.addEventListener("click", async () => {
       if (!tokenIn.value.trim()) { resTok.textContent = "Pega el token que te dio @BotFather."; return; }
       bTok.disabled = true;
-      const j = await post("/api/config/telegram/token", { token: tokenIn.value }).catch((e) => ({ ok: false, mensaje: e.message }));
+      const j = await post("/api/config/telegram/token", { token: tokenIn.value }).catch((e) => ({ ok: false, mensaje: humanoE(e) }));
       tokenIn.value = "";   // el token no se queda en la página
       bTok.disabled = false;
       resTok.textContent = j.ok ? "Token guardado." : "No se guardó: " + j.mensaje;
@@ -375,17 +385,17 @@
     const bCod = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Generar código", disabled: !t.token });
     bCod.addEventListener("click", async () => {
       bCod.disabled = true;
-      const j = await post("/api/config/telegram/codigo").catch((e) => ({ ok: false, mensaje: e.message }));
+      const j = await post("/api/config/telegram/codigo").catch((e) => ({ ok: false, mensaje: humanoE(e) }));
       bCod.disabled = false;
       if (!j.ok) { codigoBox.replaceChildren(el("p", { textContent: "No se pudo: " + j.mensaje })); return; }
       codigoBox.replaceChildren(el("div", { className: "kzs-codigo", textContent: j.codigo }),
         el("p", { textContent: "Escríbele al bot «/emparejar " + j.codigo + "». Sirve una sola vez y vence " + hora(j.vence) + " (" + j.minutos + " min)." }));
     });
     const chats = (t.chats || []).map((c) => {
-      const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
+      const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
       b.addEventListener("click", async () => {
         if (!(await confirmar("Revocar el chat", "«" + (c.nombre || c.id) + "» deja de poder hablar con el bot. Para volver tendrá que emparejarse con un código nuevo.", "Revocar el chat"))) return;
-        const j = await post("/api/config/telegram/revocar", { id: c.id }).catch((e) => ({ ok: false, mensaje: e.message }));
+        const j = await post("/api/config/telegram/revocar", { id: c.id }).catch((e) => ({ ok: false, mensaje: humanoE(e) }));
         decir(j.ok ? "Chat revocado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
       });
       return el("li", {}, el("span", {}, c.nombre || "Chat " + c.id, " ", el("small", { textContent: c.desde ? "desde " + hora(c.desde) : "" })), b);
@@ -405,15 +415,15 @@
         const m = await getJ("/api/config/movil");
         const act = (m.dispositivos || []).filter((d) => d.estado === "activo");
         caja.append(act.length ? el("ul", { className: "kzs-lista" }, ...act.map((d) => {
-          const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Desconectar" });
+          const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger", textContent: "Desconectar" });
           b.addEventListener("click", async () => {
             if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro.", "Desconectar"))) return;
-            const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: e.message }));
+            const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: humanoE(e) }));
             decir(j.ok ? "Celular desconectado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
           });
           return el("li", {}, el("span", {}, d.nombre || d.id, " ", el("small", { textContent: d.visto ? "visto " + hora(d.visto) : "" })), b);
         })) : el("p", { className: "kzs-vacio", textContent: "No queda ningún celular activo." }));
-      } catch (e) { caja.append(el("p", { textContent: "No pude leer los celulares: " + e.message })); }
+      } catch (e) { const sub = el("div", {}); caja.append(sub); errorEn(sub, "los celulares conectados", e, cargarTelegram); }
     }
   }
 
@@ -439,7 +449,7 @@
     const b = el("button", { type: "button", id: "kzs-sello-rec", className: "kz-link", textContent: "Reconstruir", style: "margin-left:8px" });
     b.addEventListener("click", async () => {
       if (b.disabled) return; b.disabled = true; b.textContent = "Reconstruyendo…";
-      const j = await post("/api/accion/consola-build").catch((e) => ({ ok: false, mensaje: e.message }));
+      const j = await post("/api/accion/consola-build").catch((e) => ({ ok: false, mensaje: humanoE(e) }));
       if (j.ok) location.reload(); else { b.disabled = false; b.textContent = "Reconstruir"; decir("No se pudo reconstruir: " + j.mensaje, "error"); }
     });
     st.after(b);

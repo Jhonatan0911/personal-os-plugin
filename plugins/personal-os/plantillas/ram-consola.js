@@ -56,11 +56,12 @@
 
   function pintar(e) {
     if (!e || e.rol === "worker" || e.activo === false) { banda.hidden = true; return; }
-    let clase = "", html = "";
+    let clase = "", html = ""; banda.removeAttribute("title");
     const top = (e.procesos || []).slice(0, 5).map((p) => `${p.nombre} ${p.mb} MB`).join(", ");
     if (e.latido && e.edad_s != null && e.edad_s > (e.sin_latido_s || 300)) {
       clase = "muerto";
-      html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)} (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Revisa el servidor con <code>os-servidor.js --salud</code>.`;
+      html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)} (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Vuelve a abrir la consola con /consola en Claude Code.`;
+      banda.title = "Detalle técnico: el latido del vigía de RAM no llega al servidor local. Comprobación por terminal: node os-servidor.js --salud";
     } else if (e.nivel === "rojo") {
       clase = "rojo";
       html = `<strong>Memoria crítica:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB. Guarda el avance y cierra lo que no uses.`;

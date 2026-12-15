@@ -15,6 +15,7 @@
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const hoy = () => new Date().toLocaleDateString("en-CA");
   // Confirmación con el diálogo único de la consola; sin él, el nativo.
+  const humanoE = (e) => (window.KZ && KZ.humano ? KZ.humano(e) : String(e && e.message || e));
   const preguntar = (titulo, texto, si) => (window.KZ && window.KZ.confirmar) ? window.KZ.confirmar(titulo, texto, si) : Promise.resolve(confirm(texto));
   const min = (h) => { const [a, b] = String(h || "").split(":").map(Number); return Number.isFinite(a) && Number.isFinite(b) ? a * 60 + b : null; };
 
@@ -70,7 +71,7 @@
       if (r.status === 404) { cuerpo.replaceChildren(vacioTs("El timesheet no está configurado en este equipo", "En el archivo config.json de Korteza, sección servidor → timesheet, van el comando que arma el borrador desde la bitácora y el que lo acepta. Al recargar, «Generar borrador» funciona.")); return; }
       if (!r.ok || j.ok === false) throw new Error(j.mensaje || "respuesta " + r.status);
       B = { ...j, filas: (j.filas || []).map((x) => ({ ...x, incluir: true })) }; guardar(); pintar();
-    } catch (e) { cuerpo.innerHTML = `<p class="tsm-res error">No pude generar el borrador: ${String(e.message).replace(/</g, "&lt;")}</p>`; }
+    } catch (e) { cuerpo.innerHTML = `<p class="tsm-res error">No pude generar el borrador: ${String(humanoE(e)).replace(/</g, "&lt;")}</p>`; }
     finally { bGen.disabled = false; bGen.textContent = "Generar borrador"; }
   }
   bGen.addEventListener("click", generar);
@@ -123,7 +124,7 @@
         const j = await r.json();
         res.className = "tsm-res " + (j.ok ? "ok" : "error"); res.textContent = j.mensaje || (j.ok ? "listo" : "no se pudo");
         if (j.ok) { olvidar(B.fecha); B = null; setTimeout(pintar, 4000); }
-      } catch (e) { res.className = "tsm-res error"; res.textContent = "No se pudo: " + e.message; }
+      } catch (e) { res.className = "tsm-res error"; res.textContent = "No se pudo: " + humanoE(e); }
       finally { bAc.disabled = false; }
     };
     function resumen() {

@@ -28,7 +28,7 @@
 .uso-top .kz-lede{margin:0;flex:1 1 320px}
 .uso-top select{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
 .uso-top select:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-.uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-left:auto}.uso-sello.error{color:var(--kz-c-critical-text)}
+.uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-left:auto}
 .uso-top select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-tile{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:14px 16px}
@@ -114,8 +114,17 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
       if (!j.totales || !j.totales.peticiones && !(j.semanas || []).length) { vacio(); }
       else pintar();
       const nuevas = antes != null && j.semana.inicio === (semana || j.semana.inicio) ? j.totales.peticiones - antes : 0;
+      sello.removeAttribute("title");
       sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` + (nuevas > 0 ? ` · ${nuevas} ${nuevas === 1 ? "respuesta nueva" : "respuestas nuevas"}` : antes != null ? " · sin cambios desde la última lectura" : "");
-    } catch (e) { cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso: ${esc(e.message)}</div>`; sello.className = "uso-sello error"; sello.textContent = "no se pudo actualizar"; }
+    } catch (e) {
+      // Con datos anteriores se conservan y el sello lo dice en neutro; sin ellos, la caja de error común de la consola.
+      if (datos) { sello.textContent = `no pude actualizar a las ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}; ves lo último leído`; sello.title = "Detalle técnico: " + e.message; }
+      else {
+        sello.textContent = "";
+        if (window.KZ && KZ.errorCarga) KZ.errorCarga(cuerpo, "el uso de la semana", e, cargar);
+        else cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso de la semana. Vuelve a intentar con «Actualizar».</div>`;
+      }
+    }
     finally { bRef.disabled = false; bRef.textContent = "Actualizar"; }
   }
   selSem.addEventListener("change", () => { semana = selSem.value; cargar(); });

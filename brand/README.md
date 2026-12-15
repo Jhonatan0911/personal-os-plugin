@@ -50,6 +50,10 @@ animado; la red neuronal se imprime quieta.
   la acción principal (una por pantalla), el foco y el control encendido (casilla, opción, interruptor). Si no está
   activo, no es cian. **La selección** (pestaña, ficha, página, enlace del índice) va en el color del texto, y avatares,
   contadores, barras y filetes van en neutro o en su color de estado.
+- **El rojo es estado o peligro, nunca decoración.** Fuera de una etiqueta de estado (vencido, caído), el rojo solo
+  aparece en una acción destructiva (borrar, quitar, descartar, revocar, desconectar) y siempre como `.kz-btn--danger`:
+  en el botón que la dispara (pie del editor) y en el botón que la confirma en el diálogo, con el mismo verbo. Nada de
+  texto rojo suelto ni botones fantasma teñidos de rojo; un error de carga va en la caja de error con «Reintentar».
 - **Enlaces en el color del texto, subrayados** (también `.kz-btn--link` y los del pie): el cian no marca enlaces.
   **Contadores en neutro**, también el de avisos: la urgencia la dice la etiqueta de estado, no el contador.
 - **Núcleo separado:** en el isotipo, un anillo de 16/1024 en el color del fondo separa el núcleo de la órbita, para

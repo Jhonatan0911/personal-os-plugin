@@ -15,6 +15,7 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const pad = (n) => String(n).padStart(2, "0");
+  const humanoE = (e) => (window.KZ && KZ.humano ? KZ.humano(e) : String(e && e.message || e));
   const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const horaDe = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
@@ -105,12 +106,12 @@
     btn.disabled = true;
     try {
       const r = await fetch("/api/accion/brief-consola", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: "{}" });
-      const j = await r.json().catch(() => ({ ok: false, mensaje: `respuesta ${r.status}` }));
+      const j = await r.json().catch(() => ({ ok: false, mensaje: window.KZ && KZ.mensajeHttp ? KZ.mensajeHttp(r.status) : "el servidor local tuvo un error" }));
       if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
       if (j.en_curso) j.ok = true;   // si el servidor dice que corre, corre (un servidor viejo devolvía ok:null aquí)
       if (!j.ok) { pintarQuieto(); aviso.hidden = false; aviso.className = "obr-estado error"; aviso.textContent = `No se pudo lanzar el brief: ${j.mensaje}`; return; }
       pintarCorriendo(j.desde || new Date().toISOString()); seguir();
-    } catch (e) { pintarQuieto(); aviso.hidden = false; aviso.className = "obr-estado error"; aviso.textContent = `No se pudo lanzar el brief: ${e.message}`; }
+    } catch (e) { pintarQuieto(); aviso.hidden = false; aviso.className = "obr-estado error"; aviso.textContent = `No se pudo lanzar el brief: ${humanoE(e)}`; }
   });
   Promise.all([estadoBrief(), fetch("/api/estado", { cache: "no-store" }).then((r) => r.json()).catch(() => null)]).then(([e, est]) => {
     if (!e.disponible) { barra.hidden = true; return; }
@@ -166,10 +167,10 @@
       guardar.disabled = true; msg.textContent = "Guardando…";
       try {
         const r = await fetch("/api/accion/prioridad-fijar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo) });
-        const j = await r.json().catch(() => ({ ok: false, mensaje: `respuesta ${r.status}` }));
+        const j = await r.json().catch(() => ({ ok: false, mensaje: window.KZ && KZ.mensajeHttp ? KZ.mensajeHttp(r.status) : "el servidor local tuvo un error" }));
         if (!j.ok) { msg.textContent = `No se guardó: ${r.status === 403 ? "recarga la página (Ctrl+R)" : j.mensaje}`; guardar.disabled = false; return; }
         msg.textContent = "Guardada: recargando…"; setTimeout(() => location.reload(), 500);
-      } catch (err) { msg.textContent = `No se guardó: ${err.message}`; guardar.disabled = false; }
+      } catch (err) { msg.textContent = "No se guardó: la consola no logra hablar con su servidor local; vuelve a abrirla con /consola"; msg.title = "Detalle técnico: " + err.message; guardar.disabled = false; }
     });
     ahoraNo.addEventListener("click", () => {
       if (!forzada) { try { sessionStorage.setItem("obr-ahora-no", propuesta && propuesta.generado || "x"); } catch (_) { /* nada */ } }
