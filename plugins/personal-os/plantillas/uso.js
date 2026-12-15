@@ -33,7 +33,7 @@
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-tile{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:14px 16px}
 .uso-tile .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-.uso-tile .v{font:300 var(--kz-fs-xl)/1.1 var(--kz-font-display);margin:6px 0 2px;color:var(--kz-c-text);font-variant-numeric:tabular-nums}
+.uso-tile .v{font:500 var(--kz-fs-xl)/1.1 var(--kz-font-display);margin:6px 0 2px;color:var(--kz-c-text);font-variant-numeric:tabular-nums}
 .uso-tile .s{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);line-height:1.45}
 .uso-meter{height:8px;border-radius:99px;background:var(--kz-c-surface-raised);overflow:hidden;margin:8px 0 4px;border:1px solid var(--kz-c-border)}
 .uso-meter i{display:block;height:100%;border-radius:99px;background:var(--kz-c-accent)}

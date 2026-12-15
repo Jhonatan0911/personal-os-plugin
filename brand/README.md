@@ -108,7 +108,7 @@ animado; la red neuronal se imprime quieta.
   tenues, y el cian solo en lo que se enciende. Un solo pulso, y solo en portadas y banner. Nunca como logo.
 - **Escala de seis tamaños** en variables (`--kz-fs-xs` a `--kz-fs-xxl`: 12, 14, 16, 20, 28-40 y 40-72 px); ningún
   tamaño suelto ni texto por debajo de 12 px. En celular, todo control mide al menos 44 px.
-- **Tipografía:** Ubuntu (títulos ligeros 300-400 y logotipo 700), Inter (interfaz), JetBrains Mono (datos y código).
+- **Tipografía:** Ubuntu (títulos y cifras grandes en Medium 500, logotipo 700), Inter (interfaz), JetBrains Mono (datos y código).
   Siempre desde `fonts/fonts.css`, nunca desde Google Fonts: la marca funciona sin red.
 - **Lema:** «Intelligence in Motion.» El cierre en español es «Organiza. Decide. Ejecuta. Aprende.».
 - **Los textos solo prometen lo que el código hace.** Nada de «evita todos los errores» ni «trazabilidad total»

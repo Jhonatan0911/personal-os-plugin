@@ -118,7 +118,7 @@ const html = fs.readFileSync(path.join(EST, 'consola.html'), 'utf8')
   .replace('Vista local de tu estado; no se publica en ningún lado.', 'Demostración con un estado de ejemplo, sin datos reales.')
   // La demo no es «la consola abierta como archivo»: dice qué muestra y qué más trae Korteza en tu equipo.
   .replace('<h3>Esta vista y el resto</h3>', '<h3>Esta demostración</h3>')
-  .replace(/<p id="kz-ini-archivo-p">[^<]*<\/p>/, '<p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los Kores, la oficina 3D, Telegram y los ajustes.</p>')
+  .replace(/<p id="kz-ini-archivo-p">[^<]*<\/p>/, '<p id="kz-ini-archivo-p">Recorre Inicio, el Mapa, Pendientes, la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los Kores, la oficina 3D, Telegram y los ajustes.</p>')
   .replace('Para abrirlo todo, escribe <code>/consola</code> en Claude Code.', 'Después de instalarlo, escribe <code>/consola</code> en Claude Code.')
   .replace(`'<span class="larga">Datos de hoy<span class="f">, '+esc(fCorta(E.fecha))+'</span>, </span>'`, `'<span class="larga">Datos de ejemplo, </span>'`);
 fs.writeFileSync(path.join(OUT, 'consola.html'), html, 'utf8');

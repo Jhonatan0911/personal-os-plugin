@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Rutas de la consola: los enlaces viejos (#hoy, #mapa, #tarjetas, #log, #mandos, #config&…) abren su lugar nuevo
+ * Rutas de la consola: los enlaces viejos (#hoy, #tarjetas, #log, #mandos, #pendientes/mapa, #config&…) abren su lugar nuevo
  * y las rutas nuevas abren su sección. Arma la consola de demostración (datos ficticios) en una carpeta temporal,
  * la abre en Edge sin ventana (sin servidor: lo que lo necesita no aparece y su enlace lleva a Inicio, que explica cómo abrirlo todo) y lee
  * del DOM la ruta y la vista activas. Sin Edge, la prueba se salta y lo dice.
@@ -42,10 +42,13 @@ const CASOS = [
   ['#hoy', 'inicio', 'hoy', 'inicio'],
   ['#mandos', 'inicio', 'hoy', 'inicio'],
   ['#tarjetas', 'pendientes', 'tarjetas', 'operacion'],
-  ['#mapa', 'pendientes/mapa', 'mapa', 'operacion'],
+  ['#mapa', 'mapa', 'mapa', 'operacion'],
   ['#log', 'bitacora', 'log', 'operacion'],
   ['#corteza&personal', 'corteza', 'corteza', 'conocimiento'],
-  ['#pendientes/mapa', 'pendientes/mapa', 'mapa', 'operacion'],
+  ['#pendientes/mapa', 'mapa', 'mapa', 'operacion'],
+  ['#pendientes/mapa&laboral', 'mapa', 'mapa', 'operacion'],
+  ['#operacion', 'mapa', 'mapa', 'operacion'],
+  ['#pendientes', 'pendientes', 'tarjetas', 'operacion'],
   ['#bitacora&laboral', 'bitacora', 'log', 'operacion'],
   ['#config&skills', 'inicio', 'hoy', 'inicio'],
   ['#config&movil', 'inicio', 'hoy', 'inicio'],

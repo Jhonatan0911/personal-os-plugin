@@ -371,7 +371,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 .osm-lema{font-style:italic;color:var(--kz-c-text-2);margin:var(--sp-1) 0 0;font-size:var(--kz-fs-s)}
 .osm-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
 .osm-herr{display:flex;flex-wrap:wrap;gap:6px}
-.osm-num{display:flex;gap:var(--sp-5);flex-wrap:wrap;margin-bottom:var(--sp-2)}.osm-num div{font:300 var(--kz-fs-xl)/1.1 var(--kz-font-display);font-variant-numeric:tabular-nums}.osm-num small{display:block;font:400 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2)}
+.osm-num{display:flex;gap:var(--sp-5);flex-wrap:wrap;margin-bottom:var(--sp-2)}.osm-num div{font:500 var(--kz-fs-xl)/1.1 var(--kz-font-display);font-variant-numeric:tabular-nums}.osm-num small{display:block;font:400 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2)}
 .osm-tabla{width:100%;border-collapse:collapse;font:var(--kz-fs-xs) var(--kz-font-mono)}.osm-tabla td{padding:6px;border-bottom:1px solid var(--kz-c-border);color:var(--kz-c-text-2)}
 .osm-mem{display:flex;flex-direction:column;gap:2px}
 .osm-mem .osm-row{padding:var(--sp-2) var(--sp-3)}

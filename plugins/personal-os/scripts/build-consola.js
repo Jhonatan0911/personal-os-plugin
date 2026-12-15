@@ -404,7 +404,7 @@ if (textoBitacora === null) {
 
 // La #1 es juicio, no dato derivable: la escribe el brief en _datos/prioridad.json. Si no existe,
 // la consola lo dice en vez de mostrar una prioridad inventada.
-const sinFijar = { v: 'sin fijar', note: `Ninguna sesión ha fijado la prioridad de ${HOY}. Pulsa «Generar brief» arriba en Hoy (o corre /brief) y elígela; la consola no la inventa.` };
+const sinFijar = { v: 'sin fijar', note: `Ninguna sesión ha fijado la prioridad de ${HOY}. Pulsa «Generar brief» arriba en Inicio (o corre /brief) y elígela; la consola no la inventa.` };
 const prioLeida = comun.leerJson(path.join(STATE, '_datos', 'prioridad.json'), null);
 if (!prioLeida) aviso('no existe _datos/prioridad.json (o no es JSON válido): la consola dirá que no hay prioridad fijada');
 // La fecha de la #1: la del campo `fecha` del archivo, o la de su última modificación.
