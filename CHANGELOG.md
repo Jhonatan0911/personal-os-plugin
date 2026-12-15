@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.0.3 · El Mapa a la vista y títulos con más cuerpo
+
+- **El Mapa tiene su propia pestaña:** es la primera de Operación diaria (Mapa · Pendientes · Bitácora · Timesheet · Acciones) y es lo que se abre al entrar. Pendientes queda solo como lista. Los enlaces viejos (`#pendientes/mapa`, `#operacion`) llevan al Mapa.
+- **Títulos y cifras grandes en Ubuntu Medium (500):** la Prioridad #1, las cifras de Inicio, Salud, Uso de IA y Aprendizaje, y los titulares de la landing dejan el Light 300, que a ese tamaño se veía muy delgado.
+- **La consola instalada se pone al día de verdad:** una copia vieja de la plantilla en `config/consola.html` se tomaba por personalizada (el propio comentario de la plantilla nombraba la marca) y nunca se actualizaba. Ahora la marca de diseño propio es una etiqueta `<meta name="consola-personalizada">`.
+- El aviso de prioridad sin fijar dice «arriba en Inicio».
+
 ## 6.0.2 · Los Kores y cada experiencia recuperan su color
 
 - **Kores:** los subagentes se llaman Kores en todo lo que se ve, en la consola, la landing y los videos (un Kore es un subagente de Claude Code con cara, oficio y memoria). Los nombres técnicos, las rutas y la API no cambian (`#config&agentes`, `/api/config/agentes`, `agents/`).
