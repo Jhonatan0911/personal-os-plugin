@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Korteza — Plugin para Claude Code (antes Personal OS)</title>
-<meta name="description" data-kz-version-attr="content" content="Korteza (antes Personal OS): plugin para Claude Code que cada mañana te dice qué vence, qué prometiste y qué se está cayendo en Jira, Outlook y Teams, y aprende contigo solo lo que tú apruebas. Versión 5.3.3.">
+<meta name="description" data-kz-version-attr="content" content="Korteza (antes Personal OS): plugin para Claude Code que cada mañana te dice qué vence, qué prometiste y qué se está cayendo en Jira, Outlook y Teams, y aprende contigo solo lo que tú apruebas. Versión 6.0.0.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://jhonatan0911.github.io/personal-os-plugin/">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
@@ -268,7 +268,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       </div>
     </div>
     <dl class="kz-cover__colophon ld-colofon">
-      <div><dt>Versión</dt><dd><span data-kz-version>5.3.3</span></dd></div>
+      <div><dt>Versión</dt><dd><span data-kz-version>6.0.0</span></dd></div>
       <div><dt>Para</dt><dd>Líderes técnicos y desarrolladores que trabajan con Claude Code</dd></div>
       <div><dt>Necesita</dt><dd>Node.js. Con los conectores de Atlassian y Microsoft 365 cruza Jira, Outlook y Teams; sin ellos funciona la parte local.</dd></div>
       <div><dt>Nuevo en la 6.0</dt><dd><a href="#experiencias">Todo ordenado en 4 experiencias y una consola nueva</a></dd></div>
@@ -773,7 +773,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
   <section class="ld-sec" aria-labelledby="cmds">
     <h2 id="cmds">Qué se instala</h2>
-    <p class="ld-sub">Todo lo que trae la <span data-kz-version>5.3.3</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> agentes y <span data-kz-conteo="hooks">9</span> hooks. Las escrituras en Jira, correo y bases de datos se confirman antes.</p>
+    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.0.0</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> agentes y <span data-kz-conteo="hooks">9</span> hooks. Las escrituras en Jira, correo y bases de datos se confirman antes.</p>
 
     <h3 class="ld-h3">Comandos</h3>
     <div class="ld-ref">
@@ -882,6 +882,21 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 <!--kz:novedades:inicio-->
     <!-- Generado por scripts/generar-novedades.js desde CHANGELOG.md. No se edita a mano. -->
     <article class="ld-chlog">
+      <h3><span class="v">6.0.0</span> Korteza: marca nueva, consola por experiencias y bot de Telegram</h3>
+      <ul>
+        <li><b>Marca «Implante» (<code>brand/</code>):</b> negro puro, texto Cloud Dancer (PANTONE 11-4201) y el cian como único color de actividad; modo claro sobre Cloud Dancer con cian profundo.</li>
+        <li><b>Consola por experiencias:</b> riel con Inicio, Operación diaria, Ingeniería, Conocimiento y Administración (iconos en tableta, barra inferior en celular), tema claro y oscuro (<code>kz-consola-tema</code>), chip de salud y un solo diálogo de confirmación.</li>
+        <li><b>Salud del sistema:</b> pantalla nueva y <code>GET /api/salud/sistema</code> (solo lectura).</li>
+        <li><b>Telegram:</b> pantalla nueva en Conocimiento (el token nunca se muestra) y el bot que pregunta al cerebro y manda notas y tareas al PC1 y al PC2. <b>Desconectar celulares</b> pasó a Telegram y solo aparece si <code>movil.activo</code> sigue encendido.</li>
+        <li><b>Brief, barrido y sueño</b> pasan por el candado de un solo trabajo a la vez.</li>
+        <li><b>Oficina 3D</b> y three.js vienen en el plugin, sin red; el hook <code>agente-log.js</code> (SubagentStart y SubagentStop) también.</li>
+        <li><b>Marca sincronizada:</b> <code>scripts/sincronizar-marca.js</code> copia la marca de <code>brand/</code> a <code>plantillas/marca/</code> y la incrusta en la consola; <code>--comprobar</code> falla si algo difiere.</li>
+        <li><b>Mascotas de los agentes</b> en tonos neutros cálidos (sin cian); los nombres de color de Config cambian, las claves guardadas no.</li>
+        <li><b>Landing:</b> rehecha con el design system; la consola de demostración embebida ya no arrastra la página al cargar; textos de privacidad que dicen la verdad (vectores, ruta y título legibles en Supabase, Telegram sin cifrado de extremo a extremo, la pasada…</li>
+        <li><b>Demo:</b> <code>demo/generar.js</code> acepta <code>--salida</code> y <code>--conservar</code>.</li>
+      </ul>
+    </article>
+    <article class="ld-chlog">
       <h3><span class="v">5.3.3</span> El último sueño se dice solo con su fecha</h3>
       <ul>
         <li><b>Pestaña Aprendizaje:</b> la cabecera muestra «último sueño: &lt;fecha y hora&gt;» sin el código de semana ISO, que no le decía nada a quien lo lee.</li>
@@ -917,14 +932,6 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <li><b>Servidor de la consola:</b> cuando la pasada horaria de <code>cerebro-nube.js --sync --aplicar</code> falla, el log ya no queda en «Command failed»: anota el código de salida, si se cortó por tiempo, las últimas líneas de la salida de error y los FALLOS que imprimió la…</li>
       </ul>
     </article>
-    <article class="ld-chlog">
-      <h3><span class="v">5.2.1</span> El cerebro no arma conflictos por los finales de línea</h3>
-      <ul>
-        <li><b><code>cerebro-sync</code>:</b> una nota que en este equipo solo difiere de la nube en los finales de línea (CRLF frente a LF) ya no es conflicto: se toma la versión de la nube tal cual.</li>
-        <li><b><code>/os-setup</code>, paso 0-a:</b> el repo de estado se clona con <code>git clone -c core.autocrlf=false</code>.</li>
-        <li><b>Pruebas:</b> la prueba sin red suma un tercer equipo con las notas en CRLF (sin conflictos y quedan iguales a la nube) y el control de que un cambio real sí se marca.</li>
-      </ul>
-    </article>
     <p class="ld-cap"><a href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">Ver todas las versiones en el CHANGELOG →</a></p>
 <!--kz:novedades:fin-->
   </section>
@@ -947,7 +954,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <img class="kz-logo__mark ld-si-claro" src="brand/logo-symbol-light.svg" alt="" width="25" height="25">
       <span class="kz-logo__name">KORTEZA</span>
     </span>
-    <span>Versión <span data-kz-version>5.3.3</span></span>
+    <span>Versión <span data-kz-version>6.0.0</span></span>
     <span>Antes Personal OS</span>
     <span>Licencia MIT</span>
     <a href="https://github.com/Jhonatan0911/personal-os-plugin">github.com/Jhonatan0911/personal-os-plugin</a>

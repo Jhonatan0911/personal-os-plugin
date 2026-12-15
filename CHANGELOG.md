@@ -1,5 +1,20 @@
 # Changelog
 
+## 6.0.0 · Korteza: marca nueva, consola por experiencias y bot de Telegram
+
+El plugin se presenta como **Korteza** (antes Personal OS). El id técnico sigue siendo `personal-os`: no hay que reinstalar ni cambiar comandos.
+
+- **Marca «Implante» (`brand/`):** negro puro, texto Cloud Dancer (PANTONE 11-4201) y el cian como único color de actividad; modo claro sobre Cloud Dancer con cian profundo. El isotipo es la órbita en un degradado de dos tonos cian, con el punto sólido. El motivo es una red de neuronas sobria. Tipografía Ubuntu, Inter y JetBrains Mono, empaquetadas y sin red. Manual de marca, design system (Atomic Design, tema claro y oscuro, contraste WCAG calculado) y sus PDF. Se retira la paleta «Intelligence Spectrum» (cian → azul → violeta) y sus alias.
+- **Consola por experiencias:** riel con Inicio, Operación diaria, Ingeniería, Conocimiento y Administración (iconos en tableta, barra inferior en celular), tema claro y oscuro (`kz-consola-tema`), chip de salud y un solo diálogo de confirmación. La pestaña **Mandos se retira**: su contenido se repartió entre las experiencias. Los enlaces `#` viejos siguen abriendo su lugar nuevo.
+- **Salud del sistema:** pantalla nueva y `GET /api/salud/sistema` (solo lectura).
+- **Telegram:** pantalla nueva en Conocimiento (el token nunca se muestra) y el bot que pregunta al cerebro y manda notas y tareas al PC1 y al PC2. **Desconectar celulares** pasó a Telegram y solo aparece si `movil.activo` sigue encendido. Se retiran de Config › Celular: Generar enlace, QR, Copiar, Cancelar y Guardar clave publicable.
+- **Brief, barrido y sueño** pasan por el candado de un solo trabajo a la vez.
+- **Oficina 3D** y three.js vienen en el plugin, sin red; el hook `agente-log.js` (SubagentStart y SubagentStop) también. Si lo tenías registrado en tu `settings.json`, quítalo de ahí: si no, cada evento de agente se anota dos veces.
+- **Marca sincronizada:** `scripts/sincronizar-marca.js` copia la marca de `brand/` a `plantillas/marca/` y la incrusta en la consola; `--comprobar` falla si algo difiere. Prueba nueva `marca-sincronizada.prueba.js`.
+- **Mascotas de los agentes** en tonos neutros cálidos (sin cian); los nombres de color de Config cambian, las claves guardadas no.
+- **Landing:** rehecha con el design system; la consola de demostración embebida ya no arrastra la página al cargar; textos de privacidad que dicen la verdad (vectores, ruta y título legibles en Supabase, Telegram sin cifrado de extremo a extremo, la pasada nocturna, el guardia que deja pasar si falla). Versión y conteos estampados con `scripts/estampar-version.js` y novedades desde este archivo con `scripts/generar-novedades.js`.
+- **Demo:** `demo/generar.js` acepta `--salida` y `--conservar`.
+
 ## 5.3.3 · El último sueño se dice solo con su fecha
 
 - **Pestaña Aprendizaje:** la cabecera muestra «último sueño: <fecha y hora>» sin el código de semana ISO, que no le decía nada a quien lo lee.
