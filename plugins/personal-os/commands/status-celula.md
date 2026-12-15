@@ -8,7 +8,7 @@ Sigue la skill `status-celula` del plugin.
 Genera y publica **el tablero de planeación de tu célula**: el Artifact compartido con el que planeas al
 equipo y presentas su estado en la mesa de líderes. Antes de escribir nada de la mesa, aplica el filtro de la
 sección A de la skill: entran bloqueos de cliente, bloqueos de equipo, solicitudes de recurso, requerimientos
-nuevos y estado de frentes. **No entran bloqueos técnicos ni el detalle interno de la célula**, ni lo que
+nuevos. **No entran bloqueos técnicos ni el detalle interno de la célula**, ni lo que
 tengas en `status_celula.mesa_excluir`.
 
 El **Gantt es el corazón del tablero** y ahí **todo está a la vista**: cada persona con su carril y su carga,

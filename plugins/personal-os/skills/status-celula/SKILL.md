@@ -118,9 +118,7 @@ Todo se arma cruzando lo que el Personal OS ya sabe con Jira. **Nada se inventa;
 | Bloqueos de equipo | `riesgos/` abiertos de nivel 2–3 que dependan de la organización |
 | Recursos | Riesgos de capacidad y compromisos de petición de recurso |
 | Requerimientos | Issues creadas en las últimas 24–48 h + lo declarado en la bitácora |
-| Estado de frentes | Fichas de personas + alcances con su `verificado_el` |
 | Status Jira | Todo lo abierto de `jira.proyectos`, **tenga o no responsable**, con comentarios |
-| Frentes y backups | La tabla del acuerdo de equipo (`status_celula.acuerdo_frentes_fuente`), leída en vivo |
 | Timesheets | Correo del equipo (sección G) |
 
 ### Lectura de Jira (conector de Atlassian, SOLO LECTURA, `cloudId` = `jira.cloud_id`, paginado hasta el final)
@@ -298,10 +296,9 @@ reciente** (o de `equipo[].account_id`), nunca de memoria: uno equivocado deja l
 | Indicadores de Jira | Las nueve columnas por proyecto, célula, analistas, externos y sin responsable | — |
 | Colas | Revisar, Certificar y Publicar con su SLA | — |
 | Macros y seguimiento | Proyectos macro y los cronogramas de `planear-sprint` | — |
-| Modo cliente | Ocupación por proyecto macro, simulador de prioridad y borrador de correo | Solo el navegador |
+| Modo cliente | Planeación con el cliente: elige el cliente, ve sus recursos siempre anónimos (Recurso 1, 2…) y en qué proyecto está cada uno, ordena prioridades y ve el impacto (qué se corre y cuánto), agrega requerimientos y recursos propuestos; sale como correo o Excel, nunca a Jira | Solo el navegador |
 | Timesheets | Envío diario, % con issue y horas «sin tarea» | — |
-| Frentes | Titular y backup; los cambios quedan como propuesta para la reunión de equipo | `propuestas` (dueño) |
-| Líder · Bandeja | La #1, compromisos, riesgos y alcances; tarjetas de decisión | `privado` (solo el dueño) |
+| Líder · Bandeja | La #1, compromisos, riesgos y alcances; tarjetas de decisión que deja el barrido de correo (cada hora) | `privado` (solo el dueño) |
 | ⚙ Configuración | Solo el dueño: página y logo, equipo (con búsqueda del accountId en Jira), Jira, clientes, jornada, festivos, SLA, pestañas, asistente, sprint, motor y extras; valida con las mismas reglas que el armador | `config` (célula y organización: se aplican al guardar) y `privado` (extras y motor: al regenerar) |
 
 Los movimientos del Gantt son **plan**, no Jira: «Cambios del plan» los lista y «Actualizar Jira y
@@ -347,10 +344,6 @@ la diferencia entre lo que el usuario dirige y lo que solo le preguntan. Clic en
 ordenadas por lo que arde; clic en una issue → su **ficha**: veredicto, inicio y vencimiento, tiempo,
 comentarios, historial y dos propuestas (estado, comentario) que van a «Cambios propuestos». Con `limite_wip`
 marca a quien lo supere.
-
-**Frentes** muestra titular y backup (con cliente) y avisa si alguien se sale del `reparto`; el líder queda
-fuera de la cuenta porque es escalamiento. Mover una titularidad sale como **propuesta para la reunión de
-equipo**, con fecha y por escrito, nunca como hecho consumado.
 
 ---
 

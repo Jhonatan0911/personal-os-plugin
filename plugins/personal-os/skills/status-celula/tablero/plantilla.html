@@ -50,6 +50,11 @@ aside{background:var(--panel);border-radius:8px;display:flex;flex-direction:colu
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px}
 .tab{border:0;background:transparent;border-radius:6px;padding:6px 4px;font-size:12px;color:var(--muted);line-height:1.15}
 .tab b{display:block;font-size:16px;color:var(--ink)}
+#tabs .tab{position:relative}
+.tq-q{position:absolute;top:3px;right:3px;display:flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:50%;border:1px solid currentColor;font-size:9px;font-weight:700;line-height:1;cursor:help;opacity:.45}
+.tq-q:hover,.tq-q:focus-visible{opacity:1;outline:none}
+.tq-pop{position:fixed;z-index:9999;max-width:300px;background:#1f2933;color:#fff;font-size:12px;line-height:1.45;padding:10px 12px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tq-pop b{display:block;margin-bottom:4px;font-size:13px}
 .tab[aria-selected="true"]{background:var(--card);color:var(--deep);box-shadow:0 1px 0 var(--line)}
 .tab.t-cliente[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--crit)}
 .tab.t-bloqueado[aria-selected="true"]{box-shadow:inset 0 -3px 0 var(--warn)}
@@ -777,10 +782,8 @@ body[data-vista="cliente"] #kpis,body[data-vista="cliente"] #toasts{display:none
 .cchip{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-s);margin:1px 6px 1px 0} .cchip::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 .callout.cli{background:var(--card);border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--action);border-radius:6px;padding:10px 12px;font-size:var(--fs-b);line-height:1.5}
 .revtop input[type=number]{border:1px solid #8A93A6;border-radius:6px;padding:6px;background:var(--card);width:84px}
-.cmodos{display:flex;gap:6px}
 /* tarjetas del modo cliente: el nombre completo adentro, en varias líneas si hace falta */
 .cgrid .cbar{height:24px;line-height:15px;padding:4px 8px;white-space:normal;overflow-wrap:anywhere;display:flex;align-items:center;text-overflow:clip}
-.revtop select#cliAncho{border:1px solid #8A93A6;border-radius:6px;padding:6px;background:var(--card)}
 /* Hoy en el modo cliente: encabezado en azul de acción con «HOY» y la columna con fondo sombreado (bordes normales) */
 .cgrid .dh.today{background:var(--action);color:var(--on-brand)}
 .choy{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--action) 10%,transparent);pointer-events:none;z-index:0}
@@ -791,13 +794,6 @@ body[data-vista="cliente"] #kpis,body[data-vista="cliente"] #toasts{display:none
 .csel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
 .csel .chipf{padding:4px 10px}
 .clegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--fs-s);color:var(--muted)}
-/* Modo cliente: arriba solo cliente y Gantt/Tabla; lo demás en «Opciones» */
-.cli-top{gap:10px 14px}
-details.copc{position:relative;margin-left:auto}
-details.copc>summary{list-style:none;cursor:pointer} details.copc>summary::-webkit-details-marker{display:none}
-details.copc>summary::after{content:" ▾"}
-.copc-p{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;gap:10px;min-width:230px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.14)}
-.copc-p label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink)}
 /* Proyectos nuevos simulados: una fila por proyecto con su color, que es el mismo de su barra en el Gantt */
 .cproy{display:grid;gap:0;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px}
 .cproy-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:6px}
@@ -814,6 +810,34 @@ details.copc>summary::after{content:" ▾"}
 .cproy-num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:99px;background:var(--panel);font-size:var(--fs-s)}
 .cproy-row .pnm-t{font-weight:600;color:var(--ink)}
 .cproy-res .pill{vertical-align:baseline}
+/* Planeación con el cliente (prefijo mc-): explicación arriba, cliente primero, borrador con Guardar y lo propuesto siempre rotulado */
+body[data-vista="cliente"] .band .brandtxt,body[data-vista="cliente"] .band .datos,body[data-vista="cliente"] footer.pie{display:none}
+.mc-intro{display:flex;flex-direction:column;gap:4px;max-width:96ch;font-size:var(--fs-m);line-height:1.5;color:var(--ink)}
+.mc-intro p{margin:0}
+.mc-como summary{font-size:var(--fs-m)}
+.mc-como ol{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px;color:var(--ink)}
+.mc-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.mc-cli{display:flex;gap:8px;align-items:center;font-size:var(--fs-b);font-weight:600;color:var(--deep)}
+.mc-cli select{border:1px solid #8A93A6;border-radius:6px;padding:7px 10px;background:var(--card);font-size:var(--fs-b);min-width:220px}
+.mc-acc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mc-xmsg{font-size:var(--fs-s);color:var(--muted)}
+.mc-est{font-size:var(--fs-s);color:var(--muted)} .mc-est.sucio{color:var(--warn-text,var(--warn));font-weight:600}
+.mc-prop{display:inline-block;font-size:var(--fs-xs);font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 7px;border-radius:99px;border:1px dashed var(--muted);color:var(--muted);vertical-align:1px}
+.mc-dur{display:inline-flex;gap:4px;align-items:center}
+.mc-dur input{width:72px}
+.mc-dur select,.mc-quien select{border:1px solid #8A93A6;border-radius:6px;padding:6px;background:var(--card);color:var(--ink)}
+.mc-quien{display:inline-flex;gap:6px;align-items:center}
+.mc-imp{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:8px 12px;box-shadow:inset 3px 0 0 var(--warn)}
+.mc-imp h3{margin:0 0 4px}
+.mc-imp ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:var(--fs-m)}
+.mc-imp li.mc-warn{color:var(--crit)}
+.mc-corre{position:absolute;border:1.5px dashed var(--warn);border-radius:5px;background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--warn) 14%,transparent) 6px 12px);color:var(--warn-text,var(--warn));font-size:var(--fs-xs);font-weight:600;display:flex;align-items:center;padding:0 6px;white-space:nowrap;overflow:hidden;z-index:1}
+.mc-lhp{gap:4px}
+.mc-rnm{border:1px solid #8A93A6;border-radius:6px;padding:4px 6px;background:var(--card);color:var(--ink);font-weight:700;width:100%;min-width:0}
+.mc-lhp .btn.sm{align-self:flex-start}
+.mc-sw{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--b-plan)}
+.mc-sw.mc-sw-n{background:color-mix(in srgb,var(--muted) 28%,var(--card));border:1px solid var(--muted);border-left:4px solid #C2410C}
+.mc-sw.mc-sw-c{background:transparent;border:1.5px dashed var(--warn)}
 /* ⚙ Configuración: secciones plegables, rejilla de campos y barra de guardar fija arriba */
 #vistaConfig code{font-family:var(--f-mono);font-size:var(--fs-s);background:var(--panel);padding:0 4px;border-radius:4px}
 .cf-bar{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,8px);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
@@ -952,8 +976,8 @@ details.copc>summary::after{content:" ▾"}
   </div>
   <nav class="vistas" aria-label="Vistas">
     <div class="vgrp" role="group" aria-labelledby="vgl-plan"><span class="vgl" id="vgl-plan" aria-hidden="true">Planear</span><div class="vbts"><button class="vbtn" data-vista="gantt" aria-current="page">Gantt</button><button class="vbtn" data-vista="rev">Revisión 1 a 1</button><button class="vbtn" data-vista="backlog">Backlog sin dueño</button></div></div>
-    <div class="vgrp" role="group" aria-labelledby="vgl-seg"><span class="vgl" id="vgl-seg" aria-hidden="true">Seguimiento</span><div class="vbts"><button class="vbtn" data-vista="estado">Bloqueos y frentes</button><button class="vbtn" data-vista="jira">Indicadores de Jira</button><button class="vbtn" data-vista="colas">Colas</button><button class="vbtn" data-vista="macros">Macros y seguimiento</button><button class="vbtn" data-vista="cliente">Modo cliente</button></div></div>
-    <div class="vgrp" role="group" aria-labelledby="vgl-eq"><span class="vgl" id="vgl-eq" aria-hidden="true">Equipo</span><div class="vbts"><button class="vbtn" data-vista="ts">Timesheets</button><button class="vbtn" data-vista="frentes">Frentes</button><button class="vbtn" data-vista="lider" hidden>Líder</button><button class="vbtn" data-vista="bandeja" hidden>Bandeja</button><button class="vbtn" data-vista="config" hidden>⚙ Configuración</button></div></div>
+    <div class="vgrp" role="group" aria-labelledby="vgl-seg"><span class="vgl" id="vgl-seg" aria-hidden="true">Seguimiento</span><div class="vbts"><button class="vbtn" data-vista="estado">Bloqueos</button><button class="vbtn" data-vista="jira">Indicadores de Jira</button><button class="vbtn" data-vista="colas">Colas</button><button class="vbtn" data-vista="macros">Macros y seguimiento</button><button class="vbtn" data-vista="cliente">Modo cliente</button></div></div>
+    <div class="vgrp" role="group" aria-labelledby="vgl-eq"><span class="vgl" id="vgl-eq" aria-hidden="true">Equipo</span><div class="vbts"><button class="vbtn" data-vista="ts">Timesheets</button><button class="vbtn" data-vista="lider" hidden>Líder</button><button class="vbtn" data-vista="bandeja" hidden>Bandeja</button><button class="vbtn" data-vista="config" hidden>⚙ Configuración</button></div></div>
   </nav>
   <div class="kpis" id="kpis"></div>
   <span hidden><span id="corte"></span><button id="btnJira" type="button"></button></span>
@@ -993,11 +1017,10 @@ details.copc>summary::after{content:" ▾"}
 <section id="vistaRev" hidden aria-label="Revisión 1 a 1"><div id="revBox"></div></section>
 <section id="vistaBacklog" class="vista" hidden aria-label="Backlog sin dueño"></section>
 <section id="vistaMacros" class="vista" hidden aria-label="Macros y seguimiento"></section>
-<section id="vistaEstado" class="vista" hidden aria-label="Bloqueos y frentes"></section>
+<section id="vistaEstado" class="vista" hidden aria-label="Bloqueos"></section>
 <section id="vistaJira" class="vista" hidden aria-label="Indicadores de Jira"></section>
 <section id="vistaColas" class="vista" hidden aria-label="Colas del líder"></section>
 <section id="vistaTs" class="vista" hidden aria-label="Timesheets"></section>
-<section id="vistaFrentes" class="vista" hidden aria-label="Frentes y backups"></section>
 <section id="vistaLider" class="vista" hidden aria-label="Líder"></section>
 <style>
 /* Bandeja de decisiones: tarjetas que deja la revisión del correo cada 2 h; el borde izquierdo dice la urgencia */
@@ -1078,9 +1101,9 @@ const DNOM = ["dom","lun","mar","mié","jue","vie","sáb"];
 const ANALISTAS_JIRA=CFG.lanes.filter(l=>l.analista&&l.nombre_jira).sort((a,b)=>a.analista-b.analista).map(l=>l.nombre_jira).concat(CFG.jira.analistas_fuera||[]);
 function num(x){ return String(x).replace(".",","); }
 // Módulos opcionales: todo encendido salvo que la configuración de la célula diga false
-// (calendario, timesheets, bandeja, macros, cliente, backlog, frentes).
+// (calendario, timesheets, bandeja, macros, cliente, backlog). Una configuración vieja con «frentes» no hace nada.
 function MOD(k){ return !(CFG.modulos&&CFG.modulos[k]===false); }
-const MOD_VISTA={timesheets:"ts", bandeja:"bandeja", macros:"macros", cliente:"cliente", backlog:"backlog", frentes:"frentes"};
+const MOD_VISTA={timesheets:"ts", bandeja:"bandeja", macros:"macros", cliente:"cliente", backlog:"backlog"};
 function iso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 // días con jornada entre a y b: un festivo en medio no recibe horas de la tarea (mínimo 1 para no dividir por cero)
 function diasHab(a,b){ let n=0; for(let i=a;i<=b;i++) if(!FESTIVOS.has(DAYS[i])) n++; return Math.max(1,n); }
@@ -1663,7 +1686,7 @@ function suscribirNotas(){ if(!db) return;
   db.collection("comentarios").onSnapshot(s=>{ const nx={}; s.docs.forEach(x=>{ const v=x.data(); if(v&&v.key&&v.id) (nx[v.key]=nx[v.key]||[]).push(v); }); ANO_COMS=nx; anoRefrescar(); }, ()=>{});
 }
 
-// ---- Tablero de la célula (lo que era el status-celula): Estado, Status Jira, Colas, Timesheets, Frentes, Líder ----
+// ---- Tablero de la célula (lo que era el status-celula): Estado, Status Jira, Colas, Timesheets, Líder ----
 const CELULA_JIRA=CFG.lanes.filter(l=>l.celula&&l.nombre_jira).sort((a,b)=>a.celula-b.celula).map(l=>[l.nombre_jira, l.nm, l.rol_jira||l.rl||""]);
 const EV_FUERA_T=new Set(CFG.jira.transversal_fuera||[]);
 let FOTO={meta:null, chunks:{}}, EST={}, LIDER=null, PROPUESTAS={};
@@ -1708,17 +1731,23 @@ async function actualizarTodo(){
     `project in (${PROY_JQL}) AND status = "Listo para implementación" AND assignee in (${accs}) ORDER BY key`,
     `project in (${PROY_JQL}) AND assignee in (${accs}) AND statusCategory = Done AND status != "Listo para implementación" AND updated >= startOfMonth() ORDER BY key`];
   const vistos=new Map(); let err=null;
+  const fila=x=>{ if(EV_FUERA_T.has(x.key)) return; const f=x.fields||{}; const st=f.status||{};
+          vistos.set(x.key,{k:x.key,t:f.summary||"",p:(f.assignee||{}).displayName||"",e:st.name||"",c:((st.statusCategory||{}).key)||"",
+            f:f.duedate||null,i:f.customfield_10015||null,s:f.timeoriginalestimate?Math.round(f.timeoriginalestimate/360)/10:null,
+            u:String(f.updated||"").slice(0,10),cr:String(f.created||"").slice(0,10),pr:((f.project||{}).key)||x.key.split("-")[0],it:(f.issuetype||{}).name||"",pa:f.parent?{k:f.parent.key,t:((f.parent.fields||{}).summary)||"",it:(((f.parent.fields||{}).issuetype)||{}).name||""}:null}); };
   try{
     for(const jql of consultas){ let token=null, n=0;
       do{ const inp={jql, fields:F, maxResults:100, responseContentFormat:"markdown"}; if(token) inp.nextPageToken=token;
         const p=await jcall("searchJiraIssuesUsingJql",inp); const iss=(p&&p.issues)||{}; const nodes=iss.nodes||[];
-        nodes.forEach(x=>{ if(EV_FUERA_T.has(x.key)) return; const f=x.fields||{}; const st=f.status||{};
-          vistos.set(x.key,{k:x.key,t:f.summary||"",p:(f.assignee||{}).displayName||"",e:st.name||"",c:((st.statusCategory||{}).key)||"",
-            f:f.duedate||null,i:f.customfield_10015||null,s:f.timeoriginalestimate?Math.round(f.timeoriginalestimate/360)/10:null,
-            u:String(f.updated||"").slice(0,10),cr:String(f.created||"").slice(0,10),pr:((f.project||{}).key)||x.key.split("-")[0],it:(f.issuetype||{}).name||"",pa:f.parent?{k:f.parent.key,t:((f.parent.fields||{}).summary)||"",it:(((f.parent.fields||{}).issuetype)||{}).name||""}:null}); });
+        nodes.forEach(fila);
         token=(iss.pageInfo&&iss.pageInfo.hasNextPage)?iss.pageInfo.endCursor:null; n++; } while(token&&n<12);
     }
   }catch(e){ err=e; }
+  // Lo que el plan nombra (creadas desde el Gantt, con fechas o prioridad) y no salió en las consultas de abiertas: se trae por clave,
+  // cerrado o no, para que una issue cerrada antes de este mes no se quede pegada en «Cliente» con el estado de la foto (CO-122).
+  if(!err){ const faltan=[...new Set(Object.keys(PLAN).filter(k=>ISKEY.test(k)&&!vistos.has(k)))];
+    for(let i=0;i<faltan.length;i+=100){ try{ const p=await jcall("searchJiraIssuesUsingJql",{jql:"key in ("+faltan.slice(i,i+100).join(",")+")",fields:F,maxResults:100,responseContentFormat:"markdown"});
+        ((p&&p.issues&&p.issues.nodes)||[]).forEach(fila); }catch(e){} } }
   b.disabled=false; b.textContent="Actualizar Jira y calendario";
   if(err&&!vistos.size){ setSync(jiraErr(err),"bad"); return; }
   const lista=[...vistos.values()];
@@ -1924,7 +1953,7 @@ function tarjetas(lista, vacio){ if(!lista||!lista.length) return `<div class="e
 function renderEstado(){
   const E=EST.bloqueos||{}; const nuevos=fotoIssues().filter(x=>x.cr&&diasDesde(x.cr)<=2&&x.c!=="done").sort((a,b)=>b.cr.localeCompare(a.cr));
   const sem=f=>{ const t=(f.etiquetas||[]).map(e=>e.tipo); return t.includes("c")?"crit":(t.includes("a")?"warn":"ok"); };
-  $("vistaEstado").innerHTML=`<div class="vhead"><h2>Bloqueos y frentes de la célula</h2>${corteTxt(E.corte,FUENTE_OS)}</div>
+  $("vistaEstado").innerHTML=`<div class="vhead"><h2>Bloqueos de la célula</h2>${corteTxt(E.corte,FUENTE_OS)}</div>
     <div class="vgrid">
       <section><h3>Lo que necesito de la mesa · bloqueos del cliente</h3>${tarjetas(E.cliente)}</section>
       <section><h3>Bloqueos de equipo</h3>${tarjetas(E.equipo)}</section>
@@ -1932,7 +1961,6 @@ function renderEstado(){
       <section><h3>Requerimientos nuevos y decisiones</h3>${tarjetas(E.requerimientos)}
         <h4>Creadas en Jira en los últimos 2 días ${FOTO.meta?"":"(actualiza para verlas)"}</h4>${nuevos.length?`<ul class="ilist">${nuevos.map(x=>`<li data-fk="${esc(x.k)}"><span class="mono">${esc(x.k)}</span> ${esc(x.t)} <span class="pill">${esc(x.p||"sin responsable")}</span> <span class="mini">${fmt(x.cr)}</span></li>`).join("")}</ul>`:'<div class="mini">Ninguna.</div>'}</section>
     </div>
-    <section><h3>Estado de los frentes</h3>${(E.frentes_status||[]).length?`<div class="frs">${E.frentes_status.map(f=>`<div class="fr"><span class="sem ${sem(f)}"></span><div><b>${esc(f.titulo)}</b><div class="td">${esc(f.detalle||"")}</div><div class="tc">${chips(f.etiquetas)}</div></div></div>`).join("")}</div>`:'<div class="empty">Sin datos.</div>'}</section>
     <section><h3>Ya resuelto · no se vuelve a discutir</h3>${(E.resuelto||[]).length?`<ul class="ilist ok">${E.resuelto.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:'<div class="empty">Nada nuevo.</div>'}</section>`;
   wireFk($("vistaEstado"));
 }
@@ -2006,21 +2034,6 @@ function renderTs(){
   $("vistaTs").innerHTML=html;
   document.querySelectorAll("[data-ts]").forEach(tr=>tr.onclick=()=>{ TS_SEL=TS_SEL===tr.dataset.ts?null:tr.dataset.ts; renderTs(); });
   wireFk($("vistaTs"));
-}
-
-// --- Pestaña Frentes y backups (acuerdo de equipo: titular de 2, backup de 2; los cambios se llevan al weekly) ---
-function renderFrentes(){
-  const F=EST.frentes||{}; const L=F.frentes||[]; const gente=[...new Set(L.flatMap(f=>[f.titular,f.backup]).filter(x=>x&&x!=="—"))];
-  const ef=f=>{ const p=PROPUESTAS[f.frente]; return p?Object.assign({},f,p):f; };
-  const cuenta={}; gente.forEach(g=>cuenta[g]={t:0,b:0}); L.map(ef).forEach(f=>{ if(cuenta[f.titular]) cuenta[f.titular].t++; if(cuenta[f.backup]) cuenta[f.backup].b++; });
-  const opt=(v)=>gente.concat(["—"]).map(g=>`<option ${g===v?"selected":""}>${esc(g)}</option>`).join("");
-  $("vistaFrentes").innerHTML=`<div class="vhead"><h2>Frentes y backups</h2>${corteTxt(F.corte,"acuerdo de equipo v1.0 · lo actualiza "+CFG.nombres.lider)}</div>
-    <div class="hint">Del acuerdo de equipo v1.0: cada quien es titular de dos frentes y backup de otros dos. La titularidad se mueve en el weekly, con fecha y por escrito: aquí los cambios quedan como propuesta.</div>
-    <div class="revtbl"><table><thead><tr><th>Frente</th><th>Cliente</th><th>Titular</th><th>Backup</th></tr></thead><tbody>${L.map(f0=>{ const f=ef(f0); return `<tr class="${PROPUESTAS[f0.frente]?"dec":""}"><td>${esc(f.frente)}</td><td>${esc(f.cliente||"")}</td><td><select aria-label="Titular de ${esc(f0.frente)}" data-fr="${esc(f0.frente)}" data-campo="titular" ${IS_OWNER?"":"disabled"}>${opt(f.titular)}</select></td><td><select aria-label="Backup de ${esc(f0.frente)}" data-fr="${esc(f0.frente)}" data-campo="backup" ${IS_OWNER?"":"disabled"}>${opt(f.backup)}</select></td></tr>`; }).join("")}</tbody></table></div>
-    <h3>Reparto</h3><div class="frs">${Object.entries(cuenta).map(([g,c])=>`<div class="fr"><span class="sem ${c.t===2&&c.b===2?"ok":"warn"}"></span><div><b>${esc(g)}</b> · titular de ${c.t}, backup de ${c.b}${c.t===2&&c.b===2?"":" · fuera del 2 y 2"}</div></div>`).join("")}</div>
-    ${IS_OWNER?"":`<div class="mini">Solo ${esc(CFG.nombres.lider)} propone cambios de titularidad desde aquí.</div>`}<h3>Cambios propuestos · llevar al weekly</h3>${Object.keys(PROPUESTAS).length?`<ul class="ilist">${Object.entries(PROPUESTAS).map(([fr,p])=>`<li>${esc(fr)}: ${p.titular?"titular → "+esc(p.titular):""} ${p.backup?"backup → "+esc(p.backup):""} ${IS_OWNER?`<button class="btn sm" data-unprop="${esc(fr)}">Quitar</button>`:""}</li>`).join("")}</ul>`:'<div class="mini">Ninguno.</div>'}`;
-  document.querySelectorAll("[data-fr]").forEach(s=>s.onchange=async()=>{ if(!db||!canWrite||!IS_OWNER) return; const fr=s.dataset.fr; const cur=Object.assign({},PROPUESTAS[fr]||{}); cur[s.dataset.campo]=s.value; PROPUESTAS[fr]=cur; renderFrentes(); try{ await db.collection("propuestas").doc(safeId(fr)).set(Object.assign({frente:fr},cur)); }catch(e){} });
-  document.querySelectorAll("[data-unprop]").forEach(b=>b.onclick=async()=>{ const fr=b.dataset.unprop; delete PROPUESTAS[fr]; renderFrentes(); try{ await db.collection("propuestas").doc(safeId(fr)).delete(); }catch(e){} });
 }
 
 // --- Bandeja de decisiones (privada): la revisión del correo cada 2 h deja aquí tarjetas en privado/bandeja_* ---
@@ -2105,9 +2118,9 @@ function renderLider(){
 
 function wireFk(root){ root.querySelectorAll("[data-fk]").forEach(el=>{ el.style.cursor="pointer"; el.tabIndex=0; el.setAttribute("role","button"); el.onclick=e=>{ e.stopPropagation(); if(ISKEY.test(el.dataset.fk)) fichaJira(el.dataset.fk); }; });
   root.querySelectorAll("tr.clk").forEach(tr=>{ if(!tr.hasAttribute("tabindex")) tr.tabIndex=0; }); } // filas que se abren con clic también se abren con Enter
-const VISTAS={gantt:"vistaGantt", rev:"vistaRev", backlog:"vistaBacklog", macros:"vistaMacros", estado:"vistaEstado", jira:"vistaJira", colas:"vistaColas", ts:"vistaTs", frentes:"vistaFrentes", lider:"vistaLider", bandeja:"vistaBandeja", cliente:"vistaCliente", config:"vistaConfig"};
+const VISTAS={gantt:"vistaGantt", rev:"vistaRev", backlog:"vistaBacklog", macros:"vistaMacros", estado:"vistaEstado", jira:"vistaJira", colas:"vistaColas", ts:"vistaTs", lider:"vistaLider", bandeja:"vistaBandeja", cliente:"vistaCliente", config:"vistaConfig"};
 let VISTA="gantt";
-function renderVista(){ if(VISTA==="rev") renderRev(); else if(VISTA==="backlog"){ if(!BL_SUCIO) renderBacklog(); } else if(VISTA==="macros") renderMacros(); else if(VISTA==="estado") renderEstado(); else if(VISTA==="jira") renderStatusJira(); else if(VISTA==="colas") renderColas(); else if(VISTA==="ts") renderTs(); else if(VISTA==="frentes") renderFrentes(); else if(VISTA==="lider") renderLider(); else if(VISTA==="bandeja") renderBandeja(); else if(VISTA==="cliente") renderCliente(); else if(VISTA==="config") renderConfig();
+function renderVista(){ if(VISTA==="rev") renderRev(); else if(VISTA==="backlog"){ if(!BL_SUCIO) renderBacklog(); } else if(VISTA==="macros") renderMacros(); else if(VISTA==="estado") renderEstado(); else if(VISTA==="jira") renderStatusJira(); else if(VISTA==="colas") renderColas(); else if(VISTA==="ts") renderTs(); else if(VISTA==="lider") renderLider(); else if(VISTA==="bandeja") renderBandeja(); else if(VISTA==="cliente") renderCliente(); else if(VISTA==="config") renderConfig();
   document.querySelectorAll(".vista tr.clk:not([tabindex]),#vistaRev tr.clk:not([tabindex])").forEach(tr=>tr.tabIndex=0); }
 function setVista(v){ VISTA=v; document.body.dataset.vista=v; Object.entries(VISTAS).forEach(([k,id])=>{ const el=$(id); if(el) el.hidden=k!==v; });
   document.querySelectorAll("[data-vista]").forEach(b=>{ if(b.dataset.vista===v) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); }); renderVista();
@@ -2127,7 +2140,6 @@ function suscribirTablero(){
       window.claude.use("permissions").then(p=>p?p.state("mcp:"+SERVER_M365).catch(()=>"unavailable"):"unavailable").then(st=>{ if(st==="granted") sumarMiCalendario(); }).catch(()=>{}); } } }, ()=>{});
   // se clona: lo que entrega db viene congelado y el .sort de los riesgos lo rompía (la pestaña quedaba en blanco)
   db.collection("privado").onSnapshot(s=>{ LIDER=null; LIDER_ERR=""; const bj=[]; s.docs.forEach(d=>{ if(d.id==="lider") LIDER=JSON.parse(JSON.stringify(d.data()||{})); else if(d.id==="config_extras"||d.id==="config_motor"){ CF_PRIV[d.id]=JSON.parse(JSON.stringify(d.data()||{})); if(VISTA==="config"&&!CF_SUCIO) renderConfig(true); } else if(d.id.indexOf("bandeja_")===0) bj.push(Object.assign(JSON.parse(JSON.stringify(d.data()||{})),{_id:d.id})); }); BANDEJA=bj; if(VISTA==="lider") renderLider(); if(VISTA==="bandeja") renderBandeja(); }, e=>{ LIDER_ERR=(e&&(e.code||e.message))||"error"; if(VISTA==="lider") renderLider(); });
-  db.collection("propuestas").onSnapshot(s=>{ PROPUESTAS={}; s.docs.forEach(d=>{ const v=Object.assign({},d.data()); const fr=v.frente; delete v.frente; if(fr) PROPUESTAS[fr]=v; }); if(VISTA==="frentes") renderFrentes(); }, ()=>{});
 }
 
 // ---- Backlog sin dueño (revisar una por una, en vivo) y Macros y seguimiento ----
@@ -2203,13 +2215,12 @@ async function sugerir(k, forzar){
   let sample=null; try{ sample=await window.claude.use("sample"); }catch(e){}
   if(!sample){ BL.sampleOk=false; return null; }
   const d=await detalleBl(k); const f=d.it.fields||{};
-  const frentes=((EST.frentes||{}).frentes||[]).map(x=>`${x.frente} (${x.cliente}): titular ${x.titular}, backup ${x.backup}`).join("\n");
   const coms=(((f.comment||{}).comments)||[]).slice(-4).map(c=>`${(c.author||{}).displayName||""} (${String(c.created||"").slice(0,10)}): ${String(typeof c.body==="string"?c.body:"").slice(0,600)}`).join("\n");
   const prompt=`Eres el asistente del líder técnico de ${CFG.ia.contexto}. Analiza esta issue de Jira y propone qué hacer con ella. Responde SOLO un objeto JSON, sin texto alrededor, con estas claves:
-resumen (una línea, qué pasa), accion (una de: atender, duplicado, pedir_info, no_es_desarrollo, requerimiento, verificar_si_sigue), duplicado_de (clave o ""), responsable (uno de: ${CFG.lanes.filter(l=>!l.fuera).map(l=>l.id).concat(["soporte","otro"]).join(", ")}), porque_responsable (una línea, citando el frente), prioridad (una de: ${PRIO_J.join(" | ")}), porque_prioridad, talla (XS, S, M, L o XL), porque_talla, pregunta_cliente (lo que falta saber, o ""), borrador_comentario (comentario breve en español para dejar en Jira, sin datos personales de pacientes).
+resumen (una línea, qué pasa), accion (una de: atender, duplicado, pedir_info, no_es_desarrollo, requerimiento, verificar_si_sigue), duplicado_de (clave o ""), responsable (uno de: ${CFG.lanes.filter(l=>!l.fuera).map(l=>l.id).concat(["soporte","otro"]).join(", ")}), porque_responsable (una línea, citando por qué), prioridad (una de: ${PRIO_J.join(" | ")}), porque_prioridad, talla (XS, S, M, L o XL), porque_talla, pregunta_cliente (lo que falta saber, o ""), borrador_comentario (comentario breve en español para dejar en Jira, sin datos personales de pacientes).
 Reglas: no incluyas nombres, documentos ni datos de pacientes en ningún campo. "no_es_desarrollo" es licencias, equipos, contraseñas o permisos (va a soporte). "verificar_si_sigue" si es vieja y sin movimiento. "requerimiento" si es funcionalidad nueva o cambio de alcance. La talla es orientativa: XS≈1 h, S≈2 h, M≈3-4 h, L≈6-8 h, XL>8 h (hay que partirla).
-Frentes de la célula:
-${frentes||CFG.ia.frentes||"(sin frentes cargados)"}
+Quién conoce qué en la célula (todos trabajan en todo; es solo una guía):
+${CFG.ia.frentes||"(sin datos)"}
 
 Issue ${k} · ${(f.issuetype||{}).name||""} · estado ${(f.status||{}).name||""} · prioridad ${(f.priority||{}).name||""} · creada ${String(f.created||"").slice(0,10)} · reporta ${(f.reporter||{}).displayName||""}${f.parent?` · padre ${f.parent.key} ${((f.parent.fields||{}).summary||"")}`:""}
 Título: ${f.summary||""}
@@ -2365,12 +2376,46 @@ function renderMacros(){
   wireFk(box);
 }
 // ---- Modo cliente: el tablero de ocupación que ve el cliente. Una barra por proyecto macro (el padre de la issue en Jira),
-// el % de ocupación por día y cuándo se desocupa cada recurso. Sin claves ni títulos de issues; los nombres se pueden ocultar.
+// el % de ocupación por día y cuándo se desocupa cada recurso. Sin claves de issues y con los recursos siempre anónimos («Recurso 1, 2…»).
 const CLIENTES=Object.fromEntries(Object.entries(CFG.clientes||{}).map(([k,c])=>[k,{nm:c.nm, pr:c.pr, re:new RegExp(c.re,"i")}]));
 const PRNOM=Object.assign({}, PROY_NM, PROY_TRANS?{[PROY_TRANS]:CFG.org.nombre+" (transversal)"}:{});
 const MACRO_COL=["#134095","#2A6349","#6B3FA0","#0F6E73","#8F5600","#1860A5","#7A3B62","#1F2B53"];
-let CLI=(()=>{ const d={c:Object.keys(CLIENTES)[0]||"", ocultar:false, trans:true, horas:40, modo:"gantt", ancho:64}; try{ return Object.assign(d, JSON.parse(localStorage.getItem("planeacion-cliente")||"{}")); }catch(e){ return d; } })();
+// Estado del modo cliente: se guarda en este navegador con la misma clave de siempre («planeacion-cliente»).
+// porCli guarda, por cliente, sus requerimientos nuevos, el orden de prioridad y los recursos propuestos.
+// Los campos viejos (ocultar, trans, modo, ancho, horas, nuevos, orden) se toleran: los nuevos y el orden se pasan al cliente que estaba elegido.
+let CLI=(()=>{ let v={}; try{ v=JSON.parse(localStorage.getItem("planeacion-cliente")||"{}")||{}; }catch(e){ v={}; }
+  const x=Object.assign({c:""},v); if(!x.porCli||typeof x.porCli!=="object") x.porCli={};
+  if(x.c&&!x.porCli[x.c]&&(Array.isArray(x.nuevos)||Array.isArray(x.orden))) x.porCli[x.c]={nuevos:Array.isArray(x.nuevos)?x.nuevos:[], orden:Array.isArray(x.orden)?x.orden:[]};
+  return x; })();
 function guardarCli(){ try{ localStorage.setItem("planeacion-cliente",JSON.stringify(CLI)); }catch(e){} }
+// Borrador: lo que el cliente cambia queda «sin guardar» hasta que pulsa «Guardar propuesta»
+let CLI_DRAFT=null, CLI_SUCIO=false, CLI_PEND=false;
+function cliClon(o){ return JSON.parse(JSON.stringify(o==null?null:o)); }
+function cliDraft(){ if(!CLI_DRAFT||CLI_DRAFT._c!==CLI.c){ const s=CLI.porCli[CLI.c]||{};
+    CLI_DRAFT={_c:CLI.c, nuevos:Array.isArray(s.nuevos)?cliClon(s.nuevos).map(p=>Object.assign(p,{sel:(Array.isArray(p.sel)?p.sel:[]).map(ridDe)})):[], orden:Array.isArray(s.orden)?s.orden.slice():[], recursos:Array.isArray(s.recursos)?cliClon(s.recursos):[]}; CLI_SUCIO=false; }
+  return CLI_DRAFT; }
+function cliCambio(){ CLI_SUCIO=true; renderCliente(true); }
+function cliGuardar(){ const D=cliDraft(); CLI.porCli[CLI.c]={nuevos:cliClon(D.nuevos), orden:D.orden.slice(), recursos:cliClon(D.recursos), at:new Date().toISOString()}; guardarCli(); CLI_SUCIO=false; renderCliente(true); }
+function cliDescartar(){ CLI_DRAFT=null; cliDraft(); renderCliente(true); }
+// Recursos anónimos: cada persona se identifica con un código fijo sacado de su id (nunca de su nombre) y se numera ordenando por ese código,
+// así «Recurso 2» es siempre el mismo mientras el equipo no cambie, y el orden no deja adivinar nombres.
+function cliRid(laneId){ let x=0x811c9dc5; const s=String(laneId); for(let i=0;i<s.length;i++){ x^=s.charCodeAt(i); x=Math.imul(x,0x01000193)>>>0; } return "r"+x.toString(36); }
+function ridDe(s){ return LANES.some(l=>l.id===s)?cliRid(s):s; } // lo guardado antes con el id de la persona pasa a su código
+// Duración de un requerimiento nuevo: en horas, días hábiles o semanas. Un día de un recurso = su jornada menos 1 h de reuniones (la misma capacidad que usa la simulación).
+function cliHD(){ return Math.max(1,(Number((CFG.jornada||{}).normal)||8.5)-1); }
+function horasNuevo(p){ const d=Number(p.d); if(p.u==="d"&&d>0) return d*cliHD(); if(p.u==="s"&&d>0) return d*5*cliHD(); return Math.max(1,Number(p.h)||40); }
+function durTxtCli(p){ const u=p.u==="d"||p.u==="s"?p.u:"h", d=u==="h"?horasNuevo(p):Number(p.d);
+  return h(d)+" "+(u==="d"?(d===1?"día hábil":"días hábiles"):(u==="s"?(d===1?"semana":"semanas"):"h"))+(u==="h"?"":" (≈ "+h(horasNuevo(p))+" h)"); }
+// Los títulos de Jira a veces traen el nombre de una persona («Daily · Fulano»): en el modo cliente se cambia por su «Recurso N»
+// (o por «el equipo» si no es un recurso de la vista). Compara sin tildes ni mayúsculas y por palabra completa.
+let CLI_ANON=[];
+function cliPatron(w){ return w.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.*+?^${}()|[\]\\]/g,"\\$&")
+  .replace(/a/gi,"[aáàä]").replace(/e/gi,"[eéèë]").replace(/i/gi,"[iíìï]").replace(/o/gi,"[oóòö]").replace(/u/gi,"[uúùü]").replace(/n/gi,"[nñ]"); }
+function cliPrepAnon(num){ const L=[]; LANES.forEach(l=>{ const r=num[l.id]||"el equipo", nm=String(l.nm||"").trim();
+    new Set([nm, ...nm.split(/\s+/), String(l.id||"")]).forEach(w=>{ if(w&&w.length>=4) L.push([w,r]); }); });
+  L.sort((x,y)=>y[0].length-x[0].length);
+  CLI_ANON=L.map(([w,r])=>[new RegExp("(^|[^\\p{L}\\p{N}])"+cliPatron(w)+"(?=$|[^\\p{L}\\p{N}])","giu"), r]); }
+function anonCli(s){ let x=String(s==null?"":s); CLI_ANON.forEach(([re,r])=>{ x=x.replace(re,(m,p)=>p+r); }); return x; }
 // El proyecto transversal de la organización siempre se muestra con el nombre de su macro, nunca como «Otro proyecto»
 function esDelCliente(e,C){ const pr=e.proyecto||String(e.key).split("-")[0]; return (PROY_TRANS&&pr===PROY_TRANS)||C.pr.includes(pr); }
 // Mapa de padres: la foto (con su padre directo) más los ancestros que se trajeron al actualizar
@@ -2466,12 +2511,11 @@ function htmlAvanceHoy(l,ms){
 function diaLargo(i){ if(i>=AFTER) return "después del "+fmt(LAST); return DNOM[new Date(DAYS[i]+"T12:00:00").getDay()]+" "+fmt(DAYS[i]); }
 function ocupacionCliente(id,C,all,JREU,t0,H){
   const load=cargaDe(id,all,JREU), tareas=[];
-  all.forEach(e=>{ if(String(e.key).startsWith("L-")||!e.placed||e.soloVista||e.completada||e.entregada||e.lane!==id||/^reuni/i.test(e.tipo||"")) return;
+  all.forEach(e=>{ if(String(e.key).startsWith("L-")||!e.placed||e.soloVista||e.completada||e.entregada||e.lane!==id||/^reuni/i.test(e.tipo||"")||/^\s*(daily|reuni[oó]n)\b/i.test(e.titulo||"")) return;
     const a=dayIdx(e.ini), b=Math.max(a,dayIdx(e.fin2)); if(b<t0) return; const n=diasHab(a,b), a2=Math.max(a,t0);
-    // «Mostrar transversales» apagado: lo transversal sigue ocupando al recurso, pero sale como un bloque genérico sin nombres
     const del=esDelCliente(e,C), tv=!!PROY_TRANS&&(e.proyecto||String(e.key).split("-")[0])===PROY_TRANS;
     // pd: horas por día como las reparte cargaDe; mov: lo del cliente que él puede priorizar (lo transversal y lo de otros no se mueve)
-    tareas.push({a:a2, b, del, macro:!del?{id:"_otro", nm:"Otro proyecto"}:(tv&&!CLI.trans?{id:"_trans", nm:"Trabajo transversal de "+CFG.org.nombre}:macroDe(e)), h:e.est?e.est*diasHab(a2,b)/n:0, sin:!e.est, pd:e.est?e.est/n:0, mov:del&&!tv}); });
+    tareas.push({a:a2, b, del, macro:!del?{id:"_otro", nm:"Otro proyecto"}:(m=>({id:m.id, nm:anonCli(m.nm)}))(macroDe(e)), h:e.est?e.est*diasHab(a2,b)/n:0, sin:!e.est, pd:e.est?e.est/n:0, mov:del&&!tv}); });
   // tramos por macro: tareas del mismo macro que se tocan o se pegan se unen en una sola barra
   const segs=[], porM={}; tareas.forEach(x=>(porM[x.macro.id]=porM[x.macro.id]||[]).push(x));
   Object.values(porM).forEach(L=>{ L.sort((x,y)=>x.a-y.a); let c=null; L.forEach(x=>{ if(c&&x.a<=c.b+1){ c.b=Math.max(c.b,x.b); c.h+=x.h; c.n++; c.sin=c.sin||x.sin; } else { c={a:x.a,b:x.b,h:x.h,n:1,sin:x.sin,macro:x.macro}; segs.push(c); } }); });
@@ -2503,9 +2547,7 @@ function repartoNuevo(S,H,t0,X){
 // Proyectos nuevos simulados: se acomodan en el orden de la lista (el orden es la prioridad), cada uno sobre lo que dejaron libre
 // la carga real y los anteriores. Sin personas elegidas va en automático: lo toma quien lo termina primero.
 const NUEVO_COL=["#C2410C","#BE185D","#0E7490","#4D7C0F","#7C3AED","#A16207"];
-let CLI_OPC=false;
-function nuevosCli(){ if(!Array.isArray(CLI.nuevos)) CLI.nuevos=[{nm:"Proyecto 1", h:Number(CLI.horas)||40, sel:[]}];
-  CLI.nuevos.forEach(p=>{ if(!p.id) p.id=Math.random().toString(36).slice(2,8); }); return CLI.nuevos; }
+function nuevosCli(){ const D=cliDraft(); D.nuevos.forEach(p=>{ if(!p.id) p.id=Math.random().toString(36).slice(2,8); }); return D.nuevos; }
 // ---- Escenario de prioridades del cliente ----
 // Lo en curso del cliente y los proyectos nuevos van en un solo orden. Cada recurso atiende en ese orden:
 // lo en curso conserva sus días del plan y solo se corre si algo de más prioridad le toma la capacidad; lo transversal
@@ -2540,7 +2582,7 @@ function simularCli(R,orden,M,N,t0,sube){ // sube: lo en curso que el cliente su
         const d=sube&&sube.has(id)?{[Math.max(t0,ult[rid]+1)]:Object.values(d0).reduce((s,u)=>s+u,0)}:d0;
         const c=colocar(cap[rid],used[rid],d,t0); if(c>f) f=c; if(c>ult[rid]) ult[rid]=c; }); out[id]={fin:f}; return; }
     const p=N[id]; if(!p) return; let S=R.filter(r=>p.sel.includes(r.id)); const auto=!S.length;
-    if(auto){ let best=null; R.forEach(r=>{ const u2=Object.assign({},used,{[r.id]:used[r.id].slice()}); const t=repartir([r],p.H,u2,cap,ult), k=t.fin<0?1e6:t.fin; if(!best||k<best.k) best={k,r}; }); S=best?[best.r]:[]; }
+    if(auto){ let best=null; R.filter(r=>!r.propio).forEach(r=>{ const u2=Object.assign({},used,{[r.id]:used[r.id].slice()}); const t=repartir([r],p.H,u2,cap,ult), k=t.fin<0?1e6:t.fin; if(!best||k<best.k) best={k,r}; }); S=best?[best.r]:[]; }
     const t=repartir(S,p.H,used,cap,ult); S.forEach(r=>{ const a=t.ap[r.id]; if(a&&a.fin>ult[r.id]) ult[r.id]=a.fin; });
     out[id]=Object.assign({auto, quien:S.map(r=>r.id)},t); });
   return out; }
@@ -2549,9 +2591,10 @@ let CLI_ESC=null;
 function textoCorreoCli(){ const {ESC,NMR,C}=CLI_ESC, L=[];
   const el=i=>i<0?"sin fecha":(i>=AFTER?"después del "+fmt(LAST):"el "+diaLargo(i)), nombre=id=>ESC.M[id]?ESC.M[id].nm:ESC.N[id].nm;
   const nuevos=ESC.orden.filter(id=>ESC.N[id]), cur=ESC.orden.filter(id=>ESC.M[id]), corr=cur.filter(id=>ESC.M[id].delta), movidos=cur.filter((id,k)=>ESC.M[id].puestoBase!==k+1);
-  L.push("Hola,","","Les comparto la solicitud de priorización de "+C.nm+" sobre el equipo de desarrollo de "+CFG.org.nombre+", armada en el tablero de ocupación.");
-  if(nuevos.length){ L.push("","Proyectos nuevos:"); nuevos.forEach(id=>{ const x=ESC.N[id];
-    L.push("- "+x.nm+" · "+h(x.H)+" h · prioridad "+(ESC.orden.indexOf(id)+1)+" de "+ESC.orden.length+(x.ini<0?" · sin capacidad dentro del horizonte del tablero":" · lo trabajaría "+listaYCli(x.quien.map(q=>NMR[q]))+" · arrancaría "+el(x.ini)+" y terminaría "+(x.fin>=0?el(x.fin):"después del "+fmt(LAST)+" (faltan "+h(x.falta)+" h)"))+"."); }); }
+  L.push("Hola,","","Les comparto la propuesta de priorización de "+C.nm+" sobre el equipo de desarrollo de "+CFG.org.nombre+", armada en la página de planeación con el cliente.");
+  if(nuevos.length){ L.push("","Requerimientos nuevos:"); nuevos.forEach(id=>{ const x=ESC.N[id];
+    L.push("- "+x.nm+" · "+durTxtCli(x.p)+" · prioridad "+(ESC.orden.indexOf(id)+1)+" de "+ESC.orden.length+(x.ini<0?" · sin capacidad dentro del horizonte del tablero":" · lo trabajaría "+listaYCli(x.quien.map(q=>NMR[q]))+" · arrancaría "+el(x.ini)+" y terminaría "+(x.fin>=0?el(x.fin):"después del "+fmt(LAST)+" (faltan "+h(x.falta)+" h)"))+"."); }); }
+  const props=(cliDraft().recursos||[]).map((r,k)=>String(r.nm||"").trim()||"Recurso propuesto "+(k+1)); if(props.length) L.push("","Recursos adicionales propuestos (aún no existen; la simulación los cuenta con dedicación completa): "+listaYCli(props)+".");
   if(movidos.length){ L.push("","Cambios de prioridad sobre lo que está en curso:"); movidos.forEach(id=>L.push("- "+ESC.M[id].nm+": pasa del puesto "+ESC.M[id].puestoBase+" al "+(cur.indexOf(id)+1)+" entre los proyectos en curso.")); }
   if(corr.length){ L.push("","Impacto estimado en lo que está en curso:"); corr.forEach(id=>{ const m=ESC.M[id];
     L.push("- "+m.nm+": hoy termina "+el(m.fin)+"; con esta solicitud terminaría "+(m.delta===Infinity?"después del "+fmt(LAST):el(m.finPedido)+" ("+(m.delta>0?m.delta+" día(s) hábil(es) después":(-m.delta)+" día(s) hábil(es) antes")+")")+"."); }); }
@@ -2562,7 +2605,7 @@ function textoCorreoCli(){ const {ESC,NMR,C}=CLI_ESC, L=[];
 function listaYCli(a){ return a.length>1?a.slice(0,-1).join(", ")+" y "+a[a.length-1]:(a[0]||""); }
 function correoCli(){ if(!CLI_ESC) return; const t=textoCorreoCli();
   $("modalRoot").innerHTML=`<div class="overlay" id="ov"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="cmt">
-    <h2 id="cmt">Correo de la solicitud</h2>
+    <h2 id="cmt">Correo de la propuesta</h2>
     <div class="info">No cambia nada en Jira. Revisa el texto, cópialo o ábrelo en tu correo y envíalo al líder técnico de ${esc(CFG.org.nombre)}.</div>
     <label>Asunto<input id="cm-as" value="${esc(t.asunto)}"></label>
     <label>Mensaje<textarea id="cm-tx" rows="16">${esc(t.cuerpo)}</textarea></label>
@@ -2578,29 +2621,127 @@ function moverHab(i,n){ let k=i; while(n>0&&k<AFTER){ k++; if(k>=AFTER) return A
 function escenarioCli(R,t0){
   R.forEach(r=>r.cap=capacidadCli(r));
   const M=enCursoCli(R), base=Object.values(M).sort((x,y)=>x.fin-y.fin||x.ini-y.ini).map(m=>m.id);
-  const N={}; nuevosCli().forEach((p,n)=>{ N["n:"+p.id]={id:"n:"+p.id, n, p, nm:String(p.nm||"").trim()||"Proyecto "+(n+1), H:Math.max(1,Number(p.h)||1), sel:p.sel||[], c:NUEVO_COL[n%NUEVO_COL.length]}; });
+  const N={}, D=cliDraft(), RID=new Set(R.map(r=>r.id)); nuevosCli().forEach((p,n)=>{ N["n:"+p.id]={id:"n:"+p.id, n, p, nm:String(p.nm||"").trim()||"Requerimiento "+(n+1), H:Math.max(1,horasNuevo(p)), sel:(p.sel||[]).map(ridDe).filter(id=>RID.has(id)), c:NUEVO_COL[n%NUEVO_COL.length]}; });
   // orden pedido: el guardado, con lo en curso que aparezca después de su vecino del orden actual y lo nuevo sin puesto al final
-  const o=(CLI.orden||[]).filter(id=>M[id]||N[id]);
+  const o=(D.orden||[]).filter(id=>M[id]||N[id]);
   base.forEach((id,k)=>{ if(o.includes(id)) return; const prev=base.slice(0,k).reverse().find(x=>o.includes(x)); o.splice(prev?o.indexOf(prev)+1:0,0,id); });
   Object.keys(N).forEach(id=>{ if(!o.includes(id)) o.push(id); });
-  CLI.orden=o;
+  D.orden=o;
   const curP=o.filter(id=>M[id]), sube=new Set(curP.filter((id,k)=>k<base.indexOf(id)));
   const sb=simularCli(R,base,M,{},t0), sp=simularCli(R,o,M,N,t0,sube);
   Object.values(M).forEach(m=>{ const b=sb[m.id].fin, p=sp[m.id].fin; m.delta=(b<0||p<0)?0:(p>=AFTER&&b<AFTER?Infinity:(b>=AFTER?0:corrHab(b,p)));
     m.finPedido=m.delta===Infinity?AFTER:(m.fin<0?-1:moverHab(m.fin,m.delta)); m.puestoBase=base.indexOf(m.id)+1; });
   Object.values(N).forEach(x=>Object.assign(x,sp[x.id]));
   return {M, N, base, orden:o, cambiado:o.filter(id=>M[id]).join()!==base.join()||Object.keys(N).length>0}; }
-function renderCliente(){
-  const box=$("vistaCliente"); if(!box) return; if(!CLIENTES[CLI.c]) CLI.c="viva"; const C=CLIENTES[CLI.c];
-  const t0=dayIdx(TODAY), H=1, all=allKeys().map(eff), JREU=reunionesJira(), CW=Number(CLI.ancho)||64; CLI_PM=mapaPadres();
+// ---- Exportar el Gantt del cliente a Excel: un .xlsx armado aquí mismo (zip sin comprimir), sin librerías ni red ----
+// Exporta lo que se ve, también lo que está sin guardar. Mismo anonimato que la vista: «Recurso N» y títulos pasados por anonCli.
+let CLI_EXP=null;
+const XL_CRC=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+function xlCrc(b){ let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=XL_CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function xlZip(files){ // files: [{name, data:string}] → Uint8Array (método «stored»)
+  const enc=new TextEncoder(), loc=[], cen=[]; let off=0;
+  const u16=n=>[n&255,(n>>>8)&255], u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  files.forEach(f=>{ const nm=enc.encode(f.name), d=enc.encode(f.data), crc=xlCrc(d);
+    const h=[0x50,0x4b,3,4, ...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21), ...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0)];
+    loc.push(Uint8Array.from(h),nm,d);
+    cen.push(Uint8Array.from([0x50,0x4b,1,2, ...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21), ...u32(crc),...u32(d.length),...u32(d.length),...u16(nm.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nm);
+    off+=h.length+nm.length+d.length; });
+  const cl=cen.reduce((s,x)=>s+x.length,0), fin=Uint8Array.from([0x50,0x4b,5,6,...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cl),...u32(off),...u16(0)]);
+  const all=[...loc,...cen,fin], out=new Uint8Array(all.reduce((s,x)=>s+x.length,0)); let p=0; all.forEach(x=>{ out.set(x,p); p+=x.length; }); return out; }
+function xlEsc(s){ return String(s==null?"":s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function xlCol(n){ let s=""; n++; while(n>0){ const m=(n-1)%26; s=String.fromCharCode(65+m)+s; n=Math.floor((n-1)/26); } return s; }
+function xlSerial(dia){ const [y,m,d]=String(dia).split("-").map(Number); return (Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000; }
+// celda: string | number | {v, s (estilo), f:"fecha"}; estilos: 1 encabezado, 2 en curso, 3 propuesta, 4 corrimiento, 5 título, 6 fecha, 7 fecha encabezado, 8 nota
+function xlHoja(filas, op){ op=op||{}; const rows=filas.map((fila,r)=>`<row r="${r+1}">${fila.map((c,k)=>{ if(c==null||c==="") return ""; const ref=xlCol(k)+(r+1), o=typeof c==="object"?c:{v:c}, s=o.s?` s="${o.s}"`:"";
+      if(o.f==="fecha") return `<c r="${ref}" s="${o.s||6}"><v>${xlSerial(o.v)}</v></c>`;
+      if(typeof o.v==="number") return `<c r="${ref}"${s}><v>${o.v}</v></c>`;
+      return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xlEsc(o.v)}</t></is></c>`; }).join("")}</row>`).join("");
+  const cols=op.cols?`<cols>${op.cols.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:"";
+  const pane=op.fijar?`<sheetViews><sheetView workbookViewId="0"><pane xSplit="${op.fijar[0]}" ySplit="${op.fijar[1]}" topLeftCell="${xlCol(op.fijar[0])+(op.fijar[1]+1)}" activePane="bottomRight" state="frozen"/></sheetView></sheetViews>`:"";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData></worksheet>`; }
+function xlLibro(hojas){ // hojas: [{nombre, xml}]
+  const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${hojas.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`;
+  const rels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+  const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${hojas.map((h,i)=>`<sheet name="${xlEsc(h.nombre)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`;
+  const wbr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${hojas.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${hojas.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+  const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const st=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="ddd dd/mm"/></numFmts>
+<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts>
+<fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill("E2E8F0")}${fill("1860A5")}${fill("D9DCE1")}${fill("FBE3B5")}${fill("F1F5F9")}</fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="1" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center"/></xf><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="1" fillId="2" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" textRotation="90"/></xf><xf numFmtId="0" fontId="0" fillId="6" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  return xlZip([{name:"[Content_Types].xml",data:ct},{name:"_rels/.rels",data:rels},{name:"xl/workbook.xml",data:wb},{name:"xl/_rels/workbook.xml.rels",data:wbr},{name:"xl/styles.xml",data:st}]
+    .concat(hojas.map((h,i)=>({name:`xl/worksheets/sheet${i+1}.xml`, data:h.xml})))); }
+function cliLibro(){ const X=CLI_EXP; if(!X) return null; const {ESC,NMR,t0,C}=X;
+  const dia=i=>i>=0&&i<AFTER?{v:DAYS[i],f:"fecha"}:(i<0?"sin programar":"después del "+fmt(LAST));
+  const hab=n=>Math.abs(n)+" día"+(Math.abs(n)===1?"":"s")+" hábil"+(Math.abs(n)===1?"":"es");
+  const titulo="Planeación con el cliente · "+C.nm+" · "+fmt(TODAY)+(X.sucio?" · sin guardar":" · propuesta guardada");
+  const nota="Simulación sobre la ocupación actual del equipo; no cambia el plan real hasta que el equipo la confirme. Los recursos van anónimos.";
+  // Prioridades
+  const P=[[{v:titulo,s:5}],[{v:nota,s:8}],[],["Orden","Proyecto o requerimiento","Estado","Recurso","Duración","Unidad","Inicio","Fin","Corrimiento"].map(v=>({v,s:1}))];
+  ESC.orden.forEach((id,k)=>{ const m=ESC.M[id];
+    if(m){ const corr=m.delta===Infinity?"pasa del "+(m.fin>=0&&m.fin<AFTER?fmt(DAYS[m.fin]):"—")+" a después del "+fmt(LAST)+" (sale del horizonte)":(m.delta?"pasa del "+fmt(DAYS[m.fin])+" al "+fmt(DAYS[m.finPedido])+" ("+(m.delta>0?"+":"−")+hab(m.delta)+(m.delta<0?" antes":"")+")":"");
+      P.push([k+1, m.nm, "En curso", listaYCli([...m.quien].map(x=>NMR[x])), m.h?Math.round(m.h*10)/10:"sin estimar", m.h?"horas pendientes":"", dia(m.ini<1e6?m.ini:-1), dia(m.fin), corr]); return; }
+    const x=ESC.N[id]; if(!x) return; const u=x.p.u==="d"||x.p.u==="s"?x.p.u:"h";
+    P.push([k+1, x.nm, "Propuesta", x.ini<0?"sin capacidad en el horizonte":listaYCli(x.quien.map(q=>NMR[q]))+(x.auto?" (automático)":""), u==="h"?Math.round(horasNuevo(x.p)*10)/10:Number(x.p.d), u==="d"?"días hábiles":(u==="s"?"semanas":"horas"), dia(x.ini), x.ini<0?"sin programar":(x.fin>=0?dia(x.fin):"no alcanza antes del "+fmt(LAST)), ""]); });
+  // Cronograma: una columna por día hábil del horizonte, y «Después»
+  const DH=[]; for(let i=t0;i<AFTER;i++) if(jornada(i)) DH.push(i);
+  const Cr=[[{v:titulo,s:5}],[{v:"C = en curso (plan actual) · P = propuesta: requerimiento nuevo · + = propuesta: cuánto se corre lo que está en curso · → = sigue después del horizonte",s:8}],[],
+    ["Recurso","Proyecto o requerimiento","Estado"].map(v=>({v,s:1})).concat(DH.map(i=>({v:DAYS[i],f:"fecha",s:7})),[{v:"Después",s:1}])];
+  X.XR.forEach(f=>{ const marca={}; const pon=(a,b,v,s)=>{ for(let i=Math.max(a,t0);i<=b;i++){ if(i>=AFTER){ marca.desp=marca.desp||{v:"→",s}; break; } if(jornada(i)) marca[i]=marca[i]||{v,s}; } };
+    f.tr.forEach(([a,b])=>pon(a,b,f.prop?"P":"C",f.prop?3:2)); if(f.ext) pon(f.ext.a,f.ext.b,"+",4);
+    Cr.push([f.rec, f.nm, f.tipo].concat(DH.map(i=>marca[i]||""),[marca.desp||""])); });
+  // Impacto
+  const I=[[{v:titulo,s:5}],[{v:nota,s:8}],[],[{v:"Impacto de la propuesta",s:1}]].concat(X.imp.length?X.imp.map(t=>[t]):[["Sin cambios de prioridad ni requerimientos nuevos: lo que está en curso no cambia de fecha."]]);
+  if(X.sinCorre) I.push(["Lo que está en curso no cambia de fecha con esta propuesta."]);
+  return xlLibro([{nombre:"Prioridades", xml:xlHoja(P,{cols:[8,46,12,30,12,16,12,22,52], fijar:[0,4]})},
+    {nombre:"Cronograma", xml:xlHoja(Cr,{cols:[20,40,12].concat(DH.map(()=>4.5),[9]), fijar:[3,4]})},
+    {nombre:"Impacto", xml:xlHoja(I,{cols:[110]})}]); }
+async function cliExcel(){ const msg=$("cliXlsMsg"), bt=$("cliXls"), di=t=>{ if(msg) msg.textContent=t; };
+  if(!CLI_EXP) return; if(bt) bt.disabled=true; di("Armando el archivo…");
+  try{ const bytes=cliLibro(), nombre="planeacion-"+String(CLI_EXP.cKey||"cliente").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+iso(new Date())+".xlsx";
+    const blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    let dl=null; try{ dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null; }catch(e){ dl=null; }
+    if(dl){ try{ await dl.save({filename:nombre, data:blob}); di("Listo: "+nombre); }
+      catch(e){ const c=e&&e.code; di(c==="declined"?"Descarga cancelada.":(c==="rate_limited"?"Ya hay una descarga pendiente de confirmar.":"No se pudo descargar aquí: "+((e&&e.message)||c||"error"))); } }
+    else if(window.top!==window){ di("La descarga no está habilitada en esta vista de la página."); }
+    else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); di("Listo: "+nombre); } }
+  catch(e){ di("No se pudo armar el archivo: "+((e&&e.message)||"error")); }
+  finally{ if(bt) bt.disabled=false; } }
+function renderCliente(forzar){
+  const box=$("vistaCliente"); if(!box) return;
+  // una actualización en segundo plano no pisa lo que el cliente está escribiendo: se pinta al salir del campo
+  const act=document.activeElement;
+  if(!forzar&&act&&box.contains(act)&&/^(INPUT|SELECT|TEXTAREA)$/.test(act.tagName)){
+    if(!CLI_PEND){ CLI_PEND=true; act.addEventListener("blur",()=>{ if(CLI_PEND){ CLI_PEND=false; setTimeout(()=>renderCliente(),0); } },{once:true}); } return; }
+  CLI_PEND=false;
+  if(CLI.c&&!CLIENTES[CLI.c]) CLI.c="";
+  const intro=`<div class="mc-intro"><p>Esta página sirve para planear con nosotros: ver en qué está trabajando hoy cada recurso, ordenar la prioridad de lo que está en curso y planear requerimientos nuevos. Si entra un requerimiento nuevo, puede ponerlo por delante de otro y ver cómo se corren los demás proyectos y cuánto alcanza a hacerse en el tiempo.</p>
+    <details class="mc-como"><summary>¿Cómo se usa?</summary><ol>
+      <li>Elija el cliente.</li>
+      <li>Agregue un requerimiento nuevo con su nombre, cuánto dura y qué recurso lo trabaja (o «Automático»: lo toma quien lo termine primero).</li>
+      <li>Ordene la prioridad con ↑ y ↓: lo de arriba va primero y lo que queda detrás se corre en el tiempo.</li>
+      <li>Revise el impacto, pulse «Guardar propuesta» y genere el correo para enviárnoslo. Nada cambia en el plan real hasta que el equipo lo confirme.</li>
+    </ol></details></div>`;
+  const selCli=`<label class="mc-cli">Cliente <select id="cliSel" ${CLI_SUCIO?'disabled title="Guarde o descarte los cambios para cambiar de cliente"':""}><option value="" disabled ${CLI.c?"":"selected"}>Elija el cliente…</option>${Object.entries(CLIENTES).map(([k,c])=>`<option value="${esc(k)}" ${k===CLI.c?"selected":""}>${esc(c.nm)}</option>`).join("")}</select></label>`;
+  const wireSel=()=>{ $("cliSel").onchange=e=>{ if(CLI_SUCIO) return; CLI.c=e.target.value; CLI_DRAFT=null; guardarCli(); renderCliente(true); }; };
+  if(!CLI.c){ box.innerHTML=`<div class="vhead"><h2>Planeación con el cliente</h2></div>${intro}<div class="mc-top">${selCli}</div><div class="empty">Elija el cliente para ver sus recursos, en qué están trabajando y planear con ellos.</div>`; wireSel(); return; }
+  const C=CLIENTES[CLI.c], D=cliDraft();
+  const t0=dayIdx(TODAY), all=allKeys().map(eff), JREU=reunionesJira(), CW=60; CLI_PM=mapaPadres();
   if(MCP&&!PADRES_INTENTO&&Object.values(CLI_PM).some(v=>v.pa===undefined)) completarPadres();
-  const R=LANES.filter(l=>VISTA_DEVS.has(l.id)).map((l,n)=>Object.assign(ocupacionCliente(l.id,C,all,JREU,t0,H),{id:l.id, nm:CLI.ocultar?"Recurso "+(n+1):l.nm, rl:CLI.ocultar?"Desarrollo":l.rl}));
+  // recursos reales, siempre anónimos y numerados por su código fijo; después, los que propone el cliente
+  const RL=LANES.filter(l=>VISTA_DEVS.has(l.id)).map(l=>({lane:l.id, rid:cliRid(l.id)})).sort((x,y)=>x.rid<y.rid?-1:(x.rid>y.rid?1:0));
+  const num={}; RL.forEach((x,n)=>num[x.lane]="Recurso "+(n+1)); cliPrepAnon(num);
+  const R=RL.map((x,n)=>Object.assign(ocupacionCliente(x.lane,C,all,JREU,t0,1),{id:x.rid, nm:"Recurso "+(n+1), rl:"Desarrollo"}));
+  let lib0=t0; while(lib0<AFTER&&!jornada(lib0)) lib0++;
+  D.recursos.forEach((p,k)=>{ if(!p.id) p.id="x"+Math.random().toString(36).slice(2,8); const load=new Array(DAYS.length).fill(0); load.sin={};
+    R.push({id:p.id, k, nm:String(p.nm||"").trim()||"Recurso propuesto "+(k+1), rl:"Propuesto · aún no existe", propio:true, load, tareas:[], segs:[], macros:[], libre:lib0, hoy:0, sem2:0}); });
   const col={}; let ci=0; R.forEach(r=>r.macros.forEach(m=>{ if(m.id!=="_otro"&&!col[m.id]) col[m.id]=MACRO_COL[ci++%MACRO_COL.length]; }));
   const conPadre=fotoIssues().some(x=>x&&("pa" in x));
-  const porLibre=[...R].sort((x,y)=>x.libre-y.libre);
   const ESC=escenarioCli(R,t0), SIM=ESC.orden.filter(id=>ESC.N[id]).map(id=>ESC.N[id]), NMR={}; R.forEach(r=>NMR[r.id]=r.nm); CLI_ESC={ESC, NMR, C, t0};
-  const listaY=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a[a.length-1]:(a[0]||"");
-  const cuando=i=>i===t0?"hoy":diaLargo(i);
+  const listaY=listaYCli, cuando=i=>i===t0?"hoy":diaLargo(i), finTxt=i=>i<0?"sin programar":(i>=AFTER?"después del "+fmt(LAST):diaLargo(i));
+  const hab=n=>Math.abs(n)+" día"+(Math.abs(n)===1?"":"s")+" hábil"+(Math.abs(n)===1?"":"es");
   // cronograma: desde hoy hasta el final del horizonte, una columna por día
   const n=AFTER-t0+1;
   const sem=[]; for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ sem.push({t:"Después",n:1}); continue; } const dt=new Date(DAYS[i]+"T12:00:00"); const lun=new Date(dt); lun.setDate(dt.getDate()-((dt.getDay()+6)%7)); const k=iso(lun);
@@ -2608,80 +2749,101 @@ function renderCliente(){
   let g=`<div class="dh corner">Recurso</div>`+sem.map(s=>`<div class="wh" style="grid-column:span ${s.n}">${esc(s.n>1?s.t:"")}</div>`).join("");
   for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ g+=`<div class="dh after"><b>→</b>más</div>`; continue; } const dt=new Date(DAYS[i]+"T12:00:00");
     g+=`<div class="dh ${i===t0?"today":""} ${FESTIVOS.has(DAYS[i])?"fest":""} ${dt.getDay()===1?"lun":""}"${FESTIVOS.has(DAYS[i])?` title="${esc(rotDia(DAYS[i]))}"`:""}><b>${dt.getDate()}</b>${i===t0?"HOY":(FESTIVOS.has(DAYS[i])?(DIAS_FUERA[DAYS[i]]?"fuera":"fest."):DNOM[dt.getDay()])}</div>`; }
+  const XR=[];
   R.forEach(r=>{
     const segs=r.segs.sort((x,y)=>x.a-y.a||y.b-x.b), rows=[...new Set(segs.map(s=>s.macro.id))]; segs.forEach(s=>{ s.row=rows.indexOf(s.macro.id); });
-    // el nombre va completo dentro de la tarjeta: si no cabe en una línea, la tarjeta (y su fila) crece hacia abajo
-    segs.forEach(s=>{ const cpl=Math.max(4,Math.floor(((s.b-s.a+1)*CW-20)/6.8)); s.lin=Math.ceil(s.macro.nm.length/(cpl*0.85)); }); // 0,85: margen porque el corte por palabras deja líneas incompletas
+    segs.forEach(s=>{ const cpl=Math.max(4,Math.floor(((s.b-s.a+1)*CW-20)/6.8)); s.lin=Math.ceil(s.macro.nm.length/(cpl*0.85)); });
     const rowH=rows.map((_,k)=>Math.max(32,...segs.filter(s=>s.row===k).map(s=>s.lin*15+14))), top=[]; let altoFilas=0; rowH.forEach((hh,k)=>{ top[k]=altoFilas; altoFilas+=hh; });
-    g+=`<div class="lh" style="grid-row:span 2"><span class="nm">${esc(r.nm)}</span><span class="rl">${esc(r.rl)}</span><span class="lib">Se desocupa: <b>${esc(cuando(r.libre))}</b></span></div>`;
+    // lo que la propuesta corre: una extensión punteada desde la fecha real hasta la nueva, en la misma fila del proyecto
+    const ultSeg={}; segs.forEach(s=>{ if(!ultSeg[s.macro.id]||s.b>ultSeg[s.macro.id].b) ultSeg[s.macro.id]=s; });
+    const corre=Object.values(ultSeg).map(s=>{ const m=ESC.M["m:"+s.macro.id]; if(!m||!(m.delta>0)||s.b>=AFTER) return "";
+      const b=m.delta===Infinity?AFTER:Math.min(AFTER,moverHab(s.b,m.delta)); if(b<=s.b) return "";
+      const txt=m.delta===Infinity?"propuesta: sale del horizonte":"propuesta: +"+hab(m.delta);
+      return `<div class="mc-corre" style="left:${(s.b+1-t0)*CW+2}px;top:${top[s.row]+4}px;height:${rowH[s.row]-8}px;width:${(b-s.b)*CW-4}px" title="${esc(s.macro.nm+" · propuesta: "+(m.delta===Infinity?"terminaría después del "+fmt(LAST):"terminaría "+finTxt(b)+" ("+hab(m.delta)+" después)"))}">${esc(txt)}</div>`; }).join("");
+    const lh=r.propio?`<div class="lh mc-lhp" style="grid-row:span 2"><input class="mc-rnm" data-rnm="${r.k}" value="${esc(r.nm)}" aria-label="Nombre del recurso propuesto"><span class="rl">${esc(r.rl)}</span><button type="button" class="btn sm" data-rdel="${r.k}" title="Quitar este recurso propuesto">Quitar</button></div>`
+      :`<div class="lh" style="grid-row:span 2"><span class="nm">${esc(r.nm)}</span><span class="rl">${esc(r.rl)}</span><span class="lib">Se desocupa: <b>${esc(cuando(r.libre))}</b></span></div>`;
+    g+=lh;
     const nvs=SIM.filter(s=>s.ap[r.id]&&s.ap[r.id].h>0);
+    { const ext={}; Object.values(ultSeg).forEach(s=>{ const m=ESC.M["m:"+s.macro.id]; if(!m||!(m.delta>0)||s.b>=AFTER) return; const b=m.delta===Infinity?AFTER:Math.min(AFTER,moverHab(s.b,m.delta)); if(b>s.b) ext[s.macro.id]={a:s.b+1,b}; });
+      const porM={}; segs.forEach(s=>{ (porM[s.macro.id]=porM[s.macro.id]||{nm:s.macro.nm, otro:s.macro.id==="_otro", tr:[]}).tr.push([s.a,s.b]); });
+      const fr=Object.entries(porM).map(([mid,x])=>({rec:r.nm, nm:x.nm, tipo:x.otro?"Otro cliente":"En curso", tr:x.tr, ext:ext[mid]||null}));
+      nvs.forEach(s=>{ const nv=s.ap[r.id]; fr.push({rec:r.nm, nm:s.nm, tipo:"Propuesta", tr:[[nv.ini, s.fin>=0?nv.fin:AFTER]], prop:true}); });
+      if(!fr.length) fr.push({rec:r.nm, nm:"Sin asignación", tipo:"", tr:[]}); XR.push(...fr); }
     g+=`<div class="lane" style="height:${Math.max(32,altoFilas+nvs.length*32)+8}px">`+DAYS.map((d,i)=>i>=t0&&FESTIVOS.has(d)?`<div class="festcol" style="left:${(i-t0)*CW+1}px;width:${CW-1}px" aria-hidden="true"></div>`:"").join("")+`<div class="choy" style="width:${CW}px" aria-hidden="true"></div>`+
-      segs.map(s=>{ const fin=s.b>=AFTER?"después del "+fmt(LAST):fmt(DAYS[s.b]);        return `<div class="cbar ${s.macro.id==="_otro"?"otro":""}" style="left:${(s.a-t0)*CW+2}px;top:${top[s.row]+4}px;height:${rowH[s.row]-8}px;width:${(s.b-s.a+1)*CW-4}px;${col[s.macro.id]?"background:"+col[s.macro.id]+";":""}${cortesFest(s.a,s.b,CW)}"
-          title="${esc(s.macro.nm+"\n"+fmt(DAYS[s.a])+" a "+fin+" · "+s.n+" tarea"+(s.n>1?"s":"")+" · "+h(s.h)+" h"+(s.sin?" + tareas sin estimar":""))}">${esc(s.macro.nm)}</div>`; }).join("")+
+      segs.map(s=>{ const fin=s.b>=AFTER?"después del "+fmt(LAST):fmt(DAYS[s.b]); return `<div class="cbar ${s.macro.id==="_otro"?"otro":""}" style="left:${(s.a-t0)*CW+2}px;top:${top[s.row]+4}px;height:${rowH[s.row]-8}px;width:${(s.b-s.a+1)*CW-4}px;${col[s.macro.id]?"background:"+col[s.macro.id]+";":""}${cortesFest(s.a,s.b,CW)}"
+          title="${esc(s.macro.nm+"\n"+fmt(DAYS[s.a])+" a "+fin+" · "+s.n+" tarea"+(s.n>1?"s":"")+" · "+h(s.h)+" h"+(s.sin?" + tareas sin estimar":""))}">${esc(s.macro.nm)}</div>`; }).join("")+corre+
       nvs.map((s,k)=>{ const nv=s.ap[r.id], b=s.fin>=0?nv.fin:AFTER;
         return `<div class="cbar nuevo" style="--c:${s.c};left:${(nv.ini-t0)*CW+2}px;top:${altoFilas+k*32+4}px;width:${(b-nv.ini+1)*CW-4}px;${cortesFest(nv.ini,b,CW)}"
-          title="${esc(s.nm+" (nuevo, simulado) · "+h(nv.h)+" h de "+h(s.H)+" h\n"+fmt(DAYS[nv.ini])+" a "+(b>=AFTER?"después del "+fmt(LAST):fmt(DAYS[b])))}">${esc(s.nm)} · ${h(nv.h)} h</div>`; }).join("")+`</div>`;
+          title="${esc(s.nm+" (propuesta) · "+h(nv.h)+" h de "+h(s.H)+" h\n"+fmt(DAYS[nv.ini])+" a "+(b>=AFTER?"después del "+fmt(LAST):fmt(DAYS[b])))}">Propuesta · ${esc(s.nm)}</div>`; }).join("")+`</div>`;
     g+=`<div class="load">`; for(let i=t0;i<=AFTER;i++){ if(i===AFTER){ g+=`<div class="lc none">—</div>`; continue; } if(FESTIVOS.has(DAYS[i])){ g+=DIAS_FUERA[DAYS[i]]?`<div class="lc none fest" title="${esc(rotDia(DAYS[i]))}">fuera</div>`:`<div class="lc none fest" title="Festivo">🎉</div>`; continue; }
       const j=jornada(i), v=r.load[i], s=!!r.load.sin[i], p=Math.round(v/j*100), c=v===0&&!s?"none":(v>j*1.05?"over":(v>=j*0.85?"full":"lo"));
       g+=`<div class="lc ${c}${i===t0?" choyc":""}" title="${esc(fmt(DAYS[i])+" · "+p+" % ocupado ("+h(v)+" de "+h(j)+" h)"+(s?" · tiene tareas sin estimar":""))}">${v||s?p+(s?"+":""):"·"}</div>`; }
     g+=`</div>`; });
-  box.innerHTML=`<div class="vhead"><h2>Ocupación de recursos · ${esc(C.nm)}</h2>${fuenteJira()}</div>
-    <div class="revtop cli-top">
-      <label>Cliente <select id="cliSel">${Object.entries(CLIENTES).map(([k,c])=>`<option value="${k}" ${k===CLI.c?"selected":""}>${esc(c.nm)}</option>`).join("")}</select></label>
-      <div class="cmodos" role="tablist" aria-label="Modo de vista">${[["gantt","Gantt"],["tabla","Tabla"]].map(([k,t])=>`<button type="button" role="tab" class="chipf ${CLI.modo===k?"on":""}" aria-selected="${CLI.modo===k}" data-cmodo="${k}">${t}</button>`).join("")}</div>
-      <details class="copc" id="cliOpc" ${CLI_OPC?"open":""}><summary class="btn sm">Opciones</summary><div class="copc-p">
-        <label><input type="checkbox" id="cliOcultar" ${CLI.ocultar?"checked":""}> Ocultar nombres</label>
-        <label title="Apagado: el trabajo de ${esc(CFG.org.nombre)} sigue ocupando al recurso, pero se ve como «Trabajo transversal de ${esc(CFG.org.nombre)}», sin el nombre de cada desarrollo"><input type="checkbox" id="cliTrans" ${CLI.trans?"checked":""}> Mostrar transversales</label>
-        <label>Ancho <select id="cliAncho">${[[44,"Compacto"],[64,"Normal"],[96,"Amplio"]].map(([v,t])=>`<option value="${v}" ${v===CW?"selected":""}>${t}</option>`).join("")}</select></label>
-      </div></details>
+  // impacto de la propuesta: qué se corre y cuánto, qué sale del horizonte y qué no alcanza
+  const imp=[];
+  ESC.orden.forEach(id=>{ const m=ESC.M[id]; if(m){ if(m.delta===Infinity) imp.push(`<li class="mc-warn"><b>${esc(m.nm)}</b> pasa del ${esc(finTxt(m.fin))} a <b>después del ${esc(fmt(LAST))}</b>: queda fuera del horizonte visible.</li>`);
+      else if(m.delta>0) imp.push(`<li><b>${esc(m.nm)}</b> pasa del ${esc(finTxt(m.fin))} al <b>${esc(finTxt(m.finPedido))}</b> <span class="pill warn">+${hab(m.delta)}</span></li>`);
+      else if(m.delta<0) imp.push(`<li><b>${esc(m.nm)}</b> pasa del ${esc(finTxt(m.fin))} al <b>${esc(finTxt(m.finPedido))}</b> <span class="pill ok">${hab(m.delta)} antes</span></li>`); return; }
+    const x=ESC.N[id]; if(!x) return;
+    if(x.ini<0) imp.push(`<li class="mc-warn"><b>${esc(x.nm)}</b> no tiene capacidad dentro del horizonte (hasta el ${esc(fmt(LAST))}).</li>`);
+    else if(x.fin<0) imp.push(`<li class="mc-warn"><b>${esc(x.nm)}</b> arranca ${esc(cuando(x.ini))} pero no alcanza a terminar antes del ${esc(fmt(LAST))} (faltan ${h(x.falta)} h).</li>`);
+    else imp.push(`<li><b>${esc(x.nm)}</b> (nuevo) arranca ${esc(cuando(x.ini))} y termina el <b>${esc(diaLargo(x.fin))}</b>.</li>`); });
+  const impTxt=imp.map(x=>x.replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&amp;/g,"&").replace(/\s+/g," ").trim());
+  const curN=ESC.orden.filter(id=>ESC.M[id]).length, sinCorre=curN&&!ESC.orden.some(id=>ESC.M[id]&&ESC.M[id].delta);
+  const opR=(sel)=>{ const s=(sel||[]).map(ridDe), multi=s.length>1;
+    return `<option value="" ${s.length?"":"selected"}>Automático</option>${multi?`<option value="__multi" selected disabled>Varios recursos (${s.length})</option>`:""}${R.map(r=>`<option value="${esc(r.id)}" ${!multi&&s[0]===r.id?"selected":""}>${esc(r.nm)}</option>`).join("")}`; };
+  const filas=ESC.orden.map((id,k)=>{ const ult=ESC.orden.length-1;
+    const ctrl=`<span class="cproy-ord"><b class="cproy-num">${k+1}</b><button type="button" class="btn sm" data-oup="${k}" ${k?"":"disabled"} aria-label="Subir prioridad" title="Subir prioridad">↑</button><button type="button" class="btn sm" data-odn="${k}" ${k<ult?"":"disabled"} aria-label="Bajar prioridad" title="Bajar prioridad">↓</button></span>`;
+    if(ESC.M[id]){ const m=ESC.M[id];
+      const prop=m.delta===Infinity?` · <span class="mc-prop">propuesta</span> después del ${esc(fmt(LAST))}`:(m.delta?` · <span class="mc-prop">propuesta</span> <b>${esc(finTxt(m.finPedido))}</b> <span class="pill ${m.delta>0?"warn":"ok"}">${m.delta>0?"+":""}${m.delta>0?hab(m.delta):hab(m.delta)+" antes"}</span>`:"");
+      return `<div class="cproy-row cur" style="--c:${col[m.mid]||"var(--muted)"}">${ctrl}<span class="pnm-t">${esc(m.nm)}</span>
+        <span class="mini">en curso · ${m.h?h(m.h)+" h pendientes"+(m.sin?" + tareas sin estimar":""):"sin estimar"} · ${esc(listaY([...m.quien].map(x=>NMR[x])))}</span>
+        <div class="cproy-res">Termina hoy en el plan: <b>${esc(finTxt(m.fin))}</b>${prop}</div></div>`; }
+    const x=ESC.N[id], i=x.n, p=x.p, u=p.u==="d"||p.u==="s"?p.u:"h", val=u==="h"?horasNuevo(p):Number(p.d)||1;
+    return `<div class="cproy-row mc-nuevo" style="--c:${x.c}">${ctrl}
+      <input class="pnm" data-pnm="${i}" value="${esc(x.nm)}" aria-label="Nombre del requerimiento">
+      <span class="mc-dur"><input type="number" min="0.5" step="0.5" data-pdur="${i}" value="${val}" aria-label="Duración de ${esc(x.nm)}"><select data-pu="${i}" aria-label="Unidad de la duración">${[["h","horas"],["d","días hábiles"],["s","semanas"]].map(([v,t])=>`<option value="${v}" ${u===v?"selected":""}>${t}</option>`).join("")}</select></span>
+      <label class="mini mc-quien">Lo trabaja <select data-psel="${i}">${opR(p.sel)}</select></label>
+      <span class="cproy-act"><button type="button" class="btn sm danger" data-pdel="${i}" aria-label="Quitar ${esc(x.nm)}" title="Quitar este requerimiento">Quitar</button></span>
+      <div class="cproy-res"><span class="mc-prop">propuesta</span> ${x.ini<0?"No hay capacidad dentro del horizonte":`Lo trabaja <b>${esc(listaY(x.quien.map(q=>NMR[q])))}</b>${x.auto?" (automático)":""} · arranca <b>${esc(cuando(x.ini))}</b> · ${x.fin>=0?`termina <b>${esc(diaLargo(x.fin))}</b>`:`no alcanza antes del ${fmt(LAST)} (faltan ${h(x.falta)} h)`}`}</div></div>`; }).join("");
+  CLI_EXP={C, cKey:CLI.c, sucio:CLI_SUCIO, ESC, NMR, t0, XR, imp:impTxt, sinCorre:!!sinCorre};
+  const M0=FOTO.meta, al=M0?`<span class="corte">Datos del ${esc(new Date(M0.at).toLocaleString("es-CO",{dateStyle:"short",timeStyle:"short"}))}</span>`:`<span class="corte warn">Sin datos todavía</span>`;
+  box.innerHTML=`<div class="vhead"><h2>Planeación con el cliente · ${esc(C.nm)}</h2>${al}</div>
+    ${intro}
+    <div class="mc-top">${selCli}
+      <div class="mc-acc"><span class="mc-est ${CLI_SUCIO?"sucio":""}" role="status">${CLI_SUCIO?"Cambios sin guardar":(CLI.porCli[CLI.c]&&CLI.porCli[CLI.c].at?"Propuesta guardada":"Sin cambios")}</span>
+        ${CLI_SUCIO?`<button type="button" class="btn sm" id="cliDesc">Descartar</button><button type="button" class="btn sm primary" id="cliGuardar">Guardar propuesta</button>`:""}
+        ${ESC.cambiado?`<button type="button" class="btn sm" id="cliMail" ${CLI_SUCIO?'disabled title="Guarde la propuesta antes de generar el correo"':""}>Generar correo</button>`:""}<button type="button" class="btn sm" id="cliXls" title="Descarga en Excel las prioridades, el cronograma y el impacto de este cliente, tal como se ven (también lo que está sin guardar)">Exportar Excel</button><span class="mc-xmsg" id="cliXlsMsg" role="status"></span></div>
     </div>
-    ${conPadre?"":`<div class="callout warn">Los proyectos macro salen del padre de cada issue en Jira y la foto actual todavía no lo trae: pulsa «Actualizar Jira y calendario» una vez. Mientras tanto se agrupa por proyecto.</div>`}
+    ${conPadre?"":`<div class="callout warn">Los proyectos todavía se agrupan de forma provisional mientras se actualizan los datos.</div>`}
     <section class="cproy" aria-label="Prioridades de ${esc(C.nm)}">
-      <div class="cproy-top"><h3>Prioridades <span class="mini">· el orden es la prioridad · nada de esto cambia Jira: lo que pidas sale como correo</span></h3>
-        <span class="cproy-act"><button type="button" class="btn sm" id="cliAdd">+ Proyecto nuevo</button>${ESC.cambiado?`<button type="button" class="btn sm" id="cliReset" title="Vuelve al orden actual (los proyectos nuevos quedan al final)">Restablecer orden</button><button type="button" class="btn sm primary" id="cliMail">Generar correo</button>`:""}</span></div>
-      ${ESC.orden.map((id,k)=>{ const ult=ESC.orden.length-1;
-        const ctrl=`<span class="cproy-ord"><b class="cproy-num">${k+1}</b><button type="button" class="btn sm" data-oup="${k}" ${k?"":"disabled"} aria-label="Subir prioridad" title="Subir prioridad">↑</button><button type="button" class="btn sm" data-odn="${k}" ${k<ult?"":"disabled"} aria-label="Bajar prioridad" title="Bajar prioridad">↓</button></span>`;
-        if(ESC.M[id]){ const m=ESC.M[id], pc=ESC.orden.filter(x=>ESC.M[x]).indexOf(id)+1;
-          const finTxt=m.fin<0?"sin fecha":(m.fin>=AFTER?"después del "+fmt(LAST):diaLargo(m.fin));
-          const imp=m.delta===Infinity?` → con lo pedido <b>se sale del horizonte</b> <span class="pill warn">después del ${fmt(LAST)}</span>`:(m.delta>0?` → con lo pedido <b>${esc(diaLargo(m.finPedido))}</b> <span class="pill warn">+${m.delta} día${m.delta>1?"s":""} hábil${m.delta>1?"es":""}</span>`:(m.delta<0?` → con lo pedido <b>${esc(diaLargo(m.finPedido))}</b> <span class="pill ok">${-m.delta} día${m.delta<-1?"s":""} antes</span>`:""));
-          return `<div class="cproy-row cur" style="--c:${col[m.mid]||"var(--muted)"}">${ctrl}<span class="pnm-t">${esc(m.nm)}</span>
-          <span class="mini">en curso · ${m.h?h(m.h)+" h pendientes"+(m.sin?" + tareas sin estimar":""):"sin estimar"} · ${esc(listaY([...m.quien].map(x=>NMR[x])))}${pc!==m.puestoBase?` · <b>${pc<m.puestoBase?"sube":"baja"}</b> (hoy va de ${m.puestoBase})`:""}</span>
-          <div class="cproy-res">Hoy termina <b>${esc(finTxt)}</b>${imp}</div></div>`; }
-        const x=ESC.N[id], i=x.n, selP=new Set(x.sel);
-        return `<div class="cproy-row" style="--c:${x.c}">${ctrl}
-        <input class="pnm" data-pnm="${i}" value="${esc(x.nm)}" aria-label="Nombre del proyecto nuevo">
-        <label class="mini"><input class="ph" type="number" min="1" step="1" data-ph="${i}" value="${x.H}" aria-label="Horas de ${esc(x.nm)}"> h</label>
-        <span class="csel" role="group" aria-label="Quién trabaja ${esc(x.nm)}"><button type="button" class="chipf ${x.auto?"on":""}" aria-pressed="${x.auto}" data-pauto="${i}" title="Lo toma quien lo termina primero">Automático</button>${R.map(r=>`<button type="button" class="chipf ${selP.has(r.id)?"on":""}" aria-pressed="${selP.has(r.id)}" data-psel="${i}" data-r="${r.id}">${esc(r.nm)}</button>`).join("")}</span>
-        <span class="cproy-act"><button type="button" class="btn sm" data-pdel="${i}" aria-label="Quitar ${esc(x.nm)}" title="Quitar">✕</button></span>
-        <div class="cproy-res"><span class="pill">nuevo</span> ${x.ini<0?"No hay capacidad dentro del horizonte":`Lo trabaja${x.quien.length>1?"n":""} <b>${esc(listaY(x.quien.map(q=>NMR[q])))}</b>${x.auto?" (automático)":""} · arranca <b>${esc(cuando(x.ini))}</b> · ${x.fin>=0?`termina <b>${esc(diaLargo(x.fin))}</b>`:`no alcanza antes del ${fmt(LAST)} (faltan ${h(x.falta)} h)`}`}</div></div>`; }).join("")||'<div class="mini">No hay proyectos en curso de este cliente ni proyectos nuevos.</div>'}
+      <div class="cproy-top"><h3>Prioridades <span class="mini">· el orden es la prioridad: lo de arriba va primero</span></h3>
+        <span class="cproy-act"><button type="button" class="btn sm" id="cliAdd">+ Requerimiento nuevo</button><button type="button" class="btn sm" id="cliRAdd" title="Simula un recurso más con dedicación completa">+ Recurso propuesto</button>${ESC.cambiado&&curN?`<button type="button" class="btn sm" id="cliReset" title="Vuelve al orden actual (los requerimientos nuevos quedan al final)">Restablecer orden</button>`:""}</span></div>
+      ${filas||'<div class="mini">Este cliente no tiene proyectos en curso. Agregue un requerimiento nuevo para planearlo.</div>'}
     </section>
-    <section ${CLI.modo==="tabla"?"":"hidden"}><h3>Ocupación por recurso</h3>
-    <div class="revtbl"><table><thead><tr><th>Recurso</th><th>Proyecto macro actual</th><th>Hoy</th><th>Próximas 2 semanas</th><th>Se desocupa</th><th>Proyectos nuevos</th></tr></thead><tbody>
-    ${porLibre.map(r=>`<tr><td><b>${esc(r.nm)}</b><div class="nt">${esc(r.rl)}</div></td>
-      <td>${r.macros.slice(0,3).map(m=>`<span class="cchip" style="--c:${col[m.id]||"var(--muted)"}">${esc(m.nm)}</span>`).join("")||'<span class="mini">Sin asignación</span>'}${r.macros.length>3?`<span class="mini">+${r.macros.length-3} más</span>`:""}</td>
-      <td class="mono">${r.hoy} %${r.hoySin?"+":""}</td><td class="mono">${r.sem2} %</td><td>${esc(r.libre>=AFTER?"después del "+fmt(LAST):(r.libre===t0?"Hoy":diaLargo(r.libre)))}</td>
-      <td>${SIM.filter(s=>s.ap[r.id]&&s.ap[r.id].h>0).map(s=>{ const a=s.ap[r.id]; return `<div><span class="cchip" style="--c:${s.c}">${esc(s.nm)}</span> <span class="mini">${h(a.h)} h · ${esc(fmt(DAYS[a.ini]))}–${esc(fmt(DAYS[a.fin]))}</span></div>`; }).join("")||'<span class="mini">—</span>'}</td></tr>`).join("")}
-    </tbody></table></div></section>
-    <section ${CLI.modo==="tabla"?"hidden":""}><h3>Cronograma de ocupación</h3>
+    ${ESC.cambiado?`<section class="mc-imp" aria-label="Impacto de la propuesta"><h3>Impacto de la propuesta <span class="mini">· simulación sobre la ocupación actual; no cambia el plan real</span></h3>${imp.length?`<ul>${imp.join("")}</ul>`:""}${sinCorre?'<div class="mini">Lo que está en curso no cambia de fecha con esta propuesta.</div>':""}</section>`:""}
+    <section><h3>En qué está trabajando cada recurso</h3>
+    <div class="clegend"><span><i class="mc-sw"></i>Proyecto en curso (plan actual)</span><span><i class="mc-sw mc-sw-n"></i>Propuesta: requerimiento nuevo</span><span><i class="mc-sw mc-sw-c"></i>Propuesta: cuánto se corre</span><span>% = ocupación del día</span></div>
     <div class="cscroll"><div class="cgrid" style="--ndays:${n};--colw:${CW}px">${g}</div></div></section>`;
-  const P=CLI.nuevos, otra=()=>{ guardarCli(); renderCliente(); };
-  $("cliAdd").onclick=()=>{ P.push({nm:"Proyecto "+(P.length+1), h:40, sel:[]}); otra(); const xs=box.querySelectorAll("[data-pnm]"); const u=xs[xs.length-1]; if(u){ u.focus(); u.select(); } };
-  const mover=(k,d)=>{ const o=CLI.orden; if(k+d<0||k+d>=o.length) return; [o[k],o[k+d]]=[o[k+d],o[k]]; otra(); };
+  wireSel();
+  const P=D.nuevos, sinPropio=id=>P.forEach(p=>{ p.sel=(p.sel||[]).filter(s=>ridDe(s)!==id); });
+  $("cliAdd").onclick=()=>{ const d=10; P.push({id:Math.random().toString(36).slice(2,8), nm:"Requerimiento "+(P.length+1), u:"d", d, h:d*cliHD(), sel:[]}); cliCambio(); const xs=box.querySelectorAll("[data-pnm]"); const u=xs[xs.length-1]; if(u){ u.focus(); u.select(); } };
+  $("cliRAdd").onclick=()=>{ D.recursos.push({id:"x"+Math.random().toString(36).slice(2,8), nm:"Recurso propuesto "+(D.recursos.length+1)}); cliCambio(); const xs=box.querySelectorAll("[data-rnm]"); const u=xs[xs.length-1]; if(u){ u.focus(); u.select(); } };
+  const mover=(k,d)=>{ const o=D.orden; if(k+d<0||k+d>=o.length) return; [o[k],o[k+d]]=[o[k+d],o[k]]; cliCambio(); };
   box.querySelectorAll("[data-oup]").forEach(b=>b.onclick=()=>mover(+b.dataset.oup,-1));
   box.querySelectorAll("[data-odn]").forEach(b=>b.onclick=()=>mover(+b.dataset.odn,1));
-  if($("cliReset")) $("cliReset").onclick=()=>{ CLI.orden=[]; otra(); };
-  if($("cliMail")) $("cliMail").onclick=correoCli;
-  box.querySelectorAll("[data-pnm]").forEach(x=>x.onchange=()=>{ P[+x.dataset.pnm].nm=x.value.trim(); otra(); });
-  box.querySelectorAll("[data-ph]").forEach(x=>x.onchange=()=>{ const v=Number(x.value); if(v>0) P[+x.dataset.ph].h=v; otra(); });
-  box.querySelectorAll("[data-pauto]").forEach(b=>b.onclick=()=>{ P[+b.dataset.pauto].sel=[]; otra(); });
-  box.querySelectorAll("[data-psel]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.psel], s=new Set(p.sel||[]); s.has(b.dataset.r)?s.delete(b.dataset.r):s.add(b.dataset.r); p.sel=R.map(r=>r.id).filter(id=>s.has(id)); otra(); });
-  box.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{ P.splice(+b.dataset.pdel,1); otra(); });
-  $("cliOpc").addEventListener("toggle",e=>{ CLI_OPC=e.target.open; });
-  box.querySelectorAll("[data-cmodo]").forEach(b=>b.onclick=()=>{ CLI.modo=b.dataset.cmodo; guardarCli(); renderCliente(); });
-  $("cliSel").onchange=e=>{ CLI.c=e.target.value; guardarCli(); renderCliente(); };
-  $("cliOcultar").onchange=e=>{ CLI.ocultar=e.target.checked; guardarCli(); renderCliente(); };
-  $("cliAncho").onchange=e=>{ CLI.ancho=Number(e.target.value); guardarCli(); renderCliente(); };
-  $("cliTrans").onchange=e=>{ CLI.trans=e.target.checked; guardarCli(); renderCliente(); };
+  if($("cliReset")) $("cliReset").onclick=()=>{ D.orden=[]; cliCambio(); };
+  if($("cliMail")) $("cliMail").onclick=()=>{ if(!CLI_SUCIO) correoCli(); };
+  if($("cliGuardar")) $("cliGuardar").onclick=cliGuardar;
+  if($("cliDesc")) $("cliDesc").onclick=cliDescartar;
+  $("cliXls").onclick=cliExcel;
+  box.querySelectorAll("[data-pnm]").forEach(x=>x.onchange=()=>{ P[+x.dataset.pnm].nm=x.value.trim(); cliCambio(); });
+  box.querySelectorAll("[data-pdur]").forEach(x=>x.onchange=()=>{ const p=P[+x.dataset.pdur], v=Number(String(x.value).replace(",",".")); if(!(v>0)) return; if(p.u==="d"||p.u==="s") p.d=v; else { p.u="h"; p.h=v; } p.h=horasNuevo(p); cliCambio(); });
+  box.querySelectorAll("[data-pu]").forEach(x=>x.onchange=()=>{ const p=P[+x.dataset.pu], inp=box.querySelector(`[data-pdur="${x.dataset.pu}"]`), v=Number(String(inp?inp.value:"").replace(",","."))||1; p.u=x.value; if(p.u==="h"){ p.h=v; delete p.d; } else { p.d=v; p.h=horasNuevo(p); } cliCambio(); });
+  box.querySelectorAll("[data-psel]").forEach(x=>x.onchange=()=>{ const p=P[+x.dataset.psel]; if(x.value==="__multi") return; p.sel=x.value?[x.value]:[]; cliCambio(); });
+  box.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=()=>{ const p=P[+b.dataset.pdel]; if(!p) return; D.orden=D.orden.filter(id=>id!=="n:"+p.id); P.splice(+b.dataset.pdel,1); cliCambio(); });
+  box.querySelectorAll("[data-rnm]").forEach(x=>x.onchange=()=>{ const r=D.recursos[+x.dataset.rnm]; if(r){ r.nm=x.value.trim(); cliCambio(); } });
+  box.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{ const r=D.recursos[+b.dataset.rdel]; if(!r) return; sinPropio(r.id); D.recursos.splice(+b.dataset.rdel,1); cliCambio(); });
 }
 // Lo que se está escribiendo en la ficha del backlog no se borra cuando llega una actualización de otra persona
 let BL_SUCIO=false;
@@ -2791,9 +2953,25 @@ function renderKpis(){
   if(MCP&&!HOY_AUTO){ HOY_AUTO=true; LANES.filter(l=>HOY_ABIERTA[l.id]).forEach(l=>traerAvancesDe(l.id)); }
 }
 function counts(){ const c={cliente:0,bloqueado:0,vencidas:0,priorizar:0,revisar:0,certificar:0,publicar:0}; allKeys().forEach(k=>{ const e=eff(k); if(e.liveDone||e.descartado) return; if(e.pausado&&$("fpa").checked&&(e.grupo==="priorizar"||vencSinPlan(e))) return; if(vencSinPlan(e)) c.vencidas++; c[e.grupo]=(c[e.grupo]||0)+1; }); return c; }
+// Ayuda de cada pestaña: qué cuenta y de dónde sale (se ve al pasar el mouse o al hacer clic en el «?»)
+const TQ={
+  cliente:"Grupo del tablero, no un estado de Jira. Lo prometido al cliente o con el cliente esperando: va primero en la planeación. Entra cuando alguien lo mueve aquí o al crear una tarea con «+ Tarea en Jira». Lo que se cierra en Jira sale solo.",
+  bloqueado:"No se puede avanzar porque depende del cliente (un insumo, una definición, una aprobación). La analista lo persigue; no ocupa a los desarrolladores. Se mueve aquí a mano.",
+  vencidas:"Su fecha de vencimiento en Jira ya pasó y nadie le dio un día en el Gantt, así que no pesa en la carga de nadie. Cada una también aparece en su pestaña de origen (por eso no se suma al total). Arrástrala al carril y al día en que de verdad se va a hacer.",
+  priorizar:"Backlog: issues abiertas en Jira de la célula que todavía no están en revisión, certificación ni publicación. Ponles prioridad (P1 a P4) y arrástralas al carril y al día.",
+  revisar:"En Jira están en «Listo para revisión» o «Revisión técnica»: el desarrollador entregó y esperan la revisión del líder. Dales día en el carril de quien revisa.",
+  certificar:"En Jira están en certificación: esperan que la analista (PO) las pruebe y las certifique. Dales día en el carril de la analista.",
+  publicar:"En Jira están en «Listo para implementación»: el desarrollo terminó y está certificado, pero el cliente todavía no lo tiene en producción. Ponles fecha de publicación."
+};
+function tqCerrar(){ document.querySelectorAll(".tq-pop").forEach(p=>p.remove()); }
+function tqAbrir(el){ const abierto=document.querySelector(".tq-pop"); const mismo=abierto&&abierto.dataset.g===el.dataset.g; tqCerrar(); if(mismo) return;
+  const g=GRUPOS.find(x=>x.id===el.dataset.g)||{nm:""}; const p=document.createElement("div"); p.className="tq-pop"; p.dataset.g=el.dataset.g; p.setAttribute("role","tooltip");
+  p.innerHTML="<b>"+esc(g.nm)+"</b>"+esc(TQ[el.dataset.g]||g.hint||""); document.body.appendChild(p);
+  const r=el.getBoundingClientRect(); const w=p.offsetWidth; p.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left+r.width/2-w/2))+"px"; p.style.top=(r.bottom+6)+"px"; }
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape") tqCerrar(); const q=ev.target.closest&&ev.target.closest(".tq-q"); if(q&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); ev.stopPropagation(); tqAbrir(q); } }, true);
 function renderTabs(){
   const c=counts();
-  $("tabs").innerHTML=GRUPOS.map(g=>`<button class="tab t-${g.id}" role="tab" aria-selected="${TAB===g.id}" aria-controls="list" tabindex="${TAB===g.id?0:-1}" data-tab="${g.id}"><b class="mono">${c[g.id]||0}</b>${g.nm}</button>`).join("");
+  $("tabs").innerHTML=GRUPOS.map(g=>`<button class="tab t-${g.id}" role="tab" aria-selected="${TAB===g.id}" aria-controls="list" tabindex="${TAB===g.id?0:-1}" data-tab="${g.id}"><b class="mono">${c[g.id]||0}</b>${g.nm}<span class="tq-q" role="button" tabindex="0" data-g="${g.id}" aria-label="Qué es ${g.nm}" title="${esc(TQ[g.id]||g.hint)}">?</span></button>`).join("");
   $("hint").textContent=GRUPOS.find(g=>g.id===TAB).hint;
 }
 function personas(){ const s=$("fp"); if(s.options.length) return; s.innerHTML=`<option value="">Todas las personas</option>`+[...LANES.map(l=>l.id),""].map(id=>`<option value="${id||"_"}">${esc(NOMBRE[id])}</option>`).join(""); }
@@ -2801,7 +2979,7 @@ function renderList(){
   personas();
   const q=$("q").value.trim().toLowerCase(), fp=$("fp").value, hidePa=$("fpa").checked, hidePl=$("fpl").checked;
   let items=TAB==="vencidas"?allKeys().map(eff).filter(vencSinPlan)
-    :allKeys().map(eff).filter(e=>e.grupo===TAB && (!!e.descartado===$("fds").checked));
+    :allKeys().map(eff).filter(e=>e.grupo===TAB && !e.liveDone && (!!e.descartado===$("fds").checked)); // lo cerrado en Jira no es pendiente: igual que counts()
   if((TAB==="priorizar"||TAB==="vencidas")&&hidePa) items=items.filter(e=>!e.pausado);
   if(TAB==="vencidas") items.forEach(e=>e.nota=(e.nota?e.nota+" · ":"")+"Pestaña de origen: "+(GRUPOS.find(g=>g.id===e.grupo)||{nm:e.grupo}).nm);
   if(hidePl) items=items.filter(e=>!e.placed||e.soloVista);
@@ -3026,6 +3204,7 @@ document.addEventListener("click",ev=>{
   const sp=ev.target.closest("[data-setprio]"); if(sp){ const k=sp.dataset.k; const cur=Object.assign({},PLAN[k]||{}); cur.prio=Number(sp.dataset.setprio)||0; cerrarPrio(); write(k,cur); return; }
   if(!ev.target.closest(".prio-menu")) cerrarPrio();
   const pr=ev.target.closest(".prio"); if(pr){ if(!canWrite) return; abrirPrio(pr); return; }
+  const tq=ev.target.closest(".tq-q"); if(tq){ ev.stopPropagation(); tqAbrir(tq); return; } if(!ev.target.closest(".tq-pop")) tqCerrar();
   const t=ev.target.closest(".tab"); if(t){ TAB=t.dataset.tab; render(); }
 });
 document.addEventListener("contextmenu",ev=>{ const pr=ev.target.closest(".prio"); if(pr){ ev.preventDefault(); if(!canWrite) return; const k=pr.dataset.prio; const cur=Object.assign({},PLAN[k]||{}); cur.prio=0; write(k,cur);} });
@@ -3357,7 +3536,7 @@ function renderConfig(forzar){ const box=$("vistaConfig"); if(!box) return;
     <div class="cf-f"><span>Carriles que se ven en el celular</span><div class="chk">${L.map(l=>`<label><input type="checkbox" data-multi="celula.carriles_movil" value="${esc(l.id)}" ${(CF.celula.carriles_movil||[]).includes(l.id)?"checked":""}> ${esc(l.nm||l.id)}</label>`).join("")}</div></div>
     <h3>Personas (un carril cada una, en este orden)</h3>
     ${cfFilas("celula.lanes",[
-      {k:"nm",lab:"Nombre visible",req:1},{k:"rl",lab:"Rol o frentes",ancho:"ancho"},
+      {k:"nm",lab:"Nombre visible",req:1},{k:"rl",lab:"Rol",ancho:"ancho"},
       {k:"id",lab:"Identificador",req:1,ro:x=>CF_NUEVOS.has(x)?"":"No se cambia: el plan guardado lo usa.",ayuda:"Minúsculas, sin espacios."},
       {k:"nombre_jira",lab:"Nombre exacto en Jira"},{k:"account_id",lab:"accountId de Jira"},{k:"correo",lab:"Correo",tipo:"email"},
       {k:"rol_jira",lab:"Rol en la tabla de Jira"},{k:"celula",t:"num",lab:"Orden en la tabla de la célula",ayuda:"Vacío = no sale en esa tabla."},
@@ -3388,10 +3567,10 @@ function renderConfig(forzar){ const box=$("vistaConfig"); if(!box) return;
     </div>
     <div class="cf-f"><span>Días fuera del equipo <small>(reunión interna, jornada de la empresa…): no se planea trabajo ese día y el cronograma muestra el motivo</small></span>
     ${cfFilas("celula.dias_fuera",[{k:"fecha",lab:"Día",tipo:"date",req:1},{k:"motivo",lab:"Motivo",req:1,ph:"Reunión interna de fin de año y metas 2027"}],{fecha:"",motivo:""},{agregar:"Día fuera",vacio:"Ningún día fuera marcado.",titulo:x=>x.fecha?fmt(x.fecha)+(x.motivo?" · "+x.motivo:""):"Día fuera"})}</div>`)}
-  ${sec("modulos","Pestañas y lecturas","guardar",`<div class="chk">${[["calendario","Calendario de Teams"],["timesheets","Timesheets"],["bandeja","Bandeja"],["macros","Macros y seguimiento"],["cliente","Modo cliente"],["backlog","Backlog sin dueño"],["frentes","Frentes"]].map(([k,t])=>cfCampo("mod","celula.modulos."+k,t)).join("")}</div>`)}
+  ${sec("modulos","Pestañas y lecturas","guardar",`<div class="chk">${[["calendario","Calendario de Teams"],["timesheets","Timesheets"],["bandeja","Bandeja"],["macros","Macros y seguimiento"],["cliente","Modo cliente"],["backlog","Backlog sin dueño"]].map(([k,t])=>cfCampo("mod","celula.modulos."+k,t)).join("")}</div>`)}
   ${sec("ia","Asistente del backlog","guardar",`<div class="cf-grid">
       ${cfCampo("txt","celula.ia.contexto","Contexto de la célula",{req:1,ancho:"ancho",ph:"una célula de desarrollo de software de …"})}
-      ${cfCampo("area","celula.ia.frentes","Quién lleva qué frente",{ancho:"ancho",filas:4})}</div>`)}
+      ${cfCampo("area","celula.ia.frentes","Quién conoce qué (guía opcional para el asistente)",{ancho:"ancho",filas:4})}</div>`)}
   ${sec("sprint","Sprint","guardar",`<div class="cf-grid">
       ${cfCampo("txt","celula.sprint_etiqueta","Etiqueta del sprint")}
       ${cfCampo("area","celula.sprint_plan","Plan del sprint",{ancho:"ancho"})}
@@ -3403,8 +3582,6 @@ function renderConfig(forzar){ const box=$("vistaConfig"); if(!box) return;
       ${cfCampo("num","motor.limite_wip","Máximo «en desarrollo» por persona",{ayuda:"Vacío = no se mide."})}
       ${cfCampo("lista","motor.proyectos_propios","Proyectos propios",{ayuda:"Lo de otros proyectos sale como transversal."})}
       ${cfCampo("txt","motor.campo_inicio","Campo de fecha de inicio",{ph:"customfield_10015"})}
-      ${cfCampo("num","motor.reparto.titular","Frentes como titular por persona")}
-      ${cfCampo("num","motor.reparto.backup","Frentes como backup por persona")}
     </div><h3>Estados de tu Jira <small class="mini">(separados por coma; «Nombre*» compara por prefijo)</small></h3><div class="cf-grid">
       ${[["revision","Revisión"],["certificacion","Certificación"],["implementacion","Implementación"],["pausa","Pausa"],["desarrollo","Desarrollo"]].map(([k,t])=>cfCampo("lista","motor.estados."+k,t)).join("")}
       ${cfCampo("lista","motor.estados.no_cierre","Estados que Jira cuenta como cerrados sin estarlo",{ph:"Redefinido, Won't Do"})}
