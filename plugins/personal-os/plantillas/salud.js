@@ -218,7 +218,7 @@
   // Nombres y frases para el usuario. El detalle del servidor (archivos, claves de configuración, comandos) no se
   // borra: queda plegado en «Ver detalle» de cada fila.
   const NOMBRE = { ram: "Vigía de memoria", grafo: "Índice de tus notas", vectores: "Búsqueda por significado", preguntas: "Preguntas por nota",
-    hooks: "Registro de sesiones de hoy", agentes: "Actividad de agentes", consola: "Datos de esta consola", os: "Korteza en tus sesiones" };
+    hooks: "Registro de sesiones de hoy", agentes: "Actividad de Kores", consola: "Datos de esta consola", os: "Korteza en tus sesiones" };
   const TECNICO = /config\.json|→|\bnode\b|--[a-z]|state\.flag|\bpid\b|sqlite|aristas|##|\.md\b|\.jsonl?\b|\bhooks?\b|\bv\d+\.\d|\bjson\b/i;
   const GENERICA = { ok: "Funciona bien.", degradado: "Funciona, pero hay algo que revisar.", caido: "No funciona ahora.", apagado: "Apagado.", pendiente: "Todavía no ha corrido." };
   function legible(c) {

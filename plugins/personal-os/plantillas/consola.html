@@ -1514,6 +1514,58 @@ details.kz-code .kz-code__copy { top: 52px; }
     footer .osm-pie-extra,footer #osm-linea{display:none}
   }
   @media (prefers-reduced-motion:reduce){.kz-toast{transition:none}}
+
+  /* ===== Color por tema: cada experiencia lleva su color como acento (el de la landing y del manual de marca).
+     Inicio rosa, Operación naranja, Ingeniería azul, Saber violeta y Ajustes verde; en claro, sus versiones
+     profundas (AA sobre Cloud Dancer). Es acento, no relleno: ícono e indicador del riel, título y subrayado de la
+     subnavegación, rótulos, numerales, filetes de títulos y tarjetas y la selección de listas y filtros. El cian
+     sigue solo para la acción principal y el foco; éxito, aviso y crítico siguen solo para estados. Un color por
+     vista: --kz-g lo fija la experiencia activa (html[data-kz-grupo], lo escribe la navegación). */
+  /* Se declara también en cada bloque con tema propio ([data-theme], p. ej. los lienzos siempre oscuros): así toma
+     la variante de ese tema y no la del documento. */
+  html,html [data-theme]{--kz-g:var(--kz-c-tema-seguridad)}
+  html[data-kz-grupo="operacion"],html[data-kz-grupo="operacion"] [data-theme]{--kz-g:var(--kz-c-tema-operacion)}
+  html[data-kz-grupo="ingenieria"],html[data-kz-grupo="ingenieria"] [data-theme]{--kz-g:var(--kz-c-tema-ingenieria)}
+  html[data-kz-grupo="conocimiento"],html[data-kz-grupo="conocimiento"] [data-theme]{--kz-g:var(--kz-c-tema-saber)}
+  html[data-kz-grupo="administracion"],html[data-kz-grupo="administracion"] [data-theme]{--kz-g:var(--kz-c-tema-ajustes)}
+  .kz-riel button{--kz-gb:var(--kz-c-tema-seguridad)}
+  .kz-riel button[data-exp="operacion"]{--kz-gb:var(--kz-c-tema-operacion)}
+  .kz-riel button[data-exp="ingenieria"]{--kz-gb:var(--kz-c-tema-ingenieria)}
+  .kz-riel button[data-exp="conocimiento"]{--kz-gb:var(--kz-c-tema-saber)}
+  .kz-riel button[data-exp="administracion"]{--kz-gb:var(--kz-c-tema-ajustes)}
+  .kz-riel button svg{color:var(--kz-gb)}
+  .kz-riel button[aria-current="page"]{background:color-mix(in srgb,var(--kz-gb) 13%,transparent)}
+  .kz-riel button[aria-current="page"]::before{background:var(--kz-gb)}
+  .kz-riel button[aria-current="page"] .kz-rc{color:var(--kz-gb)}
+  /* Subnavegación: el nombre del grupo y la subpestaña activa */
+  .kz-sub h2{color:var(--kz-g)}
+  .kz-sub [role=tab][aria-selected="true"]{border-bottom-color:var(--kz-g)}
+  .kz-sub [role=tab][aria-selected="true"] .kz-n{color:var(--kz-g)}
+  /* Selección en listas, filtros y Lista/Mapa: el filete del grupo en vez del blanco */
+  html[data-kz-grupo] .kz-area .chip[aria-pressed="true"],
+  html[data-kz-grupo] .kz-area .hoy-nums button[aria-pressed="true"]{border-color:var(--kz-g)}
+  html[data-kz-grupo] .kz-modo button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--kz-g);border-color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-row[aria-current=true]::before{background:var(--kz-g);width:3px}
+  html[data-kz-grupo] .kz-area .osm-tabs button[aria-selected=true]{border-bottom-color:var(--kz-g)}
+  /* Rótulos (eyebrows) y grupos de listas */
+  html[data-kz-grupo] .kz-area :is(.hoy-prio .k,.osm-grp,.osm-gh,p.osm-etq,.apr-cnt b,.apr-leg h3){color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .apr-leg{box-shadow:inset 0 2px 0 0 var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-grp-n{color:inherit}
+  html[data-kz-grupo] .kz-area .osm-sub{color:var(--kz-g)}
+  /* Numerales: cifras de las tarjetas de Inicio y de la actividad de cada Kore */
+  html[data-kz-grupo] .kz-area .vital:not(.prio):not(.risk) .v,
+  html[data-kz-grupo] .kz-area .hoy-nums .v,
+  html[data-kz-grupo] .kz-area .osm-act .v{color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .vital:not(.risk)::before{background:var(--kz-g)}
+  /* Filete de los títulos de sección sueltos (cuelga en el margen; el texto no se mueve). Las tarjetas ya llevan
+     su borde de color: sus títulos no repiten el acento. */
+  html[data-kz-grupo] .kz-area :is(.pcard-h .t,.kz-col h3,.kz-vista h3:not(.osm-ficha-h),.hoy-h h2):not(:is(.kz-card,.kzs-grupo,.log-lado,.apr-card,.apr-leg,.osm-vacio-caja) *){position:relative}
+  html[data-kz-grupo] .kz-area :is(.pcard-h .t,.kz-col h3,.kz-vista h3:not(.osm-ficha-h),.hoy-h h2):not(:is(.kz-card,.kzs-grupo,.log-lado,.apr-card,.apr-leg,.osm-vacio-caja) *)::before{content:"";position:absolute;left:-12px;top:.18em;bottom:.18em;width:3px;border-radius:2px;background:var(--kz-g)}
+  /* Tarjetas: un borde superior del color del grupo */
+  html[data-kz-grupo] .kz-area :is(.kz-card,.kzs-grupo,.log-lado,.hoy-prio){box-shadow:inset 0 2px 0 0 var(--kz-g)}
+  /* Viñetas no semánticas: el hilo de la bitácora y los puntos de las listas */
+  html[data-kz-grupo] .kz-area .syn .node.laboral{background:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-mas-c ::marker,html[data-kz-grupo] .kz-area .osm-lim ::marker{color:var(--kz-g)}
 </style>
 </head>
 <body>
@@ -1773,7 +1825,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       <section class="kz-card kz-con-srv" id="kz-ini-ind"><h3>Indicadores</h3><p>Leyendo tus indicadores…</p></section>
       <section class="kz-card kz-con-srv" id="kz-ini-ts"><h3>Timesheet del día <button type="button" class="kz-link kz-mas" data-ir="timesheet">Abrir</button></h3><p id="kz-ini-ts-p">Leyendo el borrador…</p></section>
       <section class="kz-card kz-sin-srv" id="kz-ini-archivo"><h3>Esta vista y el resto</h3>
-        <p id="kz-ini-archivo-p">Abriste la consola como archivo: aquí ves tus pendientes, la bitácora y la corteza. La salud del sistema, el timesheet, las acciones, las skills, los agentes, Telegram y los ajustes se abren con el servidor local.</p>
+        <p id="kz-ini-archivo-p">Abriste la consola como archivo: aquí ves tus pendientes, la bitácora y la corteza. La salud del sistema, el timesheet, las acciones, las skills, los Kores, Telegram y los ajustes se abren con el servidor local.</p>
         <p class="kz-ini-cmd">Para abrirlo todo, escribe <code>/consola</code> en Claude Code.</p></section>
     </aside>
     </div>
@@ -2595,7 +2647,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       {id:'pendientes',t:'Pendientes',v:'tarjetas',n:'tab-items'},{id:'bitacora',t:'Bitácora',v:'log',n:'tab-syn'},
       {id:'timesheet',t:'Timesheet',v:'timesheet',srv:1},{id:'acciones',t:'Acciones',v:'acciones',srv:1}]},
     {id:'ingenieria',t:'Ingeniería',ico:svgI('<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>'),subs:[
-      {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Agentes',v:'config',tab:'agentes',srv:1},
+      {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Kores',v:'config',tab:'agentes',srv:1},
       {id:'oficina',t:'Oficina 3D',v:'oficina',srv:1},{id:'bd',t:'Bases de datos',v:'config',tab:'bd',srv:1}]},
     {id:'conocimiento',t:'Saber',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
       {id:'corteza',t:'Corteza',v:'corteza',n:'tab-co'},{id:'aprendizaje',t:'Aprendizaje',v:'aprendizaje',srv:1}]},
@@ -2700,7 +2752,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     if(v==='config'){ const t=document.querySelector('#view-config [role=tab][aria-selected="true"]'); const tab=t?t.dataset.tab:'agentes'; s=EXP.flatMap(e=>e.subs).find(x=>x.tab===tab)||SUBS.agentes; }
     else if(v==='tarjetas'||v==='mapa'){ s=SUBS.pendientes; modoPend=v==='mapa'?'mapa':'lista'; }
     else s=EXP.flatMap(e=>e.subs).find(x=>x.v===v)||actual;
-    actual=s; ultimaDe[s.exp.id]=s.id; pintarNav(); KZ.escribirHash();
+    actual=s; ultimaDe[s.exp.id]=s.id; document.documentElement.dataset.kzGrupo=s.exp.id; pintarNav(); KZ.escribirHash();
     document.documentElement.dataset.kzRuta=s.id+(s.id==='pendientes'&&modoPend==='mapa'?'/mapa':'');   // ruta visible (estilos y pruebas)
   }
   KZ.escribirHash=function(){

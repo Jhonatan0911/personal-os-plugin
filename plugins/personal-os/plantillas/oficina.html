@@ -51,7 +51,8 @@
     padding:0 12px;min-height:32px;font:500 var(--kz-fs-xs) var(--kz-font-ui);color:var(--kz-c-text-2);cursor:pointer;
     transition:border-color .15s,color .15s,background .15s}
   .chip:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-  .chip[aria-pressed=true]{color:var(--kz-c-text);border-color:var(--kz-c-text);background:var(--kz-c-hover)}
+  /* Seleccionado: el azul de Ingeniería, el grupo de la oficina en la consola (acento, no relleno) */
+  .chip[aria-pressed=true]{color:var(--kz-c-text);border-color:var(--kz-c-tema-ingenieria,var(--kz-c-text));background:var(--kz-c-hover)}
   .chip:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   header .esp{flex:1}
   .grupo{pointer-events:auto;display:flex;gap:5px;margin-left:6px;flex-wrap:wrap}
@@ -598,7 +599,7 @@ function despejarEtiquetas() {
   if (pistaAngosta !== pistaAngostaAntes) {
     pistaAngostaAntes = pistaAngosta;
     const caja = document.getElementById('sinRotulo');
-    if (caja && !sinRotuloAntes) { caja.textContent = pistaAngosta ? 'Toca un agente para ver su nombre.' : ''; caja.hidden = !pistaAngosta; }
+    if (caja && !sinRotuloAntes) { caja.textContent = pistaAngosta ? 'Toca un Kore para ver su nombre.' : ''; caja.hidden = !pistaAngosta; }
   }
 }
 
@@ -912,9 +913,13 @@ function maquinaCafe(x, z) {
  * los materiales se cachean por color. Las piezas pequeñas usan una esfera unitaria escalada.
  */
 
-// Con «reducir movimiento» los agentes quedan quietos: sin rebote ni respiración, y van a su sitio sin caminar.
-const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const MOV = QUIETO ? 0 : 1;
+// Con «reducir movimiento» los Kores quedan quietos: sin rebote, respiración ni giros, y van a su sitio sin caminar.
+// Sigue al sistema también si la preferencia cambia con la oficina abierta.
+const MQ_QUIETO = matchMedia('(prefers-reduced-motion: reduce)');
+let QUIETO = MQ_QUIETO.matches;
+let MOV = QUIETO ? 0 : 1;
+const fijarQuieto = (e) => { QUIETO = e.matches; MOV = QUIETO ? 0 : 1; };
+if (MQ_QUIETO.addEventListener) MQ_QUIETO.addEventListener('change', fijarQuieto); else if (MQ_QUIETO.addListener) MQ_QUIETO.addListener(fijarQuieto);
 const EJE_Z = new THREE.Vector3(0, 0, 1);
 const TALLA = 1.4;   // las mascotas miden ~1 a escala 1: junto a un escritorio de 2 m se perdían
 
@@ -1484,7 +1489,7 @@ function actualizarParedes() {
       const cara = (hx * p.normal.x + hz * p.normal.z) / mag;
       objetivo = cara < -.45 ? .10 : cara < -.12 ? .45 : 1;
     }
-    p.material.opacity += (objetivo - p.material.opacity) * .12;
+    p.material.opacity += (objetivo - p.material.opacity) * (QUIETO ? 1 : .12);
   }
 }
 
@@ -1627,7 +1632,7 @@ function moverHacia(m, obj, dt) {
   let dr = m.rumbo - g.rotation.y;
   while (dr > Math.PI) dr -= Math.PI * 2;
   while (dr < -Math.PI) dr += Math.PI * 2;
-  g.rotation.y += dr * Math.min(1, 8 * dt);
+  g.rotation.y += QUIETO ? dr : dr * Math.min(1, 8 * dt);
   return !m.caminando;
 }
 
@@ -1719,9 +1724,9 @@ function pintarPanel() {
   const res = [...masc].filter(([, m]) => m.rol === 'residente').sort((a, b) => a[0].localeCompare(b[0]));
   const vis = [...masc].filter(([, m]) => m.rol === 'visitante' && !m.saliendo);
   document.getElementById('lista').innerHTML = res.length ? res.map(([n, m]) => fila(n, m)).join('')
-    : '<div class="vacio">No hay agentes residentes (los tuyos y los de Korteza).</div>';
+    : '<div class="vacio">No hay Kores residentes (los tuyos y los de Korteza).</div>';
   document.getElementById('visitas').innerHTML = vis.length ? vis.map(([n, m]) => fila(n, m)).join('')
-    : '<div class="vacio">Nadie de visita: los demás agentes entran solo mientras corren.</div>';
+    : '<div class="vacio">Nadie de visita: los demás Kores entran solo mientras corren.</div>';
   const trabajando = [...masc.values()].filter((m) => m.trabajando).length;
   document.getElementById('pie').textContent =
     `${res.length} ${res.length === 1 ? "residente" : "residentes"} · ${vis.length} de visita · ${trabajando} trabajando · servido en 127.0.0.1, no sale de esta máquina`;
@@ -1880,8 +1885,8 @@ function actualizarResaltado() {
   for (const [clave, m] of ALFOMBRAS) {
     const activa = clave === zonaBajoCursor && clave !== vistaActual;
     const objetivo = activa ? 0.16 : 0;
-    m.emissive.lerp(new THREE.Color(activa ? 0x2ddceb : 0x000000), .12);
-    m.emissiveIntensity += (objetivo - m.emissiveIntensity) * .15;
+    m.emissive.lerp(new THREE.Color(activa ? 0x2ddceb : 0x000000), QUIETO ? 1 : .12);
+    m.emissiveIntensity += (objetivo - m.emissiveIntensity) * (QUIETO ? 1 : .15);
   }
 }
 

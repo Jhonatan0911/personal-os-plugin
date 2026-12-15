@@ -118,7 +118,7 @@ const html = fs.readFileSync(path.join(EST, 'consola.html'), 'utf8')
   .replace('Vista local de tu estado; no se publica en ningún lado.', 'Demostración con un estado de ejemplo, sin datos reales.')
   // La demo no es «la consola abierta como archivo»: dice qué muestra y qué más trae Korteza en tu equipo.
   .replace('<h3>Esta vista y el resto</h3>', '<h3>Esta demostración</h3>')
-  .replace(/<p id="kz-ini-archivo-p">[^<]*<\/p>/, '<p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los agentes, la oficina 3D, Telegram y los ajustes.</p>')
+  .replace(/<p id="kz-ini-archivo-p">[^<]*<\/p>/, '<p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los Kores, la oficina 3D, Telegram y los ajustes.</p>')
   .replace('Para abrirlo todo, escribe <code>/consola</code> en Claude Code.', 'Después de instalarlo, escribe <code>/consola</code> en Claude Code.')
   .replace(`'<span class="larga">Datos de hoy<span class="f">, '+esc(fCorta(E.fecha))+'</span>, </span>'`, `'<span class="larga">Datos de ejemplo, </span>'`);
 fs.writeFileSync(path.join(OUT, 'consola.html'), html, 'utf8');
@@ -137,7 +137,7 @@ if (process.argv.includes('--conservar')) {
   const USR = path.join(TMP, 'usuario'), CL = path.join(USR, '.claude');
   for (const x of ['agents', 'agent-memory', 'skills', 'projects']) fs.mkdirSync(path.join(CL, x), { recursive: true });
   w(path.join(CL, 'agents', 'revisor-ejemplo.md'), '---\nname: revisor-ejemplo\n'
-    + 'description: Agente de ejemplo de la demostración. Revisa un cambio contra sus criterios de aceptación y devuelve hallazgos con archivo y línea.\n'
+    + 'description: Kore de ejemplo de la demostración. Revisa un cambio contra sus criterios de aceptación y devuelve hallazgos con archivo y línea.\n'
     + 'tools: Read, Grep, Glob\nmodel: inherit\norigen: personal-os-usuario\n---\n'
     + 'Eres un revisor de ejemplo. Lees el cambio, lo comparas con sus criterios de aceptación y entregas hallazgos verificables.\n');
   console.log('\nEstado de ejemplo conservado.\n  PERSONAL_OS_HOME =', HOME, '\n  USERPROFILE y HOME =', USR, '(un .claude de ejemplo: agentes y uso de IA sin datos reales)');

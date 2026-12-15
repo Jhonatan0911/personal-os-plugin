@@ -223,6 +223,7 @@ details.osm-mas>summary:focus-visible{outline:2px solid var(--kz-c-focus);outlin
 .osm-tg.prod[aria-pressed=true]{border-color:var(--kz-c-critical-text);color:var(--kz-c-critical-text);background:var(--kz-c-critical-subtle)}
 .osm-tg.add{border-style:dashed;color:var(--kz-c-text-2)}
 .osm-tg:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+@media (max-width:600px){#view-config :is(.osm-pill.osm-tg,.osm-casillas label,.osm-pg .kz-btn){min-height:44px}}   /* en el celular, 44 px de área táctil */
 .osm-nueva-e{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin-top:var(--sp-2)}.osm-nueva-e input{flex:1;min-width:160px}
 /* tabla de permisos: radios propios con 44 px de área táctil */
 table.osm-perm{width:100%;border-collapse:collapse}
@@ -423,7 +424,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   const vMandos = el("section", { className: "view", id: "view-mandos", ariaLabel: "Mandos de Korteza" });
   const vConfig = el("section", { className: "view", id: "view-config", ariaLabel: "Configuración" });
-  const vOficina = el("section", { className: "view", id: "view-oficina", ariaLabel: "Oficina 3D de los agentes" });
+  const vOficina = el("section", { className: "view", id: "view-oficina", ariaLabel: "Oficina 3D de los Kores" });
   main.append(vOficina, vMandos, vConfig);
 
   // Por si la consola de este usuario no engancha botones nuevos (plantilla propia): el cambio de vista
@@ -463,11 +464,11 @@ dialog.osm-dlg.ancho{max-width:600px}
   // La oficina es un lienzo: siempre oscura, también con el tema claro (como Mapa, Corteza y Aprendizaje), así sus
   // controles superpuestos toman los colores del tema oscuro y se leen sobre la escena.
   vOficina.dataset.theme = "dark";
-  const ofMarco = el("iframe", { title: "Oficina 3D de los agentes", className: "osm-of-marco" });
+  const ofMarco = el("iframe", { title: "Oficina 3D de los Kores", className: "osm-of-marco" });
   const ofBoton = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary osm-of-btn" });   // abajo: arriba están los chips de la escena
   const ofApagada = el("div", { className: "osm-of-apagada" },
     el("p", { className: "osm-k", textContent: "Oficina apagada" }),
-    el("p", { className: "osm-nota", textContent: "Está apagada para aliviar la carga: no corre la escena 3D ni usa GPU. Tus agentes siguen trabajando igual; su estado lo ves en Ingeniería › Agentes." }),
+    el("p", { className: "osm-nota", textContent: "Está apagada para aliviar la carga: no corre la escena 3D ni usa GPU. Tus Kores siguen trabajando igual; su estado lo ves en Ingeniería › Kores." }),
     el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Encender la oficina", onclick: () => ofFijar(true) }));
   // La vista ya es position:absolute (inset:0) por la consola: es el contenedor de la escena; no se le cambia el position.
   vOficina.append(ofBoton, ofMarco, ofApagada);
@@ -767,7 +768,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   // ---- página: título, pestañas y paneles
   const cfg = el("div", { className: "osm-col osm-cfg" });
-  const TABS = [["agentes", "Agentes"], ["skills", "Skills"], ["bd", "Bases de datos"], ["marcas", "Marcas"], ["terminal", "Terminal"]];
+  const TABS = [["agentes", "Kores"], ["skills", "Skills"], ["bd", "Bases de datos"], ["marcas", "Marcas"], ["terminal", "Terminal"]];
   const tabBar = el("div", { className: "osm-tabs", role: "tablist", ariaLabel: "Secciones de configuración" });
   const paneles = {}, cuentas = {}, splits = {};
   for (const [id, t] of TABS) {
@@ -779,7 +780,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     paneles[id].setAttribute("aria-labelledby", b.id);
   }
   cfg.append(el("h2", { className: "osm-cfg-h", textContent: "Configuración" }),
-    el("p", { className: "osm-lede", textContent: "Ajusta tus agentes, lo que generan tus skills, qué puede hacer Claude en cada base de datos, tus marcas y cómo se ve tu terminal." }),
+    el("p", { className: "osm-lede", textContent: "Ajusta tus Kores, lo que generan tus skills, qué puede hacer Claude en cada base de datos, tus marcas y cómo se ve tu terminal." }),
     tabBar, ...TABS.map(([id]) => paneles[id]));
   vConfig.append(cfg);
   // Alto visible de Config: tope de la ficha fija en escritorio
@@ -893,16 +894,16 @@ dialog.osm-dlg.ancho{max-width:600px}
   const agDet = el("div", { className: "osm-det" });
   // Mientras la lista carga no hay con qué validar el nombre del agente nuevo: el botón espera.
   const bNuevo = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cargando…", disabled: true });
-  const bNuevoListo = () => { bNuevo.disabled = false; bNuevo.textContent = "+ Nuevo agente"; };
+  const bNuevoListo = () => { bNuevo.disabled = false; bNuevo.textContent = "+ Nuevo Kore"; };
   // En pantalla, el nombre legible; el identificador del archivo queda como dato tenue.
   const MAYUS = { jira: "Jira", outlook: "Outlook", teams: "Teams", claude: "Claude", code: "Code", pr: "PR", bd: "BD", ui: "UI", ux: "UX", sql: "SQL" };
   const tituloAg = (a) => (window.IdentidadAgente && window.IdentidadAgente.titulo) ? window.IdentidadAgente.titulo(a) : a.oficio || String(a.nombre || "").split(/[-_\s]+/).filter(Boolean)
     .map((p, i) => MAYUS[p.toLowerCase()] || (i ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())).join(" ");
-  const vacioDet = () => agDet.replaceChildren(vacio("Elige un agente", "Verás su oficio, su objetivo, sus límites y su memoria. Los tuyos se editan aquí; los demás tienen candado. Para crear uno, usa «+ Nuevo agente»."));
+  const vacioDet = () => agDet.replaceChildren(vacio("Elige un Kore", "Verás su oficio, su objetivo, sus límites y su memoria. Los tuyos se editan aquí; los demás tienen candado. Para crear uno, usa «+ Nuevo Kore»."));
   vacioDet();
   paneles.agentes.append(
-    el("div", { className: "osm-tp-h" }, el("p", { textContent: "Cada agente tiene su ficha, su mascota con el estado real y su memoria. Claude Code toma los cambios en segundos." }), bNuevo),
-    split("agentes", el("div", { className: "osm-lista" }, saltar(agDet), buscador("Buscar agente", (q) => { ag.filtro = q; if (ag.datos) agPintar(); }), agLista), agDet));
+    el("div", { className: "osm-tp-h" }, el("p", { textContent: "Cada Kore tiene su ficha, su mascota con el estado real y su memoria. Claude Code toma los cambios en segundos." }), bNuevo),
+    split("agentes", el("div", { className: "osm-lista" }, saltar(agDet), buscador("Buscar Kore", (q) => { ag.filtro = q; if (ag.datos) agPintar(); }), agLista), agDet));
   conEsqueleto(agLista, 4);
 
   async function agCargar(sel) {
@@ -910,7 +911,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     try { const r = await fetch("/api/config/agentes"); if (!r.ok) throw new Error("respuesta " + r.status); ag.datos = await r.json(); marcaVisible(ag.datos.agentes); }
     catch (e) {
       // Un solo mensaje: la caja de error. Sin «Cargando…» en el botón ni la ficha vacía al lado.
-      errorCarga(agLista, "los agentes", e, () => agCargar(sel));
+      errorCarga(agLista, "los Kores", e, () => agCargar(sel));
       bNuevo.hidden = true; agDet.hidden = true; return;
     }
     agLista.removeAttribute("aria-busy"); bNuevo.hidden = false; agDet.hidden = false; bNuevoListo();
@@ -956,11 +957,11 @@ dialog.osm-dlg.ancho{max-width:600px}
       })));
       hijos.push(sec);
     }
-    if (q) hijos.unshift(el("p", { className: "osm-cuenta", role: "status", textContent: hay ? `${hay} coinciden` : `Ningún agente coincide con «${q}».` }));
+    if (q) hijos.unshift(el("p", { className: "osm-cuenta", role: "status", textContent: hay ? `${hay} coinciden` : `Ningún Kore coincide con «${q}».` }));
     agLista.replaceChildren(...hijos);
     aplicarEstados();
   }
-  const agPuede = async () => !ag.sucio || confirmar("Cambios sin guardar", "Tienes cambios sin guardar en este agente. ¿Los descartas?", "Descartar cambios");
+  const agPuede = async () => !ag.sucio || confirmar("Cambios sin guardar", "Tienes cambios sin guardar en este Kore. ¿Los descartas?", "Descartar cambios");
 
   async function agVer(a, forzar, restaurando) {
     if (!forzar && !(await agPuede())) return;
@@ -974,7 +975,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       a.memoria ? el("span", { className: "osm-pill" }, svg("memoria"), "Con memoria") : null);
     const estado = el("span", { className: "osm-row-e" }); estado.dataset.estadoDe = a.nombre;
     const heroe = el("div", { className: "osm-heroe" }, mascota(a, 96),
-      el("div", { className: "osm-min0" }, el("h3", { className: "osm-ficha-h", textContent: tituloAg(a) }), el("span", { className: "osm-slug", title: "Identificador del agente", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
+      el("div", { className: "osm-min0" }, el("h3", { className: "osm-ficha-h", textContent: tituloAg(a) }), el("span", { className: "osm-slug", title: "Identificador del Kore", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
         el("p", { className: "osm-etq osm-mt2" }, estado)));
     const herr = a.herramientas || [];
     const equipo = el("div", { className: "osm-herr" }, ...(herr.length ? herr : ["todas (hereda las de la sesión)"]).map((h) => el("span", { className: "osm-pill mono" + (RIESGO.escribe.has(h) ? " w" : RIESGO.ejecuta.has(h) ? " x" : ""), textContent: h, title: RIESGO.escribe.has(h) ? "escribe archivos" : RIESGO.ejecuta.has(h) ? "ejecuta comandos" : "" })));
@@ -994,7 +995,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const pie = a.candado ? notaI(a.grupo === "propios" ? "Lo mantiene el plugin de Korteza: un cambio a mano se pierde en la próxima actualización."
       : a.grupo === "integrados" ? "Viene integrado en Claude Code: no tiene archivo y no se edita." : "Lo mantiene otra herramienta o lo instalaste aparte. No se edita desde aquí.")
       : el("div", { className: "osm-pg" }, el("span", { className: "est" }), el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Editar ficha", onclick: () => agForm(a) }));
-    agDet.replaceChildren(volver("agentes", "Agentes", () => agLista.querySelector('.osm-row[aria-current="true"]')), heroe,
+    agDet.replaceChildren(volver("agentes", "Kores", () => agLista.querySelector('.osm-row[aria-current="true"]')), heroe,
       ...(a.objetivo ? dato("Objetivo", el("p", { className: "osm-p", textContent: a.objetivo })) : []),
       ...(a.meta ? dato("Meta de cierre", el("p", { className: "osm-p", textContent: a.meta })) : []),
       ...(a.limites && a.limites.length ? dato("Límites", el("ul", { className: "osm-lim" }, ...a.limites.map((l) => el("li", { textContent: l })))) : []),
@@ -1012,8 +1013,8 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("div", { className: "osm-rej" },
         el("div", {}, el("p", { className: "osm-etq", textContent: "Conocimiento (lo escribes tú)" }), con.length ? el("ul", { className: "osm-ul osm-mem" }, ...con) : el("p", { className: "osm-vacio", textContent: "Sin conocimiento todavía." }),
           a.candado ? null : el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary osm-mt2", textContent: "+ Conocimiento", onclick: () => agConocimiento(a, null) })),
-        el("div", {}, el("p", { className: "osm-etq", textContent: "Experiencia (la escribe el agente)" }), exp.length ? el("ul", { className: "osm-ul osm-mem" }, ...exp) : el("p", { className: "osm-vacio", textContent: "Aún no ha guardado experiencia." }))),
-      m.indice ? el("details", { className: "osm-mas osm-mt3" }, el("summary", { textContent: "MEMORY.md (lo que el agente ve al arrancar)" }), el("div", { className: "osm-ver osm-mt2", textContent: m.indice })) : "");
+        el("div", {}, el("p", { className: "osm-etq", textContent: "Experiencia (la escribe el Kore)" }), exp.length ? el("ul", { className: "osm-ul osm-mem" }, ...exp) : el("p", { className: "osm-vacio", textContent: "Aún no ha guardado experiencia." }))),
+      m.indice ? el("details", { className: "osm-mas osm-mt3" }, el("summary", { textContent: "MEMORY.md (lo que el Kore ve al arrancar)" }), el("div", { className: "osm-ver osm-mt2", textContent: m.indice })) : "");
   }
   async function agArchivo(a, f) {
     const r = await fetch(`/api/config/memoria?agente=${encodeURIComponent(a.nombre)}&ruta=${encodeURIComponent(f.ruta)}`).then((x) => x.json());
@@ -1024,7 +1025,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("div", { className: "osm-ver osm-ver-alto", textContent: r.contenido || "" }),
       editable ? el("div", { className: "osm-pg" },
         el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--danger q", textContent: "Borrar", onclick: async () => {
-          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente.", "Borrar"))) return;
+          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del Kore.", "Borrar"))) return;
           const x = await accion("agente-conocimiento-borrar", { agente: a.nombre, slug: f.ruta.split("/")[1].slice(0, -3) }); decir(x.mensaje, x.ok ? "ok" : "error"); if (x.ok) agVer(a, true);
         } }), el("span", { className: "est" }),
         el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Editar", onclick: () => agConocimiento(a, { slug: f.ruta.split("/")[1].slice(0, -3), titulo: f.titulo, contenido: r.contenido }) })) : "");
@@ -1052,7 +1053,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     P.d.addEventListener("click", async () => { if (await agPuede()) { ag.sucio = false; agVer(a, true); } });
     const f = el("div", {}, el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: c ? "Editar conocimiento" : "Nuevo conocimiento" }), el("span", { className: "osm-slug", textContent: `para ${a.nombre}` })), err,
       campo("Título", iT), campo("Archivo", iS, "Queda en conocimiento/<archivo>.md y se agrega solo al índice MEMORY.md."),
-      campo("Contenido", iC, "El agente lo lee cuando aplica a la tarea. Mejor un tema por archivo, sin secretos ni datos de personas."), P.caja);
+      campo("Contenido", iC, "El Kore lo lee cuando aplica a la tarea. Mejor un tema por archivo, sin secretos ni datos de personas."), P.caja);
     f.addEventListener("input", () => { ag.sucio = true; P.sucio(); });
     agDet.replaceChildren(f); iT.focus();
   }
@@ -1086,24 +1087,24 @@ dialog.osm-dlg.ancho{max-width:600px}
     const pintarPrev = () => {
       const col = (colores.querySelector("input:checked") || {}).value || "";
       prev.replaceChildren(mascota({ nombre: iN.value || "nuevo", oficio: iOf.value, color: col, accesorio: iAc.value }, 84),
-        el("div", {}, el("b", { className: "osm-mono", textContent: iN.value || "nuevo-agente" }), el("p", { className: "osm-lema", textContent: iLe.value ? `«${iLe.value}»` : "sin lema" }),
+        el("div", {}, el("b", { className: "osm-mono", textContent: iN.value || "nuevo-kore" }), el("p", { className: "osm-lema", textContent: iLe.value ? `«${iLe.value}»` : "sin lema" }),
           el("small", { className: "osm-etq", textContent: "La forma y la cara salen del nombre; el accesorio, del oficio." })));
     };
     const err = el("p", { className: "osm-err", hidden: true, role: "alert" });
-    const P = pieGuardar(nuevo ? null : "Borrar agente", { cancelar: nuevo });
+    const P = pieGuardar(nuevo ? null : "Borrar Kore", { cancelar: nuevo });
     P.limpio();
     const bG = P.g, bD = P.d, bB = P.q;
     const f = el("div", {},
-      el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: nuevo ? "Nuevo agente" : `Ficha de ${tituloAg(a)}` }), el("span", { className: "osm-slug", textContent: nuevo ? "Tuyo, sin guardar" : a.nombre })), err, prev,
+      el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: nuevo ? "Nuevo Kore" : `Ficha de ${tituloAg(a)}` }), el("span", { className: "osm-slug", textContent: nuevo ? "Tuyo, sin guardar" : a.nombre })), err, prev,
       el("div", { className: "osm-rej" }, campo("Nombre", iN, "Minúsculas, números y guiones. Es como Claude lo invoca."), campo("Oficio", iOf, "La etiqueta bajo el nombre.")),
       campo("Lema", iLe, "Su personalidad en una línea."),
       el("div", { className: "osm-rej" }, el("div", { className: "osm-f" }, el("span", { className: "l", textContent: "Color (el oficial de Claude Code)" }), colores), campo("Accesorio", iAc)),
       campo("Objetivo", iOb), campo("Meta de cierre", iMe), campo("Límites", iLi),
       campo("Cuándo lo llama Claude", iD, "Claude lee esto para decidir si lo llama: di qué hace y en qué situaciones."),
-      el("div", { className: "osm-f" }, el("span", { className: "l", textContent: "Herramientas" }), cas, el("small", { textContent: "Sin ninguna marcada ni escrita, el agente hereda todas las de la sesión." })),
+      el("div", { className: "osm-f" }, el("span", { className: "l", textContent: "Herramientas" }), cas, el("small", { textContent: "Sin ninguna marcada ni escrita, el Kore hereda todas las de la sesión." })),
       el("div", { className: "osm-rej" }, campo("Otras herramientas", iO), campo("Modelo", iM)),
-      el("div", { className: "osm-f" }, el("label", { className: "osm-chk" }, iMem, el("span", {}, "Memoria persistente", el("small", { textContent: "Conocimiento (lo escribes tú) y experiencia (la escribe el agente), con la memoria nativa de Claude Code (memory: user)." })))),
-      campo("Instrucciones", iI, "El prompt del agente: quién es, qué hace, qué no hace y qué devuelve."),
+      el("div", { className: "osm-f" }, el("label", { className: "osm-chk" }, iMem, el("span", {}, "Memoria persistente", el("small", { textContent: "Conocimiento (lo escribes tú) y experiencia (la escribe el Kore), con la memoria nativa de Claude Code (memory: user)." })))),
+      campo("Instrucciones", iI, "El prompt del Kore: quién es, qué hace, qué no hace y qué devuelve."),
       P.caja);
     agDet.replaceChildren(f); pintarPrev();
     f.addEventListener("input", () => { ag.sucio = true; P.sucio(); pintarPrev(); });
@@ -1117,13 +1118,13 @@ dialog.osm-dlg.ancho{max-width:600px}
         color: (colores.querySelector("input:checked") || {}).value || "", accesorio: iAc.value, memoria: iMem.checked };
       try {
         const r = await accion("agente-guardar", c);
-        if (!r.ok) { err.textContent = r.mensaje; err.hidden = false; err.scrollIntoView({ block: "nearest" }); decir("agente: " + r.mensaje, "error"); P.sucio(); return; }
+        if (!r.ok) { err.textContent = r.mensaje; err.hidden = false; err.scrollIntoView({ block: "nearest" }); decir("Kore: " + r.mensaje, "error"); P.sucio(); return; }
         ag.sucio = false; decir(r.mensaje, "ok"); await agCargar(c.nombre);
       } catch (e) { err.textContent = humano(e); err.hidden = false; P.sucio(); }
       finally { bG.removeAttribute("aria-busy"); }
     });
     if (bB) bB.addEventListener("click", async () => {
-      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera de Korteza (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva.", "Borrar agente"))) return;
+      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera de Korteza (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva.", "Borrar Kore"))) return;
       const r = await accion("agente-borrar", { nombre: a.nombre }); decir(r.mensaje, r.ok ? "ok" : "error");
       if (r.ok) { ag.sucio = false; ag.actual = null; vacioDet(); await agCargar(); }
     });
@@ -1997,7 +1998,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const b = ev.target.closest("button[data-view]");
     if (!b || b === tabPermitida || b.dataset.view === "config" || !vConfig.classList.contains("active") || !(ag.sucio || bd.sucio)) { tabPermitida = null; return; }
     ev.preventDefault(); ev.stopImmediatePropagation();
-    const que = [ag.sucio ? "la ficha del agente" : "", bd.sucio ? "la conexión de base de datos" : ""].filter(Boolean).join(" y ");
+    const que = [ag.sucio ? "la ficha del Kore" : "", bd.sucio ? "la conexión de base de datos" : ""].filter(Boolean).join(" y ");
     if (!(await confirmar("Cambios sin guardar", `Tienes cambios sin guardar en ${que}. Si sales de Config se pierden. ¿Los descartas?`, "Descartar cambios"))) return;
     ag.sucio = false; bd.sucio = false;
     if (ag.actual) agVer(ag.actual, true, true); else vacioDet();

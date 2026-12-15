@@ -325,13 +325,13 @@ const MODELOS = ['inherit', 'sonnet', 'opus', 'haiku', 'fable'];
 const COLORES = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'cyan'];   // los de Claude Code
 // Agentes integrados de Claude Code (no tienen archivo). Descripción corta para la consola.
 const INTEGRADOS = {
-  'general-purpose': 'Agente de propósito general de Claude Code: investiga, busca código y hace tareas de varios pasos.',
+  'general-purpose': 'Kore de propósito general de Claude Code: investiga, busca código y hace tareas de varios pasos.',
   Explore: 'Explorador de solo lectura de Claude Code: barre muchos archivos y devuelve la conclusión.',
   Plan: 'Arquitecto de Claude Code: diseña planes de implementación paso a paso.',
   'claude-code-guide': 'Guía de Claude Code: responde sobre Claude Code, el Agent SDK y la API.',
   'statusline-setup': 'Configura la línea de estado de Claude Code.',
   fork: 'Copia de la sesión que trabaja en segundo plano con todo el contexto.',
-  'workflow-subagent': 'Subagente que lanzan los workflows de Claude Code.',
+  'workflow-subagent': 'Kore que lanzan los workflows de Claude Code.',
 };
 const ACCESORIOS = ['', 'gafas', 'lupa', 'pluma', 'casco', 'boina', 'auriculares', 'escudo', 'portapapeles', 'corbatin', 'brujula'];
 const GRUPOS_HERR = {
@@ -475,7 +475,7 @@ function listarAgentes() {
   for (const n of tipos) {
     if (lista.some((a) => a.nombre === n) || propios.has(n)) continue;
     if (!INTEGRADOS[n] && !act.porTipo[n]) continue;
-    lista.push({ nombre: n, descripcion: INTEGRADOS[n] || 'Tipo de agente visto en la actividad de tus sesiones (sin archivo en ~/.claude/agents).',
+    lista.push({ nombre: n, descripcion: INTEGRADOS[n] || 'Tipo de Kore visto en la actividad de tus sesiones (sin archivo en ~/.claude/agents).',
       herramientas: [], modelo: 'inherit', instrucciones: '', grupo: 'integrados', candado: true, oficio: '', lema: '', objetivo: '', meta: '', limites: [], color: null, accesorio: '', memoria: null });
   }
   // Los del plugin que no estén copiados en ~/.claude/agents (instalación como plugin) también se ven.
@@ -596,7 +596,7 @@ function esMio(nombre) {
 
 function guardarConocimiento(b) {
   const nombre = String(b.agente || '');
-  if (!esMio(nombre)) return { ok: false, mensaje: 'solo se escribe conocimiento en tus agentes' };
+  if (!esMio(nombre)) return { ok: false, mensaje: 'solo se escribe conocimiento en tus Kores' };
   const slug = String(b.slug || '').trim();
   if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) return { ok: false, mensaje: 'el nombre del archivo va en minúsculas, números y guiones' };
   const titulo = String(b.titulo || '').replace(/\s+/g, ' ').trim();
@@ -630,7 +630,7 @@ function moverMemoriaAPapelera(nombre, ruta) {
 
 function borrarConocimiento(b) {
   const nombre = String(b.agente || ''), slug = String(b.slug || '');
-  if (!esMio(nombre)) return { ok: false, mensaje: 'solo se borra conocimiento de tus agentes' };
+  if (!esMio(nombre)) return { ok: false, mensaje: 'solo se borra conocimiento de tus Kores' };
   if (!/^[a-z0-9][a-z0-9-]{1,60}$/.test(slug)) return { ok: false, mensaje: 'nombre inválido' };
   if (!fs.existsSync(path.join(DIR_MEM, nombre, 'conocimiento', `${slug}.md`))) return { ok: false, mensaje: 'no existe' };
   moverMemoriaAPapelera(nombre, `conocimiento/${slug}.md`);
@@ -700,8 +700,8 @@ function guardarAgente(b) {
   const existe = fs.existsSync(destino);
   if (existe) {
     const a = leerAgente(destino);
-    if (!a || a.origen !== ORIGEN_MIO) return { ok: false, mensaje: `ya existe un agente «${r.nombre}» que no es tuyo: tiene candado` };
-    if (original !== r.nombre) return { ok: false, mensaje: `ya tienes un agente llamado «${r.nombre}»` };
+    if (!a || a.origen !== ORIGEN_MIO) return { ok: false, mensaje: `ya existe un Kore «${r.nombre}» que no es tuyo: tiene candado` };
+    if (original !== r.nombre) return { ok: false, mensaje: `ya tienes un Kore llamado «${r.nombre}»` };
   }
   if (original && original !== r.nombre) {
     const viejo = path.join(DIR_AGENTES, `${original}.md`);
@@ -1563,8 +1563,8 @@ function saludSistema() {
       if (f) ultimo = mtimeIso(path.join(dir, f));
     } catch (_) { /* sin _runtime */ }
     const hookEnPlugin = /agente-log\.js/.test(C.leerTexto(path.join(C.PLUGIN_ROOT, 'hooks', 'hooks.json'), '') || '');
-    add('sesiones', 'agentes', 'Actividad de agentes (hook)', ultimo ? { estado: 'ok', ultimo_ok: ultimo, detalle: 'el hook registra el inicio y el fin de cada subagente' }
-      : { estado: hookEnPlugin ? 'pendiente' : 'degradado', ultimo_ok: null, detalle: hookEnPlugin ? 'aún sin eventos: aparecen al correr el primer subagente' : 'el hook agente-log.js no está registrado' });
+    add('sesiones', 'agentes', 'Actividad de Kores (hook)', ultimo ? { estado: 'ok', ultimo_ok: ultimo, detalle: 'el hook registra el inicio y el fin de cada Kore' }
+      : { estado: hookEnPlugin ? 'pendiente' : 'degradado', ultimo_ok: null, detalle: hookEnPlugin ? 'aún sin eventos: aparecen al correr el primer Kore' : 'el hook agente-log.js no está registrado' });
   }
   const orden = { caido: 0, degradado: 1, pendiente: 2, ok: 3, apagado: 4 };
   const peor = comps.reduce((a, c) => (orden[c.estado] < orden[a] ? c.estado : a), 'ok');

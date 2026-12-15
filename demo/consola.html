@@ -74,9 +74,12 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
-  /* Corteza: un color por tema. Única excepción al acento único: cada lóbulo del mapa de lecciones lleva su color
-     para que el tema se lea de un vistazo. Solo se usan en la Corteza (lienzo siempre oscuro), nunca en botones,
-     texto de interfaz ni estados. La neurona que se enciende pasa a cian con anillo Cloud Dancer. */
+  /* Color por tema: la paleta de la Corteza. Cada lóbulo del mapa de lecciones lleva su color, y la misma paleta da
+     identidad a cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete y numeral) por medio de los
+     semánticos --kz-c-tema-* de korteza.css. Nunca en botones, enlaces, foco ni estados: eso es del cian y de los
+     funcionales. Es acento, no relleno: nada de fondos grandes ni degradados con estos colores.
+     Oscuro: el tono vivo (6,4:1 a 13,3:1 sobre negro). Claro: su versión profunda, misma familia, AA como texto
+     sobre Cloud Dancer (contraste anotado) y sobre blanco. */
   --kz-lobe-metodo: #35E0D0;
   --kz-lobe-arquitectura: #7CC4FF;
   --kz-lobe-backend: #4C9BFF;
@@ -86,6 +89,15 @@
   --kz-lobe-pruebas: #7EE0A1;
   --kz-lobe-entorno: #FF9A52;
   --kz-lobe-git: #C4A7FF;
+  --kz-lobe-metodo-deep: #12776D;        /* 4,66:1 sobre Cloud Dancer */
+  --kz-lobe-arquitectura-deep: #1F67AD;  /* 5,03:1 */
+  --kz-lobe-backend-deep: #2E5FC7;       /* 5,06:1 */
+  --kz-lobe-frontend-deep: #6B45C8;      /* 5,47:1 */
+  --kz-lobe-seguridad-deep: #B8325A;     /* 4,97:1 */
+  --kz-lobe-bd-deep: #8A6100;            /* 4,78:1 */
+  --kz-lobe-pruebas-deep: #1D7A3E;       /* 4,64:1 */
+  --kz-lobe-entorno-deep: #A84D0C;       /* 4,85:1 */
+  --kz-lobe-git-deep: #7C4BC9;           /* 4,89:1 */
 
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
@@ -179,6 +191,17 @@
   --kz-c-critical: var(--kz-critical); --kz-c-critical-subtle: rgba(255, 138, 117, .13); --kz-c-critical-text: var(--kz-critical);
   --kz-c-info: var(--kz-info); --kz-c-info-subtle: rgba(142, 197, 255, .12); --kz-c-info-text: var(--kz-info);
   --kz-c-focus: var(--kz-cyan);
+  /* Color por tema: identidad de cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete, numeral).
+     Nunca acción, enlace, foco ni estado. */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno);       /* naranja */
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend);      /* azul */
+  --kz-c-tema-saber: var(--kz-lobe-frontend);          /* violeta */
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas);         /* verde */
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad);     /* rosa: principio, guardia y privacidad */
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura);    /* celeste */
+  --kz-c-tema-kores: var(--kz-lobe-bd);                /* amarillo: el equipo de Kores */
+  --kz-c-tema-novedades: var(--kz-lobe-git);           /* lila */
+  --kz-c-tema-corteza: var(--kz-lobe-metodo);          /* turquesa: la familia Korteza de Kores y Método */
   --kz-c-danger-bg: var(--kz-critical-700); --kz-c-danger-bg-hover: var(--kz-critical-800); --kz-c-danger-bg-pressed: var(--kz-critical-900);
   --kz-c-disabled-bg: #1A1A1B;
   --kz-c-code-bg: #0A0A0B;
@@ -215,6 +238,16 @@
   --kz-c-critical: var(--kz-critical-deep); --kz-c-critical-subtle: var(--kz-critical-50); --kz-c-critical-text: var(--kz-critical-deep);
   --kz-c-info: var(--kz-info-deep); --kz-c-info-subtle: var(--kz-info-50); --kz-c-info-text: var(--kz-info-deep);
   --kz-c-focus: var(--kz-cyan-deep);
+  /* Color por tema en claro: la versión profunda de cada tono, AA como texto sobre Cloud Dancer y sobre blanco */
+  --kz-c-tema-operacion: var(--kz-lobe-entorno-deep);
+  --kz-c-tema-ingenieria: var(--kz-lobe-backend-deep);
+  --kz-c-tema-saber: var(--kz-lobe-frontend-deep);
+  --kz-c-tema-ajustes: var(--kz-lobe-pruebas-deep);
+  --kz-c-tema-seguridad: var(--kz-lobe-seguridad-deep);
+  --kz-c-tema-consola: var(--kz-lobe-arquitectura-deep);
+  --kz-c-tema-kores: var(--kz-lobe-bd-deep);
+  --kz-c-tema-novedades: var(--kz-lobe-git-deep);
+  --kz-c-tema-corteza: var(--kz-lobe-metodo-deep);
   --kz-c-disabled-bg: #E6E2D9;
   --kz-c-code-bg: var(--kz-neutral-50);
   --kz-shadow-1: none;
@@ -1481,6 +1514,58 @@ details.kz-code .kz-code__copy { top: 52px; }
     footer .osm-pie-extra,footer #osm-linea{display:none}
   }
   @media (prefers-reduced-motion:reduce){.kz-toast{transition:none}}
+
+  /* ===== Color por tema: cada experiencia lleva su color como acento (el de la landing y del manual de marca).
+     Inicio rosa, Operación naranja, Ingeniería azul, Saber violeta y Ajustes verde; en claro, sus versiones
+     profundas (AA sobre Cloud Dancer). Es acento, no relleno: ícono e indicador del riel, título y subrayado de la
+     subnavegación, rótulos, numerales, filetes de títulos y tarjetas y la selección de listas y filtros. El cian
+     sigue solo para la acción principal y el foco; éxito, aviso y crítico siguen solo para estados. Un color por
+     vista: --kz-g lo fija la experiencia activa (html[data-kz-grupo], lo escribe la navegación). */
+  /* Se declara también en cada bloque con tema propio ([data-theme], p. ej. los lienzos siempre oscuros): así toma
+     la variante de ese tema y no la del documento. */
+  html,html [data-theme]{--kz-g:var(--kz-c-tema-seguridad)}
+  html[data-kz-grupo="operacion"],html[data-kz-grupo="operacion"] [data-theme]{--kz-g:var(--kz-c-tema-operacion)}
+  html[data-kz-grupo="ingenieria"],html[data-kz-grupo="ingenieria"] [data-theme]{--kz-g:var(--kz-c-tema-ingenieria)}
+  html[data-kz-grupo="conocimiento"],html[data-kz-grupo="conocimiento"] [data-theme]{--kz-g:var(--kz-c-tema-saber)}
+  html[data-kz-grupo="administracion"],html[data-kz-grupo="administracion"] [data-theme]{--kz-g:var(--kz-c-tema-ajustes)}
+  .kz-riel button{--kz-gb:var(--kz-c-tema-seguridad)}
+  .kz-riel button[data-exp="operacion"]{--kz-gb:var(--kz-c-tema-operacion)}
+  .kz-riel button[data-exp="ingenieria"]{--kz-gb:var(--kz-c-tema-ingenieria)}
+  .kz-riel button[data-exp="conocimiento"]{--kz-gb:var(--kz-c-tema-saber)}
+  .kz-riel button[data-exp="administracion"]{--kz-gb:var(--kz-c-tema-ajustes)}
+  .kz-riel button svg{color:var(--kz-gb)}
+  .kz-riel button[aria-current="page"]{background:color-mix(in srgb,var(--kz-gb) 13%,transparent)}
+  .kz-riel button[aria-current="page"]::before{background:var(--kz-gb)}
+  .kz-riel button[aria-current="page"] .kz-rc{color:var(--kz-gb)}
+  /* Subnavegación: el nombre del grupo y la subpestaña activa */
+  .kz-sub h2{color:var(--kz-g)}
+  .kz-sub [role=tab][aria-selected="true"]{border-bottom-color:var(--kz-g)}
+  .kz-sub [role=tab][aria-selected="true"] .kz-n{color:var(--kz-g)}
+  /* Selección en listas, filtros y Lista/Mapa: el filete del grupo en vez del blanco */
+  html[data-kz-grupo] .kz-area .chip[aria-pressed="true"],
+  html[data-kz-grupo] .kz-area .hoy-nums button[aria-pressed="true"]{border-color:var(--kz-g)}
+  html[data-kz-grupo] .kz-modo button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--kz-g);border-color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-row[aria-current=true]::before{background:var(--kz-g);width:3px}
+  html[data-kz-grupo] .kz-area .osm-tabs button[aria-selected=true]{border-bottom-color:var(--kz-g)}
+  /* Rótulos (eyebrows) y grupos de listas */
+  html[data-kz-grupo] .kz-area :is(.hoy-prio .k,.osm-grp,.osm-gh,p.osm-etq,.apr-cnt b,.apr-leg h3){color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .apr-leg{box-shadow:inset 0 2px 0 0 var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-grp-n{color:inherit}
+  html[data-kz-grupo] .kz-area .osm-sub{color:var(--kz-g)}
+  /* Numerales: cifras de las tarjetas de Inicio y de la actividad de cada Kore */
+  html[data-kz-grupo] .kz-area .vital:not(.prio):not(.risk) .v,
+  html[data-kz-grupo] .kz-area .hoy-nums .v,
+  html[data-kz-grupo] .kz-area .osm-act .v{color:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .vital:not(.risk)::before{background:var(--kz-g)}
+  /* Filete de los títulos de sección sueltos (cuelga en el margen; el texto no se mueve). Las tarjetas ya llevan
+     su borde de color: sus títulos no repiten el acento. */
+  html[data-kz-grupo] .kz-area :is(.pcard-h .t,.kz-col h3,.kz-vista h3:not(.osm-ficha-h),.hoy-h h2):not(:is(.kz-card,.kzs-grupo,.log-lado,.apr-card,.apr-leg,.osm-vacio-caja) *){position:relative}
+  html[data-kz-grupo] .kz-area :is(.pcard-h .t,.kz-col h3,.kz-vista h3:not(.osm-ficha-h),.hoy-h h2):not(:is(.kz-card,.kzs-grupo,.log-lado,.apr-card,.apr-leg,.osm-vacio-caja) *)::before{content:"";position:absolute;left:-12px;top:.18em;bottom:.18em;width:3px;border-radius:2px;background:var(--kz-g)}
+  /* Tarjetas: un borde superior del color del grupo */
+  html[data-kz-grupo] .kz-area :is(.kz-card,.kzs-grupo,.log-lado,.hoy-prio){box-shadow:inset 0 2px 0 0 var(--kz-g)}
+  /* Viñetas no semánticas: el hilo de la bitácora y los puntos de las listas */
+  html[data-kz-grupo] .kz-area .syn .node.laboral{background:var(--kz-g)}
+  html[data-kz-grupo] .kz-area .osm-mas-c ::marker,html[data-kz-grupo] .kz-area .osm-lim ::marker{color:var(--kz-g)}
 </style>
 </head>
 <body>
@@ -1740,7 +1825,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       <section class="kz-card kz-con-srv" id="kz-ini-ind"><h3>Indicadores</h3><p>Leyendo tus indicadores…</p></section>
       <section class="kz-card kz-con-srv" id="kz-ini-ts"><h3>Timesheet del día <button type="button" class="kz-link kz-mas" data-ir="timesheet">Abrir</button></h3><p id="kz-ini-ts-p">Leyendo el borrador…</p></section>
       <section class="kz-card kz-sin-srv" id="kz-ini-archivo"><h3>Esta demostración</h3>
-        <p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los agentes, la oficina 3D, Telegram y los ajustes.</p>
+        <p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los Kores, la oficina 3D, Telegram y los ajustes.</p>
         <p class="kz-ini-cmd">Después de instalarlo, escribe <code>/consola</code> en Claude Code.</p></section>
     </aside>
     </div>
@@ -2562,7 +2647,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       {id:'pendientes',t:'Pendientes',v:'tarjetas',n:'tab-items'},{id:'bitacora',t:'Bitácora',v:'log',n:'tab-syn'},
       {id:'timesheet',t:'Timesheet',v:'timesheet',srv:1},{id:'acciones',t:'Acciones',v:'acciones',srv:1}]},
     {id:'ingenieria',t:'Ingeniería',ico:svgI('<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>'),subs:[
-      {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Agentes',v:'config',tab:'agentes',srv:1},
+      {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Kores',v:'config',tab:'agentes',srv:1},
       {id:'oficina',t:'Oficina 3D',v:'oficina',srv:1},{id:'bd',t:'Bases de datos',v:'config',tab:'bd',srv:1}]},
     {id:'conocimiento',t:'Saber',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
       {id:'corteza',t:'Corteza',v:'corteza',n:'tab-co'},{id:'aprendizaje',t:'Aprendizaje',v:'aprendizaje',srv:1}]},
@@ -2667,7 +2752,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     if(v==='config'){ const t=document.querySelector('#view-config [role=tab][aria-selected="true"]'); const tab=t?t.dataset.tab:'agentes'; s=EXP.flatMap(e=>e.subs).find(x=>x.tab===tab)||SUBS.agentes; }
     else if(v==='tarjetas'||v==='mapa'){ s=SUBS.pendientes; modoPend=v==='mapa'?'mapa':'lista'; }
     else s=EXP.flatMap(e=>e.subs).find(x=>x.v===v)||actual;
-    actual=s; ultimaDe[s.exp.id]=s.id; pintarNav(); KZ.escribirHash();
+    actual=s; ultimaDe[s.exp.id]=s.id; document.documentElement.dataset.kzGrupo=s.exp.id; pintarNav(); KZ.escribirHash();
     document.documentElement.dataset.kzRuta=s.id+(s.id==='pendientes'&&modoPend==='mapa'?'/mapa':'');   // ruta visible (estilos y pruebas)
   }
   KZ.escribirHash=function(){
