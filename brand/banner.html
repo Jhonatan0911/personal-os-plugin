@@ -24,7 +24,10 @@
   .kzb-copy h1 { margin: 0; font-family: var(--kz-font-display); font-weight: 700; font-size: 52px; line-height: 1.12; }
   .kzb-copy h1 span { background: var(--kz-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .kzb-copy p { margin: 18px 0 0; color: #C9D2E3; font-size: 21px; line-height: 1.45; }
-  .kzb-orbit { position: absolute; right: 70px; top: 70px; width: 470px; height: 420px; }
+  .kzb-brain { position: absolute; right: 16px; top: 34px; width: 520px; height: 480px; }
+  .kzb-brain canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .kzb-chip { position: absolute; padding: 9px 14px; border-radius: 10px; font-size: 14px; white-space: nowrap;
+    background: rgba(23,31,50,.86); border: 1px solid var(--kz-line); color: var(--kz-light); }
   .kzb-feats { position: absolute; left: 0; right: 0; bottom: 96px; display: grid; grid-template-columns: repeat(5, 1fr);
     border-top: 1px solid var(--kz-line); padding: 26px 56px 0; }
   .kzb-feat { padding: 0 18px; border-left: 1px solid var(--kz-line); text-align: center; }
@@ -54,29 +57,15 @@
     <p>Una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
   </div>
 
-  <!-- Órbita: los cinco frentes alrededor del núcleo (en lugar del cerebro genérico) -->
-  <svg class="kzb-orbit" viewBox="0 0 470 420" aria-hidden="true">
-    <defs>
-      <linearGradient id="kzb-g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#00D4FF"/><stop offset=".5" stop-color="#397BFF"/><stop offset="1" stop-color="#985CFF"/>
-      </linearGradient>
-    </defs>
-    <ellipse cx="235" cy="210" rx="200" ry="170" fill="none" stroke="#26304A" stroke-width="1.5"/>
-    <ellipse cx="235" cy="210" rx="120" ry="100" fill="none" stroke="url(#kzb-g)" stroke-width="1.5" stroke-dasharray="4 8" opacity=".7"/>
-    <g stroke="#26304A" stroke-width="1">
-      <line x1="235" y1="210" x2="235" y2="40"/><line x1="235" y1="210" x2="425" y2="160"/>
-      <line x1="235" y1="210" x2="370" y2="350"/><line x1="235" y1="210" x2="100" y2="350"/><line x1="235" y1="210" x2="45" y2="160"/>
-    </g>
-    <circle cx="235" cy="210" r="34" fill="url(#kzb-g)" opacity=".9"/>
-    <circle cx="235" cy="210" r="58" fill="none" stroke="url(#kzb-g)" stroke-width="1" opacity=".5"/>
-    <g font-family="Inter, Segoe UI, sans-serif" font-size="14" fill="#F8FAFC" text-anchor="middle">
-      <g transform="translate(235 40)"><rect x="-62" y="-20" width="124" height="38" rx="10" fill="#171F32" stroke="#26304A"/><text y="5">Compromisos</text></g>
-      <g transform="translate(415 160)"><rect x="-48" y="-20" width="96" height="38" rx="10" fill="#171F32" stroke="#26304A"/><text y="5">Riesgos</text></g>
-      <g transform="translate(370 350)"><rect x="-50" y="-20" width="100" height="38" rx="10" fill="#171F32" stroke="#26304A"/><text y="5">Agentes</text></g>
-      <g transform="translate(100 350)"><rect x="-62" y="-20" width="124" height="38" rx="10" fill="#171F32" stroke="#26304A"/><text y="5">Seguimiento</text></g>
-      <g transform="translate(60 160)"><rect x="-62" y="-20" width="124" height="38" rx="10" fill="#171F32" stroke="#26304A"/><text y="5">Conocimiento</text></g>
-    </g>
-  </svg>
+  <!-- El mismo cerebro 3D de la landing (constelación de index.html), con la paleta de Korteza -->
+  <div class="kzb-brain" aria-hidden="true">
+    <canvas id="kzb-field"></canvas>
+    <span class="kzb-chip" style="left:38%;top:0%">Compromisos</span>
+    <span class="kzb-chip" style="left:80%;top:24%">Riesgos</span>
+    <span class="kzb-chip" style="left:72%;top:84%">Agentes</span>
+    <span class="kzb-chip" style="left:26%;top:91%">Seguimiento</span>
+    <span class="kzb-chip" style="left:7%;top:15%">Conocimiento</span>
+  </div>
 
   <!-- Cada promesa tiene detrás un mecanismo real del plugin -->
   <div class="kzb-feats">
@@ -89,5 +78,59 @@
 
   <div class="kzb-foot">Organiza. Decide. <em>Ejecuta.</em> <em>Aprende.</em></div>
 </div>
+<script>
+/* Constelación 3D tomada de la landing (index.html): hemisferios con circunvoluciones, cerebelo y tronco. */
+(function(){
+  var cv = document.getElementById('kzb-field'), ctx = cv.getContext('2d');
+  var W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var nodes = [], edges = [], n = 520, sd = 7, t = 0, spin = .35;
+  var rnd = function(){ sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  var push = function(x, y, z, hub){ nodes.push({ x:x, y:y, z:z, s:.55 + rnd()*.8, ph:rnd()*6.283, sp:.4 + rnd()*.9, hub:hub }); };
+  var nHem = Math.round(n*.80), nCer = Math.round(n*.13), nTr = n - nHem - nCer;
+  for (var h = 0; h < nHem; h++) {
+    var lado = h % 2 ? 1 : -1, th = rnd()*6.283, ph = Math.acos(rnd()*2 - 1);
+    var dx = Math.sin(ph)*Math.cos(th), dy = Math.sin(ph)*Math.sin(th), dz = Math.cos(ph);
+    var g = 1 + .07*Math.sin(dz*11 + dy*7)*Math.cos(dy*9 - dz*4), adentro = rnd() < .12 ? .55 + rnd()*.35 : 1;
+    var x = lado*(.035 + Math.abs(dx)*.36), y = dy*.5, z = dz*.8;
+    if (y > .24) y = .24 + (y - .24)*.35;
+    if (z > .45 && y < 0) y *= .9;
+    push(x*g*adentro, y*g*adentro - .06, z*g*adentro, rnd() < .1);
+  }
+  for (var c = 0; c < nCer; c++) { var t2 = rnd()*6.283, p2 = Math.acos(rnd()*2 - 1);
+    push(Math.sin(p2)*Math.cos(t2)*.4, .36 + Math.sin(p2)*Math.sin(t2)*.17, -.58 + Math.cos(p2)*.24, rnd() < .08); }
+  for (var k = 0; k < nTr; k++) { var f = rnd(); push((rnd() - .5)*.12, .3 + f*.5, -.28 - f*.08 + (rnd() - .5)*.08, false); }
+  var D = .15;
+  for (var a = 0; a < nodes.length; a++) { var cerca = [];
+    for (var b = 0; b < nodes.length; b++) { if (a === b) continue;
+      var ex = nodes[a].x - nodes[b].x, ey = nodes[a].y - nodes[b].y, ez = nodes[a].z - nodes[b].z, d = Math.sqrt(ex*ex + ey*ey + ez*ez);
+      if (d < D) cerca.push([d, b]); }
+    cerca.sort(function(m, q){ return m[0] - q[0]; });
+    for (var e = 0; e < Math.min(5, cerca.length); e++) if (a < cerca[e][1]) edges.push([a, cerca[e][1], cerca[e][0] / D]); }
+  /* Paleta Korteza: las neuronas pasan de cian a violeta según su posición en pantalla; las sinapsis son cian */
+  var mix = function(p){ var c1 = [0,212,255], c2 = [57,123,255], c3 = [152,92,255], A = p < .5 ? c1 : c2, B = p < .5 ? c2 : c3, u = p < .5 ? p*2 : (p - .5)*2;
+    return Math.round(A[0] + (B[0]-A[0])*u) + ',' + Math.round(A[1] + (B[1]-A[1])*u) + ',' + Math.round(A[2] + (B[2]-A[2])*u); };
+  var draw = function(){
+    t += 1/60; if (!reduce) spin += .004;
+    var ry = 1.05 + Math.sin(spin)*.75, rx = -.18, cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
+    var R = Math.min(W, H)*.8, ox = W*.52, oy = H*.5, Q = [];
+    for (var i = 0; i < nodes.length; i++) { var nd = nodes[i], y0 = nd.y + (reduce ? 0 : Math.sin(t*nd.sp + nd.ph)*.008);
+      var x1 = nd.x*cY + nd.z*sY, z1 = nd.z*cY - nd.x*sY, y1 = y0*cX - z1*sX, z2 = y0*sX + z1*cX, kk = 2/(2.95 - z2);
+      Q.push({ x:ox + x1*kk*R, y:oy + y1*kk*R, k:kk, n:nd }); }
+    ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1;
+    for (var e2 = 0; e2 < edges.length; e2++) { var A = Q[edges[e2][0]], B = Q[edges[e2][1]];
+      var depth = Math.min(1, ((A.k + B.k)/2 - .5)/.55), al = (1 - edges[e2][2]*.6)*.62*(.3 + depth*.7);
+      var col = (A.n.hub || B.n.hub) ? '0,212,255' : mix(Math.max(0, Math.min(1, (A.x + B.x)/2/W)));
+      ctx.strokeStyle = 'rgba(' + col + ',' + Math.min(.6, al).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); }
+    for (var q2 = 0; q2 < Q.length; q2++) { var q = Q[q2], rr = q.n.s*q.k*(q.n.hub ? 2.4 : 1.4), pulse = q.n.hub && !reduce ? .5 + .5*Math.sin(t*2.2 + q.n.ph) : 1;
+      ctx.fillStyle = 'rgba(' + (q.n.hub ? '0,229,255' : mix(Math.max(0, Math.min(1, q.x/W)))) + ',' + ((q.n.hub ? 1 : .85)*pulse*Math.min(1, q.k*.9)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, 6.283); ctx.fill(); }
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  draw();
+})();
+</script>
 </body>
 </html>
