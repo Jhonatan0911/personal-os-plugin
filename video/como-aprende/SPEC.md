@@ -2,7 +2,9 @@
 > negro #000000, superficies #0E0E0F, líneas #262628/#3A3A3D, texto Cloud Dancer #F0EEE9 y secundario #A8A59E; el cian #2DDCEB
 > solo en lo activo; títulos en Ubuntu 300 con la palabra de énfasis en peso 500 (nunca en color); UI en Inter y JetBrains Mono
 > (fuentes en assets/fonts); red neuronal quieta de brand/red-neuronal.js de fondo; cierre con el isotipo y KORTEZA 6.0.
-> La pregunta va en Cloud Dancer y el barrido y las 10 encendidas en cian; los lóbulos, neutros.
+> La pregunta va en Cloud Dancer y el barrido y las 10 encendidas en cian. Los lóbulos (neuronas y rótulos)
+> van en el color de su tema, como la Corteza de la consola: Método #35e0d0, Arquitectura #7cc4ff, Backend #4c9bff,
+> Frontend #a97bff, Seguridad #ff7a9a, Datos #f6c760, Pruebas #7ee0a1, Entorno #ff9a52, Git #c4a7ff.
 
 > **03/12 · v2:** el ejemplo de CO-077 se reemplazó por el de APIFacturacion (antes y después de aprender). Escenas: chat 0-14, nota 14-22, vectores 22-28.5, cerebro 28.5-42.5, cierre 42.5-47. Lo de abajo es la v1.
 

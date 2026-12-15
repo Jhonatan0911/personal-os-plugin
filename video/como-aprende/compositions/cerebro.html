@@ -63,9 +63,10 @@
       const brain = document.getElementById("k-brain"), hits = document.getElementById("k-hits");
       const gNew = document.getElementById("k-new"), gSel = document.getElementById("k-sel");
       mk("ellipse", { cx: X, cy: Y, rx: RX, ry: RY, fill: "none", stroke: "#F0EEE9", "stroke-opacity": ".12", "stroke-width": 2 }, brain);
-      const LOB = [["Método", 0, -0.04, "#F0EEE9", 34], ["Arquitectura", -0.56, -0.36, "#F0EEE9", 30], ["Backend", 0.02, -0.6, "#F0EEE9", 26],
-        ["Frontend", 0.56, -0.34, "#F0EEE9", 22], ["Seguridad", -0.64, 0.24, "#F0EEE9", 22], ["Datos", 0.64, 0.22, "#F0EEE9", 28],
-        ["Pruebas", -0.34, 0.6, "#F0EEE9", 14], ["Entorno", 0.02, 0.64, "#F0EEE9", 20], ["Git", 0.38, 0.58, "#F0EEE9", 14]];
+      // Cada lóbulo en el color de su tema, el mismo de la Corteza de la consola.
+      const LOB = [["Método", 0, -0.04, "#35e0d0", 34], ["Arquitectura", -0.56, -0.36, "#7cc4ff", 30], ["Backend", 0.02, -0.6, "#4c9bff", 26],
+        ["Frontend", 0.56, -0.34, "#a97bff", 22], ["Seguridad", -0.64, 0.24, "#ff7a9a", 22], ["Datos", 0.64, 0.22, "#f6c760", 28],
+        ["Pruebas", -0.34, 0.6, "#7ee0a1", 14], ["Entorno", 0.02, 0.64, "#ff9a52", 20], ["Git", 0.38, 0.58, "#c4a7ff", 14]];
       const gEdges = mk("g", { id: "k-edges" }, brain), N = [];
       LOB.forEach((L, li) => {
         const g = mk("g", { id: "k-lob" + li }, brain);
@@ -78,8 +79,8 @@
           N.push({ x, y, rr });
         }
         const t = li === 2
-          ? mk("text", { x: lx + 96, y: ly + 12, "text-anchor": "start", fill: "#A8A59E", "font-size": 26 }, g)
-          : mk("text", { x: lx, y: ly - 15 * Math.sqrt(L[4] + 0.6) - 16, "text-anchor": "middle", fill: "#A8A59E", "font-size": 26 }, g);
+          ? mk("text", { x: lx + 96, y: ly + 12, "text-anchor": "start", fill: L[3], "font-size": 26, opacity: ".9" }, g)
+          : mk("text", { x: lx, y: ly - 15 * Math.sqrt(L[4] + 0.6) - 16, "text-anchor": "middle", fill: L[3], "font-size": 26, opacity: ".9" }, g);
         t.textContent = L[0];
       });
       for (let i = 0; i < 40; i++) {
