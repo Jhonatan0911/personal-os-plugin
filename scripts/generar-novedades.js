@@ -2,7 +2,7 @@
 /*
  * Novedades de la landing generadas desde CHANGELOG.md (nunca a mano).
  *
- * Toma las últimas N versiones (por defecto 4) del CHANGELOG de la raíz y escribe su HTML entre las marcas
+ * Toma las últimas N versiones (por defecto 2) del CHANGELOG de la raíz y escribe su HTML entre las marcas
  *   <!--kz:novedades:inicio-->  …  <!--kz:novedades:fin-->
  * de index.html. Cada versión muestra su título (lo que va tras «·» en «## X.Y.Z · Título») y hasta 5 líneas en
  * lenguaje de usuario: la primera frase del párrafo de entrada y, por viñeta, su negrita y su primera frase.
@@ -25,7 +25,7 @@ const LANDING = path.join(RAIZ, 'index.html');
 const ENLACE = 'https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md';
 const INICIO = '<!--kz:novedades:inicio-->';
 const FIN = '<!--kz:novedades:fin-->';
-const POR_DEFECTO = 4;
+const POR_DEFECTO = 2;
 const MAX_LINEAS = 5;
 const MAX_FRASE = 220;
 /** Viñetas que no le hablan a quien usa el plugin. */
@@ -103,8 +103,9 @@ function resumir(vineta) {
   if (!cabeza || !apta(cabeza) || OMITIR.test(cabeza)) return null;
   const f = m[3] ? frasePublicable(m[3]) : null;
   if (f) return `<b>${esc(cabeza)}:</b> ${esc(f)}`;
-  // sin cuerpo publicable, la negrita sola solo vale si se entiende por sí misma
-  return cabeza.split(/\s+/).length >= 3 ? `<b>${esc(cabeza)}.</b>` : null;
+  // sin cuerpo publicable, la etiqueta sola solo vale si se entiende por sí misma, y va sin negrita:
+  // una viñeta entera en negrita no deja ver cuál es la palabra clave
+  return cabeza.split(/\s+/).length >= 3 ? `${esc(cabeza)}.` : null;
 }
 
 /** Lee el CHANGELOG: [{ version, titulo, entrada, vinetas: [texto] }] en el orden del archivo. */

@@ -70,7 +70,7 @@ ok(N.resumir('**Uno:** algo claro. Más detalle.') === '<b>Uno:</b> algo claro.'
 ok(N.resumir(lv[0].vinetas[0]) === null, 'novedades: una frase con código no se publica (y una negrita de una palabra no basta sola)');
 ok(N.resumir('**Marca nueva (`brand/`):** negro puro y texto claro.') === '<b>Marca nueva:</b> negro puro y texto claro.', 'novedades: quita los paréntesis técnicos');
 ok(N.resumir('**Salud del sistema:** pantalla nueva y `GET /api/salud` (solo lectura).') === '<b>Salud del sistema:</b> pantalla nueva (solo lectura).', 'novedades: quita el endpoint sumado con «y»');
-ok(N.resumir('**Botón nuevo en Aprendizaje:** lanza `sueno` de `config.json`.') === '<b>Botón nuevo en Aprendizaje.</b>', 'novedades: sin cuerpo apto queda la negrita si se entiende sola');
+ok(N.resumir('**Botón nuevo en Aprendizaje:** lanza `sueno` de `config.json`.') === 'Botón nuevo en Aprendizaje.', 'novedades: sin cuerpo apto queda la etiqueta, sin negrita, si se entiende sola');
 ok(N.resumir('**Uno:** ' + 'palabra '.repeat(60) + 'fin.') === null, 'novedades: una frase larga no se corta con «…»: se omite');
 ok(N.resumir('Tom & Jerry.') === 'Tom &amp; Jerry.', 'novedades: escapa el HTML del CHANGELOG');
 ok(N.lineas({ entrada: '', vinetas: Array(9).fill(0).map((_, i) => `Frase número ${i} completa.`) }).length === 5, 'novedades: como mucho 5 líneas por versión');
