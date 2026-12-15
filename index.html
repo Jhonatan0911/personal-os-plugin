@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Korteza — Plugin para Claude Code (antes Personal OS)</title>
 <meta name="description" data-kz-version-attr="content" content="Korteza (antes Personal OS): plugin para Claude Code que cada mañana te dice qué vence, qué prometiste y qué se está cayendo en Jira, Outlook y Teams, y aprende contigo solo lo que tú apruebas. Versión 5.3.3.">
-<meta name="theme-color" content="#081020">
+<meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://jhonatan0911.github.io/personal-os-plugin/">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
@@ -30,198 +30,164 @@ r.setAttribute("data-theme",t);})();
 <link rel="stylesheet" href="brand/fonts/fonts.css">
 <link rel="stylesheet" href="brand/manual/korteza.css">
 <style>
-/* ===== Landing de Korteza · sobre brand/manual/korteza.css (componentes kz-). Lo propio lleva prefijo ld-. ===== */
-:root{
-  --kz-font-display:"Ubuntu","Segoe UI",system-ui,sans-serif;
-  --kz-font-ui:"Inter","Segoe UI",system-ui,sans-serif;
-  --kz-font-mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
-  --ld-term-bg:#0B1222; --ld-term-line:#1F2A44; --ld-term-ink:#E6ECF7; --ld-term-dim:#97A3BD;
-}
-body{overflow-x:hidden}
-.ld-wrap{max-width:1120px;margin:0 auto;padding:0 16px}
-@media (min-width:768px){.ld-wrap{padding:0 28px}}
-.ld-skip{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 16px;border-radius:var(--kz-radius-md);background:var(--kz-gradient);color:var(--kz-deep-space);font-weight:700;text-decoration:none}
-.ld-skip:focus{top:12px}
+/* Landing de Korteza sobre brand/manual/korteza.css. Solo maquetación propia (prefijo ld-); todo color, tamaño,
+   radio y espacio sale de las variables del sistema. Sin colores escritos a mano. */
+body{overflow-x:clip}
+.ld-wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+@media (min-width:768px){.ld-wrap{padding:0 32px}}
+@media (min-width:1100px){.ld-wrap{padding:0 48px}}
 .ld-ancla{display:block;position:relative;top:-80px;visibility:hidden}
-code{font-size:.9em;background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
-b,strong{font-weight:650;color:var(--kz-c-text)}
-a{text-underline-offset:3px}
+code{font-size:var(--kz-fs-s);background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-sm);padding:1px 6px;overflow-wrap:anywhere}
+:is(h2,h3) code{font-size:inherit}
+b,strong{font-weight:600;color:var(--kz-c-text)}
+.ld-num{display:inline-block;min-width:1.6em;font:500 var(--kz-fs-s)/1 var(--kz-font-mono);color:var(--kz-c-text-2)}
+.ld-k{font:var(--kz-text-caption);color:var(--kz-c-text-2);margin-top:var(--kz-space-2)}
+.ld-desde{font:var(--kz-text-caption);color:var(--kz-c-text-2)}
 
-/* ---- Hero ---- */
-.ld-hero{margin-top:16px;padding:clamp(20px,5vw,56px);gap:22px;min-height:min(92vh,860px);align-content:start}
-.ld-hero>*{position:relative;z-index:1}
-.ld-hero b{color:var(--kz-light)}
-.ld-hero code{background:#0C1528;border-color:#26304A;color:#D7E0F0}
-.ld-fx{position:absolute!important;inset:0;z-index:0!important;pointer-events:none}
-.ld-fx canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
-.ld-fx::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--kz-deep-space) 0%,rgba(8,16,32,.88) 42%,rgba(8,16,32,.25) 75%,transparent 100%)}
-@media (max-width:899px){.ld-fx canvas{opacity:.3}.ld-fx::after{background:linear-gradient(180deg,rgba(8,16,32,.55),rgba(8,16,32,.9) 60%)}}
-.ld-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ld-top .kz-logo{color:var(--kz-light);font-size:20px}
-.ld-top .kz-logo__tag{color:#A9B4CC}
-.ld-tema{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--kz-radius-md);border:1px solid #3A4664;background:rgba(23,31,50,.7);color:var(--kz-light);cursor:pointer}
-.ld-tema:hover{border-color:var(--kz-cyan)}
-.ld-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font:600 13px/1.4 var(--kz-font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--kz-cyan)}
-.ld-ver{font:500 12px/1 var(--kz-font-mono);letter-spacing:0;text-transform:none;color:#A9B4CC;border:1px solid #3A4664;border-radius:999px;padding:5px 9px}
-.ld-pill{display:inline-flex;align-items:center;min-height:32px;padding:6px 12px;border-radius:999px;border:1px solid rgba(0,212,255,.45);color:var(--kz-light);text-decoration:none;font:500 13px/1.35 var(--kz-font-ui);letter-spacing:0;text-transform:none}
-.ld-pill:hover{background:rgba(0,212,255,.1)}
-.ld-h1{font:var(--kz-text-display);font-size:clamp(46px,8vw,88px);letter-spacing:.02em;color:var(--kz-light)}
-.ld-lema{display:block;margin-top:10px;font:600 clamp(20px,2.6vw,28px)/1.2 var(--kz-font-display);letter-spacing:.01em}
-.ld-lema span{background:var(--kz-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ld-hero .kz-hero__lead{max-width:60ch}
-.ld-para{font:var(--kz-text-body);color:#C9D2E3;max-width:62ch}
-.ld-quick{display:grid;gap:10px;max-width:640px;padding:16px;border-radius:var(--kz-radius-lg);background:rgba(12,21,40,.82);border:1px solid #26304A}
-.ld-quick ol{margin:4px 0 0;padding-left:20px;color:#C9D2E3;font:var(--kz-text-body-s);display:grid;gap:4px}
+/* ---- Portada: como la del manual. Sigue al tema; la red es un racimo en la esquina con el único pulso ---- */
+.ld-portada{min-height:0;align-content:start;gap:var(--kz-space-6);padding:var(--kz-space-5) 0 var(--kz-space-12)}
+.ld-portada>.kz-red-bg{inset:0 0 auto auto;width:min(520px,66%);height:auto;aspect-ratio:4/3}
+@media (min-width:1100px){.ld-portada>.kz-red-bg{inset:0 -48px auto auto;width:min(700px,60%)}}
+.ld-top{display:flex;align-items:center;justify-content:space-between;gap:var(--kz-space-3)}
+html[data-theme="light"] .ld-si-oscuro,html:not([data-theme="light"]) .ld-si-claro{display:none}
+.ld-cuerpo{display:grid;gap:var(--kz-space-5);margin-top:clamp(24px,9vh,120px)}
+.ld-h1{max-width:12ch}
+.ld-lead{max-width:58ch}
+.ld-colofon{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:var(--kz-space-2)}
+.ld-quick{display:grid;gap:var(--kz-space-3);max-width:680px;padding:var(--kz-space-4);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface);border:1px solid var(--kz-c-border)}
+.ld-quick ol{margin:0;padding-left:20px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);display:grid;gap:var(--kz-space-1)}
 
 /* ---- Comando copiable ---- */
-.ld-cmd{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 6px 6px 14px;border-radius:var(--kz-radius-md);background:var(--ld-term-bg);border:1px solid var(--ld-term-line);color:var(--ld-term-ink);font:500 14px/1.4 var(--kz-font-mono);margin-top:12px;max-width:100%}
+.ld-cmd{display:flex;align-items:center;gap:var(--kz-space-3);min-height:48px;padding:6px 6px 6px 14px;border-radius:var(--kz-radius-md);background:var(--kz-c-code-bg);border:1px solid var(--kz-c-border);color:var(--kz-c-text);font:500 var(--kz-fs-s)/1.4 var(--kz-font-mono);margin-top:var(--kz-space-3);max-width:100%}
 .ld-quick .ld-cmd{margin-top:0}
-.ld-cmd .pr{color:var(--ld-term-dim)}
-.ld-cmd code{flex:1;min-width:0;background:none;border:0;padding:0;color:var(--ld-term-ink);font-size:1em;overflow-wrap:anywhere}
-.ld-cmd .cm{color:#70E7FF}.ld-cmd .arg{color:#C5A4FF}
-.ld-cmd button{flex:none;min-height:36px;min-width:72px;padding:0 12px;border-radius:var(--kz-radius-sm);border:1px solid #3A4664;background:#171F32;color:var(--ld-term-ink);font:600 13px/1 var(--kz-font-ui);cursor:pointer}
-.ld-cmd button:hover{border-color:var(--kz-cyan)}
-.ld-cmd button.ok{border-color:var(--kz-success);color:#83DFA5}.ld-cmd button.err{border-color:var(--kz-warning);color:#F9C976}
+.ld-cmd .pr{color:var(--kz-c-text-2)}
+.ld-cmd code{flex:1;min-width:0;background:none;border:0;padding:0;color:var(--kz-c-text);overflow-wrap:anywhere}
+.ld-cmd .cm{font-weight:600}.ld-cmd .arg{color:var(--kz-c-text-2)}
+.ld-cmd .kz-btn{flex:none;min-width:84px}
+.ld-cmd .kz-btn.ok{border-color:var(--kz-c-success);color:var(--kz-c-success-text)}
+.ld-cmd .kz-btn.err{border-color:var(--kz-c-warning);color:var(--kz-c-warning-text)}
 
-/* ---- Menú de secciones ---- */
-.ld-toc{position:sticky;top:0;z-index:40;margin-top:16px;background:color-mix(in srgb,var(--kz-c-bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--kz-c-border)}
-.ld-toc ul{list-style:none;margin:0;padding:0 4px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+/* ---- Menú de secciones: color del texto, la sección actual subrayada ---- */
+.ld-toc{position:sticky;top:0;z-index:40;background:var(--kz-c-bg);border-bottom:1px solid var(--kz-c-border)}
+.ld-toc ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .ld-toc ul::-webkit-scrollbar{display:none}
 @media (min-width:1024px){.ld-toc ul{justify-content:space-between}}
-.ld-toc a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;white-space:nowrap;color:var(--kz-c-text-2);text-decoration:none;font:600 14px/1 var(--kz-font-ui);border-bottom:2px solid transparent}
+.ld-toc a{display:inline-flex;align-items:center;min-height:48px;padding:0 10px;white-space:nowrap;color:var(--kz-c-text-2);text-decoration:none;font:600 var(--kz-fs-s)/1 var(--kz-font-ui)}
 .ld-toc a:hover{color:var(--kz-c-text)}
-.ld-toc a[aria-current="true"]{color:var(--kz-c-text);border-image:var(--kz-gradient) 1;border-bottom-width:2px;border-bottom-style:solid}
+.ld-toc a[aria-current="true"]{color:var(--kz-c-text);box-shadow:inset 0 -2px 0 var(--kz-c-text)}
 
 /* ---- Secciones ---- */
-.ld-sec{padding:64px 0 8px}
-.ld-sec>h2,.ld-h2{font:var(--kz-text-h2);margin-bottom:10px}
-.ld-sub{font:var(--kz-text-body-l);color:var(--kz-c-text-2);max-width:70ch;margin-bottom:24px}
-.ld-sub b{color:var(--kz-c-text)}
-.ld-over{font:600 12px/1.4 var(--kz-font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--kz-c-text-brand);margin-bottom:8px}
+.ld-sec{padding:var(--kz-space-16) 0 var(--kz-space-4);border-top:1px solid var(--kz-c-border)}
+.ld-toc+.ld-sec{border-top:0}
+.ld-sec>h2,.ld-h2{font:var(--kz-text-h1)}
+.ld-sub{font:var(--kz-text-body-l);color:var(--kz-c-text-2);max-width:64ch;margin:14px 0 36px}
 .ld-h3{font:var(--kz-text-h4);margin:28px 0 12px}
 .ld-prose{font:var(--kz-text-body);color:var(--kz-c-text-2);max-width:72ch}
-.ld-gr{background:var(--kz-c-gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-grupo{font:var(--kz-text-h4);margin:40px 0 8px}
+.ld-lista{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s)}
+.ld-cols-sep{margin-top:var(--kz-space-8)}
 
 /* ---- Principio ---- */
-.ld-principio{position:relative;padding:24px 24px 24px 28px;border-radius:var(--kz-radius-lg);background:var(--kz-c-surface);border:1px solid var(--kz-c-border);margin-bottom:20px}
-.ld-principio::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:var(--kz-gradient)}
-.ld-principio p:first-child{font:700 clamp(22px,3vw,30px)/1.25 var(--kz-font-display);color:var(--kz-c-text)}
-.ld-principio p+p{margin-top:10px;color:var(--kz-c-text-2);font:var(--kz-text-body-l)}
-.ld-num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--kz-c-brand-subtle);color:var(--kz-c-text-brand);font:700 14px/1 var(--kz-font-mono)}
+.ld-principio{padding-left:var(--kz-space-5);border-left:2px solid var(--kz-c-text);margin-bottom:var(--kz-space-8);max-width:760px}
+.ld-principio p:first-child{font:400 var(--kz-fs-l)/1.35 var(--kz-font-display);color:var(--kz-c-text)}
+.ld-principio p+p{margin-top:10px;color:var(--kz-c-text-2)}
 
 /* ---- Experiencias ---- */
-.ld-exps{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.ld-exps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ld-exp{gap:14px;align-content:start}
-.ld-exp h3{display:flex;align-items:center;gap:12px;font:var(--kz-text-h4)}
-.ld-exp>p{color:var(--kz-c-text-2)}
-.ld-exp ul.ld-feats{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
-.ld-k{font:600 12px/1.4 var(--kz-font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--kz-c-text-2);margin-top:4px}
+.ld-exp h3{display:flex;align-items:baseline;gap:var(--kz-space-2)}
 .ld-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ld-chips code{font-size:13px;padding:3px 8px}
-
-/* ---- Tarjetas pequeñas ---- */
-.ld-cards{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:640px){.ld-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.ld-cards--3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.ld-card,.ld-lane{align-content:start}
-.kz-card>.kz-tag,.kz-card>.ld-num,.ld-ref .row>code{justify-self:start}
-.ld-card h3{font:600 17px/1.3 var(--kz-font-ui)}
-.ld-card p{color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
+.ld-chips code{font-size:var(--kz-fs-xs);padding:3px 8px}
 
 /* ---- Plegables ---- */
-details.ld-more{margin-top:16px;border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface)}
-details.ld-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;font:600 15px/1.3 var(--kz-font-ui);color:var(--kz-c-text)}
+details.ld-more{margin-top:var(--kz-space-4);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface)}
+details.ld-more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;font:600 var(--kz-fs-m)/1.3 var(--kz-font-ui);color:var(--kz-c-text)}
 details.ld-more>summary::-webkit-details-marker{display:none}
-details.ld-more>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--kz-c-text-brand);border-bottom:2px solid var(--kz-c-text-brand);transform:rotate(-45deg);transition:transform var(--kz-dur);flex:none}
+details.ld-more>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--kz-c-text-2);border-bottom:2px solid var(--kz-c-text-2);transform:rotate(-45deg);transition:transform var(--kz-dur);flex:none}
 details.ld-more[open]>summary::before{transform:rotate(45deg)}
 details.ld-more>.ld-in{padding:4px 16px 16px}
 
 /* ---- A fondo ---- */
-.ld-grupo{font:600 13px/1.4 var(--kz-font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--kz-c-text-brand);margin:28px 0 10px}
-details.ld-deep{border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface);margin-top:10px}
-details.ld-deep>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:16px;align-items:start}
+details.ld-deep{border-top:1px solid var(--kz-c-border)}
+details.ld-deep>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:18px 0;align-items:start}
 details.ld-deep>summary::-webkit-details-marker{display:none}
-details.ld-deep>summary::before{content:"+";grid-row:span 2;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--kz-c-brand-subtle);color:var(--kz-c-text-brand);font:700 18px/1 var(--kz-font-mono)}
+details.ld-deep>summary::before{content:"+";grid-row:span 2;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--kz-radius-sm);border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text);font:500 var(--kz-fs-m)/1 var(--kz-font-mono)}
 details.ld-deep[open]>summary::before{content:"−"}
-details.ld-deep .t{font:600 17px/1.3 var(--kz-font-ui);color:var(--kz-c-text)}
+details.ld-deep>summary:hover .t{text-decoration:underline;text-underline-offset:3px}
+details.ld-deep .t{font:600 var(--kz-fs-m)/1.35 var(--kz-font-ui);color:var(--kz-c-text)}
 details.ld-deep .d{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-.ld-deep-body{padding:0 16px 18px;display:grid;gap:14px;min-width:0}
-.ld-rules{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
-.ld-note{padding:12px 14px;border-radius:var(--kz-radius-md);background:var(--kz-c-brand-subtle);border-left:3px solid var(--kz-c-brand);color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
-.ld-note--warn{background:var(--kz-c-warning-subtle);border-left-color:var(--kz-c-warning)}
+.ld-deep-body{padding:0 0 24px 42px;display:grid;gap:var(--kz-space-4);min-width:0}
+@media (max-width:640px){.ld-deep-body{padding-left:0}}
+.ld-note{padding:12px 14px;border-radius:var(--kz-radius-md);background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-left:2px solid var(--kz-c-text-2);color:var(--kz-c-text-2);font:var(--kz-text-body-s)}
 
-/* ---- Terminal de ejemplo (siempre oscura) ---- */
-.ld-term{border-radius:var(--kz-radius-lg);overflow:hidden;background:var(--ld-term-bg);border:1px solid var(--ld-term-line);color:var(--ld-term-ink);min-width:0}
-.ld-term .chrome{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--ld-term-line);font:500 12px/1.3 var(--kz-font-mono);color:var(--ld-term-dim);flex-wrap:wrap}
-.ld-term .chrome i{width:10px;height:10px;border-radius:50%;background:#26304A;flex:none}
+/* ---- Terminal de ejemplo: siempre negra, el texto en Cloud Dancer y los estados en sus funcionales ---- */
+.ld-term{border-radius:var(--kz-radius-lg);overflow:hidden;background:var(--kz-black);border:1px solid var(--kz-line);color:var(--kz-cloud);min-width:0}
+html[data-theme="light"] .ld-term{border-color:var(--kz-c-border-strong)}
+.ld-term .chrome{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--kz-line);font:500 var(--kz-fs-xs)/1.3 var(--kz-font-mono);color:var(--kz-muted);flex-wrap:wrap}
+.ld-term .chrome i,.ld-live .chrome i{width:8px;height:8px;border-radius:50%;background:var(--kz-line);flex:none}
 .ld-term .chrome span{margin-left:6px;min-width:0}
-.ld-term .body{padding:14px 16px 16px;font:400 13px/1.8 var(--kz-font-mono);overflow-x:auto}
+.ld-term .body{padding:14px 16px 16px;font:400 var(--kz-fs-xs)/1.75 var(--kz-font-mono);overflow-x:auto}
 .ld-term .ln{white-space:pre-wrap;overflow-wrap:anywhere}
-.ld-term .pr,.ld-term .cmt,.ld-term .lblrow{color:var(--ld-term-dim)}
-.ld-term .cm{color:#70E7FF}.ld-term .arg{color:#C5A4FF}.ld-term .h1p{color:#38DDFF;font-weight:700}
-.ld-term .crit{color:#F69696;font-weight:700}.ld-term .med{color:#F9C976;font-weight:700}.ld-term .low{color:#ACB3C3;font-weight:700}
-.ld-term .rec{color:#83DFA5}.ld-term .per{color:#C5A4FF;font-weight:700}
+.ld-term b{color:var(--kz-cloud)}
+.ld-term .pr,.ld-term .cmt,.ld-term .lblrow,.ld-term .low{color:var(--kz-muted)}
+.ld-term .cm,.ld-term .h1p{color:var(--kz-cloud);font-weight:700}
+.ld-term .arg{color:var(--kz-cloud);text-decoration:underline;text-decoration-color:var(--kz-line);text-underline-offset:3px}
+.ld-term .crit{color:var(--kz-critical);font-weight:700}.ld-term .med{color:var(--kz-warning);font-weight:700}.ld-term .low{font-weight:700}
+.ld-term .rec{color:var(--kz-success)}.ld-term .per{color:var(--kz-info);font-weight:700}
 
 /* ---- Escenas ---- */
-.ld-scenes{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.ld-scenes{display:grid;gap:0 var(--kz-space-8);grid-template-columns:minmax(0,1fr)}
 @media (min-width:768px){.ld-scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ld-scn{display:grid;grid-template-rows:auto 1fr;border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
-.ld-scn>div{padding:14px 16px}
-.ld-scn .lbl{font:600 12px/1.4 var(--kz-font-mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
-.ld-scn .drift .lbl{color:var(--kz-c-text-2)}
-.ld-scn .drift p{color:var(--kz-c-text-2)}
-.ld-scn .catch{background:var(--kz-c-brand-subtle);border-top:1px solid var(--kz-c-border)}
-.ld-scn .catch .lbl{color:var(--kz-c-text-brand)}
+.ld-scn{display:grid;gap:var(--kz-space-3);align-content:start;padding:var(--kz-space-4) 0 var(--kz-space-6);border-top:1px solid var(--kz-c-border-strong)}
+.ld-scn .lbl{font:var(--kz-text-caption);color:var(--kz-c-text-2);margin-bottom:4px}
+.ld-scn .drift p:not(.lbl){color:var(--kz-c-text-2)}
+.ld-scn .catch{padding-left:var(--kz-space-4);border-left:2px solid var(--kz-c-text)}
+.ld-scn .catch p:not(.lbl){color:var(--kz-c-text);font-weight:500}
 
 /* ---- Videos ---- */
-.ld-reel{position:relative;margin:0;border-radius:var(--kz-radius-lg);overflow:hidden;background:#070b12;border:1px solid var(--kz-c-border);box-shadow:var(--kz-shadow-2);aspect-ratio:16/9}
+.ld-reel{position:relative;margin:0;border-radius:var(--kz-radius-lg);overflow:hidden;background:var(--kz-black);border:1px solid var(--kz-c-border);aspect-ratio:16/9}
 .ld-reel video{display:block;width:100%;height:100%;object-fit:cover}
 .ld-reel-abrir{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;cursor:pointer;padding:0;z-index:1}
-.ld-reel-abrir:focus-visible{outline:3px solid var(--kz-c-focus);outline-offset:-4px}
-.ld-vid{display:grid;gap:14px;margin-top:8px}
-.ld-vid h3{font:var(--kz-text-h3)}
-.ld-vid h3 span{background:var(--kz-c-gradient-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ld-reel-abrir:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:-4px}
+.ld-vid{display:grid;gap:var(--kz-space-4);margin-top:8px}
+.ld-vid h3{font:var(--kz-text-h1);margin-top:6px}
 @media (min-width:1024px){.ld-vid--lado{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start;gap:28px}}
-.ld-vid+.ld-vid{margin-top:40px}
-dialog.ld-visor{border:0;padding:0;background:transparent;width:min(94vw,1100px);max-width:none;overflow:visible}
-dialog.ld-visor::backdrop{background:rgba(4,8,16,.88);backdrop-filter:blur(6px)}
-dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9;border-radius:14px;background:#000}
-.ld-visor-cerrar{position:absolute;top:-54px;right:0;width:44px;height:44px;border-radius:50%;border:1px solid #3A4664;background:#171F32;color:#F8FAFC;cursor:pointer;display:grid;place-items:center}
+.ld-vid+.ld-vid{margin-top:48px}
+dialog.ld-visor{border:0;padding:0;background:transparent;color:var(--kz-c-text);width:min(94vw,1100px);max-width:none;overflow:visible}
+dialog.ld-visor::backdrop{background:var(--kz-c-overlay)}
+dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9;border-radius:var(--kz-radius-lg);background:var(--kz-black)}
+.ld-visor-cerrar{position:absolute;top:-56px;right:0}
+.ld-visor .kz-btn--secondary{background:var(--kz-c-surface)}
 
 /* ---- Consola en vivo ---- */
-.ld-live{border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--ld-term-line);background:var(--ld-term-bg);box-shadow:var(--kz-shadow-3)}
-.ld-live .chrome{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--ld-term-line);color:var(--ld-term-dim);font:500 12px/1.3 var(--kz-font-mono);flex-wrap:wrap}
-.ld-live .chrome i{width:10px;height:10px;border-radius:50%;background:#26304A}
-.ld-live .chrome span{margin-left:6px;flex:1;min-width:120px}
-.ld-live-open{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:7px;border:1px solid #3A4664;color:var(--ld-term-ink);text-decoration:none;font:500 12px/1 var(--kz-font-mono)}
-.ld-live-open:hover{border-color:var(--kz-cyan)}
-.ld-live iframe{display:block;width:100%;height:min(720px,80vh);border:0;background:#070b12}
-.ld-live-shot{display:none;color:var(--ld-term-ink);text-decoration:none}
+.ld-live{border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
+.ld-live .chrome{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-bottom:1px solid var(--kz-c-border);color:var(--kz-c-text-2);font:500 var(--kz-fs-xs)/1.3 var(--kz-font-mono);flex-wrap:wrap}
+.ld-live .chrome i{background:var(--kz-c-border-strong)}
+.ld-live .chrome>span{margin-left:6px;flex:1;min-width:120px}
+.ld-live iframe{display:block;width:100%;height:min(720px,80vh);border:0;background:var(--kz-c-bg)}
+.ld-live-shot{display:none;color:var(--kz-c-text)}
 .ld-live-shot img{display:block;width:100%;height:auto}
-.ld-live-shot span{display:block;padding:12px 14px;font:500 13px/1.4 var(--kz-font-mono);border-top:1px solid var(--ld-term-line)}
+.ld-live-shot span{display:flex;align-items:center;min-height:48px;padding:0 14px;font:var(--kz-text-body-s);border-top:1px solid var(--kz-c-border)}
 @media (max-width:680px){.ld-live iframe,.ld-live .ld-solo-esc{display:none}.ld-live-shot{display:block}}
 .ld-cap{margin-top:10px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
 .ld-solo-m{display:none}
 @media (max-width:680px){.ld-solo-m{display:inline}.ld-solo-esc-t{display:none}}
 
 /* ---- Equipo (prefijo eq-, compartido con identidad-agente.js) ---- */
-.eq-escena{margin-top:22px;padding:18px;border-radius:var(--kz-radius-lg);background:radial-gradient(700px 300px at 90% -20%,rgba(57,123,255,.16),transparent 60%),var(--kz-c-surface);border:1px solid var(--kz-c-border)}
-.eq-k{font:600 12px/1.4 var(--kz-font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--kz-c-text-2);margin:0 0 12px}
+.eq-escena{margin-top:var(--kz-space-6);padding:var(--kz-space-5);border-radius:var(--kz-radius-lg);background:var(--kz-c-surface);border:1px solid var(--kz-c-border);overflow-x:clip}
+.eq-k{font:var(--kz-text-h4);color:var(--kz-c-text);margin:0 0 var(--kz-space-4)}
 .eq-fams{display:grid;gap:16px}
 .eq-fam{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:14px;align-items:center;border-top:1px solid var(--kz-c-border);padding-top:14px}
 .eq-fam:first-child{border-top:0;padding-top:0}
-.eq-fam b{display:block;font:600 14px/1.3 var(--kz-font-mono)}
-.eq-fam small{display:block;font:var(--kz-text-body-s);font-size:13px;color:var(--kz-c-text-2);margin-top:3px}
+.eq-fam b{display:block;font:600 var(--kz-fs-s)/1.3 var(--kz-font-mono)}
+.eq-fam small{display:block;font:var(--kz-text-caption);color:var(--kz-c-text-2);margin-top:3px}
 .eq-fila{display:flex;flex-wrap:wrap;gap:8px}
-.eq-m{appearance:none;background:none;border:0;padding:0;cursor:pointer;width:58px;height:58px;position:relative;border-radius:14px}
+.eq-m{appearance:none;background:none;border:0;padding:0;cursor:pointer;width:58px;height:58px;position:relative;border-radius:var(--kz-radius-lg)}
 .eq-m svg{width:100%;height:100%;overflow:visible}
 .eq-m .cu{transform-box:fill-box;transform-origin:50% 100%;animation:eq-resp 4.2s ease-in-out infinite}
 .eq-m .oj{transform-box:fill-box;transform-origin:50% 50%;animation:eq-parp 6.5s infinite}
 .eq-m .chispa{opacity:0}.eq-m .ok{opacity:0;transition:opacity .4s}
 .eq-m.trabajando .cu{animation:eq-bote .7s ease-in-out infinite}.eq-m.trabajando .oj{animation:eq-mira 1.4s ease-in-out infinite}
 .eq-m.trabajando .chispa{animation:eq-chis 1.2s ease-in-out infinite}.eq-m.listo .ok{opacity:1}
-.eq-m .nm{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);white-space:nowrap;font:600 11px/1 var(--kz-font-mono);color:var(--kz-c-text);background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border-strong);padding:4px 6px;border-radius:6px;opacity:0;pointer-events:none;z-index:3;transition:opacity .15s}
+.eq-m .nm{position:absolute;left:50%;bottom:-6px;transform:translate(-50%,100%);white-space:nowrap;font:600 var(--kz-fs-xs)/1 var(--kz-font-mono);color:var(--kz-c-text);background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border-strong);padding:4px 6px;border-radius:var(--kz-radius-sm);opacity:0;pointer-events:none;z-index:3;transition:opacity .15s}
 .eq-m:hover .nm,.eq-m:focus-visible .nm{opacity:1}
 @keyframes eq-resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
 @keyframes eq-parp{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -234,83 +200,82 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .eq-reglas{list-style:none;margin:0;padding:0;display:grid;gap:9px;color:var(--kz-c-text-2)}
 .eq-dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .eq-caja{background:var(--kz-c-bg);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);padding:14px}
+.eq-caja .eq-k{margin:0}
 .eq-caja p{margin-top:6px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-.eq-ofi{margin:22px 0 0;border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
+.eq-ofi{margin:24px 0 0;border-radius:var(--kz-radius-lg);overflow:hidden;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
 .eq-ofi img{display:block;width:100%;height:auto}
 .eq-ofi figcaption{padding:12px 16px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
 @media (max-width:640px){.eq-fam{grid-template-columns:1fr}.eq-anat{grid-template-columns:1fr;justify-items:center}.eq-dos{grid-template-columns:1fr}.eq-m{width:52px;height:52px}}
 
 /* ---- Instalar ---- */
-.ld-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:900px){.ld-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ld-step{gap:10px;align-content:start}
-.ld-step h3{display:flex;align-items:center;gap:12px;font:600 17px/1.3 var(--kz-font-ui)}
-.ld-step p{color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
+.ld-steps{list-style:none;margin:0;padding:0}
+.ld-step h3{display:flex;align-items:baseline;gap:var(--kz-space-2)}
+.ld-step .ld-cmd{margin-top:var(--kz-space-1)}
 
 /* ---- Qué se instala ---- */
-.ld-ref{display:grid;gap:0;border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);overflow:hidden;background:var(--kz-c-surface)}
+.ld-ref{display:grid;border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);overflow:hidden;background:var(--kz-c-surface)}
 .ld-ref .row{display:grid;grid-template-columns:minmax(0,190px) 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--kz-c-border);font:var(--kz-text-body-s);color:var(--kz-c-text-2);align-items:baseline}
 .ld-ref .row:first-child{border-top:0}
+.ld-ref .row>code{justify-self:start}
 @media (max-width:520px){.ld-ref .row{grid-template-columns:1fr;gap:2px}}
 .ld-tbl{border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-md);background:var(--kz-c-surface)}
 .ld-tbl .kz-table th,.ld-tbl .kz-table td{vertical-align:top}
 .ld-tbl .kz-table td{color:var(--kz-c-text-2)}
+.ld-tbl .kz-table td:first-child{color:var(--kz-c-text)}
 
-/* ---- Novedades ---- */
-.ld-chlog{padding:18px;border-radius:var(--kz-radius-lg);border:1px solid var(--kz-c-border);background:var(--kz-c-surface);margin-top:12px}
-.ld-chlog h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font:600 17px/1.35 var(--kz-font-ui)}
-.ld-chlog h3 .v{font:600 14px/1 var(--kz-font-mono);color:var(--kz-c-text-brand)}
-.ld-chlog ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
-
-/* ---- Lanes (actualizar / retomar) ---- */
-.ld-lanes{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:768px){.ld-lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ld-lane ol{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);font-size:15px}
+/* ---- Novedades (el bloque lo genera scripts/generar-novedades.js) ---- */
+.ld-chlog{padding:var(--kz-space-4) 0 var(--kz-space-5);border-top:1px solid var(--kz-c-border)}
+.ld-chlog h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;font:600 var(--kz-fs-m)/1.4 var(--kz-font-ui)}
+.ld-chlog h3 .v{font:500 var(--kz-fs-s)/1 var(--kz-font-mono);color:var(--kz-c-text-2)}
+.ld-chlog ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--kz-c-text-2);font:var(--kz-text-body-s);max-width:90ch}
 
 /* ---- Cierre y pie ---- */
-.ld-cierre{margin:72px 0 0;padding:36px 20px;text-align:center;border-radius:var(--kz-radius-xl);background:radial-gradient(600px 260px at 50% 0%,rgba(57,123,255,.22),transparent 70%),var(--kz-deep-space);border:1px solid var(--kz-line);color:var(--kz-light)}
-.ld-cierre p{font:700 clamp(24px,4vw,40px)/1.2 var(--kz-font-display);color:var(--kz-light)}
-.ld-cierre p em{font-style:normal;background:var(--kz-gradient);-webkit-background-clip:text;background-clip:text;color:transparent}
-.ld-cierre .kz-hero__actions{justify-content:center;margin-top:18px}
-.ld-cierre .kz-btn--secondary{color:var(--kz-light);border-color:#3A4664}
-.ld-foot{margin-top:40px;padding:24px 0 40px;border-top:1px solid var(--kz-c-border);display:grid;gap:14px;font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-.ld-foot .fila{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
-.ld-foot .kz-logo{font-size:16px}
-
-/* ---- Movimiento ---- */
-.ld-rv-on .ld-rv{opacity:0;translate:0 14px;transition:opacity .5s var(--kz-ease),translate .5s var(--kz-ease)}
-.ld-rv-on .ld-rv.in{opacity:1;translate:none}
-@media (prefers-reduced-motion:reduce){.ld-rv-on .ld-rv{opacity:1;translate:none}.eq-m *{animation:none!important}}
+.ld-cierre{position:relative;isolation:isolate;overflow:clip;margin-top:var(--kz-space-16);padding:var(--kz-space-16) 0 var(--kz-space-12);border-top:1px solid var(--kz-c-border);display:grid;gap:var(--kz-space-6)}
+.ld-cierre>:not(.kz-red-bg){position:relative;z-index:1}
+.ld-cierre>.kz-red-bg{inset:0 0 auto auto;width:min(520px,80%);height:auto;aspect-ratio:4/3}
+.ld-cierre p{font:var(--kz-text-h1);max-width:14ch}
+.ld-foot{padding:var(--kz-space-6) 0 var(--kz-space-10);border-top:1px solid var(--kz-c-border);display:grid;gap:var(--kz-space-3);font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
+.ld-foot .fila{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
+.ld-foot a{display:inline-flex;align-items:center;min-height:44px}
+.ld-foot .kz-logo{min-height:44px}
 </style>
 </head>
 <body>
-<a class="ld-skip" href="#inst">Ir a instalar</a>
+<a class="kz-skip" href="#inst">Ir a instalar</a>
 <p class="kz-sr-only" id="copy-status" aria-live="polite"></p>
 <div class="ld-wrap">
 <main id="contenido">
 
-  <!-- ===================== 1 · Hero ===================== -->
-  <header class="kz-hero ld-hero" id="hero">
-    <div class="ld-fx" aria-hidden="true"><canvas id="field"></canvas></div>
+  <!-- ===================== 1 · Portada ===================== -->
+  <header class="kz-cover ld-portada" id="hero">
+    <svg class="kz-red-bg" viewBox="0 0 640 480" aria-hidden="true"
+         data-kz-red data-pulse data-seed="23" data-count="18" data-region="0.08 0.02 0.98 0.9" data-fade="0.45" data-active="3" data-scale="0.9"></svg>
     <div class="ld-top">
-      <span class="kz-logo kz-logo--tagline">
-        <img class="kz-logo__mark" src="brand/logo-symbol.svg" alt="" width="50" height="50">
-        <span class="kz-logo__bar" aria-hidden="true"></span>
-        <span><span class="kz-logo__name">KORTEZA</span><span class="kz-logo__tag">INTELLIGENCE IN MOTION.</span></span>
+      <span class="kz-logo">
+        <img class="kz-logo__mark ld-si-oscuro" src="brand/logo-symbol.svg" alt="" width="35" height="35">
+        <img class="kz-logo__mark ld-si-claro" src="brand/logo-symbol-light.svg" alt="" width="35" height="35">
+        <span class="kz-logo__name">KORTEZA</span>
       </span>
-      <button type="button" class="ld-tema" id="tema" aria-label="Tema: el del sistema. Cambiar a claro"></button>
+      <button type="button" class="kz-btn kz-btn--ghost kz-btn--icon" id="tema" aria-label="Tema: el del sistema. Cambiar a claro"></button>
     </div>
-    <div class="ld-eyebrow">Korteza 6 · antes Personal OS <span class="ld-ver">v<span data-kz-version>5.3.3</span></span> <a class="ld-pill" href="#experiencias">Nuevo en la 6.0: todo ordenado en 4 experiencias y una consola nueva →</a></div>
-    <h1 class="ld-h1">Korteza<span class="ld-lema"><span>Intelligence in Motion.</span></span></h1>
-    <p class="kz-hero__lead">Un plugin para Claude Code que cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams, <b>y te avisa antes de que algo se te pase</b>. Aprende contigo, pero solo lo que tú apruebas.</p>
-    <div class="kz-hero__actions">
-      <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar →</a>
-      <a class="kz-btn kz-btn--secondary kz-btn--l" href="#consola">Probar la consola</a>
+    <div class="ld-cuerpo">
+      <p class="kz-cover__kicker">Korteza 6, antes Personal OS. Un plugin para Claude Code.</p>
+      <h1 class="kz-display ld-h1"><span class="kz-sr-only">Korteza: </span>Intelligence in&nbsp;Motion.</h1>
+      <p class="kz-body-l kz-muted ld-lead">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams, <b>y te avisa antes de que algo se te pase</b>. Aprende contigo, pero solo lo que tú apruebas.</p>
+      <div class="kz-hero__actions">
+        <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar →</a>
+        <a class="kz-btn kz-btn--secondary kz-btn--l" href="#consola">Probar la consola</a>
+      </div>
     </div>
-    <p class="ld-para">Para <b>líderes técnicos y desarrolladores</b> que trabajan con Claude Code. Necesita Node.js; con los conectores de Atlassian y Microsoft 365 cruza Jira, Outlook y Teams, y sin ellos funciona la parte local.</p>
+    <dl class="kz-cover__colophon ld-colofon">
+      <div><dt>Versión</dt><dd><span data-kz-version>5.3.3</span></dd></div>
+      <div><dt>Para</dt><dd>Líderes técnicos y desarrolladores que trabajan con Claude Code</dd></div>
+      <div><dt>Necesita</dt><dd>Node.js. Con los conectores de Atlassian y Microsoft 365 cruza Jira, Outlook y Teams; sin ellos funciona la parte local.</dd></div>
+      <div><dt>Nuevo en la 6.0</dt><dd><a href="#experiencias">Todo ordenado en 4 experiencias y una consola nueva</a></dd></div>
+    </dl>
     <div class="ld-quick" role="group" aria-label="Instalación en dos comandos">
-      <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin" aria-label="Copiar el comando que registra el marketplace">Copiar</button></div>
-      <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button type="button" data-copy="/plugin install personal-os@everest-personal-os" aria-label="Copiar el comando que instala el plugin">Copiar</button></div>
+      <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button type="button" class="kz-btn kz-btn--secondary kz-btn--s" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin" aria-label="Copiar el comando que registra el marketplace">Copiar</button></div>
+      <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button type="button" class="kz-btn kz-btn--secondary kz-btn--s" data-copy="/plugin install personal-os@everest-personal-os" aria-label="Copiar el comando que instala el plugin">Copiar</button></div>
       <ol><li>Escribe los dos comandos <b>dentro de Claude Code</b> (no en la terminal).</li><li><b>Reinicia Claude Code</b>: <code>/plugin</code> debe listar <b>personal-os</b> (el id técnico no cambia).</li><li>Corre <code>/os-setup</code> una vez. Después, cada mañana: <code>/brief</code>.</li></ol>
     </div>
   </header>
@@ -340,10 +305,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <p>Lo que entra a tu memoria, a Jira o a tu correo lo decides tú.</p>
       <p>El sueño semanal propone lecciones y tú las apruebas. Los agentes redactan y revisan, pero no envían ni publican. El status de Jira es la evidencia; el comentario de alguien no lo es.</p>
     </div>
-    <div class="ld-cards ld-cards--3">
-      <article class="kz-card ld-card"><span class="ld-num">1</span><h3>Aprobación explícita</h3><p>Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
-      <article class="kz-card ld-card"><span class="ld-num">2</span><h3>Un guardia de producción como red de prevención</h3><p>Un hook frena comandos contra producción, ramas protegidas y escrituras en BD según tus reglas, fuera del modelo. Es una red, no un muro: la protección de fondo son los permisos reales de tus bases.</p></article>
-      <article class="kz-card ld-card"><span class="ld-num">3</span><h3>Tu estado vive en tus archivos</h3><p>Notas Markdown con sus campos al inicio, en tu carpeta: una por riesgo, compromiso, decisión, alcance y persona. Las lees en cualquier editor y los scripts las validan al escribir.</p></article>
+    <div class="kz-cols kz-cols--3">
+      <article class="kz-cols__item"><span class="ld-num">1</span><h3 class="kz-cols__title">Aprobación explícita</h3><p class="kz-cols__text">Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
+      <article class="kz-cols__item"><span class="ld-num">2</span><h3 class="kz-cols__title">Un guardia de producción como red de prevención</h3><p class="kz-cols__text">Un hook frena comandos contra producción, ramas protegidas y escrituras en BD según tus reglas, fuera del modelo. Es una red, no un muro: la protección de fondo son los permisos reales de tus bases.</p></article>
+      <article class="kz-cols__item"><span class="ld-num">3</span><h3 class="kz-cols__title">Tu estado vive en tus archivos</h3><p class="kz-cols__text">Notas Markdown con sus campos al inicio, en tu carpeta: una por riesgo, compromiso, decisión, alcance y persona. Las lees en cualquier editor y los scripts las validan al escribir.</p></article>
     </div>
   </section>
 
@@ -352,11 +317,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <span class="ld-ancla" id="que"></span>
     <h2 id="experiencias-t">Cuatro experiencias, no una lista de skills</h2>
     <p class="ld-sub">Todo lo que trae está ordenado por lo que quieres hacer. La consola usa el mismo orden.</p>
-    <div class="ld-exps">
-      <article class="kz-card ld-exp" id="exp-operacion">
-        <h3><span class="ld-num">1</span>Operación diaria</h3>
-        <p>Lo que vence, lo que prometiste y lo que hiciste hoy.</p>
-        <ul class="ld-feats">
+    <div class="kz-cols kz-cols--2">
+      <article class="kz-cols__item ld-exp" id="exp-operacion">
+        <h3 class="kz-cols__title"><span class="ld-num">1</span>Operación diaria</h3>
+        <p class="kz-cols__text">Lo que vence, lo que prometiste y lo que hiciste hoy.</p>
+        <ul class="ld-lista">
           <li><b>Vigía:</b> cruza cada alcance prometido punto por punto contra Jira al abrir sesión y avisa lo que va a fallar antes del día de la entrega.</li>
           <li><b>Hitos:</b> en cada prompt te recuerda lo que vence hoy, mañana o ya venció con el cliente.</li>
           <li><b>Brief:</b> resumen ejecutivo del día, reconciliado con Jira, Outlook y Teams en solo lectura, y su <b>tablero</b> en HTML.</li>
@@ -369,10 +334,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <p class="ld-k">Agentes</p>
         <div class="ld-chips"><code>brief-jira</code><code>brief-outlook</code><code>brief-teams</code><code>redactor-correos</code></div>
       </article>
-      <article class="kz-card ld-exp" id="exp-ingenieria">
-        <h3><span class="ld-num">2</span>Ingeniería</h3>
-        <p>Tus herramientas de líder técnico y tu equipo.</p>
-        <ul class="ld-feats">
+      <article class="kz-cols__item ld-exp" id="exp-ingenieria">
+        <h3 class="kz-cols__title"><span class="ld-num">2</span>Ingeniería</h3>
+        <p class="kz-cols__text">Tus herramientas de líder técnico y tu equipo.</p>
+        <ul class="ld-lista">
           <li><b>Planear:</b> sprint con el código revisado por agentes, matriz de tiempos y un revisor adversarial. Nada se escribe en Jira sin tu OK.</li>
           <li><b>Entregar:</b> el PR contra sus criterios de aceptación, certificación funcional, paquete de paso a producción y regresión guiada.</li>
           <li><b>Equipo:</b> quién sabe de qué, quién está libre y el status de la célula con Gantt en días hábiles.</li>
@@ -385,10 +350,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <p class="ld-k">Agentes</p>
         <div class="ld-chips"><code>revisor-estimacion</code><code>refutador-requerimiento</code></div>
       </article>
-      <article class="kz-card ld-exp" id="exp-conocimiento">
-        <h3><span class="ld-num">3</span>Conocimiento</h3>
-        <p>Lo que sabes, lo que aprendes y cómo lo encuentras.</p>
-        <ul class="ld-feats">
+      <article class="kz-cols__item ld-exp" id="exp-conocimiento">
+        <h3 class="kz-cols__title"><span class="ld-num">3</span>Conocimiento</h3>
+        <p class="kz-cols__text">Lo que sabes, lo que aprendes y cómo lo encuentras.</p>
+        <ul class="ld-lista">
           <li><b>Corteza:</b> tus lecciones técnicas como notas cortas con su porqué, que entran a Claude Code por tipo de archivo en cualquier proyecto.</li>
           <li><b>Sueño y Aprendizaje:</b> cada semana se proponen lecciones a partir de tu bitácora; tú decides en la consola cuáles entran.</li>
           <li><b>Búsqueda:</b> busca por significado en tus notas antes de abrir el código, y nunca dice «no existe» sin haber barrido todas las fuentes.</li>
@@ -399,10 +364,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <p class="ld-k">Comandos</p>
         <div class="ld-chips"><code>/buscar</code></div>
       </article>
-      <article class="kz-card ld-exp" id="exp-administracion">
-        <h3><span class="ld-num">4</span>Administración</h3>
-        <p>Que el sistema esté sano, cueste lo justo y se vea como tu marca.</p>
-        <ul class="ld-feats">
+      <article class="kz-cols__item ld-exp" id="exp-administracion">
+        <h3 class="kz-cols__title"><span class="ld-num">4</span>Administración</h3>
+        <p class="kz-cols__text">Que el sistema esté sano, cueste lo justo y se vea como tu marca.</p>
+        <ul class="ld-lista">
           <li><b>Salud del sistema:</b> en la consola, qué está caído, desde cuándo y qué hacer.</li>
           <li><b>Encender y pausar</b> en todas tus sesiones, y el <b>dial de exigencia</b>, de «fácil» a «cuartel».</li>
           <li><b>Uso de IA:</b> tokens por semana y por día, reparto laboral y personal, sesiones más pesadas, costo equivalente, cuánto pesa el propio plugin y el límite semanal de tu plan.</li>
@@ -422,16 +387,17 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <h2 id="consola-t">La consola, en vivo</h2>
     <p class="ld-sub">Tu estado en una sola vista local: lo que vence, tu bitácora, tu corteza y tu aprendizaje. Lo que aprendes en el trabajo te sirve en tus proyectos y al revés, pero las alarmas de la empresa no te persiguen a casa.</p>
     <div class="ld-live" role="region" aria-label="Consola real con datos de ejemplo">
-      <div class="chrome"><i></i><i></i><i></i><span>/consola · demostración<span class="ld-solo-esc-t"> · tócala</span></span>
-        <a class="ld-live-open ld-solo-esc" href="#como-aprende">Saltar ↓</a><a class="ld-live-open ld-solo-esc" href="demo/consola.html#corteza" target="_blank" rel="noopener">Pantalla completa ↗</a></div>
+      <div class="chrome"><i></i><i></i><i></i><span>/consola, demostración<span class="ld-solo-esc-t">: tócala</span></span>
+        <a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="#como-aprende">Saltar ↓</a><a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="demo/consola.html#corteza" target="_blank" rel="noopener">Pantalla completa ↗</a></div>
       <a class="ld-live-shot" href="demo/consola.html#corteza" target="_blank" rel="noopener">
         <img src="assets/consola-corteza.jpg" alt="La vista Corteza de la consola: lóbulos de lecciones por tema, el arco de control y el sueño" loading="lazy" width="1180" height="720">
         <span>Abrir la consola en pantalla completa ↗</span>
       </a>
-      <iframe src="demo/consola.html#corteza" title="Consola de Korteza con datos de ejemplo" loading="lazy"></iframe>
+      <!-- Sin #corteza: al abrir una vista por el hash, la consola desplaza también esta página hasta el iframe -->
+      <iframe src="demo/consola.html" title="Consola de Korteza con datos de ejemplo" loading="lazy"></iframe>
     </div>
-    <p class="ld-cap">Es la consola de verdad, la que abre <code>/consola</code>, generada por el mismo build con un estado de ejemplo. <span class="ld-solo-esc-t">Prueba la Corteza: toca una neurona, busca una lección y cambia el ámbito a <b>Personal</b>.</span><span class="ld-solo-m">Ábrela en pantalla completa para tocar las neuronas, buscar una lección y cambiar el ámbito.</span></p>
-    <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/consola</span></code><button aria-label="Copiar: /consola" type="button" data-copy="/consola">Copiar</button></div>
+    <p class="ld-cap">Es la consola de verdad, la que abre <code>/consola</code>, generada por el mismo build con un estado de ejemplo. <span class="ld-solo-esc-t">Abre la pestaña Corteza: toca una neurona, busca una lección y cambia el ámbito a <b>Personal</b>.</span><span class="ld-solo-m">Ábrela en pantalla completa para tocar las neuronas, buscar una lección y cambiar el ámbito.</span></p>
+    <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/consola</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /consola" type="button" data-copy="/consola">Copiar</button></div>
     <p class="ld-note" style="margin-top:14px">La consola es una <b>vista local</b>, igual que el tablero: se genera desde tu estado y <b>nunca se publica</b>. La demostración de arriba usa datos ficticios.</p>
   </section>
 
@@ -442,8 +408,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <div class="ld-vid ld-vid--lado" id="sec-aprende">
       <div>
-        <p class="ld-over">Desde la 5.0 · «Cerebro real»</p>
-        <h3 id="aprende">Ahora <span>aprende.</span></h3>
+        <p class="ld-desde">Desde la 5.0, con el plan «Cerebro real»</p>
+        <h3 id="aprende">Ahora aprende.</h3>
         <p class="ld-prose" style="margin-top:10px">Lo que le dices queda en una nota, la nota se parte en trozos y cada trozo se vuelve un vector con un modelo que corre en tu PC. La próxima vez que preguntes, aunque sea con otras palabras, busca por significado en tus notas antes de abrir el código.</p>
         <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con los trozos y se encienden los más parecidos. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo y el cierre del video conserva el nombre de antes.</p></div></details>
       </div>
@@ -456,8 +422,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
     <div class="ld-vid ld-vid--lado" id="sec-suena">
       <div>
-        <p class="ld-over">Desde la 3.17 · el sueño semanal</p>
-        <h3 id="suena">Ahora <span>sueña.</span></h3>
+        <p class="ld-desde">Desde la 3.17: el sueño semanal</p>
+        <h3 id="suena">Ahora sueña.</h3>
         <p class="ld-prose" style="margin-top:10px">Cada viernes repasa tu semana, junta los errores que se repiten y te propone la lección. Si la apruebas, entra a tu <b>corteza</b> y te acompaña en <b>todos</b> tus proyectos: los de la empresa y los tuyos.</p>
         <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">El viernes a las 17:30 la bitácora de la semana muestra cinco veces el mismo error en proyectos de la empresa y personales. El sistema se va a dormir, junta esos casos y propone una lección: «Lo que el código puede calcular no se le pregunta al modelo». Tú la apruebas, entra a la corteza y queda disponible en todos tus proyectos. Al cambiar a una sesión personal se apaga el control de la empresa; el saber no. Cierra con «Ahora sueña» y el comando /consola; el cierre conserva el nombre de antes.</p></div></details>
       </div>
@@ -468,17 +434,17 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       </figure>
     </div>
 
-    <div class="ld-cards" style="margin-top:32px">
-      <article class="kz-card ld-card"><h3>Corteza · saber común</h3><p>Tu banco de lecciones técnicas, una nota atómica cada una: el <b>título es la regla</b>, con su porqué, el caso donde nació y cuándo no aplica. Entran a Claude Code <b>por tipo de archivo</b>, en cualquier proyecto, de la empresa o tuyo.</p></article>
-      <article class="kz-card ld-card"><h3>Control por ámbito</h3><p>El <b>ámbito</b> (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal callan el vigía de correo, el de reglas y el núcleo de la empresa. El guardia de producción sigue activo.</p></article>
-      <article class="kz-card ld-card" id="tres-casos"><h3>El sueño semanal</h3><p>Cada viernes un proceso de solo lectura repasa la semana de bitácora y <b>propone</b> lecciones nuevas o ajustes. Nada entra a tu corteza sin que lo apruebes en Aprendizaje. Cuando un ajuste junta tres casos o más, el sueño propone subir la lección a regla dura, pero solo sube si tú la apruebas con «aprender»; con «como criterio» queda como consideración. Los casos son la evidencia para proponerla; no la aprueban.</p></article>
-      <article class="kz-card ld-card"><h3>Aprendizaje · tu lección</h3><p>Las propuestas se responden en la pestaña <b>Aprendizaje</b>, una tarjeta a la vez: <b>aprender</b> (entra como regla), <b>como criterio</b>, <b>descartar</b> u <b>omitir</b>. Nada se escribe hasta «Finalizar lección», nada se borra y al final ves las conexiones nuevas en tu corteza.</p></article>
+    <div class="kz-cols kz-cols--2 ld-cols-sep">
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Corteza: saber común</h3><p class="kz-cols__text">Tu banco de lecciones técnicas, una nota atómica cada una: el <b>título es la regla</b>, con su porqué, el caso donde nació y cuándo no aplica. Entran a Claude Code <b>por tipo de archivo</b>, en cualquier proyecto, de la empresa o tuyo.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Control por ámbito</h3><p class="kz-cols__text">El <b>ámbito</b> (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal callan el vigía de correo, el de reglas y el núcleo de la empresa. El guardia de producción sigue activo.</p></article>
+      <article class="kz-cols__item" id="tres-casos"><h3 class="kz-cols__title">El sueño semanal</h3><p class="kz-cols__text">Cada viernes un proceso de solo lectura repasa la semana de bitácora y <b>propone</b> lecciones nuevas o ajustes. Nada entra a tu corteza sin que lo apruebes en Aprendizaje. Cuando un ajuste junta tres casos o más, el sueño propone subir la lección a regla dura, pero solo sube si tú la apruebas con «aprender»; con «como criterio» queda como consideración. Los casos son la evidencia para proponerla; no la aprueban.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Aprendizaje: tu lección</h3><p class="kz-cols__text">Las propuestas se responden en la pestaña <b>Aprendizaje</b>, una tarjeta a la vez: <b>aprender</b> (entra como regla), <b>como criterio</b>, <b>descartar</b> u <b>omitir</b>. Nada se escribe hasta «Finalizar lección», nada se borra y al final ves las conexiones nuevas en tu corteza.</p></article>
     </div>
     <details class="ld-more"><summary>Cómo cuida lo que sabe</summary><div class="ld-in">
-      <div class="ld-cards ld-cards--3">
-        <article class="kz-card ld-card"><h3>Olvidar archivando</h3><p>Nada se borra. Un diario se archiva solo cuando su semana ya está consolidada, y cada ajuste de una lección deja su versión anterior en el historial.</p></article>
-        <article class="kz-card ld-card"><h3>Integridad contextual</h3><p>Lo que cruza de contexto es la lección <b>abstraída</b>. Una lista de términos confidenciales (clientes, servidores, personas) bloquea las lecciones de la corteza que los nombren.</p></article>
-        <article class="kz-card ld-card"><h3>Tu criterio primero</h3><p>Antes de proponer una arquitectura, Claude te pregunta qué harías tú y después contrasta. En lo operativo propone directo.</p></article>
+      <div class="kz-cols kz-cols--3">
+        <article class="kz-cols__item"><h3 class="kz-cols__title">Olvidar archivando</h3><p class="kz-cols__text">Nada se borra. Un diario se archiva solo cuando su semana ya está consolidada, y cada ajuste de una lección deja su versión anterior en el historial.</p></article>
+        <article class="kz-cols__item"><h3 class="kz-cols__title">Integridad contextual</h3><p class="kz-cols__text">Lo que cruza de contexto es la lección <b>abstraída</b>. Una lista de términos confidenciales (clientes, servidores, personas) bloquea las lecciones de la corteza que los nombren.</p></article>
+        <article class="kz-cols__item"><h3 class="kz-cols__title">Tu criterio primero</h3><p class="kz-cols__text">Antes de proponer una arquitectura, Claude te pregunta qué harías tú y después contrasta. En lo operativo propone directo.</p></article>
       </div>
     </div></details>
     <details class="ld-more"><summary>De dónde sale la idea</summary><div class="ld-in"><p class="ld-prose">Corteza prefrontal y neocórtex: el control depende del contexto, el saber no. La consolidación durante el sueño (sistemas de aprendizaje complementarios) y las memorias de razonamiento de los agentes de 2025 (ReasoningBank, ACE) inspiran el sueño semanal. La integridad contextual de Nissenbaum define qué puede cruzar de un contexto a otro.</p></div></details>
@@ -486,8 +452,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
   <!-- ===================== 6 · Tiene equipo ===================== -->
   <section class="ld-sec" id="sec-equipo" aria-labelledby="equipo">
-    <p class="ld-over">Desde la 4.0 · agentes con cara, oficio y memoria</p>
-    <h2 id="equipo">Tiene <span class="ld-gr">equipo.</span></h2>
+    <p class="ld-desde">Desde la 4.0: agentes con cara, oficio y memoria</p>
+    <h2 id="equipo">Tiene equipo.</h2>
     <p class="ld-sub">Cada subagente de Claude Code tiene su <b>mascota</b>, su <b>ficha</b> (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> en Markdown que crece con cada trabajo. En la consola los ves trabajar, y en la <b>oficina 3D</b> tienen escritorio.</p>
     <figure class="ld-reel">
       <video src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
@@ -497,12 +463,12 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el agente revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
 
     <div class="eq-escena" aria-labelledby="eq-fam-t">
-      <p class="eq-k" id="eq-fam-t">Cada familia se reconoce de un vistazo</p>
+      <h3 class="eq-k" id="eq-fam-t">Cada familia se reconoce de un vistazo</h3>
       <div class="eq-fams" id="eq-fams"></div>
       <p class="eq-pista">Toca o pasa el cursor sobre una mascota: se pone a trabajar. En la consola lo hacen solas, cuando el agente trabaja de verdad.</p>
     </div>
     <div class="eq-escena">
-      <p class="eq-k">De dónde sale cada rasgo</p>
+      <h3 class="eq-k">De dónde sale cada rasgo</h3>
       <div class="eq-anat">
         <div id="eq-anat-m" aria-hidden="true"></div>
         <ul class="eq-reglas">
@@ -513,8 +479,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         </ul>
       </div>
       <div class="eq-dos">
-        <div class="eq-caja"><p class="eq-k" style="margin:0">La ficha</p><p>Oficio, lema, objetivo, meta de cierre y límites, como un compañero con contrato. Los tuyos se crean y editan en la consola, en Ingeniería · Agentes; los de Korteza y los de terceros llevan candado.</p></div>
-        <div class="eq-caja"><p class="eq-k" style="margin:0">La memoria</p><p>Usa la memoria nativa de Claude Code (<code>memory: user</code>). <b>Conocimiento</b>: lo escribes tú. <b>Experiencia</b>: la escribe el agente al terminar. Todo en Markdown en <code>~/.claude/agent-memory/&lt;agente&gt;/</code>.</p></div>
+        <div class="eq-caja"><h4 class="eq-k">La ficha</h4><p>Oficio, lema, objetivo, meta de cierre y límites, como un compañero con contrato. Los tuyos se crean y editan en la consola, en Ingeniería, Agentes; los de Korteza y los de terceros llevan candado.</p></div>
+        <div class="eq-caja"><h4 class="eq-k">La memoria</h4><p>Usa la memoria nativa de Claude Code (<code>memory: user</code>). <b>Conocimiento</b>: lo escribes tú. <b>Experiencia</b>: la escribe el agente al terminar. Todo en Markdown en <code>~/.claude/agent-memory/&lt;agente&gt;/</code>.</p></div>
       </div>
     </div>
     <figure class="eq-ofi">
@@ -528,11 +494,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <h2 id="why">Por qué importa</h2>
     <p class="ld-sub">Todos derivamos bajo presión. Korteza no te juzga: nombra la señal y te devuelve al foco.</p>
     <div class="ld-scenes">
-      <div class="ld-scn"><div class="drift"><p class="lbl">▬ tu tendencia</p><p>Llevas la mañana puliendo un detalle que ya cumple. Se siente productivo.</p></div><div class="catch"><p class="lbl">◆ korteza</p><p>«Eso ya cumple el objetivo. Tu prioridad #1 vence en 6 días y hoy no avanzó: el costo de seguir puliendo es real.»</p></div></div>
-      <div class="ld-scn"><div class="drift"><p class="lbl">▬ tu tendencia</p><p>Entra un correo con «URGENTE» y lo tomas de inmediato.</p></div><div class="catch"><p class="lbl">◆ korteza</p><p>«Esa incidencia ya tiene dueño y no es tu punto. Toca la ventana de tu entrega: quédate en lo #1.»</p></div></div>
-      <div class="ld-scn"><div class="drift"><p class="lbl">▬ tu tendencia</p><p>Le prometes una fecha al cliente sobre la marcha.</p></div><div class="catch"><p class="lbl">◆ korteza</p><p>«Estimaste para 2 personas y vas con 1. Valida el esfuerzo antes de aceptar, y avisa hoy, no el día de la entrega.»</p></div></div>
-      <div class="ld-scn"><div class="drift"><p class="lbl">▬ tu tendencia</p><p>El desarrollador dice que el punto 4 «ya quedó». Lo das por hecho.</p></div><div class="catch"><p class="lbl">◆ korteza</p><p>«En Jira, PROY-151 sigue en <i>Por hacer</i>. El status es la evidencia; el comentario no. El día de la entrega, quien mire Jira solo verá el campo.»</p></div></div>
-      <div class="ld-scn"><div class="drift"><p class="lbl">▬ tu tendencia</p><p>Tu jefe te pregunta en el pasillo qué avanzaste esta semana. Titubeas.</p></div><div class="catch"><p class="lbl">◆ korteza</p><p>«Aquí está, sale de la bitácora: 3 avances en tu #1, el riesgo que comunicaste el martes y el compromiso que sigues esperando del cliente.»</p></div></div>
+      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Llevas la mañana puliendo un detalle que ya cumple. Se siente productivo.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Eso ya cumple el objetivo. Tu prioridad #1 vence en 6 días y hoy no avanzó: el costo de seguir puliendo es real.»</p></div></div>
+      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Entra un correo con «URGENTE» y lo tomas de inmediato.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Esa incidencia ya tiene dueño y no es tu punto. Toca la ventana de tu entrega: quédate en lo #1.»</p></div></div>
+      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Le prometes una fecha al cliente sobre la marcha.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Estimaste para 2 personas y vas con 1. Valida el esfuerzo antes de aceptar, y avisa hoy, no el día de la entrega.»</p></div></div>
+      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>El desarrollador dice que el punto 4 «ya quedó». Lo das por hecho.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«En Jira, PROY-151 sigue en <i>Por hacer</i>. El status es la evidencia; el comentario no. El día de la entrega, quien mire Jira solo verá el campo.»</p></div></div>
+      <div class="ld-scn"><div class="drift"><p class="lbl">Tu tendencia</p><p>Tu jefe te pregunta en el pasillo qué avanzaste esta semana. Titubeas.</p></div><div class="catch"><p class="lbl">Korteza</p><p>«Aquí está, sale de la bitácora: 3 avances en tu #1, el riesgo que comunicaste el martes y el compromiso que sigues esperando del cliente.»</p></div></div>
     </div>
   </section>
 
@@ -580,8 +546,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <details class="ld-deep" id="vigia">
       <summary><span class="t">Vigía de compromisos, punto por punto</span><span class="d">Se vigila el punto prometido, no la issue. Corre al abrir cada sesión y a pedido con <code>/vigia</code>.</span></summary>
       <div class="ld-deep-body">
-        <p class="ld-note ld-note--warn"><b>Por qué existe.</b> Un alcance de 10 puntos se descubrió roto el día de la entrega: cuatro puntos sin responsable, uno sin ticket y cinco «hechos» que en Jira seguían sin empezar. Las señales llevaban días sueltas en el tablero; nadie las había conectado con la promesa.</p>
-        <ul class="ld-rules">
+        <p class="ld-note"><b>Por qué existe.</b> Un alcance de 10 puntos se descubrió roto el día de la entrega: cuatro puntos sin responsable, uno sin ticket y cinco «hechos» que en Jira seguían sin empezar. Las señales llevaban días sueltas en el tablero; nadie las había conectado con la promesa.</p>
+        <ul class="ld-lista">
           <li><b>Un alcance = una nota</b> en <code>estado/alcances/</code> con su <b>fuente viva</b> declarada (el Excel, el acta, la JQL). Los puntos no se copian: se leen de la fuente.</li>
           <li><b>Se cruza todos los días hábiles</b>, y el resultado se escribe en la nota (<code>verificado_el</code> y contadores). Un alcance que no se cruza hoy está sin vigilancia.</li>
           <li><b>Por clave, nunca por título.</b> Dos puntos fusionados en una issue se declaran en la nota, para que no salgan «sin ticket» existiendo.</li>
@@ -615,7 +581,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 <div class="ln"><span class="cmt"># cada CRÍTICO se atiende o se declara por escrito por qué no</span></div>
           </div>
         </div>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/vigia</span></code><button aria-label="Copiar: /vigia" type="button" data-copy="/vigia">Copiar</button></div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/vigia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /vigia" type="button" data-copy="/vigia">Copiar</button></div>
       </div>
     </details>
     <details class="ld-deep" id="hitos">
@@ -671,12 +637,12 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 <div class="ln">- <b>TS:</b> <span class="arg">08:00-09:30</span> | <span class="cm">PROY-142</span> | Desarrollo | Cliente A | est=2h | Ajuste del filtro de reportes | commit abc123</div>
           </div>
         </div>
-        <ul class="ld-rules">
+        <ul class="ld-lista">
           <li><b>Se valida al escribir</b>: rango que avanza, clave con formato de issue, y categoría y cliente que existan en tu configuración. Si no cuadra, la línea no entra.</li>
           <li><b>Sin issue no se arranca</b>: cada tramo de trabajo cuelga de una clave de Jira.</li>
           <li><b>Nunca se rellenan horas.</b> <code>/timesheet</code> arma el borrador del día desde las líneas TS, mide la cobertura con issue, <b>declara los huecos</b> y exporta a CSV o XLSX cuando tú lo aceptas. Nunca envía nada.</li>
         </ul>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/timesheet</span></code><button aria-label="Copiar: /timesheet" type="button" data-copy="/timesheet">Copiar</button></div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/timesheet</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /timesheet" type="button" data-copy="/timesheet">Copiar</button></div>
       </div>
     </details>
 
@@ -684,11 +650,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <details class="ld-deep" id="equipo-lider">
       <summary><span class="t">Tu equipo, a la vista</span><span class="d">Para quien lidera: quién sabe de qué, quién está libre y cuánto cuesta de verdad lo que se pide.</span></summary>
       <div class="ld-deep-body">
-        <div class="ld-cards">
-          <article class="kz-card ld-card"><h3><code>/quien</code></h3><p>Módulo de personas: quién sabe de qué, quién está libre y qué hacía cada quien. «¿Quién conoce el módulo de reportes y está libre esta semana?» → Ana, con 2 días hábiles libres.</p></article>
-          <article class="kz-card ld-card"><h3><code>/status-celula</code></h3><p>Tablero del equipo con <b>cronograma Gantt de ocupación</b> en días hábiles (con los festivos que configures): Luis ocupado hasta el jueves con PROY-142, Ana libre desde el martes.</p></article>
-          <article class="kz-card ld-card"><h3><code>planear-sprint</code></h3><p>Mapea el código con agentes y clasifica cada pedido: <i>existe · existe con diferencia · en otra rama o cliente · nuevo · solo parametrización · contradice la historia</i>. Lo parte en subtareas y lo estima con una matriz de tiempos para devs que usan IA de copiloto.</p></article>
-          <article class="kz-card ld-card"><h3><code>revisor-estimacion</code></h3><p>Agente adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
+        <div class="kz-cols kz-cols--2">
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/quien</code></h3><p class="kz-cols__text">Módulo de personas: quién sabe de qué, quién está libre y qué hacía cada quien. «¿Quién conoce el módulo de reportes y está libre esta semana?» → Ana, con 2 días hábiles libres.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>/status-celula</code></h3><p class="kz-cols__text">Tablero del equipo con <b>cronograma Gantt de ocupación</b> en días hábiles (con los festivos que configures): Luis ocupado hasta el jueves con PROY-142, Ana libre desde el martes.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>planear-sprint</code></h3><p class="kz-cols__text">Mapea el código con agentes y clasifica cada pedido: <i>existe, existe con diferencia, en otra rama o cliente, nuevo, solo parametrización o contradice la historia</i>. Lo parte en subtareas y lo estima con una matriz de tiempos para devs que usan IA de copiloto.</p></article>
+          <article class="kz-cols__item"><h3 class="kz-cols__title"><code>revisor-estimacion</code></h3><p class="kz-cols__text">Agente adversarial de solo lectura: busca sobreestimación, cosas que ya existen y duplicados. El resultado es un cronograma interactivo para aceptar y exportar. <b>Nunca escribe en Jira sin tu OK.</b></p></article>
         </div>
       </div>
     </details>
@@ -697,9 +663,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <details class="ld-deep" id="buscar">
       <summary><span class="t">Nunca «no existe» sin haber buscado</span><span class="d">Afirmar que algo no está escrito exige barrer todas las fuentes, no una carpeta.</span></summary>
       <div class="ld-deep-body">
-        <div class="ld-scn"><div class="drift"><p class="lbl">▬ sin el hook</p><p>«El acuerdo del equipo no dice nada sobre eso.» Se buscó en una sola carpeta; la regla estaba en otra.</p></div><div class="catch"><p class="lbl">◆ con korteza</p><p>El hook <code>Stop</code> frena <b>una vez</b> esa respuesta si en el turno no se corrió la búsqueda. Primero <code>/buscar</code>; después, si de verdad no aparece, se dice dónde se buscó.</p></div></div>
+        <div class="ld-scn"><div class="drift"><p class="lbl">Sin el hook</p><p>«El acuerdo del equipo no dice nada sobre eso.» Se buscó en una sola carpeta; la regla estaba en otra.</p></div><div class="catch"><p class="lbl">Con Korteza</p><p>El hook <code>Stop</code> frena <b>una vez</b> esa respuesta si en el turno no se corrió la búsqueda. Primero <code>/buscar</code>; después, si de verdad no aparece, se dice dónde se buscó.</p></div></div>
         <p class="ld-prose"><code>/buscar</code> barre tu estado, el núcleo y las skills del plugin, tus instrucciones globales y la memoria persistente, y las carpetas extra que declares en la configuración (de los PDF y archivos de Office compara el nombre). Sin distinguir mayúsculas ni tildes.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/buscar</span> <span class="arg">"acuerdo de equipo" "reglas del equipo"</span></code><button aria-label="Copiar: /buscar &quot;acuerdo de equipo&quot; &quot;reglas del equipo&quot;" type="button" data-copy='/buscar "acuerdo de equipo" "reglas del equipo"'>Copiar</button></div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/buscar</span> <span class="arg">"acuerdo de equipo" "reglas del equipo"</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /buscar &quot;acuerdo de equipo&quot; &quot;reglas del equipo&quot;" type="button" data-copy='/buscar "acuerdo de equipo" "reglas del equipo"'>Copiar</button></div>
       </div>
     </details>
     <details class="ld-deep" id="notas">
@@ -723,7 +689,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 <div class="ln"><span class="cmt">---</span></div>
           </div>
         </div>
-        <ul class="ld-rules">
+        <ul class="ld-lista">
           <li><b>Carpetas con contrato</b>: <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>handoff/</code>, <code>timesheet/</code>.</li>
           <li><b>Las decisiones son append-only</b>: una decisión no se edita, se reemplaza con otra que la cite.</li>
           <li><b>IDs estables</b> (<code>R-03</code>, <code>C-07</code>, <code>A-001</code>) para cruzarlas entre el brief, el vigía y la consola.</li>
@@ -733,11 +699,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     <details class="ld-deep" id="handoff">
       <summary><span class="t">Checkpoint y retomar, por frentes</span><span class="d">Cerrar un tramo dejándolo retomable, y volver mañana sin releer todo.</span></summary>
       <div class="ld-deep-body">
-        <div class="ld-lanes">
-          <article class="kz-card ld-lane"><span class="kz-tag kz-tag--qa">checkpoint</span><h3 class="ld-h3" style="margin:4px 0">Cierra el tramo</h3><p class="ld-prose">En un proyecto normal deja un <code>HANDOFF.md</code> en la raíz.</p>
-            <ol><li>En raíces con varios frentes escribe solo <code>handoff/&lt;frente&gt;.md</code>.</li><li>Actualiza su fila del índice generado, <b>con candado</b>: dos pestañas no se pisan.</li><li>Guarda en memoria y deja commit si es repo git.</li></ol></article>
-          <article class="kz-card ld-lane"><span class="kz-tag kz-tag--vigente">retomar</span><h3 class="ld-h3" style="margin:4px 0">Vuelve al contexto</h3><p class="ld-prose">Lee el handoff, la memoria y git, y entrega pendientes priorizados.</p>
-            <ol><li>Con varios frentes, primero muestra el índice.</li><li><b>Pregunta de qué frente vas a hablar</b> antes de leer nada.</li><li>Solo entonces carga ese frente.</li></ol></article>
+        <div class="kz-cols kz-cols--2">
+          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">checkpoint</span><h3 class="kz-cols__title">Cierra el tramo</h3><p class="kz-cols__text">En un proyecto normal deja un <code>HANDOFF.md</code> en la raíz.</p>
+            <ol class="ld-lista"><li>En raíces con varios frentes escribe solo <code>handoff/&lt;frente&gt;.md</code>.</li><li>Actualiza su fila del índice generado, <b>con candado</b>: dos pestañas no se pisan.</li><li>Guarda en memoria y deja commit si es repo git.</li></ol></article>
+          <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">retomar</span><h3 class="kz-cols__title">Vuelve al contexto</h3><p class="kz-cols__text">Lee el handoff, la memoria y git, y entrega pendientes priorizados.</p>
+            <ol class="ld-lista"><li>Con varios frentes, primero muestra el índice.</li><li><b>Pregunta de qué frente vas a hablar</b> antes de leer nada.</li><li>Solo entonces carga ese frente.</li></ol></article>
         </div>
       </div>
     </details>
@@ -757,20 +723,20 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
             </tbody>
           </table>
         </div>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/exigencia</span></code><button aria-label="Copiar: /exigencia" type="button" data-copy="/exigencia">Copiar</button></div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/exigencia</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /exigencia" type="button" data-copy="/exigencia">Copiar</button></div>
       </div>
     </details>
     <details class="ld-deep" id="marcas">
       <summary><span class="t">Tus marcas, en todo lo que genera</span><span class="d">Informes, presentaciones, artefactos y la terminal salen con la marca que elijas: laboral o personal, nunca asumida.</span></summary>
       <div class="ld-deep-body">
-        <ul class="ld-rules">
-          <li><b>Consola · Administración · Marcas</b>: cada marca con su nombre, lema, 12 colores, logo para documentos, marca de agua e ícono, y su <b>ámbito, laboral o personal</b>. Una predeterminada por ámbito, con un documento de ejemplo y la terminal a la vista mientras la editas.</li>
+        <ul class="ld-lista">
+          <li><b>Consola, Administración, Marcas</b>: cada marca con su nombre, lema, 12 colores, logo para documentos, marca de agua e ícono, y su <b>ámbito, laboral o personal</b>. Una predeterminada por ámbito, con un documento de ejemplo y la terminal a la vista mientras la editas.</li>
           <li><b>Antes de generar</b> un informe, una presentación o un artefacto, te pregunta qué marca usar mostrando todas, con la del ámbito del documento ya marcada, y la opción «Sin marca».</li>
           <li><b>Tu organización puede repartir su marca</b> dentro del plugin, cifrada (AES-256 con clave derivada por scrypt). Quien tenga el código la abre en la consola con sus colores y su logo; un código equivocado no abre nada y el código no se guarda. Sin código, empiezas desde 5 paletas de referencia.</li>
-          <li><b>Consola · Administración · Terminal</b>: prende o apaga el tema de una de tus marcas en Windows Terminal (pestañas, colores, ícono y marca de agua), en Claude Code (línea de estado, barras en los mensajes, bienvenida) y en el prompt de PowerShell y CMD, con previsualización antes de guardar.</li>
+          <li><b>Consola, Administración, Terminal</b>: prende o apaga el tema de una de tus marcas en Windows Terminal (pestañas, colores, ícono y marca de agua), en Claude Code (línea de estado, barras en los mensajes, bienvenida) y en el prompt de PowerShell y CMD, con previsualización antes de guardar.</li>
           <li><b>Restaurar pestañas</b>: si la ventana se cierra sin querer, al abrirla vuelven las mismas pestañas, cada una en su carpeta, y cerrar varias pide confirmación.</li>
         </ul>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/marca-terminal</span></code><button aria-label="Copiar: /marca-terminal" type="button" data-copy="/marca-terminal">Copiar</button></div>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/marca-terminal</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /marca-terminal" type="button" data-copy="/marca-terminal">Copiar</button></div>
       </div>
     </details>
   </section>
@@ -779,10 +745,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <section class="ld-sec" id="privacidad" aria-labelledby="privacidad-t">
     <h2 id="privacidad-t">Privacidad y límites</h2>
     <p class="ld-sub">Qué queda en tu equipo, qué sale solo si lo enciendes y qué no promete.</p>
-    <div class="ld-cards ld-cards--3">
-      <article class="kz-card ld-card"><span class="kz-tag kz-tag--vigente">Local</span><h3>Lo que queda en tu equipo</h3><p>Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y agentes) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
-      <article class="kz-card ld-card"><span class="kz-tag kz-tag--bloqueado">Opcional</span><h3>Lo que sale solo si lo enciendes</h3><p><b>Copia en Supabase:</b> el contenido de las notas se cifra en tu equipo antes de subir; los vectores de búsqueda, la ruta y el título viajan legibles. <b>Bot de Telegram:</b> los mensajes pasan por los servidores de Telegram, sin cifrado de extremo a extremo; es un riesgo que aceptas al encenderlo. <b>Pasada nocturna:</b> viene apagada; si la enciendes, destila hechos de la bitácora del día y los escribe sin pasar por Aprendizaje.</p></article>
-      <article class="kz-card ld-card"><span class="kz-tag kz-tag--neutral">Límites</span><h3>Lo que no promete</h3><p>No evita todos los errores ni reemplaza tu criterio: avisa con lo que hay en tus fuentes. Si un conector se cae, el brief queda incompleto y la consola lo dice. El guardia es una red de prevención: si él mismo falla, deja pasar; la protección de fondo son los permisos reales de tus bases.</p></article>
+    <div class="kz-cols kz-cols--3">
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que queda en tu equipo</h3><p class="kz-cols__text">Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y agentes) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que sale solo si lo enciendes</h3><p class="kz-cols__text"><b>Copia en Supabase:</b> el contenido de las notas se cifra en tu equipo antes de subir; los vectores de búsqueda, la ruta y el título viajan legibles. <b>Bot de Telegram:</b> los mensajes pasan por los servidores de Telegram, sin cifrado de extremo a extremo; es un riesgo que aceptas al encenderlo. <b>Pasada nocturna:</b> viene apagada; si la enciendes, destila hechos de la bitácora del día y los escribe sin pasar por Aprendizaje.</p></article>
+      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que no promete</h3><p class="kz-cols__text">No evita todos los errores ni reemplaza tu criterio: avisa con lo que hay en tus fuentes. Si un conector se cae, el brief queda incompleto y la consola lo dice. El guardia es una red de prevención: si él mismo falla, deja pasar; la protección de fondo son los permisos reales de tus bases.</p></article>
     </div>
   </section>
 
@@ -790,19 +756,19 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <section class="ld-sec" aria-labelledby="inst">
     <h2 id="inst">Instalar y arrancar</h2>
     <p class="ld-sub">Seis pasos. Los tres primeros son la instalación; el resto, tu puesta a punto.</p>
-    <ol class="ld-steps">
-      <li class="kz-card ld-step"><h3><span class="ld-num">1</span>Registra el marketplace</h3><p>Le dice a Claude Code <em>dónde</em> viven los plugins. No instala nada todavía.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button aria-label="Copiar: /plugin marketplace add Jhonatan0911/personal-os-plugin" type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin">Copiar</button></div></li>
-      <li class="kz-card ld-step"><h3><span class="ld-num">2</span>Instala el plugin</h3><p>Formato <code>plugin@marketplace</code>. El id técnico sigue siendo <code>personal-os</code>.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button aria-label="Copiar: /plugin install personal-os@everest-personal-os" type="button" data-copy="/plugin install personal-os@everest-personal-os">Copiar</button></div></li>
-      <li class="kz-card ld-step"><h3><span class="ld-num">3</span>Reinicia Claude Code</h3><p>Los hooks (arranque, cada prompt y cierre de turno) se cargan al iniciar la sesión. Requieren <code>node</code> en el PATH.</p></li>
-      <li class="kz-card ld-step"><h3><span class="ld-num">4</span>Siembra tu estado</h3><p>Crea tu carpeta de estado <b>privada</b> y tu configuración. Puedes correrlo otra vez: nunca pisa nada.</p>
+    <ol class="kz-cols kz-cols--2 ld-steps">
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">1</span>Registra el marketplace</h3><p class="kz-cols__text">Le dice a Claude Code <em>dónde</em> viven los plugins. No instala nada todavía.</p>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr>personal-os-plugin</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin marketplace add Jhonatan0911/personal-os-plugin" type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin">Copiar</button></div></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">2</span>Instala el plugin</h3><p class="kz-cols__text">Formato <code>plugin@marketplace</code>. El id técnico sigue siendo <code>personal-os</code>.</p>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg">personal-os@<wbr>everest-personal-os</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin install personal-os@everest-personal-os" type="button" data-copy="/plugin install personal-os@everest-personal-os">Copiar</button></div></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">3</span>Reinicia Claude Code</h3><p class="kz-cols__text">Los hooks (arranque, cada prompt y cierre de turno) se cargan al iniciar la sesión. Requieren <code>node</code> en el PATH.</p></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">4</span>Siembra tu estado</h3><p class="kz-cols__text">Crea tu carpeta de estado <b>privada</b> y tu configuración. Puedes correrlo otra vez: nunca pisa nada.</p>
         <details class="ld-more" style="margin-top:0"><summary>Qué crea</summary><div class="ld-in"><p class="ld-prose">Las carpetas <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>_datos/</code>, <code>handoff/</code> y <code>timesheet/</code>; <code>config/fuentes.yaml</code> con espacios para llenar (el ID de tu sitio de Jira y el de tu cuenta, tus proyectos y tu equipo), y <code>~/.claude/personal-os/config.json</code> con tu zona horaria, los festivos de tu país y la jornada del timesheet.</p></div></details>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/os-setup</span></code><button aria-label="Copiar: /os-setup" type="button" data-copy="/os-setup">Copiar</button></div></li>
-      <li class="kz-card ld-step"><h3><span class="ld-num">5</span>Conecta tus fuentes</h3><p>Activa en Claude Code los MCP de <b>Atlassian</b> (Jira) y <b>Microsoft&nbsp;365</b> (Outlook y Teams), y completa los marcadores de <code>fuentes.yaml</code>.</p>
-        <p class="ld-note ld-note--warn">Sin estos MCP conectados funciona la parte local (bitácora, notas, vigía), pero <b>el brief no puede leer</b> Jira, Outlook ni Teams.</p></li>
-      <li class="kz-card ld-step"><h3><span class="ld-num">6</span>Arranca el día</h3><p>Pide el brief: lee tu estado, cruza tus fuentes y te pone enfrente tu prioridad número uno (la #1), lo vencido y los riesgos.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/brief</span></code><button aria-label="Copiar: /brief" type="button" data-copy="/brief">Copiar</button></div></li>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/os-setup</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /os-setup" type="button" data-copy="/os-setup">Copiar</button></div></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">5</span>Conecta tus fuentes</h3><p class="kz-cols__text">Activa en Claude Code los MCP de <b>Atlassian</b> (Jira) y <b>Microsoft&nbsp;365</b> (Outlook y Teams), y completa los marcadores de <code>fuentes.yaml</code>.</p>
+        <p class="ld-note">Sin estos MCP conectados funciona la parte local (bitácora, notas, vigía), pero <b>el brief no puede leer</b> Jira, Outlook ni Teams.</p></li>
+      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">6</span>Arranca el día</h3><p class="kz-cols__text">Pide el brief: lee tu estado, cruza tus fuentes y te pone enfrente tu prioridad número uno (la #1), lo vencido y los riesgos.</p>
+        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/brief</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /brief" type="button" data-copy="/brief">Copiar</button></div></li>
     </ol>
   </section>
 
@@ -824,11 +790,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>/os-setup</code><span>Siembra el estado, la configuración y tu marca</span></div>
       <div class="row"><code>/os-on</code><span>Reactiva Korteza en todas tus sesiones</span></div>
       <div class="row"><code>/os-off</code><span>Lo pausa (con doble confirmación)</span></div>
-      <div class="row"><code>/exigencia</code><span>Dial: fácil · normal · estricto · cuartel (el máximo)</span></div>
+      <div class="row"><code>/exigencia</code><span>Dial con cuatro niveles: fácil, normal, estricto y cuartel (el máximo)</span></div>
       <div class="row"><code>/marca-terminal</code><span>Viste tu terminal con una de tus marcas</span></div>
     </div>
 
-    <details class="ld-more"><summary>Skills · Operación diaria <span class="kz-badge">8</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more"><summary>Skills de Operación diaria <span class="kz-badge">8</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>brief-diario</code><span>El brief, con cierre por evidencia</span></div>
       <div class="row"><code>reconciliar</code><span>Pone el estado al día con las fuentes</span></div>
       <div class="row"><code>cerrar-tarea</code><span>Cierra con evidencia, no con intención</span></div>
@@ -838,7 +804,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>redactar</code><span>Correos y mensajes en tu voz; nunca envía</span></div>
       <div class="row"><code>worklist-lider</code><span>La cabina del líder con sus requerimientos</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills · Ingeniería <span class="kz-badge">12</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more"><summary>Skills de Ingeniería <span class="kz-badge">12</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>planear-sprint</code><span>Planeación con matriz de tiempos y revisor</span></div>
       <div class="row"><code>revisar-pr</code><span>El PR contra sus criterios de aceptación</span></div>
       <div class="row"><code>certificar-funcional</code><span>Matriz de pruebas, evidencias y veredicto</span></div>
@@ -852,11 +818,11 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <div class="row"><code>personas</code><span>Quién sabe de qué y quién está libre</span></div>
       <div class="row"><code>auditar-ux-ui</code><span>Mide y sube la UX y la UI en %</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills · Conocimiento <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more"><summary>Skills de Conocimiento <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>retomar</code><span>Reconstruye el contexto por frente</span></div>
       <div class="row"><code>checkpoint</code><span>Deja el tramo retomable</span></div>
     </div></div></details>
-    <details class="ld-more"><summary>Skills · Administración <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
+    <details class="ld-more"><summary>Skills de Administración <span class="kz-badge">2</span></summary><div class="ld-in"><div class="ld-ref">
       <div class="row"><code>reglas-organizacion</code><span>Registro único de reglas y su guardia</span></div>
       <div class="row"><code>maestro-skills</code><span>Crea, audita y publica tus propias skills</span></div>
     </div></div></details>
@@ -875,10 +841,10 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
           <tbody>
             <tr><td>SessionStart</td><td><code>session-init.js</code></td><td>Preámbulo, ámbito de la sesión, aviso de lecciones propuestas y el grafo del cerebro al día (con testigo).</td></tr>
             <tr><td>SessionStart</td><td><code>alcances-scan.js</code></td><td>Vigía de compromisos del ámbito de la sesión (compacto si no cabe; el detalle queda en un archivo).</td></tr>
-            <tr><td>SessionStart</td><td><code>reglas-scan.js</code> · <code>correo-scan.js</code></td><td>Vigías de reglas de la organización y de correo, más el núcleo de la empresa; callan en sesiones personales.</td></tr>
+            <tr><td>SessionStart</td><td><code>reglas-scan.js</code> y <code>correo-scan.js</code></td><td>Vigías de reglas de la organización y de correo, más el núcleo de la empresa; callan en sesiones personales.</td></tr>
             <tr><td>UserPromptSubmit</td><td><code>prompt-hook.js</code></td><td>Un solo proceso por prompt: registra el prompt en la bitácora (y avisa si no pudo), recuerda el correo sin barrer, las reuniones sin issue y los hitos de hoy, mañana y vencidos.</td></tr>
             <tr><td>PreToolUse</td><td><code>guardia-empresa.js</code></td><td>Frena producción, ramas protegidas y escrituras en BD en los comandos de Bash y PowerShell, en todas las sesiones. Es una red de prevención: si falla, deja pasar.</td></tr>
-            <tr><td>SubagentStart · SubagentStop</td><td><code>agente-log.js</code></td><td>Registra cuándo arranca y termina cada subagente: de ahí sale su estado en la consola y en la oficina 3D.</td></tr>
+            <tr><td>SubagentStart y SubagentStop</td><td><code>agente-log.js</code></td><td>Registra cuándo arranca y termina cada subagente: de ahí sale su estado en la consola y en la oficina 3D.</td></tr>
             <tr><td>Stop</td><td><code>verificar-ausencia.js</code></td><td>Frena una vez la respuesta que afirma «no está escrito» sin haber buscado.</td></tr>
           </tbody>
         </table>
@@ -889,20 +855,20 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   <section class="ld-sec" aria-labelledby="upd">
     <h2 id="upd">Actualizar</h2>
     <p class="ld-sub">Dos caminos según de qué lado estás: quien usa el plugin, o quien lo mantiene.</p>
-    <div class="ld-lanes">
-      <article class="kz-card ld-lane"><span class="kz-tag kz-tag--qa">Como usuario</span><h3 class="ld-h3" style="margin:4px 0">Traer la última versión</h3>
-        <ol>
+    <div class="kz-cols kz-cols--2">
+      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">Como usuario</span><h3 class="kz-cols__title">Traer la última versión</h3>
+        <ol class="ld-lista">
           <li>Refresca el catálogo: <code>/plugin marketplace update</code></li>
           <li>Actualiza el plugin: <code>/plugin install personal-os@everest-personal-os</code></li>
           <li>Reinicia la sesión para cargar los cambios.</li>
           <li>Corre <code>/os-setup</code> otra vez: siembra lo nuevo sin tocar lo tuyo.</li>
         </ol></article>
-      <article class="kz-card ld-lane"><span class="kz-tag kz-tag--vigente">De Personal OS a Korteza</span><h3 class="ld-h3" style="margin:4px 0">No cambia nada en tu instalación</h3>
-        <p class="ld-prose">Cambia el nombre y la cara. El id del plugin (<code>personal-os</code>), el marketplace, la carpeta <code>~/.claude/personal-os</code>, tus comandos y tus archivos de estado siguen iguales. La 6.0 llega con la misma actualización de siempre.</p></article>
+      <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">De Personal OS a Korteza</span><h3 class="kz-cols__title">No cambia nada en tu instalación</h3>
+        <p class="kz-cols__text">Cambia el nombre y la cara. El id del plugin (<code>personal-os</code>), el marketplace, la carpeta <code>~/.claude/personal-os</code>, tus comandos y tus archivos de estado siguen iguales. La 6.0 llega con la misma actualización de siempre.</p></article>
     </div>
     <p class="ld-note" style="margin-top:14px"><b>Si vienes de la 1.x:</b> tus <code>riesgos.md</code> y <code>compromisos.md</code> no se tocan. Pásalos a notas-objeto cuando quieras; el brief puede ayudarte.</p>
     <details class="ld-more"><summary>¿Mantienes tu propio fork del plugin?</summary><div class="ld-in">
-      <ol class="ld-rules">
+      <ol class="ld-lista">
         <li>Edita el archivo en su carpeta (<code>commands/</code>, <code>skills/</code>…).</li>
         <li>Sube el número en <code>plugin.json</code> y en <code>marketplace.json</code> (<code>version</code>), anota el cambio en <code>CHANGELOG.md</code> y corre <code>node scripts/estampar-version.js</code> y <code>node scripts/generar-novedades.js</code>.</li>
         <li>Confirma con <code>git commit</code> y publica con <code>git push</code>; tus usuarios corren <em>marketplace update</em>.</li>
@@ -965,7 +931,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   </section>
 
   <div class="ld-cierre">
-    <p>Organiza. Decide. <em>Ejecuta. Aprende.</em></p>
+    <svg class="kz-red-bg" viewBox="0 0 520 390" aria-hidden="true"
+         data-kz-red data-seed="5" data-count="12" data-region="0.15 0.02 0.98 0.9" data-fade="0.5" data-active="1" data-scale="0.85"></svg>
+    <p>Organiza. Decide. Ejecuta. Aprende.</p>
     <div class="kz-hero__actions">
       <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar →</a>
       <a class="kz-btn kz-btn--secondary kz-btn--l" href="https://github.com/Jhonatan0911/personal-os-plugin">Ver en GitHub</a>
@@ -975,8 +943,14 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 
 <footer class="ld-foot">
   <div class="fila">
-    <span class="kz-logo"><img class="kz-logo__mark" src="brand/logo-symbol.svg" alt="" width="28" height="28"><span class="kz-logo__name">KORTEZA</span></span>
-    <span>v<span data-kz-version>5.3.3</span> · antes Personal OS · MIT</span>
+    <span class="kz-logo kz-logo--m">
+      <img class="kz-logo__mark ld-si-oscuro" src="brand/logo-symbol.svg" alt="" width="25" height="25">
+      <img class="kz-logo__mark ld-si-claro" src="brand/logo-symbol-light.svg" alt="" width="25" height="25">
+      <span class="kz-logo__name">KORTEZA</span>
+    </span>
+    <span>Versión <span data-kz-version>5.3.3</span></span>
+    <span>Antes Personal OS</span>
+    <span>Licencia MIT</span>
     <a href="https://github.com/Jhonatan0911/personal-os-plugin">github.com/Jhonatan0911/personal-os-plugin</a>
     <a href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">CHANGELOG</a>
   </div>
@@ -984,8 +958,8 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 </footer>
 </div>
 
-<dialog class="ld-visor" id="rvis" aria-label="Video completo">
-  <button class="ld-visor-cerrar" type="button" id="rvis-cerrar" aria-label="Cerrar el video"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<dialog class="ld-visor" id="rvis" aria-label="Video completo" data-theme="dark">
+  <button class="kz-btn kz-btn--secondary kz-btn--icon ld-visor-cerrar" type="button" id="rvis-cerrar" aria-label="Cerrar el video"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <video id="rvis-v" controls playsinline preload="none"></video>
 </dialog>
 
@@ -1035,6 +1009,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   if(an) an.appendChild(mascota({nombre:'revisor-de-codigo',grupo:'mios',oficio:'Revisor de código',color:'blue',accesorio:'lupa'}, true));
 })();
 </script>
+<script src="brand/red-neuronal.js"></script>
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1087,9 +1062,9 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
   // Tema: sistema → claro → oscuro, recordado en este navegador (clave pos-tema).
   var b = document.getElementById('tema'), raiz = document.documentElement, mq = matchMedia('(prefers-color-scheme: light)');
   var IC = {
-    system:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
-    light:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    dark:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
+    system:'<svg class="kz-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    light:'<svg class="kz-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg class="kz-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'};
   var NOM = { system:'el del sistema', light:'claro', dark:'oscuro' }, ORDEN = ['system','light','dark'];
   var modo = function(){ var t = null; try { t = localStorage.getItem('pos-tema'); } catch(e){} return (t === 'light' || t === 'dark') ? t : 'system'; };
   var aplica = function(m){ raiz.setAttribute('data-theme', m === 'system' ? (mq.matches ? 'light' : 'dark') : m); };
@@ -1102,79 +1077,6 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     pinta();
   }
   if(mq.addEventListener) mq.addEventListener('change', function(){ if(modo() === 'system') aplica('system'); });
-
-  // Fondo secundario del hero: la constelación 3D (cerebro) con la paleta de Korteza, como en brand/banner.html.
-  var hero = document.getElementById('hero'), cv = document.getElementById('field');
-  if(hero && cv && cv.getContext){
-    var ctx = cv.getContext('2d'), W = 0, H = 0, nodes = [], edges = [], t = 0, spin = .35, ax = 0, ay = 0, tx = 0, ty = 0, visible = true;
-    var mix = function(p){ var c1 = [0,212,255], c2 = [57,123,255], c3 = [152,92,255], A = p < .5 ? c1 : c2, B = p < .5 ? c2 : c3, u = p < .5 ? p*2 : (p - .5)*2;
-      return Math.round(A[0] + (B[0]-A[0])*u) + ',' + Math.round(A[1] + (B[1]-A[1])*u) + ',' + Math.round(A[2] + (B[2]-A[2])*u); };
-    var build = function(){
-      var n = innerWidth < 640 ? 240 : innerWidth < 1100 ? 380 : 520, sd = 7; nodes = []; edges = [];
-      var rnd = function(){ sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-      var push = function(x, y, z, hub){ nodes.push({ x:x, y:y, z:z, s:.55 + rnd()*.8, ph:rnd()*6.283, sp:.4 + rnd()*.9, hub:hub }); };
-      var nHem = Math.round(n*.8), nCer = Math.round(n*.13), nTr = n - nHem - nCer;
-      for(var h = 0; h < nHem; h++){
-        var lado = h % 2 ? 1 : -1, th = rnd()*6.283, ph = Math.acos(rnd()*2 - 1);
-        var dx = Math.sin(ph)*Math.cos(th), dy = Math.sin(ph)*Math.sin(th), dz = Math.cos(ph);
-        var g = 1 + .07*Math.sin(dz*11 + dy*7)*Math.cos(dy*9 - dz*4), adentro = rnd() < .12 ? .55 + rnd()*.35 : 1;
-        var x = lado*(.035 + Math.abs(dx)*.36), y = dy*.5, z = dz*.8;
-        if(y > .24) y = .24 + (y - .24)*.35;
-        if(z > .45 && y < 0) y *= .9;
-        push(x*g*adentro, y*g*adentro - .06, z*g*adentro, rnd() < .1);
-      }
-      for(var c = 0; c < nCer; c++){ var t2 = rnd()*6.283, p2 = Math.acos(rnd()*2 - 1);
-        push(Math.sin(p2)*Math.cos(t2)*.4, .36 + Math.sin(p2)*Math.sin(t2)*.17, -.58 + Math.cos(p2)*.24, rnd() < .08); }
-      for(var k = 0; k < nTr; k++){ var f = rnd(); push((rnd() - .5)*.12, .3 + f*.5, -.28 - f*.08 + (rnd() - .5)*.08, false); }
-      var D = n > 400 ? .15 : n > 300 ? .17 : .2;
-      for(var a = 0; a < nodes.length; a++){ var cerca = [];
-        for(var q = 0; q < nodes.length; q++){ if(a === q) continue;
-          var ex = nodes[a].x - nodes[q].x, ey = nodes[a].y - nodes[q].y, ez = nodes[a].z - nodes[q].z, d = Math.sqrt(ex*ex + ey*ey + ez*ez);
-          if(d < D) cerca.push([d, q]); }
-        cerca.sort(function(m, r){ return m[0] - r[0]; });
-        for(var e = 0; e < Math.min(5, cerca.length); e++) if(a < cerca[e][1]) edges.push([a, cerca[e][1], cerca[e][0] / D]); }
-    };
-    var size = function(){ var dpr = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(); W = r.width; H = r.height;
-      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-    var draw = function(){
-      if(!W || !H) return; t += 1/60;
-      if(!reduce){ spin += .004; ax += (tx - ax)*.06; ay += (ty - ay)*.06; }
-      var ry = 1.05 + Math.sin(spin)*.75 + ax, rx = -.18 + ay, cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
-      var wide = W > 900, R = Math.min(W, H)*(wide ? .42 : .5), ox = wide ? W*.5 + Math.min(360, W*.28) : W*.62, oy = H*(wide ? .42 : .3), Q = [];
-      for(var i = 0; i < nodes.length; i++){ var nd = nodes[i], y0 = nd.y + (reduce ? 0 : Math.sin(t*nd.sp + nd.ph)*.008);
-        var x1 = nd.x*cY + nd.z*sY, z1 = nd.z*cY - nd.x*sY, y1 = y0*cX - z1*sX, z2 = y0*sX + z1*cX, kk = 2/(2.95 - z2);
-        Q.push({ x:ox + x1*kk*R, y:oy + y1*kk*R, k:kk, n:nd }); }
-      ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1;
-      for(var e2 = 0; e2 < edges.length; e2++){ var A = Q[edges[e2][0]], B = Q[edges[e2][1]];
-        var depth = Math.min(1, ((A.k + B.k)/2 - .5)/.55), al = (1 - edges[e2][2]*.6)*.62*(.3 + depth*.7);
-        var col = (A.n.hub || B.n.hub) ? '0,212,255' : mix(Math.max(0, Math.min(1, ((A.x + B.x)/2 - ox + R)/(2*R))));
-        ctx.strokeStyle = 'rgba(' + col + ',' + Math.min(.6, al).toFixed(3) + ')';
-        ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); }
-      for(var q2 = 0; q2 < Q.length; q2++){ var p = Q[q2], rr = p.n.s*p.k*(p.n.hub ? 2.2 : 1.25), pulse = p.n.hub && !reduce ? .5 + .5*Math.sin(t*2.2 + p.n.ph) : 1;
-        ctx.fillStyle = 'rgba(' + (p.n.hub ? '0,229,255' : mix(Math.max(0, Math.min(1, (p.x - ox + R)/(2*R))))) + ',' + ((p.n.hub ? 1 : .85)*pulse*Math.min(1, p.k*.9)).toFixed(3) + ')';
-        ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, 6.283); ctx.fill(); }
-    };
-    var loop = function(){ if(visible) draw(); requestAnimationFrame(loop); };
-    build(); size(); draw(); if(!reduce) requestAnimationFrame(loop);
-    var ancho = innerWidth;
-    addEventListener('resize', function(){ size(); if(Math.abs(innerWidth - ancho) > 80){ ancho = innerWidth; build(); } draw(); });
-    if('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(hero);
-    if(!reduce){
-      hero.addEventListener('pointermove', function(e){ var r = hero.getBoundingClientRect(); tx = ((e.clientX - r.left)/r.width - .5)*.9; ty = ((e.clientY - r.top)/r.height - .5)*.5; });
-      hero.addEventListener('pointerleave', function(){ tx = 0; ty = 0; });
-    }
-  }
-
-  // Revelado suave al hacer scroll.
-  if(reduce || !('IntersectionObserver' in window)) return;
-  raiz.classList.add('ld-rv-on');
-  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin:'0px 0px -8% 0px' });
-  // Solo se anima lo que empieza fuera de la pantalla; lo visible al cargar nunca se oculta.
-  var abajo = [];
-  document.querySelectorAll('.ld-sub, .kz-card, .ld-scn, details.ld-deep, .ld-reel, .ld-live, .ld-chlog').forEach(function(el){
-    if(el.closest('.ld-hero') || el.getBoundingClientRect().top < innerHeight) return; el.classList.add('ld-rv'); abajo.push(el); io.observe(el); });
-  // Red de seguridad: si el observador no avisa (pestaña en segundo plano, impresión), todo queda visible.
-  addEventListener('beforeprint', function(){ abajo.forEach(function(el){ el.classList.add('in'); }); });
 })();
 </script>
 </body>
