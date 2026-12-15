@@ -74,6 +74,18 @@ ok(N.resumir('**Botón nuevo en Aprendizaje:** lanza `sueno` de `config.json`.')
 ok(N.resumir('**Uno:** ' + 'palabra '.repeat(60) + 'fin.') === null, 'novedades: una frase larga no se corta con «…»: se omite');
 ok(N.resumir('Tom & Jerry.') === 'Tom &amp; Jerry.', 'novedades: escapa el HTML del CHANGELOG');
 ok(N.lineas({ entrada: '', vinetas: Array(9).fill(0).map((_, i) => `Frase número ${i} completa.`) }).length === 5, 'novedades: como mucho 5 líneas por versión');
+{
+  // Una versión sin líneas publicables no queda solo con su título: va a «Versiones anteriores»
+  const bl = N.generarBloque([
+    { version: '2.0.0', titulo: 'Segunda', entrada: '', vinetas: ['Frase completa y clara.'] },
+    { version: '1.0.0', titulo: 'Primera', entrada: '', vinetas: ['algo `x.y`'] },
+  ]);
+  const arts = bl.split('<article').slice(1);
+  ok(arts.length === 2 && arts.every((a) => a.includes('<ul>')), 'novedades: ningún artículo queda solo con su título');
+  ok(/Versiones anteriores[\s\S]*<span class="v">1\.0\.0<\/span> Primera\./.test(bl), 'novedades: la versión sin cuerpo va a «Versiones anteriores» con su número y título');
+  const solo = N.generarBloque([{ version: '2.0.0', titulo: 'Segunda', entrada: '', vinetas: ['Frase completa y clara.'] }]);
+  ok(!solo.includes('Versiones anteriores'), 'novedades: sin versiones vacías no aparece el grupo');
+}
 
 // ---------- El repo real ----------
 const real = V.comprobar(RAIZ);

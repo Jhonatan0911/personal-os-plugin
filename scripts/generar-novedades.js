@@ -8,7 +8,8 @@
  * lenguaje de usuario: la primera frase del párrafo de entrada y, por viñeta, su negrita y su primera frase.
  * Una frase con código, rutas, nombres de archivo, endpoints, opciones de línea de comandos o identificadores
  * técnicos no se publica: primero se le quitan los paréntesis técnicos y, si sigue sin ser apta, la viñeta queda
- * solo con su negrita (si dice algo por sí sola) o se omite. Nunca se corta una frase a la mitad.
+ * solo con su negrita (si dice algo por sí sola) o se omite. Nunca se corta una frase a la mitad. Una versión sin
+ * ninguna línea publicable no se muestra solo con su título: va a «Versiones anteriores» con su número y título.
  *
  * Uso (desde la raíz del repo):
  *   node scripts/generar-novedades.js               regenera el bloque
@@ -139,16 +140,28 @@ function lineas(v) {
   return out;
 }
 
+/**
+ * Una versión nunca queda solo con su título: las que no tienen ninguna línea publicable se juntan al final en
+ * «Versiones anteriores», una por línea con su número y su título, junto al enlace al CHANGELOG.
+ */
 function generarBloque(versiones) {
-  const filas = versiones.map((v) => {
-    const ls = lineas(v);
-    return [
+  const conCuerpo = [], sinCuerpo = [];
+  for (const v of versiones) { const ls = lineas(v); (ls.length ? conCuerpo : sinCuerpo).push({ v, ls }); }
+  const filas = conCuerpo.map(({ v, ls }) => [
+    '    <article class="ld-chlog">',
+    `      <h3><span class="v">${esc(v.version)}</span> ${esc(plano(v.titulo))}</h3>`,
+    '      <ul>\n' + ls.map((l) => `        <li>${l}</li>`).join('\n') + '\n      </ul>',
+    '    </article>',
+  ].join('\n'));
+  if (sinCuerpo.length) {
+    const t = (v) => { const s = plano(v.titulo); return s ? (/[.!?»)]$/.test(s) ? s : s + '.') : ''; };
+    filas.push([
       '    <article class="ld-chlog">',
-      `      <h3><span class="v">${esc(v.version)}</span> ${esc(plano(v.titulo))}</h3>`,
-      ls.length ? '      <ul>\n' + ls.map((l) => `        <li>${l}</li>`).join('\n') + '\n      </ul>' : '',
+      '      <h3>Versiones anteriores</h3>',
+      '      <ul>\n' + sinCuerpo.map(({ v }) => `        <li><span class="v">${esc(v.version)}</span> ${esc(t(v))}</li>`).join('\n') + '\n      </ul>',
       '    </article>',
-    ].filter(Boolean).join('\n');
-  });
+    ].join('\n'));
+  }
   return [
     INICIO,
     '    <!-- Generado por scripts/generar-novedades.js desde CHANGELOG.md. No se edita a mano. -->',
