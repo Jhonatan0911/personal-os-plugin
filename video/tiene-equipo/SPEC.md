@@ -1,3 +1,10 @@
+> **15/12/2026 · marca Korteza «Implante»:** solo cambió lo visual; guion, tiempos y música iguales. Manda sobre el LOOK de abajo:
+> negro #000000, superficies #0E0E0F, líneas #262628/#3A3A3D, texto Cloud Dancer #F0EEE9 y secundario #A8A59E; el cian #2DDCEB
+> solo en lo activo; títulos en Ubuntu 300 con la palabra de énfasis en peso 500 (nunca en color); UI en Inter y JetBrains Mono
+> (fuentes en assets/fonts); red neuronal quieta de brand/red-neuronal.js de fondo; cierre con el isotipo y KORTEZA 6.0.
+> Mascotas con la paleta neutra de plugins/personal-os/plantillas/identidad-agente.js (copiada en assets/). La oficina es una captura
+> de plugins/personal-os/plantillas/oficina.html en tema oscuro con agentes de ejemplo (assets/oficina-principal.png).
+
 GOAL:    quien ve la landing entiende en 36 s que en el Personal OS cada agente tiene cara, oficio y memoria que aprende,
          y una oficina donde verlo trabajar: se sigue a UN agente desde que se le pide algo hasta que vuelve a su escritorio.
 OUTPUT:  HyperFrames, 1920 x 1080, 30 fps. Loop silencioso en la web (autoplay muted), igual que «Ahora sueña». Sin voz.

@@ -1,27 +1,27 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
-    .z-big { position: absolute; left: 0; right: 0; line-height: 1.05; top: 200px; text-align: center; font-weight: 900; font-size: 140px; letter-spacing: -.045em; line-height: 1; }
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #F0EEE9; }
+    .z-big { position: absolute; left: 0; right: 0; top: 200px; text-align: center; font-family: "Ubuntu", sans-serif; font-weight: 300; font-size: 128px; letter-spacing: -.02em; line-height: 1.05; }
     .z-big span { display: inline-block; margin: 0 .11em; opacity: 0; }
-    .z-big .acc { color: #35e0d0; }
-    .z-lock { position: absolute; left: 0; right: 0; top: 590px; display: flex; align-items: center; justify-content: center; gap: 22px; }
-    .z-sig { width: 76px; height: 76px; }
-    .z-name { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 46px; letter-spacing: .14em; text-transform: uppercase; }
-    .z-ver { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 30px; color: #35e0d0; border: 2px solid rgba(53,224,208,.5); border-radius: 30px; padding: 4px 16px; }
+    .z-big .acc { font-weight: 500; }
+    .z-lock { position: absolute; left: 0; right: 0; top: 590px; display: flex; align-items: center; justify-content: center; gap: 24px; }
+    .z-sig { width: 84px; height: 84px; }
+    .z-name { font-family: "Ubuntu", sans-serif; font-weight: 700; font-size: 46px; letter-spacing: .08em; line-height: 1; }
+    .z-ver { font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 28px; color: #A8A59E; border: 1.5px solid #3A3A3D; border-radius: 999px; padding: 4px 16px; }
     .z-cmd { position: absolute; left: 50%; top: 715px; margin-left: -340px; width: 680px; height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 28px;
-      background: #0f1526; border: 1px solid #232c47; border-radius: 16px; font-family: "JetBrains Mono", monospace; font-size: 34px; }
-    .z-cmd .pr { color: #8b9bff; } .z-cmd .cm { color: #8ad0a6; } .z-cmd .fl { color: #f6c760; }
+      background: #0E0E0F; border: 1px solid #262628; border-radius: 14px; font-family: "JetBrains Mono", monospace; font-size: 34px; }
+    .z-cmd .pr { color: #A8A59E; } .z-cmd .cm { color: #F0EEE9; } .z-cmd .fl { color: #A8A59E; }
   </style>
   <div id="root" data-composition-id="cierre" data-width="1920" data-height="1080">
     <div class="z-big" id="z-big"><span>Aprende</span><span>una</span><span>vez.</span><br/><span class="acc">Responde</span><span class="acc">directo.</span></div>
     <div class="z-lock" id="z-lock">
-      <svg class="z-sig" viewBox="0 0 48 48" fill="none">
-        <circle cx="24" cy="24" r="6" fill="#35e0d0"/>
-        <g stroke="#4c9bff" stroke-width="1.5"><line x1="24" y1="24" x2="40" y2="12"/><line x1="24" y1="24" x2="42" y2="30"/><line x1="24" y1="24" x2="34" y2="42"/></g>
-        <g stroke="#a97bff" stroke-width="1.5"><line x1="24" y1="24" x2="8" y2="14"/><line x1="24" y1="24" x2="6" y2="30"/><line x1="24" y1="24" x2="16" y2="42"/></g>
-        <g fill="#e6ecf7"><circle cx="40" cy="12" r="2.6"/><circle cx="42" cy="30" r="2.6"/><circle cx="34" cy="42" r="2.6"/><circle cx="8" cy="14" r="2.6"/><circle cx="6" cy="30" r="2.6"/><circle cx="16" cy="42" r="2.6"/></g>
+      <!-- Isotipo de Korteza: órbita en dos cianes y núcleo Cloud Dancer separado por un anillo del color del fondo. -->
+      <svg class="z-sig" viewBox="0 0 1024 1024" aria-hidden="true">
+        <defs><linearGradient id="za-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs>
+        <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="url(#za-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/>
       </svg>
-      <span class="z-name">Personal OS</span><span class="z-ver">5.0</span>
+      <span class="z-name">KORTEZA</span><span class="z-ver">6.0</span>
     </div>
     <div class="z-cmd" id="z-cmd"><span class="pr">&gt;</span><span class="cm">os-buscar</span><span class="fl">--significado</span></div>
   </div>

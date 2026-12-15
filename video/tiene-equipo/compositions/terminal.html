@@ -1,36 +1,36 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: "JetBrains Mono", monospace; color: #e6ecf7; }
+    #root { position: absolute; inset: 0; font-family: "JetBrains Mono", monospace; color: #F0EEE9; }
     /* Terminal de Claude Code: entra al lado de la lista, objeto a objeto. */
-    .t-win { position: absolute; left: 1040px; top: 150px; width: 784px; height: 786px; border-radius: 16px; overflow: hidden;
-      background: #0b0f17; border: 2px solid rgba(120,150,200,.22); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
-    .t-chrome { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 26px; border-bottom: 1px solid rgba(120,150,200,.14);
-      font-size: 26px; color: #8796ae; }
-    .t-chrome i { width: 15px; height: 15px; border-radius: 50%; display: block; }
+    .t-win { position: absolute; left: 1040px; top: 150px; width: 784px; height: 786px; border-radius: 14px; overflow: hidden;
+      background: #0E0E0F; border: 1px solid #262628; }
+    .t-chrome { height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 26px; border-bottom: 1px solid #262628;
+      font-size: 26px; color: #A8A59E; }
+    .t-chrome i { width: 15px; height: 15px; border-radius: 50%; display: block; background: #3A3A3D; }
     .t-chrome span { margin-left: 14px; }
     .t-body { position: relative; padding: 28px 30px; height: 722px; }
     .t-nw { white-space: nowrap; }
-    .t-hello { border: 2px solid rgba(217,119,87,.55); border-radius: 12px; padding: 18px 22px; }
+    .t-hello { border: 1px solid #3A3A3D; border-radius: 10px; padding: 18px 22px; }
     .t-hello b { display: block; font-size: 30px; font-weight: 700; }
-    .t-hello b em { font-style: normal; color: #d97757; }
-    .t-hello span { display: block; font-size: 26px; color: #8796ae; margin-top: 6px; }
-    .t-msg { margin-top: 34px; font-size: 28px; line-height: 1.4; color: #b9c4d6; opacity: 0; }
-    .t-msg em { font-style: normal; color: #8796ae; }
+    .t-hello b em { font-style: normal; color: #A8A59E; }
+    .t-hello span { display: block; font-size: 26px; color: #A8A59E; margin-top: 6px; }
+    .t-msg { margin-top: 34px; font-size: 28px; line-height: 1.4; color: #F0EEE9; opacity: 0; }
+    .t-msg em { font-style: normal; color: #A8A59E; }
     .t-agent { margin-top: 26px; font-size: 28px; line-height: 1.4; opacity: 0; }
-    .t-agent .dot { color: #35e0d0; }
-    .t-agent b { font-weight: 700; color: #e6ecf7; }
-    .t-sub { margin-top: 6px; font-size: 26px; color: #8796ae; padding-left: 34px; opacity: 0; }
-    .t-prompt { position: absolute; left: 30px; right: 30px; bottom: 30px; min-height: 140px; border: 2px solid rgba(120,150,200,.35);
-      border-radius: 12px; padding: 20px 22px; font-size: 28px; line-height: 1.45; display: block; padding-left: 62px; text-indent: -32px; }
-    .t-prompt .pr { color: #8796ae; margin-right: 16px; }
+    .t-agent .dot { color: #2DDCEB; }
+    .t-agent b { font-weight: 700; color: #F0EEE9; }
+    .t-sub { margin-top: 6px; font-size: 26px; color: #A8A59E; padding-left: 34px; opacity: 0; }
+    .t-prompt { position: absolute; left: 30px; right: 30px; bottom: 30px; min-height: 140px; border: 1px solid #3A3A3D;
+      border-radius: 10px; padding: 20px 22px; font-size: 28px; line-height: 1.45; display: block; padding-left: 62px; text-indent: -32px; }
+    .t-prompt .pr { color: #A8A59E; margin-right: 16px; }
     .t-typed { white-space: pre-wrap; word-break: normal; }
     .t-typed .ch { display: none; }
-    .t-caret { display: inline-block; width: 15px; height: 32px; background: #e6ecf7; vertical-align: -6px; margin-left: 2px; }
+    .t-caret { display: inline-block; width: 15px; height: 32px; background: #F0EEE9; vertical-align: -6px; margin-left: 2px; }
   </style>
   <div id="root" data-composition-id="terminal" data-width="1920" data-height="1080">
     <div class="t-win" id="t-win">
       <div class="t-chrome" id="t-chrome">
-        <i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+        <i></i><i></i><i></i>
         <span>claude · ~/mi-proyecto</span>
       </div>
       <div class="t-body">

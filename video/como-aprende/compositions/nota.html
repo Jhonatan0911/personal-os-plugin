@@ -1,29 +1,27 @@
 <template>
   <style>
-    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #e6ecf7; }
-    .n-card { position: absolute; left: 360px; top: 70px; width: 1200px; height: 470px; border-radius: 20px;
-      background: linear-gradient(180deg, #121c2c, #0f1622); border: 1.5px solid rgba(53,224,208,.40);
-      box-shadow: 0 30px 90px rgba(0,0,0,.6), 0 0 60px rgba(53,224,208,.10); }
-    .n-file { position: absolute; left: 400px; top: 86px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #7688a4; }
+    #root { position: absolute; inset: 0; font-family: "Inter", sans-serif; color: #F0EEE9; }
+    .n-card { position: absolute; left: 360px; top: 70px; width: 1200px; height: 470px; border-radius: 14px;
+      background: #0E0E0F; border: 1px solid #3A3A3D; }
+    .n-file { position: absolute; left: 400px; top: 86px; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #A8A59E; }
     .n-b { position: absolute; left: 400px; width: 1120px; }
-    .n-fm { font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 1.45; color: #9fb0c8; }
-    .n-fm .k { color: #35e0d0; }
-    .n-p { font-size: 32px; line-height: 1.4; color: #c9d3e6; }
-    .n-p b { color: #e6ecf7; font-weight: 800; }
-    .n-cut { position: absolute; left: 380px; width: 1160px; height: 0; border-top: 3px dashed #35e0d0; transform-origin: left center; }
-    .n-qtag { position: absolute; left: 360px; top: 566px; width: 1200px; height: 70px; border-radius: 14px; display: flex; align-items: center; gap: 16px;
-      padding: 0 26px; background: rgba(169,123,255,.10); border: 1.5px solid rgba(169,123,255,.55); font-family: "JetBrains Mono", monospace; font-size: 28px; color: #d6c4ff; }
-    .n-qtag b { color: #a97bff; }
-    .n-tile { position: absolute; top: 250px; width: 310px; height: 200px; border-radius: 16px; padding: 18px 20px; background: #0f1622;
-      border: 1.5px solid rgba(53,224,208,.45); opacity: 0; }
-    .n-tile.q { border-color: rgba(169,123,255,.6); }
-    .n-tile .l { font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .06em; color: #35e0d0; text-transform: uppercase; }
-    .n-tile.q .l { color: #a97bff; }
-    .n-tile .t { font-size: 28px; line-height: 1.3; color: #dbe3f1; margin-top: 12px; }
+    .n-fm { font-family: "JetBrains Mono", monospace; font-size: 28px; line-height: 1.45; color: #A8A59E; }
+    .n-fm .k { color: #F0EEE9; }
+    .n-p { font-size: 32px; line-height: 1.4; color: #F0EEE9; }
+    .n-p b { font-weight: 700; }
+    .n-cut { position: absolute; left: 380px; width: 1160px; height: 0; border-top: 3px dashed #2DDCEB; transform-origin: left center; }
+    .n-qtag { position: absolute; left: 360px; top: 566px; width: 1200px; height: 70px; border-radius: 10px; display: flex; align-items: center; gap: 16px;
+      padding: 0 26px; background: #0E0E0F; border: 1px dashed #3A3A3D; font-family: "JetBrains Mono", monospace; font-size: 28px; color: #A8A59E; }
+    .n-qtag b { color: #F0EEE9; }
+    .n-tile { position: absolute; top: 250px; width: 310px; height: 200px; border-radius: 14px; padding: 18px 20px; background: #0E0E0F;
+      border: 1px solid #3A3A3D; opacity: 0; }
+    .n-tile.q { border-style: dashed; }
+    .n-tile .l { font-family: "JetBrains Mono", monospace; font-size: 22px; color: #A8A59E; }
+    .n-tile .t { font-size: 28px; line-height: 1.3; color: #F0EEE9; margin-top: 12px; }
     .n-title { position: absolute; left: 150px; right: 150px; top: 860px; height: 130px; display: flex; align-items: center;
-      font-weight: 900; font-size: 76px; letter-spacing: -.03em; line-height: 1; }
+      font-family: "Ubuntu", sans-serif; font-weight: 300; font-size: 72px; letter-spacing: -.01em; line-height: 1; }
     .n-title span { display: inline-block; margin-right: .26em; opacity: 0; }
-    .n-title .acc { color: #35e0d0; } .n-title .vio { color: #a97bff; }
+    .n-title .acc, .n-title .vio { font-weight: 500; }
   </style>
   <div id="root" data-composition-id="nota" data-width="1920" data-height="1080" data-layout-allow-overlap>
     <div class="n-card" id="n-card"></div>

@@ -1,3 +1,10 @@
+> **15/12/2026 · marca Korteza «Implante»:** solo cambió lo visual; guion, tiempos y música iguales. Manda sobre el LOOK de abajo:
+> negro #000000, superficies #0E0E0F, líneas #262628/#3A3A3D, texto Cloud Dancer #F0EEE9 y secundario #A8A59E; el cian #2DDCEB
+> solo en lo activo; títulos en Ubuntu 300 con la palabra de énfasis en peso 500 (nunca en color); UI en Inter y JetBrains Mono
+> (fuentes en assets/fonts); red neuronal quieta de brand/red-neuronal.js de fondo; cierre con el isotipo y KORTEZA 6.0.
+> El ámbar #F4C152 queda solo para «propuesta del sueño», como en la leyenda de la consola. La escena corteza usa capturas reales
+> de demo/consola.html#corteza (tema oscuro) en Ambas y en Personal: assets/consola-corteza-*.png. El título dice «Korteza se va a dormir.»
+
 GOAL:    quien ve la landing entiende en 34 s que el Personal OS convierte la semana en lecciones
          mientras «duerme», y que ese saber lo acompaña también en lo personal sin las alarmas de la empresa.
 OUTPUT:  HyperFrames, 1920 x 1080, 30 fps. Loop silencioso en la web (autoplay muted); música opcional aparte.
