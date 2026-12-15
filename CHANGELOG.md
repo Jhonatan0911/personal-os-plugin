@@ -1,9 +1,17 @@
 # Changelog
 
+## 6.0.2 · Los Kores y cada experiencia recuperan su color
+
+- **Kores:** los subagentes se llaman Kores en todo lo que se ve, en la consola, la landing y los videos (un Kore es un subagente de Claude Code con cara, oficio y memoria). Los nombres técnicos, las rutas y la API no cambian (`#config&agentes`, `/api/config/agentes`, `agents/`).
+- **Los Kores vuelven a su color:** cada familia recupera el suyo (Korteza turquesa, Claude terracota, GSD amarillo y los sueltos violeta) y los nombres de color de la ficha vuelven a ser rojo, azul, verde, amarillo, violeta, naranja, rosa y turquesa. Las claves guardadas no cambian.
+- **Más color: cada experiencia con su color.** Inicio rosa, Operación diaria naranja, Ingeniería azul, Saber violeta y Ajustes verde, en la consola (ícono del riel, título del grupo, subpestaña activa, rótulos y borde superior de las tarjetas) y en cada sección de la landing. El cian queda solo para la acción principal y el foco, y los colores de estado solo para estados. En claro, cada color pasa a un tono más oscuro de su familia que se lee bien sobre el fondo (`--kz-c-tema-*` en `brand/`).
+- **La Oficina queda quieta de verdad** con «reducir movimiento»: los Kores ya no giran al entrar y las paredes no se funden, también si la preferencia cambia con la Oficina abierta.
+- **Celular:** las casillas de herramientas y «Borrar Kore» miden 44 px para tocarlas sin errar.
+- **Videos y capturas:** «Tiene equipo» y la captura de la Oficina muestran a los Kores a color y con su nombre nuevo; el audio no cambia.
+- **Tablero de la célula** (`status-celula`): modo cliente nuevo, sin la vista de Frentes y con lo cerrado fuera.
+
 ## 6.0.1 · La Corteza vuelve a ser colorida y la consola queda más pulida
 
-- **Kores:** los subagentes se llaman Kores en todo lo que se ve (un Kore es un subagente de Claude Code con cara, oficio y memoria). Los nombres técnicos no cambian.
-- **Más color: cada experiencia con su color.** Operación diaria naranja, Ingeniería azul, Saber violeta y Ajustes verde, y cada sección de la landing con el suyo, en su ícono, antetítulo, viñetas y filetes. El cian queda solo para la acción principal y el foco. En claro, cada color pasa a un tono más oscuro de su familia que se lee bien sobre el fondo (`--kz-c-tema-*` en `brand/`).
 - **Corteza a color:** cada tema del mapa de lecciones vuelve a tener su color (Método, Arquitectura, Backend, Frontend, Seguridad, Bases de datos, Pruebas, Entorno y Git), la misma paleta que da color a cada experiencia.
 - **La lección encendida se distingue:** se pinta en cian con un anillo claro, y la leyenda explica que el color de cada neurona es su tema.
 - **Errores iguales en todas partes:** cuando algo no carga sale la misma caja con «Reintentar» y el detalle técnico aparte; los mensajes dicen qué pasó, sin jerga.
