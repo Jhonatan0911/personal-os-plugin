@@ -5,6 +5,11 @@
 > Mascotas con la paleta neutra de plugins/personal-os/plantillas/identidad-agente.js (copiada en assets/). La oficina es una captura
 > de plugins/personal-os/plantillas/oficina.html en tema oscuro con agentes de ejemplo (assets/oficina-principal.png); recapturada el 15/12 con la escena en grises cálidos
 > oscuros y los chips en español (el revisor sigue en el mismo escritorio, coordenadas sin cambio).
+> **15/12/2026 · los Kores vuelven a su color:** assets/identidad-agente.js es otra vez copia exacta de la plantilla (familias con
+> color: Korteza osito turquesa #35e0d0, el revisor azul #4c9bff de su paleta). La oficina se recapturó con el servidor real
+> sobre el estado de ejemplo de demo/generar.js --conservar (mismo encuadre y escritorios; la misma imagen es assets/oficina-agentes.png
+> de la landing). En pantalla el equipo se llama «Kores»: pestaña «Kores», título «Tus Kores ya tienen cara.», «la escribe el Kore».
+> Mismos tiempos y la misma pista de audio (copiada sin recodificar). Esta nota manda sobre «paleta neutra» y «agentes» de arriba.
 
 GOAL:    quien ve la landing entiende en 36 s que en el Personal OS cada agente tiene cara, oficio y memoria que aprende,
          y una oficina donde verlo trabajar: se sigue a UN agente desde que se le pide algo hasta que vuelve a su escritorio.
