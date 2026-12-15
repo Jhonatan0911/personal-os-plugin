@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="comando-build" content="__COMANDO_BUILD__">
-<title>Personal OS — Consola Neuronal</title>
+<title>Korteza — Consola</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='200' fill='%23081020'/%3E%3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646' fill='none' stroke='%2300D4FF' stroke-width='110' stroke-linecap='round'/%3E%3Ccircle cx='727' cy='345' r='70' fill='%2300E5FF'/%3E%3C/svg%3E">
+<!-- Tema antes de pintar (oscuro por defecto; el interruptor de la cabecera lo cambia y se recuerda en este navegador). -->
+<script>/* tema antes de pintar: ?tema=light|dark en la dirección lo fija (y se recuerda); si no, el guardado; oscuro por defecto */try{var q=/[?&]tema=(light|dark)/.exec(location.search);if(q)localStorage.setItem('kz-consola-tema',q[1]);}catch(_){}try{if((q?q[1]:localStorage.getItem('kz-consola-tema'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){if(q&&q[1]==='light')document.documentElement.setAttribute('data-theme','light');}</script>
 <!--
   VISTA LOCAL · NUNCA PUBLICAR. Muestra datos operativos del usuario (riesgos, compromisos, alcances,
   bitácora): no se sube a ningún servicio ni se publica como Artifact.
@@ -18,22 +21,45 @@
   El layout del mapa (fx/fy/r/label/full/scope/parent) es diseño del usuario y vive en
   <estado>/config/consola-layout.json.
 
-  DISEÑO: 3 vistas a pantalla completa con pestañas —
-    · Mapa: grafo neuronal ocupando todo el viewport (etiquetas tipo chip, legibles).
-    · Tarjetas: signos vitales + una tarjeta por proyecto con sus ítems (lectura detallada).
-    · Bitácora: log del día, MÁS RECIENTE ARRIBA (SINAPSIS se guarda cronológico y se pinta invertido).
-  Consola oscura a propósito (es una pantalla, no un documento). Respeta prefers-reduced-motion.
+  DISEÑO (Korteza 6): riel con Inicio y 4 experiencias (Operación diaria, Ingeniería, Conocimiento,
+  Administración); en el celular, barra inferior. Cada experiencia tiene sus subvistas en pestañas arriba.
+  Las vistas siguen siendo las secciones .view de siempre: el riel solo decide cuál se muestra, y la barra
+  .seg.tabs (oculta) sigue siendo el interruptor de vistas que enganchan los scripts inyectados.
+  Los enlaces viejos (#hoy, #mapa, #tarjetas, #log, #mandos, #config&…) abren su lugar nuevo.
+  Tema oscuro por defecto y claro con el interruptor; los lienzos (mapa, corteza, aprendizaje, oficina)
+  quedan siempre oscuros: son pantallas. Respeta prefers-reduced-motion.
 -->
 <style>
+  /* Paleta Korteza (brand/tokens.css) sobre las variables de siempre: así toda la consola y lo que inyecta el
+     servidor (Config, Aprendizaje, Uso) toman la marca sin reescribirse. */
   :root{
-    --ground:#070b12; --panel:#0f1622; --panel-2:#111a29;
-    --line:rgba(120,150,200,.12); --line-strong:rgba(120,150,200,.22);
-    --ink:#e6ecf7; --muted:#7688a4; --muted-2:#8796ae;
-    --synapse:#35e0d0; --laboral:#4c9bff; --personal:#a97bff;
-    --r1:#f6c760; --r2:#ff9a52; --r3:#ff5f7e;
-    --mono:ui-monospace,'Cascadia Code','Cascadia Mono','SF Mono',Consolas,'Liberation Mono',Menlo,monospace;
-    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --ground:#081020; --panel:#171F32; --panel-2:#1E2840;
+    --line:#26304A; --line-strong:#3A4664;
+    --ink:#F8FAFC; --muted:#A9B4CC; --muted-2:#8C95AC;
+    --synapse:#00D4FF; --laboral:#397BFF; --personal:#985CFF;
+    --r1:#F7B341; --r2:#FF9A52; --r3:#F36D6D; --ok:#53D281;
+    --kz-grad:linear-gradient(135deg,#00D4FF 0%,#397BFF 50%,#985CFF 100%);
+    --mono:'JetBrains Mono','Cascadia Code','Cascadia Mono',Consolas,'Liberation Mono',Menlo,monospace;
+    --sans:'Inter','Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --display:'Ubuntu','Segoe UI',system-ui,sans-serif;
+    --on-acento:#081020;
     color-scheme:dark;
+  }
+  [data-theme="light"]{
+    --ground:#F3F5F9; --panel:#FFFFFF; --panel-2:#F3F4F6;
+    --line:#E4E7EC; --line-strong:#CACED8;
+    --ink:#081020; --muted:#464F64; --muted-2:#58637C;
+    --synapse:#018BA9; --laboral:#2652A9; --personal:#633EA9;
+    --r1:#9E680D; --r2:#B4530A; --r3:#9A2E31; --ok:#178142;
+    --on-acento:#081020;
+    color-scheme:light;
+  }
+  /* Los lienzos son pantallas: siempre oscuros, también en el tema claro. */
+  [data-theme="light"] :is(#view-mapa,#view-corteza,#view-aprendizaje,#view-oficina){
+    --ground:#081020; --panel:#171F32; --panel-2:#1E2840; --line:#26304A; --line-strong:#3A4664;
+    --ink:#F8FAFC; --muted:#A9B4CC; --muted-2:#8C95AC; --synapse:#00D4FF; --laboral:#397BFF; --personal:#985CFF;
+    --r1:#F7B341; --r2:#FF9A52; --r3:#F36D6D; --ok:#53D281; --on-acento:#081020;
+    color-scheme:dark; background:var(--ground); color:var(--ink);
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -41,11 +67,11 @@
     margin:0;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.5;
     display:flex;flex-direction:column;height:100dvh;overflow:hidden;
     background:
-      radial-gradient(1200px 700px at 78% -10%, rgba(76,155,255,.10), transparent 60%),
-      radial-gradient(1000px 620px at 12% 8%, rgba(169,123,255,.09), transparent 60%),
-      radial-gradient(900px 900px at 50% 120%, rgba(53,224,208,.06), transparent 55%),
+      radial-gradient(1200px 700px at 78% -10%, rgba(57,123,255,.10), transparent 60%),
+      radial-gradient(1000px 620px at 12% 8%, rgba(152,92,255,.08), transparent 60%),
       var(--ground);
   }
+  [data-theme="light"] body{background:var(--ground)}
 
   header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
     padding:12px clamp(14px,3vw,26px);border-bottom:1px solid var(--line);flex:none}
@@ -337,26 +363,157 @@
 
   /* pie en una sola línea con lo esencial (25/11/2026): sin la frase de «vista local» hasta 1100 px; el sello se recorta */
   @media (max-width:1100px){ footer{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;align-items:center} footer .live{display:none} footer #stamp{min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:auto} }
+
+  /* ======================================================= KORTEZA 6 · armazón (prefijo kz-) */
+  .seg.tabs{display:none!important}   /* interruptor de vistas interno: lo maneja el riel */
+  h1,h2,h3,.kz-display{font-family:var(--display)}
+  header.kz-cab{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:10px clamp(12px,2.4vw,22px);border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--ground) 82%,transparent);position:relative;z-index:6}
+  .kz-marca{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+  .kz-iso{width:30px;height:30px;flex:none}
+  .kz-marca b{font:500 17px/1 var(--display);letter-spacing:.22em;text-transform:uppercase}
+  .kz-marca small{display:block;font:400 11px/1.2 var(--sans);letter-spacing:.02em;color:var(--muted);margin-top:3px;text-transform:none}
+  .kz-cab-esp{flex:1 1 auto;min-width:8px}
+  .kz-cab .seg button{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:13px}
+  .kz-ctl{appearance:none;display:inline-flex;align-items:center;gap:8px;font:500 13px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line-strong);border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+  .kz-ctl:hover{border-color:var(--synapse)}
+  .kz-ctl:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+  .kz-ctl svg{width:16px;height:16px;flex:none}
+  .kz-luz{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted-2);flex:none}
+  .kz-luz.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.kz-luz.degradado{background:var(--r1);box-shadow:0 0 8px var(--r1)}.kz-luz.caido{background:var(--r3);box-shadow:0 0 8px var(--r3)}
+  #kz-os-slot{display:inline-flex;align-items:center;gap:6px}
+  #kz-os-slot .osm-pie,#kz-os-slot #osm-os{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--sans);color:var(--muted);text-transform:none;letter-spacing:0;white-space:nowrap}
+  #kz-os-slot button{appearance:none;font:500 13px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);background:transparent;border:1px solid var(--line-strong);border-radius:999px;padding:0 12px;min-height:36px;cursor:pointer}
+  #kz-os-slot button:hover{border-color:var(--synapse)}
+  .kz-cuerpo{flex:1 1 auto;min-height:0;display:flex}
+  .kz-riel{flex:none;width:208px;display:flex;flex-direction:column;gap:4px;padding:14px 10px;border-right:1px solid var(--line);background:color-mix(in srgb,var(--panel) 40%,transparent)}
+  .kz-riel button{appearance:none;display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--muted);font:500 14px var(--sans);cursor:pointer;text-align:left;position:relative}
+  .kz-riel button svg{width:20px;height:20px;flex:none}
+  .kz-riel button:hover{color:var(--ink);background:color-mix(in srgb,var(--synapse) 7%,transparent)}
+  .kz-riel button[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--laboral) 16%,transparent)}
+  .kz-riel button[aria-current="page"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--kz-grad)}
+  .kz-riel button:focus-visible{outline:2px solid var(--synapse);outline-offset:-2px}
+  .kz-riel .kz-n{margin-left:auto;font:600 11px var(--mono);color:var(--on-acento);background:var(--r1);border-radius:999px;padding:1px 7px}
+  .kz-riel .kz-n:empty{display:none}
+  .kz-area{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;min-height:0}
+  .kz-sub{flex:none;display:flex;align-items:center;gap:4px;padding:8px clamp(12px,2.4vw,22px) 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+  .kz-sub::-webkit-scrollbar{display:none}
+  .kz-sub[hidden]{display:none}
+  .kz-sub [role=tab]{appearance:none;flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;min-height:44px;font:500 14px var(--sans);color:var(--muted);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+  .kz-sub [role=tab]:hover{color:var(--ink)}
+  .kz-sub [role=tab][aria-selected="true"]{color:var(--ink);border-bottom-color:var(--synapse)}
+  .kz-sub [role=tab]:focus-visible{outline:2px solid var(--synapse);outline-offset:-2px;border-radius:6px}
+  .kz-sub .kz-n{font:11px var(--mono);color:var(--muted)}
+  .kz-sub h2{font:500 15px var(--display);margin:0 8px 0 0;padding:10px 0;color:var(--ink);flex:none}
+  .kz-sub-esp{flex:1 1 auto}
+  .kz-modo{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px;flex:none;margin-bottom:6px}
+  .kz-modo button{appearance:none;border:0;background:none;color:var(--muted);font:500 12.5px var(--sans);padding:0 12px;min-height:30px;border-radius:999px;cursor:pointer}
+  .kz-modo button[aria-pressed="true"]{background:var(--synapse);color:var(--on-acento)}
+  .kz-modo button:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+  .kz-modo[hidden]{display:none}
+  /* Inicio: dos columnas en escritorio (trabajo a la izquierda, sistema a la derecha) */
+  #view-hoy{align-items:stretch}
+  .kz-ini{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;width:min(1280px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 30px;align-items:start}
+  .kz-ini .hoy-col{width:auto;padding:0}
+  .kz-ini-der{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+  .kz-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kz-card h3{margin:0 0 10px;font:500 14px var(--display);color:var(--ink);display:flex;align-items:center;gap:8px}
+  .kz-card h3 .kz-mas{margin-left:auto;font:500 12.5px var(--sans)}
+  .kz-card p{margin:0;font-size:13px;color:var(--muted);line-height:1.5}
+  .kz-link{appearance:none;background:none;border:0;padding:0;color:var(--synapse);font:500 13px var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+  .kz-link:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+  .kz-ini-der .osm-vitals{grid-template-columns:1fr}
+  .kz-ini-der .vital .v{font-size:20px}
+  .kz-sal-lista{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+  .kz-sal-lista li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+  .kz-sal-lista li:last-child{border-bottom:0}
+  .kz-sal-lista small{color:var(--muted);font:11.5px var(--mono);white-space:nowrap}
+  /* vistas nuevas (las llena salud.js con el servidor) */
+  .kz-vista{overflow-y:auto}
+  .kz-col{width:min(1180px,100%);margin:0 auto;padding:20px clamp(14px,3vw,26px) 34px;display:flex;flex-direction:column;gap:16px}
+  .kz-col>h2{margin:0;font:500 22px/1.2 var(--display)}
+  .kz-lede{margin:-8px 0 0;font-size:13.5px;color:var(--muted);max-width:75ch;line-height:1.55}
+  .kz-sinsrv{margin:auto;max-width:520px;text-align:center;padding:40px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
+  .kz-sinsrv b{font:500 18px var(--display)}
+  .kz-sinsrv p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .kz-sinsrv code{font:13px var(--mono);background:var(--panel);border:1px solid var(--line-strong);border-radius:8px;padding:6px 10px}
+  /* Pendientes y Bitácora: el contenido aprovecha el área con el riel */
+  #view-tarjetas{padding-top:14px}
+  /* Config: su título y sus pestañas propias los reemplaza la subnavegación */
+  #view-config .osm-cfg-h,#view-config .osm-lede,#view-config .osm-tabs{display:none!important}
+  /* paneles con fondo propio que en claro deben ser superficie */
+  [data-theme="light"] :is(.pcard,.osm-panel,.tsm-panel){background:var(--panel)}
+  [data-theme="light"] .vital{background:var(--panel)}
+  [data-theme="light"] header.kz-cab{background:var(--panel)}
+  [data-theme="light"] .kz-riel{background:var(--panel)}
+  [data-theme="light"] #view-config{color-scheme:light;--ink-2:#333B4D;--borde:#CACED8;--suave:rgba(1,139,169,.10);--hover:rgba(8,16,32,.04)}
+  /* Diálogo único (kz-modal) */
+  dialog.kz-modal{background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-radius:16px;padding:20px;max-width:440px;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+  dialog.kz-modal::backdrop{background:rgba(4,8,16,.72)}
+  dialog.kz-modal h2{margin:0 0 8px;font:500 18px var(--display)}
+  dialog.kz-modal p{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+  /* Toast (kz-toast): repite la línea de resultado del pie */
+  .kz-toast{position:fixed;right:18px;bottom:54px;z-index:50;max-width:min(440px,calc(100vw - 36px));background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-left:3px solid var(--synapse);border-radius:12px;padding:10px 14px;font:13.5px/1.45 var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
+  .kz-toast.ver{opacity:1;transform:none}
+  .kz-toast.ok{border-left-color:var(--ok)}.kz-toast.error{border-left-color:var(--r3)}
+  footer{gap:12px}
+  /* Tableta: riel compacto, solo íconos */
+  @media (max-width:1023px){
+    .kz-riel{width:68px;padding:12px 8px;align-items:center}
+    .kz-riel button{justify-content:center;padding:0;width:48px;height:48px}
+    .kz-riel button span:not(.kz-n){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .kz-riel .kz-n{position:absolute;top:2px;right:0;font-size:10px;padding:0 5px}
+    .kz-ini{grid-template-columns:1fr}
+    .kz-ini-der{position:static}
+    .kz-marca small{display:none}
+    #kz-os-slot #osm-os,#kz-tema .kz-txt{display:none}
+    #kz-tema{padding:0 10px}
+  }
+  /* Celular: barra inferior con las 5 entradas */
+  @media (max-width:600px){
+    body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+    .kz-riel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:calc(62px + env(safe-area-inset-bottom));flex-direction:row;justify-content:space-around;padding:4px 4px env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line);background:var(--panel);z-index:20}
+    .kz-riel button{flex:1 1 0;width:auto;height:54px;flex-direction:column;gap:2px;font-size:10.5px;border-radius:10px}
+    .kz-riel button span:not(.kz-n){position:static;width:auto;height:auto;clip-path:none;overflow:visible;white-space:nowrap}
+    .kz-riel button[aria-current="page"]::before{left:25%;right:25%;top:0;bottom:auto;width:auto;height:3px}
+    .kz-riel .kz-n{position:absolute;top:2px;right:12%}
+    header.kz-cab{gap:8px;padding:8px 10px}
+    .kz-marca b{font-size:14px;letter-spacing:.16em}
+    .kz-iso{width:26px;height:26px}
+    .kz-ctl .kz-txt{display:none}
+    .kz-ctl{padding:0 10px;min-height:40px}
+    #kz-os-slot{display:none}   /* en el celular, Pausar/Activar vive en Administración › Comportamiento */
+    .kz-sub h2{display:none}
+    .kz-toast{bottom:calc(74px + env(safe-area-inset-bottom))}
+    footer .osm-pie-extra,footer #osm-linea{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){.kz-toast{transition:none}}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <svg class="sigil" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <circle cx="24" cy="24" r="6" fill="#35e0d0"/>
-      <g stroke="#4c9bff" stroke-width="1.5" opacity=".9"><line x1="24" y1="24" x2="40" y2="12"/><line x1="24" y1="24" x2="42" y2="30"/><line x1="24" y1="24" x2="34" y2="42"/></g>
-      <g stroke="#a97bff" stroke-width="1.5" opacity=".9"><line x1="24" y1="24" x2="8" y2="14"/><line x1="24" y1="24" x2="6" y2="30"/><line x1="24" y1="24" x2="16" y2="42"/></g>
-      <g fill="#e6ecf7"><circle cx="40" cy="12" r="2.6"/><circle cx="42" cy="30" r="2.6"/><circle cx="34" cy="42" r="2.6"/><circle cx="8" cy="14" r="2.6"/><circle cx="6" cy="30" r="2.6"/><circle cx="16" cy="42" r="2.6"/></g>
+<header class="kz-cab">
+  <a class="kz-marca" href="#inicio" aria-label="Korteza, ir a Inicio">
+    <svg class="kz-iso" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="kz-orbita" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00D4FF"/><stop offset=".5" stop-color="#397BFF"/><stop offset="1" stop-color="#985CFF"/></linearGradient></defs>
+      <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="url(#kz-orbita)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="727" cy="345" r="62" fill="#00E5FF"/>
     </svg>
-    <div><h1>Personal&nbsp;OS</h1><div class="sub">Consola Neuronal</div></div>
-  </div>
+    <span><b>Korteza</b><small>Consola local</small></span>
+  </a>
+  <span class="kz-cab-esp"></span>
   <div class="seg tabs" role="group" aria-label="Vista">
     <button data-view="hoy" aria-pressed="true">Hoy<span class="n" id="tab-hoy"></span></button>
     <button data-view="mapa" aria-pressed="false">Mapa</button>
     <button data-view="corteza" aria-pressed="false">Corteza<span class="n" id="tab-co"></span></button>
     <button data-view="tarjetas" aria-pressed="false">Tarjetas<span class="n" id="tab-items"></span></button>
     <button data-view="log" aria-pressed="false">Bitácora<span class="n" id="tab-syn"></span></button>
+    <button data-view="timesheet" aria-pressed="false">Timesheet</button>
+    <button data-view="acciones" aria-pressed="false">Acciones</button>
+    <button data-view="salud" aria-pressed="false">Salud</button>
+    <button data-view="telegram" aria-pressed="false">Telegram</button>
+    <button data-view="comportamiento" aria-pressed="false">Comportamiento</button>
+    <button data-view="mantenimiento" aria-pressed="false">Mantenimiento</button>
+    <button data-view="sinservidor" aria-pressed="false">Necesita el servidor</button>
   </div>
   <select class="scope-sel" id="scope-sel" aria-label="Ámbito"><option value="ambas">Ambas</option><option value="laboral">Laboral</option><option value="personal">Personal</option></select>
   <div class="seg scope" role="group" aria-label="Filtro de ámbito">
@@ -364,15 +521,25 @@
     <button data-scope="laboral" aria-pressed="false">Laboral</button>
     <button data-scope="personal" aria-pressed="false">Personal</button>
   </div>
+  <button type="button" class="kz-ctl" id="kz-salud-chip" hidden aria-label="Salud del sistema"><span class="kz-luz"></span><span class="kz-txt" id="kz-salud-txt">Salud</span></button>
+  <button type="button" class="kz-ctl" id="kz-tema" aria-label="Cambiar a tema claro" title="Tema claro u oscuro">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><span class="kz-txt" id="kz-tema-txt">Oscuro</span>
+  </button>
+  <span id="kz-os-slot"></span>
 </header>
 
+<div class="kz-cuerpo">
+<nav class="kz-riel" id="kz-riel" aria-label="Experiencias"></nav>
+<div class="kz-area">
+<div class="kz-sub" id="kz-sub"><h2 id="kz-sub-h"></h2><div id="kz-sub-tabs" role="tablist" aria-labelledby="kz-sub-h" style="display:flex;gap:2px"></div><span class="kz-sub-esp"></span><div class="kz-modo" id="kz-modo" role="group" aria-label="Ver los pendientes como" hidden><button type="button" data-modo="lista" aria-pressed="true">Lista</button><button type="button" data-modo="mapa" aria-pressed="false">Mapa</button></div></div>
 <main>
   <!-- ===== MAPA: grafo a pantalla completa ===== -->
   <!-- ===== HOY: qué pide atención, en orden ===== -->
-  <section class="view active" id="view-hoy" aria-label="Qué pide atención hoy">
+  <section class="view active" id="view-hoy" aria-label="Inicio: qué hago ahora y si todo funciona">
+    <div class="kz-ini">
     <div class="hoy-col">
-      <div class="fresh" id="fresh" hidden></div>
       <div class="hoy-prio" id="hoy-prio"><div class="k">Prioridad #1</div><div class="v" id="hoy-prio-v">—</div><div class="note" id="hoy-prio-note"></div></div>
+      <div class="fresh" id="fresh" hidden></div>
       <div class="hoy-nums" role="group" aria-label="Filtros de lo que pide atención">
         <button type="button" data-f="hoy" aria-pressed="false"><div class="k">Vence hoy</div><div class="v" id="n-hoy">—</div><div class="note">compromisos y entregas</div></button>
         <button type="button" data-f="vencido" aria-pressed="false"><div class="k">Vencidos</div><div class="v" id="n-venc">—</div><div class="note" id="n-venc-note"></div></button>
@@ -383,11 +550,17 @@
       <ul class="hoy-list" id="hoy-list"></ul>
       <details class="avisos" id="avisos"><summary id="avisos-s"></summary><ul id="avisos-l"></ul></details>
     </div>
+    <aside class="kz-ini-der" aria-label="El sistema">
+      <section class="kz-card" id="kz-ini-salud"><h3>Salud del sistema <button type="button" class="kz-link kz-mas" data-ir="salud">Ver todo</button></h3><p id="kz-ini-salud-p">La salud del sistema necesita el servidor: corre <code>/consola</code>.</p></section>
+      <section class="kz-card" id="kz-ini-ind"><h3>Indicadores</h3><p>Tus indicadores (config.json → servidor.indicadores) se ven con el servidor.</p></section>
+      <section class="kz-card" id="kz-ini-ts"><h3>Timesheet del día <button type="button" class="kz-link kz-mas" data-ir="timesheet">Abrir en Operación</button></h3><p id="kz-ini-ts-p">El borrador del timesheet se arma con el servidor.</p></section>
+    </aside>
+    </div>
   </section>
 
   <section class="view" id="view-mapa" aria-label="Mapa de proyectos">
     <div class="canvas-shell">
-      <canvas id="brain" aria-label="Mapa de proyectos y sus ítems; la lista accesible está en Hoy y en Tarjetas"></canvas>
+      <canvas id="brain" aria-label="Mapa de proyectos y sus ítems; la lista accesible está en Inicio y en Pendientes"></canvas>
       <div class="tip" id="tip"><div class="lb"></div><div class="mt"></div><div class="xd"></div></div>
       <div class="float map-scope" id="graph-scope">ámbito · ambas</div>
       <div class="float map-hint">Toca un proyecto para ver sus ítems</div>
@@ -436,7 +609,7 @@
   </section>
 
   <!-- ===== TARJETAS: signos vitales + una tarjeta por proyecto ===== -->
-  <section class="view" id="view-tarjetas" aria-label="Tarjetas por proyecto">
+  <section class="view" id="view-tarjetas" aria-label="Pendientes por proyecto">
     <div class="card-tools" role="group" aria-label="Filtrar ítems">
       <button type="button" class="chip" data-cf="hoy" aria-pressed="false">Vence hoy</button>
       <button type="button" class="chip" data-cf="vencido" aria-pressed="false">Vencidos</button>
@@ -460,7 +633,22 @@
       <div class="stream-body" id="stream"></div>
     </div>
   </section>
+
+  <!-- ===== Vistas de Korteza 6 que llena salud.js con el servidor (sin servidor, la de «necesita el servidor») ===== -->
+  <section class="view kz-vista" id="view-timesheet" aria-label="Timesheet del día"><div class="kz-col" id="kz-col-timesheet"></div></section>
+  <section class="view kz-vista" id="view-acciones" aria-label="Acciones"><div class="kz-col" id="kz-col-acciones"></div></section>
+  <section class="view kz-vista" id="view-salud" aria-label="Salud del sistema"><div class="kz-col" id="kz-col-salud"></div></section>
+  <section class="view kz-vista" id="view-telegram" aria-label="Telegram"><div class="kz-col" id="kz-col-telegram"></div></section>
+  <section class="view kz-vista" id="view-comportamiento" aria-label="Comportamiento"><div class="kz-col" id="kz-col-comportamiento"></div></section>
+  <section class="view kz-vista" id="view-mantenimiento" aria-label="Mantenimiento"><div class="kz-col" id="kz-col-mantenimiento"></div></section>
+  <section class="view kz-vista" id="view-sinservidor" aria-label="Necesita el servidor">
+    <div class="kz-sinsrv"><b id="kz-sinsrv-t">Esta sección necesita el servidor</b>
+      <p id="kz-sinsrv-p">Abriste la consola como archivo. Lo que lee o cambia el sistema en vivo se abre desde el servidor local.</p>
+      <code>/consola</code></div>
+  </section>
 </main>
+</div>
+</div>
 
 <footer>
   <span class="live"><b></b>Vista local · derivada del estado · nunca publicada</span>
@@ -473,7 +661,7 @@
 <script src="_datos/datos.js" charset="utf-8"></script>
 <script>
 (() => {
-  const COL={laboral:'#4c9bff',personal:'#a97bff',core:'#35e0d0',r1:'#f6c760',r2:'#ff9a52',r3:'#ff5f7e',ink:'#e6ecf7'};
+  const COL={laboral:'#397BFF',personal:'#985CFF',core:'#00D4FF',r1:'#F7B341',r2:'#FF9A52',r3:'#F36D6D',ink:'#F8FAFC'};
   const riskColor=n=>n>=3?COL.r3:n===2?COL.r2:COL.r1;
   const pad=n=>String(n).padStart(2,'0');
   const hoyLocal=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
@@ -506,7 +694,7 @@
   const byId=Object.fromEntries(NODES.map(n=>[n.id,n]));
   // El núcleo es el nodo kind:'core'. Si faltara, se crea uno al centro para no dejar el mapa sin ancla.
   let CORE=NODES.find(n=>n.kind==='core');
-  if(!CORE){CORE={id:'__core',label:'NÚCLEO',full:'Personal OS',kind:'core',scope:'both',fx:.5,fy:.5,r:15};NODES.unshift(CORE);byId[CORE.id]=CORE;}
+  if(!CORE){CORE={id:'__core',label:'NÚCLEO',full:'Korteza',kind:'core',scope:'both',fx:.5,fy:.5,r:15};NODES.unshift(CORE);byId[CORE.id]=CORE;}
   const projsInScope=()=>NODES.filter(n=>n.kind!=='core'&&inScope(n.scope));
   // Los sub-nodos (con `parent`) no cuentan como proyecto propio en los signos vitales: cuelgan de su padre.
   const topProjsInScope=()=>projsInScope().filter(n=>!n.parent);
@@ -541,7 +729,7 @@
     const tope=filtroHoy==='todo'?12:lista.length;
     document.getElementById('hoy-h').textContent={todo:'Lo que pide atención',hoy:'Vence hoy',vencido:'Vencidos',n3:'Nivel 3'}[filtroHoy];
     const hc=document.getElementById('hoy-c');
-    hc.innerHTML=lista.length>tope?`${tope} de ${lista.length} · <button type="button" class="chip" id="ver-resto">Ver los ${lista.length} en Tarjetas</button>`:`${lista.length}`;
+    hc.innerHTML=lista.length>tope?`${tope} de ${lista.length} · <button type="button" class="chip" id="ver-resto">Ver los ${lista.length} en Pendientes</button>`:`${lista.length}`;
     const vr=document.getElementById('ver-resto'); if(vr) vr.addEventListener('click',()=>{filtroCards=filtroHoy;NODES.forEach(n=>abiertas.add(n.id));
       document.querySelectorAll('.chip[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf===filtroCards));refresh();irVista('tarjetas');const ch=document.querySelector('.chip[data-cf][aria-pressed="true"]');if(ch)ch.focus();});
     const ul=document.getElementById('hoy-list');
@@ -643,7 +831,7 @@
     b.scrollIntoView({inline:'nearest',block:'nearest'});
     if(v==='mapa')resize();
     if(v==='corteza')cx.resize();
-    if(escribir!==false){ try{ history.replaceState(null,'','#'+v+(scope!=='ambas'?'&'+scope:'')); }catch(_){} }
+    if(escribir!==false&&window.KZ&&window.KZ.escribirHash) window.KZ.escribirHash();
   };
   document.querySelectorAll('.seg.tabs button').forEach(b=>b.addEventListener('click',()=>irVista(b.dataset.view)));
   document.getElementById('scope-sel').addEventListener('change',ev=>{fijarAmbito(ev.target.value);const v=(document.querySelector('.seg.tabs button[aria-pressed="true"]')||{}).dataset;if(v)irVista(v.view);});
@@ -782,7 +970,7 @@
     if(!hover)for(const n of NODES){if(inScope(n.scope)&&Math.hypot(mx-(n._sx||0),my-(n._sy||0))<(n._sr||6)+8){hover={t:'n',o:n};break;}}
     if(hover){const o=hover.o;
       if(hover.t==='i'){tip.querySelector('.lb').textContent=o.id+' · '+o.tag;tip.querySelector('.mt').textContent=byId[o.cli].label+' · nivel '+o.nivel+' · '+o.estado;tip.querySelector('.xd').textContent=o.label;}
-      else if(o.kind==='core'){tip.querySelector('.lb').textContent=o.label||'NÚCLEO';tip.querySelector('.mt').textContent='núcleo · '+(o.full||'Personal OS');tip.querySelector('.xd').textContent='Segundo cerebro ejecutivo';}
+      else if(o.kind==='core'){tip.querySelector('.lb').textContent=o.label||'NÚCLEO';tip.querySelector('.mt').textContent='núcleo · '+(o.full||'Korteza');tip.querySelector('.xd').textContent='Segundo cerebro ejecutivo';}
       else{const nr=ITEMS.filter(it=>it.cli===o.id).length;
         const kind=o.parent?('sub-nodo de '+byId[o.parent].label):o.scope==='both'?'ítems sin proyecto en el mapa':(o.scope==='personal'?'proyecto personal':'proyecto laboral');
         tip.querySelector('.lb').textContent=o.full;tip.querySelector('.mt').textContent=kind+' · '+nr+(nr===1?' ítem':' ítems')+' · toca para verlos';tip.querySelector('.xd').textContent=o.issues||'';}
@@ -1070,14 +1258,160 @@
 
   new ResizeObserver(resize).observe(cv.parentElement);
   resize();refresh();requestAnimationFrame(draw);
-  // Enlace directo a una vista o ámbito: consola.html#corteza o #corteza&personal (también al cambiar el hash).
-  const leerHash=()=>{
-    const partes=location.hash.slice(1).split('&').filter(Boolean);
-    const v=partes.find(k=>document.querySelector(`.seg.tabs button[data-view="${CSS.escape(k)}"]`));
-    const sc=partes.find(k=>['ambas','laboral','personal'].includes(k));
-    const quiere=sc||'ambas'; if(quiere!==scope) fijarAmbito(quiere);
-    if(v) irVista(v,false); };
-  leerHash(); addEventListener('hashchange',leerHash);
+  // ===== KORTEZA 6: riel con Inicio y 4 experiencias, subnavegación, enlaces con #, tema y toast =====
+  // El riel no reemplaza la lógica de las vistas: elige la sección y pulsa su botón en la barra interna .seg.tabs,
+  // así cada script inyectado (Config, Oficina, Aprendizaje, Uso) se entera igual que siempre, incluido el aviso
+  // de cambios sin guardar de Config. La navegación visible se sincroniza con la vista que de verdad quedó activa.
+  const KZ=window.KZ=window.KZ||{};
+  const SRV=!!window.OS_TOKEN;
+  const svgI=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+d+'</svg>';
+  const EXP=[
+    {id:'inicio',t:'Inicio',ico:svgI('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),subs:[{id:'inicio',t:'Inicio',v:'hoy'}]},
+    {id:'operacion',t:'Operación',titulo:'Operación diaria',ico:svgI('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/>'),subs:[
+      {id:'pendientes',t:'Pendientes',v:'tarjetas',n:'tab-items'},{id:'bitacora',t:'Bitácora',v:'log',n:'tab-syn'},
+      {id:'timesheet',t:'Timesheet',v:'timesheet',srv:1},{id:'acciones',t:'Acciones',v:'acciones',srv:1}]},
+    {id:'ingenieria',t:'Ingeniería',ico:svgI('<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>'),subs:[
+      {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Agentes',v:'config',tab:'agentes',srv:1},
+      {id:'oficina',t:'Oficina 3D',v:'oficina',srv:1},{id:'bd',t:'Bases de datos',v:'config',tab:'bd',srv:1}]},
+    {id:'conocimiento',t:'Conocimiento',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
+      {id:'corteza',t:'Corteza',v:'corteza',n:'tab-co'},{id:'aprendizaje',t:'Aprendizaje',v:'aprendizaje',srv:1},
+      {id:'telegram',t:'Telegram',v:'telegram',srv:1}]},
+    {id:'administracion',t:'Administración',ico:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),subs:[
+      {id:'salud',t:'Salud del sistema',v:'salud',srv:1},{id:'comportamiento',t:'Comportamiento',v:'comportamiento',srv:1},
+      {id:'marcas',t:'Marcas',v:'config',tab:'marcas',srv:1},{id:'terminal',t:'Terminal',v:'config',tab:'terminal',srv:1},
+      {id:'uso',t:'Uso de IA',v:'uso',srv:1},{id:'mantenimiento',t:'Mantenimiento',v:'mantenimiento',srv:1}]},
+  ];
+  const SUBS={}; EXP.forEach(e=>e.subs.forEach(s=>{s.exp=e;SUBS[s.id]=s;}));
+  // Enlaces de antes → lugar nuevo (#hoy, #mapa, #tarjetas, #log, #mandos y la pestaña Celular de Config).
+  const ALIAS={hoy:'inicio',mandos:'inicio',mapa:'pendientes/mapa',tarjetas:'pendientes',log:'bitacora',movil:'telegram',celular:'telegram'};
+  KZ.ALIAS=ALIAS; KZ.EXP=EXP;
+  const AMB=['ambas','laboral','personal'];
+  const ultimaDe={}; let actual=SUBS.inicio, pedido=null, modoPend='lista';
+  const riel=document.getElementById('kz-riel'), subTabs=document.getElementById('kz-sub-tabs'), subH=document.getElementById('kz-sub-h'), modo=document.getElementById('kz-modo');
+  for(const e of EXP){
+    const b=document.createElement('button'); b.type='button'; b.dataset.exp=e.id; b.title=e.titulo||e.t;
+    b.innerHTML=e.ico+'<span>'+esc(e.t)+'</span><span class="kz-n" id="kz-n-'+e.id+'"></span>';
+    b.addEventListener('click',()=>KZ.ir(ultimaDe[e.id]||e.subs[0].id)); riel.appendChild(b);
+  }
+  function pintarNav(){
+    const e=actual.exp;
+    riel.querySelectorAll('button').forEach(b=>{ if(b.dataset.exp===e.id) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    subH.textContent=e.titulo||e.t;
+    if(subTabs.dataset.exp!==e.id){
+      subTabs.dataset.exp=e.id; subTabs.innerHTML='';
+      for(const s of e.subs){
+        const b=document.createElement('button'); b.type='button'; b.setAttribute('role','tab'); b.dataset.sub=s.id; b.id='kz-tab-'+s.id;
+        b.innerHTML=esc(s.t)+(s.n?'<span class="kz-n" data-de="'+s.n+'"></span>':'');
+        if(s.srv&&!SRV){b.style.opacity='.62';b.title='Necesita el servidor: corre /consola';}
+        b.addEventListener('click',()=>KZ.ir(s.id)); subTabs.appendChild(b);
+      }
+      copiarCuentas();
+    }
+    subTabs.querySelectorAll('[role=tab]').forEach(b=>{const s=b.dataset.sub===actual.id;b.setAttribute('aria-selected',String(s));b.tabIndex=s?0:-1;});
+    document.getElementById('kz-sub').hidden=e.id==='inicio';
+    modo.hidden=actual.id!=='pendientes';
+    modo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===modoPend)));
+  }
+  subTabs.addEventListener('keydown',ev=>{
+    const l=[...subTabs.querySelectorAll('[role=tab]')], i=l.findIndex(b=>b.dataset.sub===actual.id);
+    const j=ev.key==='ArrowRight'?(i+1)%l.length:ev.key==='ArrowLeft'?(i-1+l.length)%l.length:ev.key==='Home'?0:ev.key==='End'?l.length-1:-1;
+    if(j<0)return; ev.preventDefault(); KZ.ir(l[j].dataset.sub); l[j].focus();
+  });
+  modo.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>KZ.ir('pendientes',{modo:b.dataset.modo})));
+  // Contadores de siempre (Corteza, Pendientes, Bitácora) como insignias de sus subpestañas; Inicio cuenta lo que vence hoy.
+  function copiarCuentas(){
+    subTabs.querySelectorAll('[data-de]').forEach(x=>{const o=document.getElementById(x.dataset.de);x.textContent=o?o.textContent:'';});
+    const nh=document.getElementById('n-hoy'), v=nh?Number(nh.textContent):0;
+    const ki=document.getElementById('kz-n-inicio'); if(ki){ki.textContent=v>0?String(v):'';ki.title=v>0?v+' vencen hoy':'';}
+  }
+  new MutationObserver(copiarCuentas).observe(document.querySelector('.seg.tabs'),{subtree:true,childList:true,characterData:true});
+  new MutationObserver(copiarCuentas).observe(document.getElementById('n-hoy'),{childList:true,characterData:true,subtree:true});
+
+  const clicVista=v=>{const b=document.querySelector('.seg.tabs button[data-view="'+v+'"]'); if(b) b.click(); return !!b;};
+  /** Abre una subvista: id de la tabla EXP; o.modo para Pendientes (lista|mapa); o.desdeHash si viene de la URL. */
+  KZ.ir=function(id,o){
+    o=o||{}; const s=SUBS[id]||SUBS.inicio; pedido=s;
+    if(s.id==='pendientes'&&o.modo) modoPend=o.modo==='mapa'?'mapa':'lista';
+    let v=s.id==='pendientes'?(modoPend==='mapa'?'mapa':'tarjetas'):s.v;
+    if(s.srv&&!SRV||!document.getElementById('view-'+v)){
+      document.getElementById('kz-sinsrv-t').textContent=s.t+' necesita el servidor';
+      document.getElementById('kz-sinsrv-p').textContent='Abriste la consola como archivo. '+s.t+' lee o cambia el sistema en vivo: ábrela desde el servidor local con';
+      v='sinservidor';
+    }
+    if(v==='config'){
+      if(!o.desdeHash){ try{history.replaceState(null,'','#config&'+s.tab);}catch(_){} }
+      clicVista('config');
+      setTimeout(()=>{const b=document.getElementById('osm-tab-'+s.tab); if(b&&b.getAttribute('aria-selected')!=='true') b.click(); sincronizar();},0);
+    } else clicVista(v);
+    setTimeout(sincronizar,0);
+  };
+  /** La navegación visible sigue a la vista que de verdad quedó activa (Config puede frenar el cambio si hay algo sin guardar). */
+  function sincronizar(){
+    const act=document.querySelector('main>.view.active'); if(!act) return;
+    const v=act.id.slice(5);
+    let s=null;
+    if(v==='sinservidor') s=pedido||actual;
+    else if(v==='config'){ const t=document.querySelector('#view-config [role=tab][aria-selected="true"]'); const tab=t?t.dataset.tab:'agentes'; s=EXP.flatMap(e=>e.subs).find(x=>x.tab===tab)||SUBS.agentes; }
+    else if(v==='tarjetas'||v==='mapa'){ s=SUBS.pendientes; modoPend=v==='mapa'?'mapa':'lista'; }
+    else s=EXP.flatMap(e=>e.subs).find(x=>x.v===v)||actual;
+    actual=s; ultimaDe[s.exp.id]=s.id; pintarNav(); KZ.escribirHash();
+    document.documentElement.dataset.kzRuta=s.id+(s.id==='pendientes'&&modoPend==='mapa'?'/mapa':'');   // ruta visible (estilos y pruebas)
+  }
+  KZ.escribirHash=function(){
+    if(actual.v==='config'&&document.getElementById('view-config')&&document.getElementById('view-config').classList.contains('active')) return;   // Config escribe #config&<pestaña>/<ficha>
+    const h='#'+actual.id+(actual.id==='pendientes'&&modoPend==='mapa'?'/mapa':'')+(scope!=='ambas'?'&'+scope:'');
+    if(location.hash!==h){ try{history.replaceState(null,'',h);}catch(_){} }
+  };
+  let espera=0;
+  new MutationObserver(()=>{ if(espera) return; espera=requestAnimationFrame(()=>{espera=0;sincronizar();}); })
+    .observe(document.querySelector('main'),{subtree:true,attributes:true,attributeFilter:['class','aria-selected']});
+  /** Lee la URL: rutas nuevas (#salud, #pendientes/mapa…) y enlaces viejos como alias. */
+  function rutear(){
+    const partes=location.hash.slice(1).split('&').filter(Boolean).map(x=>{try{return decodeURIComponent(x);}catch(_){return x;}});
+    const sc=partes.find(k=>AMB.includes(k)); const quiere=sc||'ambas'; if(quiere!==scope) fijarAmbito(quiere);
+    const p=partes.find(k=>!AMB.includes(k))||'inicio';
+    if(p==='config'){
+      const tab=(partes[partes.indexOf('config')+1]||'').split('/')[0];
+      let ult=null; try{ult=(JSON.parse(localStorage.getItem('os-config-ult')||'{}')||{}).tab;}catch(_){}
+      const t=ALIAS[tab]||tab||ult||'agentes';
+      const s=SUBS[t]&&SUBS[t].tab?t:(SUBS[t]?t:'agentes');
+      return KZ.ir(s,{desdeHash:!!SUBS[t]&&!!SUBS[t].tab});
+    }
+    const [r,m]=(ALIAS[p]||p).split('/');
+    KZ.ir(SUBS[r]?r:'inicio',{modo:m||(r==='pendientes'?'lista':undefined),desdeHash:true});
+  }
+  KZ.rutear=rutear;
+  rutear(); addEventListener('hashchange',rutear);
+  document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ir]'); if(b){ev.preventDefault();KZ.ir(b.dataset.ir);}});
+  document.querySelector('.kz-marca').addEventListener('click',ev=>{ev.preventDefault();KZ.ir('inicio');});
+
+  // Tema: oscuro por defecto; el claro se recuerda en este navegador (kz-consola-tema).
+  const temaB=document.getElementById('kz-tema');
+  const pintarTema=()=>{const cl=document.documentElement.getAttribute('data-theme')==='light';
+    document.getElementById('kz-tema-txt').textContent=cl?'Claro':'Oscuro'; temaB.setAttribute('aria-label',cl?'Cambiar a tema oscuro':'Cambiar a tema claro');
+    temaB.querySelector('svg').innerHTML=cl?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>';};
+  temaB.addEventListener('click',()=>{const cl=document.documentElement.getAttribute('data-theme')!=='light';
+    if(cl) document.documentElement.setAttribute('data-theme','light'); else document.documentElement.removeAttribute('data-theme');
+    try{localStorage.setItem('kz-consola-tema',cl?'light':'dark');}catch(_){} pintarTema();});
+  pintarTema();
+
+  // Diálogo único y toast: sin servidor no hay acciones, pero el diálogo queda disponible para quien lo pida.
+  if(!KZ.confirmar){
+    const d=document.createElement('dialog'); d.className='kz-modal';
+    d.innerHTML='<h2></h2><p></p><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="kz-ctl">Cancelar</button><button type="button" class="kz-ctl" style="background:var(--synapse);color:var(--on-acento);border-color:var(--synapse)">Sí, hacerlo</button></div>';
+    document.body.appendChild(d);
+    KZ.confirmar=(t,x,s)=>new Promise(ok=>{d.querySelector('h2').textContent=t;d.querySelector('p').textContent=x;const [no,si]=d.querySelectorAll('button');si.textContent=s||'Sí, hacerlo';
+      const fin=v=>{d.close();ok(v);}; si.onclick=()=>fin(true); no.onclick=()=>fin(false); d.oncancel=()=>fin(false); d.showModal(); no.focus();});
+  }
+  const toast=document.createElement('div'); toast.className='kz-toast'; toast.setAttribute('role','status'); toast.setAttribute('aria-live','polite'); document.body.appendChild(toast);
+  let tTimer=0;
+  KZ.toast=(t,tono)=>{ if(!t) return; toast.textContent=t; toast.className='kz-toast ver '+(tono||''); clearTimeout(tTimer); tTimer=setTimeout(()=>toast.classList.remove('ver'),tono==='trab'?8000:4500); };
+  const linea=document.getElementById('osm-linea');
+  if(linea) new MutationObserver(()=>KZ.toast(linea.textContent.replace(/^·\s*/,''),linea.className)).observe(linea,{childList:true,characterData:true,subtree:true});
+  // El estado del OS (Pausar/Activar) va en la cabecera; el pie conserva RAM y la línea de resultado.
+  const osE=document.getElementById('osm-os'), osB=document.getElementById('osm-os-b');
+  if(osE&&osB){ const slot=document.getElementById('kz-os-slot'); slot.append(osE,osB); }
+  copiarCuentas();
 
   // El pie dice de cuándo es el build, si la #1 no es de hoy y cuántos avisos dejó (que se leen en Hoy).
   const hoy=hoyLocal();
@@ -1104,7 +1438,7 @@
     + hito
     + (avisos.length ? ' · <button type="button" class="stamp-btn" id="stamp-av">'+avisos.length+(avisos.length===1?' aviso':' avisos')+'</button>' : '');
   const sb=document.getElementById('stamp-av');
-  if(sb) sb.addEventListener('click',()=>{ irVista('hoy'); av.open=true; av.scrollIntoView({block:'center'}); document.getElementById('avisos-s').focus(); });
+  if(sb) sb.addEventListener('click',()=>{ KZ.ir('inicio'); av.open=true; av.scrollIntoView({block:'center'}); document.getElementById('avisos-s').focus(); });
 })();
 </script>
 </body>

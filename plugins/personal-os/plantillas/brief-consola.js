@@ -19,7 +19,7 @@
   const horaDe = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
 
   document.head.append(el("style", { textContent: `
-.obr-gen{appearance:none;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--synapse);color:#04121a;border:1px solid var(--synapse);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
+.obr-gen{appearance:none;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--synapse);color:var(--on-acento);border:1px solid var(--synapse);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}
 .obr-gen:hover{box-shadow:0 0 16px rgba(53,224,208,.35)}
 .obr-gen:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .obr-gen[aria-busy=true]{background:var(--panel-2);color:var(--synapse);cursor:progress}
@@ -69,6 +69,7 @@
   const ICO = '<svg class="obr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>';
   const btn = el("button", { type: "button", className: "obr-gen", title: "Corre el brief del día: lee Jira, Outlook y Teams en solo lectura, regenera el tablero y te pregunta la prioridad #1" });
   btn.innerHTML = ICO; const txt = el("span", { className: "obr-txt", textContent: "Generar brief" }); btn.append(txt);
+  btn.dataset.trabajo = "brief";   // salud.js lo deshabilita también mientras corre el barrido (uno a la vez)
   btn.setAttribute("aria-label", "Generar o recargar el brief y las prioridades del día");
   const estadoTxt = el("div", { className: "obr-estado", role: "status", textContent: "Brief del día: aún no se ha generado desde la consola." });
   estadoTxt.setAttribute("aria-live", "polite");

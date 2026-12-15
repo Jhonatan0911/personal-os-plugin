@@ -7,6 +7,7 @@
  * exactamente lo que el usuario ve con /consola, sin un solo dato real.
  *
  *   node demo/generar.js        → demo/consola.html + demo/_datos/datos.js
+ *   node demo/generar.js --salida <carpeta>  → la misma demo en otra carpeta (capturas y pruebas)
  */
 'use strict';
 const fs = require('fs');
@@ -98,12 +99,13 @@ for (let s = 30; s <= 47; s++) w(path.join(EST, 'bitacora', `resumen-${d.getFull
 // ---------- build real y copia a demo/
 execFileSync(process.execPath, [path.join(RAIZ, 'plugins/personal-os/scripts/build-consola.js'), '--config-dir', path.join(EST, 'config')],
   { env: { ...process.env, PERSONAL_OS_HOME: HOME }, stdio: 'inherit' });
-const OUT = __dirname;
+const iS = process.argv.indexOf('--salida');
+const OUT = iS > 0 ? path.resolve(process.argv[iS + 1]) : __dirname;   // --salida <carpeta>: copia de prueba sin tocar demo/
 fs.mkdirSync(path.join(OUT, '_datos'), { recursive: true });
 // La demo no caduca: el pie no debe decir «datos de otro día» cuando alguien la abra la semana que viene.
 const html = fs.readFileSync(path.join(EST, 'consola.html'), 'utf8')
   .replace("(E.fecha!==hoy", "(false")
-  .replace('<title>Personal OS — Consola Neuronal</title>', '<title>Personal OS — Consola Neuronal (demostración)</title>')
+  .replace('<title>Korteza — Consola</title>', '<title>Korteza — Consola (demostración)</title>')
   .replace(/<meta name="comando-build" content="[^"]*">/, '<meta name="comando-build" content="/consola">')
   .replace('Vista local · derivada del estado · nunca publicada', 'Demostración · estado de ejemplo, sin datos reales')
   .replace(`'<span class="larga">hoy<span class="f"> · '+esc(E.fecha)+'</span> · </span>'`, `'<span class="larga">datos de ejemplo · </span>'`);

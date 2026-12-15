@@ -53,7 +53,7 @@
 .apr-rb.n{color:var(--r3)}.apr-rb.y{color:var(--ok,#3ee08f);width:66px;height:66px}.apr-rb.c{color:var(--r1);width:48px;height:48px;font-size:18px}
 .apr-rb.u,.apr-rb.s{width:40px;height:40px;font-size:16px;color:var(--muted-2)}
 .apr-rb:active{transform:translateY(3px);box-shadow:none}.apr-rb:disabled{opacity:.35;cursor:default}
-.apr-hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;z-index:2;pointer-events:none}
+.apr-hint{position:absolute;left:50%;top:60px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap;z-index:2;pointer-events:none}
 .apr-vacio{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);text-align:center;max-width:460px;z-index:2}
 .apr-vacio h2{font:600 20px var(--sans);margin:0 0 8px}.apr-vacio p{color:var(--muted-2);font-size:14px;line-height:1.5;margin:0 0 14px}
 .apr-fin{position:absolute;inset:0;z-index:5;background:radial-gradient(ellipse at center,#0b1424 0%,var(--ground) 70%)}
@@ -98,6 +98,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const bSalir = el("button", { type: "button", className: "apr-btn", textContent: "Descartar respuestas" });
   // Soñar (13/12/2026): lanza el sueño semanal a mano, haya o no lecciones, y dice cuándo fue el último.
   const bSonar = el("button", { type: "button", className: "apr-btn", textContent: "☾ Soñar", title: "Repasa la semana y propone lecciones nuevas" });
+  bSonar.dataset.trabajo = "sueno";   // salud.js lo deja deshabilitado mientras el sueño corre (uno a la vez)
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
@@ -121,6 +122,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     el("button", { type: "button", className: "apr-btn", textContent: "Cancelar" }), el("button", { type: "button", className: "apr-btn prim", textContent: "Sí, aplicar" })));
   document.body.append(dlg);
   function confirmar(titulo, texto, si) {
+    if (window.KZ && window.KZ.confirmar) return window.KZ.confirmar(titulo, texto, si || "Sí, aplicar");   // el diálogo único de la consola
     dlg.querySelector("h2").textContent = titulo; dlg.querySelector("p").textContent = texto;
     const [bNo, bSi] = dlg.querySelectorAll("button"); bSi.textContent = si || "Sí, aplicar";
     return new Promise((ok) => {

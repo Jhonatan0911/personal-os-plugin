@@ -1479,6 +1479,11 @@ function saludSistema() {
     detalle: `servidor ${VERSION}${vPlugin ? ` · plugin ${vPlugin}` : ''}${vLocal ? ` · instalación local ${vLocal}` : ''}${distintas ? ' · no coinciden: sincroniza o reinicia el servidor' : ''}` });
   add('nucleo', 'os', 'Korteza activo', C.activo() ? { estado: 'ok', ultimo_ok: null, detalle: 'activo en todas las sesiones' }
     : { estado: 'apagado', ultimo_ok: null, detalle: 'en pausa (state.flag): no lee el estado al abrir sesión' });
+  if (process.platform === 'win32') {
+    add('nucleo', 'arranque', 'Arranque con Windows', fs.existsSync(LNK_INICIO)
+      ? { estado: 'ok', ultimo_ok: null, detalle: 'instalado: el servidor arranca al iniciar sesión' }
+      : { estado: 'apagado', ultimo_ok: null, detalle: 'no instalado: node os-servidor.js --instalar-tarea' });
+  }
   try {
     const r = require('./ram-vigia.js').estadoConsola();
     const sinLatido = r.edad_s != null && r.edad_s > r.sin_latido_s;

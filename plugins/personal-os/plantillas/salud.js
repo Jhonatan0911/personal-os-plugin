@@ -1,0 +1,388 @@
+/*
+ * Korteza · consola: Salud del sistema, Telegram, Comportamiento, Acciones, Timesheet y Mantenimiento.
+ *
+ * Lo inyecta os-servidor.js después de consola-app.js (que arma los paneles de estado, exigencia, acciones e
+ * indicadores) y antes del script de la consola (que arma el riel). Este archivo:
+ *   · reubica esos paneles en su sección nueva (Inicio, Acciones, Salud, Comportamiento, Timesheet);
+ *   · pinta la Salud del sistema desde GET /api/salud/sistema (solo lectura) y el chip de la cabecera;
+ *   · pinta Telegram (estado, token, emparejar, chats, encender/apagar). El token nunca se muestra ni se devuelve;
+ *   · aplica el candado de trabajos: Brief y Barrido son uno a la vez (el brief también barre el correo) y el
+ *     Sueño, uno a la vez; todo botón con data-trabajo queda deshabilitado mientras corre su trabajo.
+ * Abierta como archivo (sin servidor) no hace nada: la consola muestra «necesita el servidor».
+ * Prefijo de clases: kzs-.
+ */
+(function () {
+  "use strict";
+  if (!window.OS_TOKEN) return;
+  const TOKEN = window.OS_TOKEN;
+  const KZ = (window.KZ = window.KZ || {});
+  const $ = (s, r) => (r || document).querySelector(s);
+  function el(tag, props, ...hijos) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v == null) continue;
+      if (k === "className" || k === "textContent" || k === "type" || k === "id" || k === "disabled" || k === "hidden" || k === "value" || k === "title") n[k] = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v);
+    }
+    for (const h of hijos.flat()) if (h != null && h !== false) n.append(h);
+    return n;
+  }
+  const decir = (t, tono) => (KZ.decir ? KZ.decir(t, tono) : KZ.toast ? KZ.toast(t, tono) : null);
+  const confirmar = (t, x) => (KZ.confirmar ? KZ.confirmar(t, x) : Promise.resolve(window.confirm(t + "\n\n" + x)));
+  async function post(ruta, cuerpo) {
+    const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo || {}) });
+    const j = await r.json().catch(() => ({ ok: false, mensaje: "respuesta " + r.status }));
+    if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
+    if (!r.ok && j.ok !== false) j.ok = false;
+    return j;
+  }
+  const getJ = (ruta) => fetch(ruta, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject(new Error("respuesta " + r.status))));
+  const hora = (iso) => {
+    if (!iso) return null;
+    const d = new Date(iso); if (isNaN(d)) return null;
+    const hoy = d.toDateString() === new Date().toDateString();
+    return hoy ? "hoy " + d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+      : d.toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  };
+
+  document.head.append(el("style", { textContent: `
+.kzs-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.kzs-barra .kzs-res{font-size:13px;color:var(--muted)}
+.kzs-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;font:500 13.5px var(--sans);color:var(--ink);background:var(--panel-2);border:1px solid var(--line-strong);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.kzs-btn:hover:not(:disabled){border-color:var(--synapse)}
+.kzs-btn:focus-visible{outline:2px solid var(--synapse);outline-offset:2px}
+.kzs-btn:disabled{opacity:.55;cursor:not-allowed}
+.kzs-btn.prim{background:var(--synapse);border-color:var(--synapse);color:var(--on-acento)}
+.kzs-btn.peligro{color:var(--r3);border-color:color-mix(in srgb,var(--r3) 55%,transparent)}
+.kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
+.kzs-grupo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 8px}
+.kzs-grupo h3{margin:10px 0 4px;font:500 14px var(--display);color:var(--ink)}
+.kzs-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.kzs-fila:first-of-type{border-top:0}
+.kzs-fila .kz-luz{margin-top:6px}
+.kzs-fila b{font:500 14px var(--sans);color:var(--ink)}
+.kzs-est{font:600 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;margin-left:8px}
+.kzs-est.ok{color:var(--ok)}.kzs-est.degradado{color:var(--r1)}.kzs-est.caido{color:var(--r3)}.kzs-est.apagado,.kzs-est.pendiente{color:var(--muted-2)}
+.kzs-det{grid-column:2;font-size:13px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.kzs-cuando{grid-column:2;font:11.5px var(--mono);color:var(--muted-2)}
+.kzs-fila .kzs-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:13px}
+.kzs-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.kzs-card h3{margin:0;font:500 15px var(--display);color:var(--ink)}
+.kzs-card p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.55}
+.kzs-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.kzs-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;margin:0}
+.kzs-kv dt{color:var(--muted)}.kzs-kv dd{margin:0;color:var(--ink)}
+.kzs-campo{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.kzs-campo label{flex-basis:100%;font-size:13px;color:var(--muted)}
+.kzs-campo input{flex:1 1 220px;min-height:40px;border-radius:10px;border:1px solid var(--line-strong);background:var(--ground);color:var(--ink);font:14px var(--mono);padding:0 12px}
+.kzs-campo input:focus-visible{outline:2px solid var(--synapse);outline-offset:1px}
+.kzs-codigo{font:600 22px var(--mono);letter-spacing:.16em;color:var(--ink);background:var(--ground);border:1px dashed var(--line-strong);border-radius:10px;padding:10px 14px;align-self:flex-start}
+.kzs-lista{list-style:none;margin:0;padding:0}
+.kzs-lista li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.kzs-lista li:first-child{border-top:0}
+.kzs-lista small{color:var(--muted);font:11.5px var(--mono)}
+.kzs-cmd{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.kzs-cmd:first-of-type{border-top:0}
+.kzs-cmd code{font:12.5px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.kzs-cmd p{font-size:12.5px}
+.kzs-vacio{color:var(--muted);font-size:13.5px}
+#view-acciones #osm-acc-panel,#view-salud #osm-estado,#view-comportamiento #osm-exig{margin:0}
+#kz-ini-ind .osm-vitals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#kz-ini-ind .vital{padding:10px 12px}
+#kz-ini-ind .vital .note{font-size:11.5px}
+.kzs-ts{display:grid;gap:4px;font-size:13px}
+.kzs-ts span{color:var(--muted)}
+` }));
+
+  // ---------------------------------------------------------------- secciones: encabezado común
+  const col = (id) => $("#kz-col-" + id);
+  const cabeza = (id, titulo, lede) => { const c = col(id); if (!c) return null; c.replaceChildren(titulo ? el("h2", { textContent: titulo }) : null, lede ? el("p", { className: "kz-lede", textContent: lede }) : null); return c; };
+
+  // ---------------------------------------------------------------- reubicar los paneles de consola-app y timesheet
+  function reubicar() {
+    const ind = $("#osm-ind"), cInd = $("#kz-ini-ind");
+    if (ind && cInd && ind.parentElement !== cInd) { cInd.replaceChildren(el("h3", { textContent: "Indicadores" }), ind); }
+    const ts = $("#tsm-panel"), cTs = col("timesheet");
+    if (ts && cTs && ts.parentElement !== cTs) cTs.append(ts);
+    const acc = $("#osm-acc-panel"), cAcc = col("acciones");
+    if (acc && cAcc && acc.parentElement !== cAcc) cAcc.append(acc);
+    const ex = $("#osm-exig"), cEx = $("#kzs-comp-exig");
+    if (ex && cEx && ex.parentElement !== cEx) cEx.append(ex);
+    const es = $("#osm-estado"), cEs = $("#kzs-salud-detalle");
+    if (es && cEs && es.parentElement !== cEs) cEs.append(es);
+  }
+  cabeza("timesheet", null, "Arma el borrador desde la bitácora, revísalo y acéptalo cuando esté bien. Nada se escribe antes de «Aceptar».");
+  cabeza("acciones", "Acciones", "Atajos del sistema y las acciones que declaraste en config.json → servidor.acciones. El brief y el barrido corren uno a la vez.");
+  const cSalud = cabeza("salud", "Salud del sistema", "Cada pieza de Korteza con su estado, desde cuándo y su último resultado. Solo lee; las acciones piden confirmación cuando tardan.");
+  const salBarra = el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", textContent: "Actualizar", onclick: () => cargarSalud(true) }), el("span", { className: "kzs-res", id: "kzs-sal-res" }));
+  const salGrupos = el("div", { className: "kzs-grupos", id: "kzs-sal-grupos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo el estado…" }));
+  if (cSalud) cSalud.append(salBarra, salGrupos, el("div", { id: "kzs-salud-detalle" }));
+  const cComp = cabeza("comportamiento", "Comportamiento", "Cuánto insiste Korteza y si está activo en tus sesiones de Claude.");
+  const osCard = el("section", { className: "kzs-card" }, el("h3", { textContent: "Korteza en tus sesiones" }),
+    el("p", { id: "kzs-os-txt", textContent: "…" }),
+    el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", id: "kzs-os-b", textContent: "…", onclick: () => { const b = $("#osm-os-b"); if (b) b.click(); } })));
+  if (cComp) cComp.append(el("div", { className: "kzs-dos" }, el("div", { id: "kzs-comp-exig" }), osCard));
+  // El texto del estado de Korteza sigue al de la cabecera, que consola-app mantiene al día.
+  const espejoOs = () => { const o = $("#osm-os"), b = $("#osm-os-b"); if (!o || !b) return;
+    const act = /activo/.test(o.textContent) && !/pausa/.test(o.textContent);
+    $("#kzs-os-txt").textContent = act ? "Activo: cada sesión nueva de Claude lee tu estado al arrancar." : "En pausa: las sesiones nuevas de Claude no leen tu estado. Se reactiva con un clic o con /os-on.";
+    $("#kzs-os-b").textContent = act ? "Pausar Korteza" : "Activar Korteza"; };
+  { const o = $("#osm-os"); if (o) new MutationObserver(espejoOs).observe(o, { childList: true, subtree: true, characterData: true }); espejoOs(); }
+
+  // ---------------------------------------------------------------- Mantenimiento
+  const cMan = cabeza("mantenimiento", "Mantenimiento", "Reconstruir los datos de esta consola y los comandos de la terminal para el arranque y la salud del servidor.");
+  if (cMan) {
+    const bRec = el("button", { type: "button", className: "kzs-btn prim", textContent: "Reconstruir la consola" });
+    const res = el("span", { className: "kzs-res" });
+    bRec.addEventListener("click", async () => {
+      if (bRec.disabled) return; bRec.disabled = true; res.textContent = "Reconstruyendo…";
+      try { const j = await post("/api/accion/consola-build"); res.textContent = j.ok ? "Lista: recargando…" : "No se pudo: " + (j.mensaje || "sin detalle"); if (j.ok) setTimeout(() => location.reload(), 700); }
+      catch (e) { res.textContent = "No se pudo: " + e.message; }
+      finally { bRec.disabled = false; }
+    });
+    const CMDS = [
+      ["node os-servidor.js --salud", "Dice si el servidor responde, su versión y si el arranque con Windows está instalado."],
+      ["node os-servidor.js --asegurar", "Arranca el servidor si no está corriendo (lo usa /consola)."],
+      ["node os-servidor.js --crear-acceso", "Crea el acceso directo a la consola en el escritorio."],
+      ["node os-servidor.js --instalar-tarea", "Arranca el servidor oculto al iniciar sesión en Windows (sin administrador)."],
+    ];
+    const lista = el("div", {});
+    for (const [c, t] of CMDS) {
+      const b = el("button", { type: "button", className: "kzs-btn", textContent: "Copiar", "aria-label": "Copiar " + c });
+      b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(c); b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1500); } catch (_) { b.textContent = "Cópialo a mano"; } });
+      lista.append(el("div", { className: "kzs-cmd" }, el("div", {}, el("code", { textContent: c }), el("p", { textContent: t })), b));
+    }
+    cMan.append(el("section", { className: "kzs-card" }, el("h3", { textContent: "Arranque con Windows" }),
+      el("p", { id: "kzs-man-arranque", textContent: "Leyendo…" })),
+    el("section", { className: "kzs-card" }, el("h3", { textContent: "Datos de la consola" }),
+      el("p", { textContent: "Relee el estado y regenera los datos de esta vista. Úsalo si la consola dice que sus datos no son de hoy." }),
+      el("div", { className: "kzs-barra" }, bRec, res)),
+    el("section", { className: "kzs-card" }, el("h3", { textContent: "Comandos de la terminal" }),
+      el("p", { textContent: "Se corren en la carpeta scripts del plugin." }), lista));
+  }
+
+  // ---------------------------------------------------------------- Salud del sistema
+  const GRUPOS = { nucleo: "Núcleo", datos: "Datos", trabajos: "Trabajos de fondo", cerebro: "Cerebro", canales: "Canales", sesiones: "Sesiones de Claude" };
+  const ESTADO_TXT = { ok: "bien", degradado: "con aviso", caido: "caído", apagado: "apagado", pendiente: "pendiente" };
+  let SAL = null;
+  function filaSalud(c) {
+    const cuando = [c.en_curso ? "corriendo desde " + hora(c.desde) : null, c.ultimo_ok ? "último bien: " + hora(c.ultimo_ok) : null,
+      !c.en_curso && c.desde && c.estado !== "ok" ? "desde: " + hora(c.desde) : null, c.proximo ? "próximo: " + hora(c.proximo) : null].filter(Boolean).join(" · ");
+    let b = null;
+    if (c.accion) {
+      b = el("button", { type: "button", className: "kzs-btn", textContent: c.accion.etiqueta });
+      if (c.accion.trabajo) b.dataset.trabajo = c.accion.trabajo;
+      b.addEventListener("click", async () => {
+        if (b.disabled) return;
+        if (c.accion.confirmar && !(await confirmar(c.accion.etiqueta, c.accion.confirmar))) return;
+        b.disabled = true;
+        try {
+          const j = await post("/api/accion/" + c.accion.id);
+          decir((j.ok || j.en_curso ? "" : "No se pudo: ") + (j.mensaje || (j.ok ? c.accion.etiqueta + ": listo" : "sin detalle")), j.ok || j.en_curso ? (j.en_curso ? "trab" : "ok") : "error");
+          if (c.accion.id === "consola-build" && j.ok) setTimeout(() => location.reload(), 700);
+        } catch (e) { decir("No se pudo: " + e.message, "error"); }
+        finally { b.disabled = false; vigilarTrabajos(); cargarSalud(); }
+      });
+    }
+    const f = el("div", { className: "kzs-fila" }, el("span", { className: "kz-luz " + c.estado, "aria-hidden": "true" }),
+      el("div", {}, el("b", { textContent: c.nombre }), el("span", { className: "kzs-est " + c.estado, textContent: c.en_curso ? "corriendo" : ESTADO_TXT[c.estado] || c.estado })),
+      b, el("div", { className: "kzs-det", textContent: c.detalle || "" }), cuando ? el("div", { className: "kzs-cuando", textContent: cuando }) : null);
+    return f;
+  }
+  function pintarSalud() {
+    if (!SAL) return;
+    const porGrupo = {};
+    for (const c of SAL.componentes) (porGrupo[c.grupo] = porGrupo[c.grupo] || []).push(c);
+    salGrupos.replaceChildren(...Object.keys(GRUPOS).filter((g) => porGrupo[g]).map((g) =>
+      el("section", { className: "kzs-grupo", "aria-label": GRUPOS[g] }, el("h3", { textContent: GRUPOS[g] }), ...porGrupo[g].map(filaSalud))));
+    $("#kzs-sal-res").textContent = "Leído " + hora(SAL.generado) + " · se actualiza cada minuto";
+    // chip de la cabecera, insignia del riel y resumen de Inicio
+    const n = SAL.avisos || 0, chip = $("#kz-salud-chip");
+    if (chip) {
+      chip.hidden = false; chip.querySelector(".kz-luz").className = "kz-luz " + SAL.estado;
+      $("#kz-salud-txt").textContent = n ? n + (n === 1 ? " aviso" : " avisos") : "Todo bien";
+      chip.setAttribute("aria-label", "Salud del sistema: " + (n ? n + " avisos" : "todo bien") + ". Abrir");
+      chip.onclick = () => KZ.ir && KZ.ir("salud");
+    }
+    const arr = SAL.componentes.find((c) => c.id === "arranque"), pa = $("#kzs-man-arranque");
+    if (pa) pa.textContent = arr ? (arr.estado === "ok" ? "Instalado: el servidor arranca solo al iniciar sesión." : "No instalado. Para que el servidor arranque solo, corre el último comando de abajo.") : "Solo aplica en Windows.";
+    const ra = $("#kz-n-administracion"); if (ra) { ra.textContent = n ? String(n) : ""; ra.title = n ? n + " avisos de salud" : ""; }
+    const ini = $("#kz-ini-salud");
+    if (ini) {
+      const malos = SAL.componentes.filter((c) => c.estado === "caido" || c.estado === "degradado");
+      const h = el("h3", {}, el("span", { className: "kz-luz " + SAL.estado, "aria-hidden": "true" }), "Salud del sistema",
+        el("button", { type: "button", className: "kz-link kz-mas", textContent: "Ver todo", "data-ir": "salud" }));
+      ini.replaceChildren(h, malos.length
+        ? el("ul", { className: "kz-sal-lista" }, ...malos.slice(0, 5).map((c) => el("li", {}, el("span", { className: "kz-luz " + c.estado, "aria-hidden": "true" }),
+          el("span", { textContent: c.nombre + ": " + (c.detalle || ESTADO_TXT[c.estado]) }), el("small", { textContent: ESTADO_TXT[c.estado] }))),
+          malos.length > 5 ? el("li", {}, el("span"), el("span", { textContent: "y " + (malos.length - 5) + " más" }), el("span")) : null)
+        : el("p", { textContent: "Todo funciona: " + SAL.componentes.filter((c) => c.estado === "ok").length + " piezas bien, " + SAL.componentes.filter((c) => c.estado === "apagado").length + " apagadas a propósito." }));
+    }
+  }
+  let cargando = false;
+  async function cargarSalud(aMano) {
+    if (cargando) return; cargando = true;
+    try { SAL = await getJ("/api/salud/sistema"); pintarSalud(); if (aMano) decir("Salud del sistema actualizada", "ok"); }
+    catch (e) { const r = $("#kzs-sal-res"); if (r) r.textContent = "No pude leer la salud: " + e.message; const chip = $("#kz-salud-chip"); if (chip) { chip.hidden = false; chip.querySelector(".kz-luz").className = "kz-luz caido"; $("#kz-salud-txt").textContent = "Sin servidor"; } }
+    finally { cargando = false; }
+  }
+
+  // ---------------------------------------------------------------- candado de trabajos (uno a la vez)
+  const CORRE = { brief: false, barrido: false, sueno: false };
+  KZ.aplicarCandado = function () {
+    document.querySelectorAll("[data-trabajo]").forEach((b) => {
+      const t = b.dataset.trabajo;
+      const bloq = t === "sueno" ? CORRE.sueno : CORRE.brief || CORRE.barrido;
+      if (bloq) {
+        if (!b.disabled) { b.disabled = true; b.dataset.kzBloq = "1"; }
+        b.title = t === "sueno" ? "El sueño ya está corriendo" : CORRE.brief ? "El brief está corriendo (también barre el correo): espera a que termine" : "El barrido de correo y Teams está corriendo: espera a que termine";
+      } else if (b.dataset.kzBloq) { b.disabled = false; delete b.dataset.kzBloq; b.removeAttribute("title"); }
+    });
+  };
+  let tVig = 0;
+  async function vigilarTrabajos() {
+    clearTimeout(tVig);
+    const [b, r, s] = await Promise.all(["brief", "barrido", "sueno"].map((k) => getJ("/api/" + k + "/estado").catch(() => ({}))));
+    const antes = CORRE.brief || CORRE.barrido || CORRE.sueno;
+    CORRE.brief = !!b.en_curso; CORRE.barrido = !!r.en_curso; CORRE.sueno = !!s.en_curso;
+    const ahora = CORRE.brief || CORRE.barrido || CORRE.sueno;
+    KZ.aplicarCandado();
+    if (antes && !ahora) cargarSalud();
+    tVig = setTimeout(vigilarTrabajos, ahora ? 4000 : 60000);
+  }
+  KZ.vigilarTrabajos = vigilarTrabajos;
+  // botones que aparecen después (Acciones se repinta al refrescar) también quedan bajo el candado
+  new MutationObserver(() => { if (CORRE.brief || CORRE.barrido || CORRE.sueno) KZ.aplicarCandado(); }).observe(document.body, { childList: true, subtree: true });
+
+  // ---------------------------------------------------------------- Telegram
+  const cTg = cabeza("telegram", "Telegram", "Habla con Korteza desde Telegram: consulta tu estado y deja notas. El bot solo responde a los chats que emparejas aquí.");
+  const tgCuerpo = el("div", { className: "kzs-dos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo…" }));
+  if (cTg) cTg.append(tgCuerpo);
+  let tokenIn = null;
+  async function cargarTelegram() {
+    if (!cTg) return;
+    // no se repinta mientras el usuario escribe el token (CO-096)
+    if (tokenIn && (document.activeElement === tokenIn || tokenIn.value)) return;
+    let t;
+    try { t = await getJ("/api/config/telegram"); } catch (e) { tgCuerpo.replaceChildren(el("p", { className: "kzs-vacio", textContent: "No pude leer Telegram: " + e.message })); return; }
+    const estado = el("section", { className: "kzs-card" }, el("h3", { textContent: "Estado" }),
+      el("dl", { className: "kzs-kv" },
+        el("dt", { textContent: "Bot" }), el("dd", {}, el("span", { className: "kz-luz " + (t.activo ? (t.token ? "ok" : "caido") : ""), "aria-hidden": "true" }), " ", t.activo ? "encendido" : "apagado"),
+        el("dt", { textContent: "Token" }), el("dd", { textContent: t.token ? "guardado en el almacén de credenciales" : "falta" }),
+        el("dt", { textContent: "Chats" }), el("dd", { textContent: String((t.chats || []).length) }),
+        t.vivo && t.vivo.ultimo ? el("dt", { textContent: "Última respuesta" }) : null, t.vivo && t.vivo.ultimo ? el("dd", { textContent: hora(t.vivo.ultimo) }) : null),
+      t.error ? el("p", { textContent: "Último error: " + t.error }) : null);
+    const bOn = el("button", { type: "button", className: "kzs-btn " + (t.activo ? "peligro" : "prim"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
+    bOn.addEventListener("click", async () => {
+      const quiere = !t.activo;
+      if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan."))) return;
+      bOn.disabled = true;
+      const j = await post("/api/config/telegram/activo", { activo: quiere }).catch((e) => ({ ok: false, mensaje: e.message }));
+      decir(j.ok ? (quiere ? "Bot encendido" : "Bot apagado") : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error");
+      cargarTelegram(); cargarSalud();
+    });
+    estado.append(el("div", { className: "kzs-barra" }, bOn));
+
+    tokenIn = el("input", { type: "password", id: "kzs-tg-token", autocomplete: "off", spellcheck: "false", placeholder: t.token ? "Pega uno nuevo para reemplazarlo" : "123456:ABC…" });
+    const bTok = el("button", { type: "button", className: "kzs-btn prim", textContent: "Guardar token" });
+    const resTok = el("span", { className: "kzs-res", role: "status" });
+    bTok.addEventListener("click", async () => {
+      if (!tokenIn.value.trim()) { resTok.textContent = "Pega el token que te dio @BotFather."; return; }
+      bTok.disabled = true;
+      const j = await post("/api/config/telegram/token", { token: tokenIn.value }).catch((e) => ({ ok: false, mensaje: e.message }));
+      tokenIn.value = "";   // el token no se queda en la página
+      bTok.disabled = false;
+      resTok.textContent = j.ok ? "Token guardado." : "No se guardó: " + j.mensaje;
+      if (j.ok) { tokenIn.blur(); cargarTelegram(); cargarSalud(); }
+    });
+    const token = el("section", { className: "kzs-card" }, el("h3", { textContent: "Token del bot" }),
+      el("p", { textContent: "Créalo con @BotFather en Telegram. Se guarda en el almacén de credenciales de Windows y nunca se vuelve a mostrar." }),
+      el("div", { className: "kzs-campo" }, el("label", { for: "kzs-tg-token", textContent: "Token" }), tokenIn, bTok), resTok);
+
+    const codigoBox = el("div", {});
+    const bCod = el("button", { type: "button", className: "kzs-btn", textContent: "Generar código", disabled: !t.token });
+    bCod.addEventListener("click", async () => {
+      bCod.disabled = true;
+      const j = await post("/api/config/telegram/codigo").catch((e) => ({ ok: false, mensaje: e.message }));
+      bCod.disabled = false;
+      if (!j.ok) { codigoBox.replaceChildren(el("p", { textContent: "No se pudo: " + j.mensaje })); return; }
+      codigoBox.replaceChildren(el("div", { className: "kzs-codigo", textContent: j.codigo }),
+        el("p", { textContent: "Escríbele al bot «/emparejar " + j.codigo + "». Sirve una sola vez y vence " + hora(j.vence) + " (" + j.minutos + " min)." }));
+    });
+    const chats = (t.chats || []).map((c) => {
+      const b = el("button", { type: "button", className: "kzs-btn peligro", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
+      b.addEventListener("click", async () => {
+        if (!(await confirmar("Revocar el chat", "«" + (c.nombre || c.id) + "» deja de poder hablar con el bot. Para volver tendrá que emparejarse con un código nuevo."))) return;
+        const j = await post("/api/config/telegram/revocar", { id: c.id }).catch((e) => ({ ok: false, mensaje: e.message }));
+        decir(j.ok ? "Chat revocado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
+      });
+      return el("li", {}, el("span", {}, c.nombre || "Chat " + c.id, " ", el("small", { textContent: c.desde ? "desde " + hora(c.desde) : "" })), b);
+    });
+    const emparejar = el("section", { className: "kzs-card" }, el("h3", { textContent: "Emparejar un chat" }),
+      el("p", { textContent: t.token ? "Genera un código de un solo uso y escríbeselo al bot desde tu Telegram." : "Primero guarda el token del bot." }),
+      el("div", { className: "kzs-barra" }, bCod), codigoBox,
+      el("h3", { textContent: "Chats emparejados" }),
+      chats.length ? el("ul", { className: "kzs-lista" }, ...chats) : el("p", { className: "kzs-vacio", textContent: "Ninguno todavía." }));
+    tgCuerpo.replaceChildren(estado, token, emparejar);
+    // Los celulares conectados con la página anterior «Mi cerebro» se pueden desconectar aquí; solo si sigue encendido.
+    if (SAL && SAL.componentes.some((c) => c.id === "movil")) {
+      const caja = el("section", { className: "kzs-card" }, el("h3", { textContent: "Celulares conectados antes" }),
+        el("p", { textContent: "La página del celular se reemplazó por Telegram. Desconecta los que ya no uses y apágala en config.json → movil.activo." }));
+      tgCuerpo.append(caja);
+      try {
+        const m = await getJ("/api/config/movil");
+        const act = (m.dispositivos || []).filter((d) => d.estado === "activo");
+        caja.append(act.length ? el("ul", { className: "kzs-lista" }, ...act.map((d) => {
+          const b = el("button", { type: "button", className: "kzs-btn peligro", textContent: "Desconectar" });
+          b.addEventListener("click", async () => {
+            if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro."))) return;
+            const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: e.message }));
+            decir(j.ok ? "Celular desconectado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
+          });
+          return el("li", {}, el("span", {}, d.nombre || d.id, " ", el("small", { textContent: d.visto ? "visto " + hora(d.visto) : "" })), b);
+        })) : el("p", { className: "kzs-vacio", textContent: "No queda ningún celular activo." }));
+      } catch (e) { caja.append(el("p", { textContent: "No pude leer los celulares: " + e.message })); }
+    }
+  }
+
+  // ---------------------------------------------------------------- Timesheet corto en Inicio
+  function pintarTsInicio() {
+    const p = $("#kz-ini-ts"); if (!p) return;
+    const d = new Date(), f = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    let b = null; try { b = JSON.parse(localStorage.getItem("os-ts-borrador-" + f) || "null"); } catch (_) { /* sin almacenamiento */ }
+    const filas = b && Array.isArray(b.filas) ? b.filas.filter((x) => x.incluir !== false) : [];
+    const h = el("h3", {}, "Timesheet del día", el("button", { type: "button", className: "kz-link kz-mas", textContent: "Abrir en Operación", "data-ir": "timesheet" }));
+    p.replaceChildren(h, filas.length
+      ? el("div", { className: "kzs-ts" }, ...filas.slice(0, 4).map((x) => el("div", {}, el("span", { textContent: (x.desde || "") + "–" + (x.hasta || "") + " " }), (x.jira ? x.jira + " · " : "") + (x.tarea || "").slice(0, 60))),
+        el("p", { textContent: filas.length + " tramo(s) en borrador, sin aceptar." }))
+      : el("p", { textContent: "Sin borrador hoy. Ármalo desde la bitácora en Operación › Timesheet." }));
+  }
+
+  // ---------------------------------------------------------------- sello del pie: datos que no son de hoy → Reconstruir
+  function botonSello() {
+    const st = $("#stamp"), E = window.ESTADO || {};
+    if (!st || $("#kzs-sello-rec")) return;
+    const d = new Date(), hoy = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    if (!E.fecha || E.fecha === hoy) return;
+    const b = el("button", { type: "button", id: "kzs-sello-rec", className: "kz-link", textContent: "Reconstruir", style: "margin-left:8px" });
+    b.addEventListener("click", async () => {
+      if (b.disabled) return; b.disabled = true; b.textContent = "Reconstruyendo…";
+      const j = await post("/api/accion/consola-build").catch((e) => ({ ok: false, mensaje: e.message }));
+      if (j.ok) location.reload(); else { b.disabled = false; b.textContent = "Reconstruir"; decir("No se pudo reconstruir: " + j.mensaje, "error"); }
+    });
+    st.after(b);
+  }
+
+  // ---------------------------------------------------------------- arranque
+  setTimeout(botonSello, 0);
+  reubicar();
+  new MutationObserver(reubicar).observe(document.querySelector("main"), { childList: true, subtree: false });
+  pintarTsInicio(); addEventListener("storage", pintarTsInicio); setInterval(pintarTsInicio, 30000);
+  cargarSalud().then(() => cargarTelegram());
+  vigilarTrabajos();
+  setInterval(() => { if (!document.hidden) cargarSalud(); }, 60000);
+  // Telegram se relee al entrar a su sección
+  new MutationObserver(() => { const v = $("#view-telegram"); if (v && v.classList.contains("active")) cargarTelegram(); })
+    .observe($("#view-telegram") || document.body, { attributes: true, attributeFilter: ["class"] });
+})();

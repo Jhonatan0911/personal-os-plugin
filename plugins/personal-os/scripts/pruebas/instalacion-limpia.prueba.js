@@ -302,6 +302,10 @@ const pedir = (ruta) => new Promise((res) => {
     const app = await pedir(raiz.loc || '/estado/consola.html');
     v('la app trae Oficina y ⚙ Config (consola-app.js inyectado)', app.codigo === 200 && app.d.includes('consola-app.js'), app.codigo);
     v('la app trae el banner de RAM (ram-consola.js inyectado y servido)', app.d.includes('ram-consola.js') && (await pedir('/plantillas/ram-consola.js')).codigo === 200);
+    v('la app trae la salud del sistema (salud.js inyectado y servido)', app.d.includes('/plantillas/salud.js') && (await pedir('/plantillas/salud.js')).codigo === 200);
+    const sal = await pedir('/api/salud/sistema');
+    v('salud del sistema responde con componentes', sal.codigo === 200 && (JSON.parse(sal.d || '{}').componentes || []).length > 0, `${sal.codigo} ${sal.d.slice(0, 120)}`);
+    v('la oficina 3D viene en el plugin (sin copia en el estado)', (await pedir('/estado/oficina.html')).codigo === 200 && (await pedir('/_vendor/three/three.module.js')).codigo === 200);
     // El reloj de RAM del servidor late a los 5 s de arrancar (equipo principal, sin notificar si está en verde).
     let re = {};
     for (let i = 0; i < 20 && !re.latido; i++) { await new Promise((ok) => setTimeout(ok, 1000)); re = JSON.parse((await pedir('/api/ram/estado')).d || '{}'); }

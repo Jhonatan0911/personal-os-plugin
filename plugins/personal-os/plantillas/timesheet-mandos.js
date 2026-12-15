@@ -14,6 +14,8 @@
   const vMandos = document.getElementById("view-mandos"); if (!vMandos) return;
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const hoy = () => new Date().toLocaleDateString("en-CA");
+  // Confirmación con el diálogo único de la consola; sin él, el nativo.
+  const preguntar = (titulo, texto) => (window.KZ && window.KZ.confirmar) ? window.KZ.confirmar(titulo, texto) : Promise.resolve(confirm(texto));
   const min = (h) => { const [a, b] = String(h || "").split(":").map(Number); return Number.isFinite(a) && Number.isFinite(b) ? a * 60 + b : null; };
 
   document.head.append(el("style", { textContent: `
@@ -44,7 +46,7 @@
   const fecha = el("input", { type: "date", value: hoy(), ariaLabel: "Día del timesheet" });
   const bGen = el("button", { type: "button", className: "tsm-btn prim", textContent: "Generar borrador" });
   const cuerpo = el("div");
-  const panel = el("section", { className: "tsm-panel", ariaLabel: "Timesheet del día" },
+  const panel = el("section", { className: "tsm-panel", id: "tsm-panel", ariaLabel: "Timesheet del día" },
     el("div", { className: "tsm-cab" }, el("h3", { textContent: "Timesheet del día" }), fecha, bGen),
     el("p", { className: "tsm-nota", textContent: "Arma los tramos desde la bitácora (horas, claves de Jira y lo que se hizo). Revísalos y edítalos: nada se escribe hasta «Aceptar y llevar al libro», que los deja como líneas TS en la bitácora y los pasa al libro como día parcial. El cierre del día con la agenda sigue en /timesheet." }),
     cuerpo);
@@ -61,7 +63,7 @@
   async function generar() {
     const f = fecha.value || hoy();
     const previo = recuperar(f);
-    if (previo && previo.filas && previo.filas.length && !confirm("Ya hay un borrador sin aceptar para ese día. ¿Lo reemplazo por uno nuevo desde la bitácora?")) { B = previo; return pintar(); }
+    if (previo && previo.filas && previo.filas.length && !(await preguntar("Reemplazar el borrador", "Ya hay un borrador sin aceptar para ese día. ¿Lo reemplazo por uno nuevo desde la bitácora?"))) { B = previo; return pintar(); }
     bGen.disabled = true; bGen.textContent = "Generando…";
     try {
       const r = await fetch("/api/timesheet/borrador?fecha=" + encodeURIComponent(f)); const j = await r.json();
@@ -105,11 +107,11 @@
     huecos.append(el("button", { type: "button", textContent: "+ tramo", onclick: () => { B.filas.push({ desde: "", hasta: "", jira: "", categoria: "", cliente: "", tarea: "", confianza: "", incluir: true }); guardar(); pintar(); } }));
     const total = el("span", { className: "tsm-nota", style: "margin:0" }), res = el("span", { className: "tsm-res" });
     const bAc = el("button", { type: "button", className: "tsm-btn prim", textContent: "Aceptar y llevar al libro" });
-    const bDes = el("button", { type: "button", className: "tsm-btn", textContent: "Descartar borrador", onclick: () => { if (confirm("¿Descarto este borrador? No se escribió nada todavía.")) { olvidar(B.fecha); B = null; pintar(); } } });
+    const bDes = el("button", { type: "button", className: "tsm-btn", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "¿Descarto este borrador? No se escribió nada todavía.")) { olvidar(B.fecha); B = null; pintar(); } } });
     bAc.onclick = async () => {
       const filas = B.filas.filter((f) => f.incluir);
       if (!filas.length) return;
-      if (!confirm(`Se escriben ${filas.length} línea(s) TS en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`)) return;
+      if (!(await preguntar("Llevar al libro", `Se escriben ${filas.length} línea(s) TS en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
       bAc.disabled = true; res.className = "tsm-res"; res.textContent = "Escribiendo…";
       try {
         const r = await fetch("/api/timesheet/aceptar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ fecha: B.fecha, filas }) });
