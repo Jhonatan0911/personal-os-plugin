@@ -8,7 +8,8 @@
  *
  *   node demo/generar.js        → demo/consola.html + demo/_datos/datos.js
  *   node demo/generar.js --salida <carpeta>  → la misma demo en otra carpeta (capturas y pruebas)
- *   node demo/generar.js --salida <carpeta> --conservar  → además deja el estado de ejemplo para el servidor
+ *   node demo/generar.js --salida <carpeta> --conservar  → además deja el estado de ejemplo para el servidor y un
+ *     perfil de usuario de ejemplo (USERPROFILE/HOME) para que Agentes y Uso de IA no lean el ~/.claude real
  */
 'use strict';
 const fs = require('fs');
@@ -120,8 +121,19 @@ const datos = fs.readFileSync(path.join(EST, '_datos', 'datos.js'), 'utf8')
   // La demo no enlaza a archivos: en la web no existen.
   .replace(/\n\s*"archivo": "[^"]*",?/g, '');
 fs.writeFileSync(path.join(OUT, '_datos', 'datos.js'), datos.replace('ARCHIVO PRIVADO: no se publica ni se sube a ningún servicio.', 'DEMOSTRACIÓN con datos ficticios: se publica en la landing.'), 'utf8');
-// --conservar: deja el estado de ejemplo para levantar el servidor contra él (capturas de las vistas con servidor):
-//   PERSONAL_OS_HOME=<home> node plugins/personal-os/scripts/os-servidor.js --puerto 7390
-if (process.argv.includes('--conservar')) console.log('\nEstado de ejemplo conservado. PERSONAL_OS_HOME =', HOME);
-else fs.rmSync(TMP, { recursive: true, force: true });
+// --conservar: deja el estado de ejemplo para levantar el servidor contra él (capturas de las vistas con servidor).
+// Agentes, skills de usuario y Uso de IA leen ~/.claude (os.homedir()), no PERSONAL_OS_HOME. Para que la demo no
+// muestre los agentes ni el historial reales del equipo, se deja también un perfil de usuario de ejemplo con un
+// .claude mínimo (un agente ficticio y un historial vacío) y el servidor se arranca con USERPROFILE y HOME apuntando
+// a él (Node toma la carpeta de usuario de esas variables):
+//   PERSONAL_OS_HOME=<home> USERPROFILE=<usuario> HOME=<usuario> node plugins/personal-os/scripts/os-servidor.js --puerto 7390
+if (process.argv.includes('--conservar')) {
+  const USR = path.join(TMP, 'usuario'), CL = path.join(USR, '.claude');
+  for (const x of ['agents', 'agent-memory', 'skills', 'projects']) fs.mkdirSync(path.join(CL, x), { recursive: true });
+  w(path.join(CL, 'agents', 'revisor-ejemplo.md'), '---\nname: revisor-ejemplo\n'
+    + 'description: Agente de ejemplo de la demostración. Revisa un cambio contra sus criterios de aceptación y devuelve hallazgos con archivo y línea.\n'
+    + 'tools: Read, Grep, Glob\nmodel: inherit\norigen: personal-os-usuario\n---\n'
+    + 'Eres un revisor de ejemplo. Lees el cambio, lo comparas con sus criterios de aceptación y entregas hallazgos verificables.\n');
+  console.log('\nEstado de ejemplo conservado.\n  PERSONAL_OS_HOME =', HOME, '\n  USERPROFILE y HOME =', USR, '(un .claude de ejemplo: agentes y uso de IA sin datos reales)');
+} else fs.rmSync(TMP, { recursive: true, force: true });
 console.log('\nDemo escrita en', OUT);

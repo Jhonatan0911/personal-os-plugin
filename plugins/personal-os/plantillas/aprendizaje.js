@@ -44,7 +44,7 @@
 .apr-card p{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin:0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .apr-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .apr-chip{font:var(--kz-fs-xs) var(--kz-font-mono);padding:3px 8px;border-radius:99px;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text-2)}
-.apr-chip.c{color:var(--kz-c-accent);border-color:color-mix(in srgb,var(--kz-c-accent) 40%,transparent)}.apr-chip.p{color:var(--kz-c-text-2);border-color:color-mix(in srgb,var(--kz-c-text-2) 40%,transparent)}.apr-chip.w{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 40%,transparent)}
+.apr-chip.c{color:var(--kz-c-text);border-color:var(--kz-c-border-strong)}.apr-chip.p{color:var(--kz-c-text-2);border-color:color-mix(in srgb,var(--kz-c-text-2) 40%,transparent)}.apr-chip.w{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 40%,transparent)}
 .apr-stamp{position:absolute;top:14px;font:800 var(--kz-fs-m) var(--kz-font-ui);padding:4px 10px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}
 .apr-stamp.y{right:16px;color:var(--kz-c-accent);border-color:var(--kz-c-accent);transform:rotate(-12deg)}
 .apr-stamp.n{left:16px;color:var(--kz-c-text-2);border-color:var(--kz-c-text-2);transform:rotate(12deg)}
@@ -107,7 +107,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text-on-brand);background:var(--kz-c-accent);border-color:var(--kz-c-accent)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text-2);border-color:var(--kz-c-border-strong)">↷</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
@@ -161,8 +161,8 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
 
   // ------------------------------------------------------------ sueño
   // El servidor corre uno a la vez (CO-104); aquí el botón se apaga mientras corre y se sigue su estado.
-  const fechaHora = (iso) => { try { return new Date(iso).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (_) { return iso; } };
-  const horaCorta = (iso) => { try { return new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+  const fechaHora = (iso) => { try { return new Date(iso).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (_) { return iso; } };
+  const horaCorta = (iso) => { try { return new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }); } catch (_) { return ""; } };
   let sigueSueno = null;
   function pintarSueno(s) {
     pintarInfoSueno(s);
@@ -177,7 +177,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     if (!s) { infoSueno.innerHTML = ""; return; }
     if (s.en_curso) { infoSueno.innerHTML = `soñando desde las ${esc(horaCorta(s.desde))}: repasa la semana y escribe lecciones (tarda unos minutos)`; seguirSueno(); return; }
     const u = s.ultimo;
-    if (!u) { infoSueno.innerHTML = "todavía no ha soñado en este equipo"; return; }
+    if (!u) { infoSueno.innerHTML = "Todavía no ha soñado en este equipo"; return; }
     const val = u.validacion === "falla" ? ' · <span class="bad">⚠ sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
     infoSueno.innerHTML = `último sueño: <b>${esc(fechaHora(u.fin))}</b>${val}`;
   }
@@ -420,7 +420,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (pv || hot) etiquetas.push([n.x, n.y - 18, n.id + (n.label ? " · " + corto(n.label, 40) : ""), pv ? `rgb(${C.cloud})` : `rgb(${C.cyan})`]);
     });
     S.born.forEach((b) => {
-      const a2 = (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? C.warn : C.cyan;
+      const a2 = (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? C.n5 : C.cyan;
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = LIVE[v]; if (n) curva(g, x, y, n, col, e, b, j, t, a2, 0.18); }); }
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
@@ -433,11 +433,11 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   // La aureola: mascota del aprendizaje (núcleo con cara, órbitas con electrones y aureola).
   function halo(g, x, y, R, t, m) {
     const pulse = m === "talk" ? Math.abs(Math.sin(t * 9)) * 0.06 : Math.sin(t * 2) * 0.03;
-    const col = m === "yes" ? C.ok : m === "crit" ? C.warn : m === "no" ? C.n5 : C.cyan;
+    const col = m === "yes" ? C.ok : m === "no" ? C.n5 : C.cloud;   // la mascota es neutra: el único cian de la vista es el botón ✓
     g.save();
     g.strokeStyle = `rgb(${col})`; g.lineWidth = R * 0.06; g.beginPath(); g.arc(x, y, R * (1.12 + pulse), 0, 7); g.stroke();
     g.globalAlpha = 0.35; g.lineWidth = R * 0.02; g.beginPath(); g.arc(x, y, R * (1.28 + Math.sin(t * 1.3) * 0.04), 0, 7); g.stroke(); g.restore();
-    const ec = (m === "yes" ? [C.ok, C.ok, C.cloud] : m === "no" ? [C.n5, C.n5, C.n5] : [C.cyan, C.cloud, C.warn]).map((v) => `rgb(${v})`);
+    const ec = (m === "yes" ? [C.ok, C.ok, C.cloud] : m === "no" ? [C.n5, C.n5, C.n5] : [C.cloud, C.n5, C.cloud]).map((v) => `rgb(${v})`);
     for (let i = 0; i < 3; i++) {
       const a = (i * Math.PI) / 3 + t * 0.25, rx = R * 0.92, ry = R * 0.34;
       g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = m === "no" ? `rgba(${C.n5},.25)` : `rgba(${C.cloud},.28)`; g.lineWidth = Math.max(1, R * 0.018);
@@ -473,7 +473,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     F = { g: m.g, w: m.w, h: m.h, t0, inner, ring, sp: [] };
     fin.hidden = false; fUi.classList.remove("on");
     const n = (k) => bien.filter((r) => r.decision === k).length;
-    const stats = [["Aprendidas", n("aprender"), "var(--kz-c-accent)"], ["Criterios", n("criterio"), "var(--kz-c-warning-text)"], ["Conexiones", conex, "var(--kz-c-text)"], ["Archivadas", n("descartar"), "var(--kz-c-text-2)"]];
+    const stats = [["Aprendidas", n("aprender"), "var(--kz-c-text)"], ["Criterios", n("criterio"), "var(--kz-c-text)"], ["Conexiones", conex, "var(--kz-c-text)"], ["Archivadas", n("descartar"), "var(--kz-c-text-2)"]];
     fUi.innerHTML = `<h2>${entran.length ? "¡Lección terminada!" : "Lección terminada"}</h2>
       <div class="sub">${entran.length ? `Tu corteza creció: ${entran.length} lección(es) y ${conex} conexión(es) con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span style="color:var(--kz-c-critical-text)">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
       <div class="apr-stats">${stats.map((s) => `<div class="apr-stat"><div class="h" style="color:${s[2]}">${s[0]}</div><div class="v" data-v="${s[1]}">0</div></div>`).join("")}</div>`;
@@ -494,7 +494,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     });
     inner.forEach((b) => {
       const a2 = (t - b.t) / 1000; if (a2 < 0) return;
-      const k = ease(a2 / 0.8) * b.j, x = cx + Math.cos(b.a) * R1 * ax * k, y = cy + Math.sin(b.a) * R1 * k, col = b.k === "criterio" ? C.warn : C.cyan;
+      const k = ease(a2 / 0.8) * b.j, x = cx + Math.cos(b.a) * R1 * ax * k, y = cy + Math.sin(b.a) * R1 * k, col = b.k === "criterio" ? C.n5 : C.cyan;
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = ring.find((r) => r.id === v); if (n && n.x != null) curva(g, x, y, n, col, e, b, j, t, a2, 0.15); }); }
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.restore();

@@ -42,8 +42,8 @@
     if (!iso) return null;
     const d = new Date(iso); if (isNaN(d)) return null;
     const hoy = d.toDateString() === new Date().toDateString();
-    return hoy ? "hoy " + d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
-      : d.toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+    return hoy ? "hoy " + d.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      : d.toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   };
 
   document.head.append(el("style", { textContent: `
@@ -55,7 +55,7 @@
 .kzs-btn:disabled,.kzs-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
 .kzs-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
 .kzs-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
-.kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px}
+.kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px;align-items:start}
 .kzs-grupo{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:6px 16px 8px}
 .kzs-grupo h3{margin:12px 0 4px;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--kz-c-border)}
@@ -65,13 +65,18 @@
 .kzs-est{font:600 var(--kz-fs-xs) var(--kz-font-ui);margin-left:8px}
 .kzs-est.ok{color:var(--kz-c-success-text)}.kzs-est.degradado{color:var(--kz-c-warning-text)}.kzs-est.caido{color:var(--kz-c-critical-text)}.kzs-est.apagado,.kzs-est.pendiente{color:var(--kz-c-text-2)}
 .kzs-det{grid-column:2;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.45;overflow-wrap:anywhere}
+.kzs-fila .kz-como{grid-column:2;margin:0}
+.kzs-fila .kz-como p{font:var(--kz-fs-xs)/1.5 var(--kz-font-mono);overflow-wrap:anywhere}
+.kzs-cmd .kz-como{margin:4px 0 0}
+.kzs-cmd b{font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
 .kzs-cuando{grid-column:2;font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
 .kzs-fila .kzs-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s)}
 .kzs-card{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .kzs-card h3,.kzs-tit{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-card h3+h3,.kzs-card .kzs-sub{margin-top:8px}
 /* Comportamiento: ajustes en una columna, separados por filete (formulario agrupado) */
-.kzs-ajustes{display:flex;flex-direction:column;width:min(760px,100%)}
+.kzs-ajustes{display:flex;flex-direction:column;width:100%}
+.kzs-ajuste h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-ajuste{display:flex;flex-direction:column;gap:12px;padding:20px 0;border-top:1px solid var(--kz-c-border)}
 .kzs-ajuste:first-child{border-top:0;padding-top:4px}
 .kzs-ajuste p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55}
@@ -84,6 +89,11 @@
 @media (max-width:600px){.kz-como summary{min-height:44px}}
 /* Acciones: la subpestaña ya la nombra; el panel no repite «Acciones» */
 #view-acciones #osm-acc-panel>.osm-k{display:none}
+/* Acciones: una lista con filetes, sin panel alrededor (nada de tarjeta dentro de tarjeta) */
+#view-acciones #osm-acc-panel{background:none;border:0;border-radius:0;padding:0}
+#view-acciones .osm-acc{grid-template-columns:1fr}
+#view-acciones .osm-b{border-top:1px solid var(--kz-c-border);border-bottom:0;padding:14px 4px}
+#view-acciones .osm-b:last-child{border-bottom:1px solid var(--kz-c-border)}
 .kzs-card p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55}
 .kzs-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
 .kzs-kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:var(--kz-fs-s);margin:0}
@@ -158,7 +168,7 @@
   { const o = $("#osm-os"); if (o) new MutationObserver(espejoOs).observe(o, { childList: true, subtree: true, characterData: true }); espejoOs(); }
 
   // ---------------------------------------------------------------- Mantenimiento
-  const cMan = cabeza("mantenimiento", "Reconstruir los datos de esta consola y los comandos de la terminal para el arranque y la salud del servidor.");
+  const cMan = cabeza("mantenimiento", "Pon al día los datos de esta consola y revisa que el servidor local arranque solo con Windows.");
   if (cMan) {
     const bRec = el("button", { type: "button", className: "kzs-btn prim", textContent: "Reconstruir la consola" });
     const res = el("span", { className: "kzs-res" });
@@ -168,31 +178,57 @@
       catch (e) { res.textContent = "No se pudo: " + e.message; }
       finally { bRec.disabled = false; }
     });
+    // Cada tarea dicha para el usuario; el comando exacto queda plegado en «Ver el comando», con su botón de copiar.
     const CMDS = [
-      ["node os-servidor.js --salud", "Dice si el servidor responde, su versión y si el arranque con Windows está instalado."],
-      ["node os-servidor.js --asegurar", "Arranca el servidor si no está corriendo (lo usa /consola)."],
-      ["node os-servidor.js --crear-acceso", "Crea el acceso directo a la consola en el escritorio."],
-      ["node os-servidor.js --instalar-tarea", "Arranca el servidor oculto al iniciar sesión en Windows (sin administrador)."],
+      ["Ver si el servidor responde", "Dice si está en marcha, su versión y si arranca solo con Windows.", "node os-servidor.js --salud"],
+      ["Arrancar el servidor", "Lo enciende si está apagado. /consola lo hace por ti.", "node os-servidor.js --asegurar"],
+      ["Acceso directo en el escritorio", "Crea el ícono que abre esta consola.", "node os-servidor.js --crear-acceso"],
+      ["Arranque con Windows", "El servidor arranca oculto al iniciar sesión, sin permisos de administrador.", "node os-servidor.js --instalar-tarea"],
     ];
     const lista = el("div", {});
-    for (const [c, t] of CMDS) {
-      const b = el("button", { type: "button", className: "kzs-btn", textContent: "Copiar", "aria-label": "Copiar " + c });
+    for (const [t, d, c] of CMDS) {
+      const b = el("button", { type: "button", className: "kzs-btn", textContent: "Copiar", "aria-label": "Copiar el comando: " + t });
       b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(c); b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1500); } catch (_) { b.textContent = "Cópialo a mano"; } });
-      lista.append(el("div", { className: "kzs-cmd" }, el("div", {}, el("code", { textContent: c }), el("p", { textContent: t })), b));
+      lista.append(el("div", { className: "kzs-cmd" }, el("div", {}, el("b", { textContent: t }), el("p", { textContent: d }),
+        el("details", { className: "kz-como" }, el("summary", { textContent: "Ver el comando" }), el("p", {}, el("code", { textContent: c })))), b));
     }
-    cMan.append(el("section", { className: "kzs-card" }, el("h3", { textContent: "Arranque con Windows" }),
-      el("p", { id: "kzs-man-arranque", textContent: "Leyendo…" })),
-    el("section", { className: "kzs-card" }, el("h3", { textContent: "Datos de la consola" }),
-      el("p", { textContent: "Relee el estado y regenera los datos de esta vista. Úsalo si la consola dice que sus datos no son de hoy." }),
-      el("div", { className: "kzs-barra" }, bRec, res)),
-    el("section", { className: "kzs-card" }, el("h3", { textContent: "Comandos de la terminal" }),
-      el("p", { textContent: "Se corren en la carpeta scripts del plugin." }), lista));
+    // Formulario agrupado en una columna: bloques separados por filete, sin tarjetas.
+    cMan.append(el("div", { className: "kzs-ajustes" },
+      el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Datos de la consola" }),
+        el("p", { textContent: "Relee tu estado y regenera lo que ves aquí. Úsalo si la consola dice que sus datos no son de hoy." }),
+        el("div", { className: "kzs-barra" }, bRec, res)),
+      el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Arranque con Windows" }),
+        el("p", { id: "kzs-man-arranque", textContent: "Leyendo…" })),
+      el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Si prefieres la terminal" }),
+        el("p", { textContent: "Copia el comando y córrelo en la carpeta scripts del plugin." }), lista)));
   }
 
   // ---------------------------------------------------------------- Salud del sistema
   const GRUPOS = { nucleo: "Núcleo", datos: "Datos", trabajos: "Trabajos de fondo", cerebro: "Cerebro", canales: "Canales", sesiones: "Sesiones de Claude" };
   const ESTADO_TXT = { ok: "bien", degradado: "con aviso", caido: "caído", apagado: "apagado", pendiente: "pendiente" };
   let SAL = null;
+  // Nombres y frases para el usuario. El detalle del servidor (archivos, claves de configuración, comandos) no se
+  // borra: queda plegado en «Ver detalle» de cada fila.
+  const NOMBRE = { ram: "Vigía de memoria", grafo: "Índice de tus notas", vectores: "Búsqueda por significado", preguntas: "Preguntas por nota",
+    hooks: "Registro de sesiones de hoy", agentes: "Actividad de agentes", consola: "Datos de esta consola", os: "Korteza en tus sesiones" };
+  const TECNICO = /config\.json|→|\bnode\b|--[a-z]|state\.flag|\bpid\b|sqlite|aristas|##|\.md\b|\.jsonl?\b|\bhooks?\b|\bv\d+\.\d|\bjson\b/i;
+  const GENERICA = { ok: "Funciona bien.", degradado: "Funciona, pero hay algo que revisar.", caido: "No funciona ahora.", apagado: "Apagado.", pendiente: "Todavía no ha corrido." };
+  function legible(c) {
+    const d = String(c.detalle || "");
+    if (!d || !TECNICO.test(d)) return { txt: d, tec: null };
+    let t = null;
+    if (c.id === "servidor") t = "Responde.";
+    else if (c.id === "version") t = /no coinciden/.test(d) ? "Las versiones no coinciden: reinicia el servidor o sincroniza el plugin." : "Al día.";
+    else if (c.id === "os") t = c.estado === "ok" ? "Activo en todas tus sesiones de Claude." : "En pausa: las sesiones nuevas no leen tu estado.";
+    else if (c.id === "arranque") t = c.estado === "ok" ? "Arranca solo al iniciar sesión." : "No arranca solo con Windows. Se instala en Ajustes › Mantenimiento.";
+    else if (c.id === "hooks") t = c.estado === "ok" ? "Tus sesiones de hoy quedaron registradas." : "Hoy no quedó registro de tus sesiones: puede que no hayas abierto ninguna o que el registro no corriera.";
+    else if (c.id === "grafo" && c.estado === "ok") t = "Al día: tus notas y sus enlaces están indexados.";
+    else if (/equipo principal/.test(d)) t = "Corre en el equipo principal.";
+    else if (/sin acción|sin config|falta|no hay acción/.test(d)) t = "Sin configurar en este equipo.";
+    else if (/apagad|opcional/.test(d)) t = "Apagado a propósito.";
+    if (!t) t = GENERICA[c.estado] || d;
+    return { txt: t, tec: d };
+  }
   function filaSalud(c) {
     const cuando = [c.en_curso ? "corriendo desde " + hora(c.desde) : null, c.ultimo_ok ? "último bien: " + hora(c.ultimo_ok) : null,
       !c.en_curso && c.desde && c.estado !== "ok" ? "desde: " + hora(c.desde) : null, c.proximo ? "próximo: " + hora(c.proximo) : null].filter(Boolean).join(" · ");
@@ -212,9 +248,11 @@
         finally { b.disabled = false; vigilarTrabajos(); cargarSalud(); }
       });
     }
+    const lg = legible(c);
     const f = el("div", { className: "kzs-fila" }, el("span", { className: "kz-luz " + c.estado, "aria-hidden": "true" }),
-      el("div", {}, el("b", { textContent: c.nombre }), el("span", { className: "kzs-est " + c.estado, textContent: c.en_curso ? "corriendo" : ESTADO_TXT[c.estado] || c.estado })),
-      b, el("div", { className: "kzs-det", textContent: c.detalle || "" }), cuando ? el("div", { className: "kzs-cuando", textContent: cuando }) : null);
+      el("div", {}, el("b", { textContent: NOMBRE[c.id] || c.nombre }), el("span", { className: "kzs-est " + c.estado, textContent: c.en_curso ? "corriendo" : ESTADO_TXT[c.estado] || c.estado })),
+      b, el("div", { className: "kzs-det", textContent: lg.txt }), cuando ? el("div", { className: "kzs-cuando", textContent: cuando }) : null,
+      lg.tec ? el("details", { className: "kz-como" }, el("summary", { textContent: "Ver detalle" }), el("p", { textContent: lg.tec })) : null);
     return f;
   }
   function pintarSalud() {
@@ -233,7 +271,7 @@
       chip.onclick = () => KZ.ir && KZ.ir("salud");
     }
     const arr = SAL.componentes.find((c) => c.id === "arranque"), pa = $("#kzs-man-arranque");
-    if (pa) pa.textContent = arr ? (arr.estado === "ok" ? "Instalado: el servidor arranca solo al iniciar sesión." : "No instalado. Para que el servidor arranque solo, corre el último comando de abajo.") : "Solo aplica en Windows.";
+    if (pa) pa.textContent = arr ? (arr.estado === "ok" ? "Instalado: el servidor arranca solo al iniciar sesión." : "No instalado. Para que el servidor arranque solo, copia el comando «Arranque con Windows» de abajo.") : "Solo aplica en Windows.";
     const ra = $("#kz-n-administracion"); if (ra) { ra.textContent = n ? String(n) : ""; ra.title = n ? n + " avisos de salud" : ""; }
     const ini = $("#kz-ini-salud");
     if (ini) {
@@ -242,7 +280,7 @@
         el("button", { type: "button", className: "kz-link kz-mas", textContent: "Ver todo", "data-ir": "salud" }));
       ini.replaceChildren(h, malos.length
         ? el("ul", { className: "kz-sal-lista" }, ...malos.slice(0, 5).map((c) => el("li", {}, el("span", { className: "kz-luz " + c.estado, "aria-hidden": "true" }),
-          el("span", { textContent: c.nombre + ": " + (c.detalle || ESTADO_TXT[c.estado]) }), el("small", { textContent: ESTADO_TXT[c.estado] }))),
+          el("span", { textContent: (NOMBRE[c.id] || c.nombre) + ": " + (legible(c).txt || ESTADO_TXT[c.estado]) }), el("small", { textContent: ESTADO_TXT[c.estado] }))),
           malos.length > 5 ? el("li", {}, el("span"), el("span", { textContent: "y " + (malos.length - 5) + " más" }), el("span")) : null)
         : el("p", { textContent: "Todo funciona: " + SAL.componentes.filter((c) => c.estado === "ok").length + " piezas bien, " + SAL.componentes.filter((c) => c.estado === "apagado").length + " apagadas a propósito." }));
     }
@@ -284,7 +322,7 @@
 
   // ---------------------------------------------------------------- Telegram
   const cTg = cabeza("telegram", "Habla con Korteza desde Telegram: consulta tu estado y deja notas. El bot solo responde a los chats que emparejas aquí.");
-  const tgCuerpo = el("div", { className: "kzs-dos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo…" }));
+  const tgCuerpo = el("div", { className: "kzs-ajustes" }, el("p", { className: "kzs-vacio", textContent: "Leyendo…" }));
   if (cTg) cTg.append(tgCuerpo);
   let tokenIn = null;
   async function cargarTelegram() {
@@ -293,7 +331,7 @@
     if (tokenIn && (document.activeElement === tokenIn || tokenIn.value)) return;
     let t;
     try { t = await getJ("/api/config/telegram"); } catch (e) { tgCuerpo.replaceChildren(el("p", { className: "kzs-vacio", textContent: "No pude leer Telegram: " + e.message })); return; }
-    const estado = el("section", { className: "kzs-card" }, el("h3", { textContent: "Estado" }),
+    const estado = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Estado" }),
       el("dl", { className: "kzs-kv" },
         el("dt", { textContent: "Bot" }), el("dd", {}, el("span", { className: "kz-luz " + (t.activo ? (t.token ? "ok" : "caido") : ""), "aria-hidden": "true" }), " ", t.activo ? "encendido" : "apagado"),
         el("dt", { textContent: "Token" }), el("dd", { textContent: t.token ? "guardado en el almacén de credenciales" : "falta" }),
@@ -324,7 +362,7 @@
       resTok.textContent = j.ok ? "Token guardado." : "No se guardó: " + j.mensaje;
       if (j.ok) { tokenIn.blur(); cargarTelegram(); cargarSalud(); }
     });
-    const token = el("section", { className: "kzs-card" }, el("h3", { textContent: "Token del bot" }),
+    const token = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Token del bot" }),
       el("p", { textContent: "Créalo con @BotFather en Telegram. Se guarda en el almacén de credenciales de Windows y nunca se vuelve a mostrar." }),
       el("div", { className: "kzs-campo" }, el("label", { for: "kzs-tg-token", textContent: "Token" }), tokenIn, bTok), resTok);
 
@@ -347,7 +385,7 @@
       });
       return el("li", {}, el("span", {}, c.nombre || "Chat " + c.id, " ", el("small", { textContent: c.desde ? "desde " + hora(c.desde) : "" })), b);
     });
-    const emparejar = el("section", { className: "kzs-card" }, el("h3", { textContent: "Emparejar un chat" }),
+    const emparejar = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Emparejar un chat" }),
       el("p", { textContent: t.token ? "Genera un código de un solo uso y escríbeselo al bot desde tu Telegram." : "Primero guarda el token del bot." }),
       el("div", { className: "kzs-barra" }, bCod), codigoBox,
       el("h3", { textContent: "Chats emparejados" }),
@@ -355,7 +393,7 @@
     tgCuerpo.replaceChildren(estado, token, emparejar);
     // Los celulares conectados con la página anterior «Mi cerebro» se pueden desconectar aquí; solo si sigue encendido.
     if (SAL && SAL.componentes.some((c) => c.id === "movil")) {
-      const caja = el("section", { className: "kzs-card" }, el("h3", { textContent: "Celulares conectados antes" }),
+      const caja = el("section", { className: "kzs-ajuste" }, el("h3", { textContent: "Celulares conectados antes" }),
         el("p", { textContent: "La página del celular se reemplazó por Telegram. Desconecta aquí los que ya no uses." }));
       tgCuerpo.append(caja);
       try {

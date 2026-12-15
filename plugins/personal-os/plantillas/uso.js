@@ -111,7 +111,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
       const antes = datos ? datos.totales.peticiones : null;
       datos = j; pintar();
       const nuevas = antes != null && j.semana.inicio === (semana || j.semana.inicio) ? j.totales.peticiones - antes : 0;
-      sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })}` + (nuevas > 0 ? ` · ${nuevas} respuesta(s) nuevas` : antes != null ? " · sin cambios desde la última lectura" : "");
+      sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` + (nuevas > 0 ? ` · ${nuevas} respuesta(s) nuevas` : antes != null ? " · sin cambios desde la última lectura" : "");
     } catch (e) { cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso: ${esc(e.message)}</div>`; sello.className = "uso-sello error"; sello.textContent = "no se pudo actualizar"; }
     finally { bRef.disabled = false; bRef.textContent = "Actualizar"; }
   }
@@ -123,7 +123,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
     selSem.innerHTML = (d.semanas.includes(d.semana.inicio) ? d.semanas : [d.semana.inicio, ...d.semanas]).map((s) => `<option value="${s}"${s === d.semana.inicio ? " selected" : ""}>Semana del ${fecha(s)}</option>`).join("");
     const lim = d.limite && d.limite.semanal;
     const nivel = lim ? (lim.pct >= 90 ? "critico" : lim.pct >= 70 ? "alto" : "") : "";
-    const reinicio = lim && lim.reinicia ? new Date(lim.reinicia).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    const reinicio = lim && lim.reinicia ? new Date(lim.reinicia).toLocaleString("es-CO", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
     const tiles = el("div", { className: "uso-tiles", innerHTML: `
       <div class="uso-tile"><div class="k">Límite semanal del plan</div>${lim ? `<div class="v">${nf.format(lim.pct)} %</div><div class="uso-meter" role="img" aria-label="${nf.format(lim.pct)} % usado"><i class="${nivel}" style="width:${Math.min(100, lim.pct)}%"></i></div><div class="s">Reinicia ${esc(reinicio)}${d.limite.cincoHoras ? ` · ventana de 5 h: ${nf.format(d.limite.cincoHoras.pct)} %` : ""}</div>` : `<div class="v">—</div><div class="s">${porQueSinLimite(d.limite)}</div>`}</div>
       <div class="uso-tile"><div class="k">Tokens de la semana</div><div class="v">${M(t.total)}</div><div class="s">${d.sesiones} sesiones · ${M(t.peticiones)} respuestas<br>re-leído ${M(t.releido)} (${nf.format(100 * t.releido / tot)} %) · salida ${M(t.salida)}</div></div>

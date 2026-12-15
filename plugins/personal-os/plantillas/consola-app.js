@@ -68,9 +68,8 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 #view-config ::-webkit-scrollbar-track,#view-mandos ::-webkit-scrollbar-track,#view-oficina ::-webkit-scrollbar-track{background:transparent}
 #view-config ::-webkit-scrollbar-thumb,#view-mandos ::-webkit-scrollbar-thumb,#view-oficina ::-webkit-scrollbar-thumb{background:var(--kz-c-border-strong);border-radius:6px}
 #view-config ::-webkit-scrollbar-thumb:hover,#view-mandos ::-webkit-scrollbar-thumb:hover,#view-oficina ::-webkit-scrollbar-thumb:hover{background:var(--kz-c-text-2)}
-/* la barra de vistas de la consola se desplaza de lado en pantallas angostas; el filtro de ámbito no aplica en Config */
+/* la barra de vistas de la consola se desplaza de lado en pantallas angostas (el ámbito lo oculta consola.html donde no filtra) */
 @media (max-width:800px){.seg.tabs{overflow-x:auto;scrollbar-width:none;scroll-padding-inline:12px}.seg.tabs::-webkit-scrollbar{display:none}}
-body:has(#view-config.active) .seg.scope,body:has(#view-config.active) .scope-sel{visibility:hidden;pointer-events:none}
 .seg.tabs button .osm-ico{width:13px;height:13px;vertical-align:-2px;margin-right:6px}
 /* pie de la consola: hasta 1100 px, una sola línea con lo esencial (sin RAM ni página) */
 @media (max-width:1100px){footer .osm-pie-extra{display:none}}
@@ -90,7 +89,9 @@ body:has(#view-config.active) .seg.scope,body:has(#view-config.active) .scope-se
 .osm-tabs .n{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2);margin-left:6px}
 .osm-tabs button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:-2px;border-radius:6px}
 .osm-tp-h{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-4)}
-.osm-tp-h p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);flex:1 1 320px}
+.osm-tp-h p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);flex:1 1 320px;max-width:75ch}
+/* Sin marcas todavía: el vacío va centrado en el área, no pegado a la izquierda con un hueco al lado */
+.osm-tm>.osm-vacio-caja:only-child{grid-column:1/-1;justify-self:center;align-items:center;text-align:center;margin-top:var(--sp-5)}
 /* lista + ficha */
 .osm-split{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:var(--sp-6);align-items:start}
 .osm-lista{position:relative;display:flex;flex-direction:column;min-width:0}
@@ -102,7 +103,7 @@ body:has(#view-config.active) .seg.scope,body:has(#view-config.active) .scope-se
 .osm-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--kz-c-text);font:var(--kz-fs-s) var(--kz-font-ui);min-height:40px}
 .osm-search svg{color:var(--kz-c-text-2)}
 .osm-cuenta{font:var(--kz-text-caption);color:var(--kz-c-text-2);margin:0 var(--sp-3) var(--sp-1)}
-.osm-grp{display:flex;align-items:center;gap:6px;margin:var(--sp-4) 0 var(--sp-1);padding:0 var(--sp-3);font:600 var(--kz-fs-xs)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2)}
+.osm-grp{display:flex;align-items:center;gap:6px;margin:var(--sp-4) 0 var(--sp-1);padding:0 var(--sp-3);font:600 var(--kz-fs-s)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2)}
 .osm-grp:first-of-type{margin-top:var(--sp-2)}
 .osm-ul{list-style:none;margin:0;padding:0}
 /* fila: sin borde en reposo; seleccionada con fondo suave y filete en el color del texto (la selección no es actividad) */
@@ -470,9 +471,10 @@ dialog.osm-dlg.ancho{max-width:600px}
       const srv = window.__osRec && window.__osRec.servidor_mb;
       const pag = performance && performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
       const of = ofEncendida() ? (vOficina.classList.contains("active") ? "oficina corriendo" : "oficina en pausa") : "oficina apagada";
-      const partes = [srv != null ? `servidor ${srv} MB` : null, pag != null ? `página ~${pag} MB` : null, of].filter(Boolean);
-      r.textContent = "· RAM " + partes.join(" · ");
-      r.title = "Servidor: memoria real del proceso Node. Página: memoria JavaScript que reporta el navegador (aproximada; no incluye GPU ni el resto de la pestaña). La oficina solo consume mientras su pestaña está abierta y encendida.";
+      // En el pie, una frase de usuario; el desglose (servidor y página) queda en el detalle al pasar el cursor.
+      const total = (srv || 0) + (pag || 0);
+      r.textContent = "· " + [total ? `Korteza usa unos ${total} MB de memoria` : null, of].filter(Boolean).join(" · ");
+      r.title = "Detalle: " + [srv != null ? `servidor local ${srv} MB (memoria real del proceso)` : null, pag != null ? `esta página ~${pag} MB (memoria JavaScript que reporta el navegador; no incluye GPU)` : null].filter(Boolean).join(" · ") + ". La oficina solo consume mientras su pestaña está abierta y encendida.";
     } catch (_) { /* el pie nunca rompe la consola */ }
   }
   if (footer) footer.insertBefore(pie, footer.lastElementChild);
@@ -538,7 +540,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   col.append(el("div", {}, el("p", { className: "osm-k", textContent: "Hoy" }), pInd), el("div", { className: "osm-dos" }, pEstado, pEx),
     el("div", { className: "osm-panel", id: "osm-acc-panel" }, el("p", { className: "osm-k", textContent: "Acciones" }), pAcc));
 
-  const fmt = (iso) => { if (!iso) return null; const d = new Date(iso); return { t: d.toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }), hoy: d.toDateString() === new Date().toDateString() }; };
+  const fmt = (iso) => { if (!iso) return null; const d = new Date(iso); return { t: d.toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }), hoy: d.toDateString() === new Date().toDateString() }; };
   let est = null, inds = [];
 
   function pintar() {
@@ -566,8 +568,8 @@ dialog.osm-dlg.ancho{max-width:600px}
     const propias = [
       { id: "consola-build", etiqueta: "Reconstruir la consola", ayuda: "relee el estado y regenera los datos de esta vista", recargar: true },
       { id: "abrir", etiqueta: "Tablero del día", ayuda: "abre la vista del día", cuerpo: { destino: "tablero" } },
-      { id: "abrir", etiqueta: "Bitácora de hoy", ayuda: "abre el .md del día", cuerpo: { destino: "bitacora-hoy" } },
-      { id: "abrir", etiqueta: "Carpeta de estado", ayuda: "abre estado/ en el explorador", cuerpo: { destino: "estado" } },
+      { id: "abrir", etiqueta: "Bitácora de hoy", ayuda: "abre la nota de hoy", cuerpo: { destino: "bitacora-hoy" } },
+      { id: "abrir", etiqueta: "Carpeta de estado", ayuda: "abre la carpeta de tu estado en el explorador", cuerpo: { destino: "estado" } },
     ];
     const delUsuario = est.acciones.filter((a) => (!a.mostrar_si || cumple(a.mostrar_si)) && !cumple(a.ocultar_si));
     // Brief, barrido y sueño corren como trabajo de fondo con candado (uno a la vez, CO-104): el botón queda
@@ -636,7 +638,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   { const b = tabs.querySelector('button[data-view="config"]'); if (b) { b.textContent = "Config"; b.prepend(svg("engranaje")); b.setAttribute("aria-label", "Configuración"); } }
 
   // ---- piezas comunes
-  const hora = () => new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+  const hora = () => new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const enColumna = () => matchMedia("(max-width:900px)").matches;
   const sinMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   // Pie de guardado único (CO-045): [Quitar] … [estado] [Descartar] [Guardar]. Guardar arranca deshabilitado.
@@ -666,7 +668,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const red = /fetch|network|red|Failed/i.test(String(e && e.message));
     caja.replaceChildren(el("div", { className: "osm-err-caja", role: "alert" }, svg("alerta"), el("div", {},
       el("b", { textContent: `No pude leer ${que}.` }),
-      el("span", { textContent: red ? "No pude hablar con el servidor local de la consola. Revisa que siga corriendo (Administración › Salud del sistema) y vuelve a intentar." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
+      el("span", { textContent: red ? "No pude hablar con el servidor local de la consola. Revisa que siga corriendo (Ajustes › Salud del sistema) y vuelve a intentar." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
       el("button", { type: "button", className: "osm-btn", textContent: "Reintentar", onclick: reintentar }),
       el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: String(e && e.message || e) })))));
   };
@@ -888,7 +890,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const act = [
       el("div", { className: "osm-num" }, el("div", {}, String(t ? t.usos7 : 0), el("small", { textContent: "esta semana" })), el("div", {}, String(t ? t.usos30 : 0), el("small", { textContent: "en 30 días" })), el("div", {}, t ? hace(t.ultima) : "—", el("small", { textContent: "última vez" }))),
       t && t.ejecuciones.length ? el("table", { className: "osm-tabla" }, ...t.ejecuciones.map((x) => el("tr", {},
-        el("td", { textContent: new Date(x.inicio).toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) }),
+        el("td", { textContent: new Date(x.inicio).toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) }),
         el("td", { textContent: x.duracion_s == null ? "sin cierre" : x.duracion_s < 60 ? `${x.duracion_s} s` : `${Math.round(x.duracion_s / 60)} min` }),
         el("td", { textContent: x.tarea || "tarea no registrada" }), el("td", { textContent: "sesión " + (x.sesion || "?") })))) : el("p", { className: "osm-vacio", textContent: "Sin ejecuciones registradas." })];
     const mem = el("div", {});
@@ -1133,7 +1135,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     else {
       hijos.push(t || "Se guarda solo");
       if (pp.guardadoA && !t) hijos.push(` · guardado a las ${pp.guardadoA}`);
-      else if (!t && pp.datos && pp.datos.actualizado) hijos.push(" · guardado el " + new Date(pp.datos.actualizado).toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }));
+      else if (!t && pp.datos && pp.datos.actualizado) hijos.push(" · guardado el " + new Date(pp.datos.actualizado).toLocaleString("es-CO", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
       if (pp.deshacer && !t) { hijos.push(" ·"); hijos.push(el("button", { type: "button", className: "osm-lnk", textContent: "Deshacer", onclick: ppDeshacer })); }
     }
     ppEst.className = "st" + (tono === "error" ? " error" : "");
@@ -1524,7 +1526,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const mcCaja = el("div", { className: "osm-tm" });
   const tmCaja = el("div", { className: "osm-tm" });
   paneles.marcas.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Tus marcas para todo lo que genera Korteza: documentos, presentaciones, artefactos y la terminal. Cada una es laboral o personal; al generar algo se te pregunta cuál usar, con la del ámbito ya marcada." })), mcCaja);
-  paneles.terminal.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Prende o apaga el tema de una de tus marcas en Windows Terminal, Claude Code, PowerShell y CMD, y decide qué pasa con tus pestañas si la ventana se cierra sin querer. A la derecha ves cómo quedaría." })), tmCaja);
+  paneles.terminal.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Prende o apaga el tema de una de tus marcas en Windows Terminal, Claude Code, PowerShell y CMD, y decide qué pasa con tus pestañas si la ventana se cierra sin querer." })), tmCaja);
   const tmPie = pieGuardar(null);
   const mcPie = pieGuardar("Quitar marca");
   tmPie.limpio();

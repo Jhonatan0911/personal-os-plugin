@@ -3,7 +3,7 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-12-15T07:46:34.852Z",
+ "generado": "2026-12-15T08:34:52.531Z",
  "fecha": "2026-12-15",
  "hito": {
   "etiqueta": "Entrega Cliente A",

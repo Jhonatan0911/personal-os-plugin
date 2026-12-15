@@ -214,7 +214,7 @@ const P = {
   mesaTapa: 0xe5d7bd,   // madera clara
   metal:    0xb9bcc0,
   plastico: 0x3a4048,   // carcasas de monitor y teclado
-  tela:     0xc8d3c4,   // salvia pastel
+  tela:     0xd3cdc2,   // gris cálido (lino)
   maceta:   0xd7b49a,   // terracota suave
   hoja:     0x7fa878,
   hojaClara:0x9ec495,
@@ -528,7 +528,8 @@ function etiqueta(texto, color = '#2b3038', escala = 1) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sp.scale.set((c.width / c.height) * 0.40 * escala, 0.40 * escala, 1);
+  // 0.64 de alto: a 1440 px los nombres de los agentes se leen a unos 12 px (antes ~8 px).
+  sp.scale.set((c.width / c.height) * 0.64 * escala, 0.64 * escala, 1);
   return sp;
 }
 
@@ -609,7 +610,7 @@ function alfombra(clave, nombre, x1, z1, x2, z2, color, redonda = false) {
   a.position.set(cx, 0.012, cz);
   a.receiveShadow = true;
   escena.add(a);
-  const l = etiqueta(nombre, '#6b7480', 1.15);
+  const l = etiqueta(nombre, '#55524C', .9);
   l.position.set(x1 + 1.9, 1.0, z1 + 0.5);
   escena.add(l);
 }
@@ -745,7 +746,7 @@ function escritorio(x, z, color, tipoPantalla) {
 function mesaPingPong(x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   const t = new THREE.Mesh(geoRedonda(2.6, .07, 1.5, .022),
-    new THREE.MeshStandardMaterial({ color: 0x6f9f88, roughness: .45, envMapIntensity: .8 }));
+    new THREE.MeshStandardMaterial({ color: 0x5c5853, roughness: .45, envMapIntensity: .8 }));   // gris cálido de la marca
   t.position.y = .76; t.castShadow = true; t.receiveShadow = true; g.add(t);
   const linea = new THREE.Mesh(new THREE.PlaneGeometry(2.5, .03), MAT.papel);
   linea.rotation.x = -Math.PI / 2; linea.position.set(0, .797, 0); g.add(linea);
@@ -790,7 +791,7 @@ function sofa(x, z) {
   }
   for (const dx of [-1.35, 1.35]) {   // cojines decorativos
     const c = new THREE.Mesh(geoRedonda(.42, .42, .16, .09),
-      new THREE.MeshStandardMaterial({ map: texTela(0xe6c9b8), roughness: .9 }));
+      new THREE.MeshStandardMaterial({ map: texTela(0xc4b5a5), roughness: .9 }));
     c.position.set(dx, .72, -.3); c.rotation.z = dx > 0 ? .2 : -.2; c.castShadow = true; g.add(c);
   }
   for (const [dx, dz] of [[-1.9, .45], [1.9, .45], [-1.9, -.45], [1.9, -.45]]) {
@@ -1250,8 +1251,8 @@ const PANTALLAS = ['codigo', 'kanban', 'tabla', 'grafica', 'correo'];
  */
 function construirOficina(residentes) {
   alfombra('principal', 'Oficina principal', -10.4, -6.4, 10.4, 2.2, '#e9ecec');
-  alfombra('developers', 'Developers', -4.4, 5.0, 4.4, 11.4, '#e6eee6');
-  alfombra('juntas', 'Sala de juntas', 5.2, 4.4, 10.4, 10.4, '#ece8f0');
+  alfombra('developers', 'Developers', -4.4, 5.0, 4.4, 11.4, '#ebe8e2');
+  alfombra('juntas', 'Sala de juntas', 5.2, 4.4, 10.4, 10.4, '#ece9e4');
   alfombra('descanso', 'Descanso', -10.4, 4.2, -4.6, 11.4, '#f2ece2', true);
 
   // --- Paredes: perímetro con ventanales insinuados por los huecos, y tabiques con puerta.
@@ -1276,7 +1277,7 @@ function construirOficina(residentes) {
 
   // --- Developers: open space para los visitantes de GSD y sueltos. 6 escritorios + sitios de pie.
   for (let i = 0; i < 6; i++) {
-    const e = escritorio((i % 3) * 3 - 3, 6.2 + Math.floor(i / 3) * 3.1, '#8ccfa6', 'codigo');
+    const e = escritorio((i % 3) * 3 - 3, 6.2 + Math.floor(i / 3) * 3.1, '#C4B5A5', 'codigo');
     e.luz.intensity = .12;
     DEV.push({ sitio: { x: e.x + 1.4, z: e.z + .5 }, ocupante: null, luz: e.luz });
   }
@@ -1293,7 +1294,7 @@ function construirOficina(residentes) {
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     SILLAS.push({ sitio: { x: 7.8 + Math.cos(a) * 2.3, z: 7.3 + Math.sin(a) * 2.3, mirarA: centroMesa }, ocupante: null });
-    const s = silla('#e0a58a');
+    const s = silla('#D9D3C7');
     s.position.set(7.8 + Math.cos(a) * 2.0, 0, 7.3 + Math.sin(a) * 2.0);
     s.rotation.y = -a + Math.PI / 2; escena.add(s);
   }
@@ -1624,7 +1625,7 @@ function arrancarBucle() {
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const EMBEBIDA = document.body.classList.contains('embebida');
-const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }); };
+const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); };
 
 function estadoTexto(m) {
   const a = m.act;
@@ -1634,7 +1635,7 @@ function estadoTexto(m) {
 }
 
 function pintarPanel() {
-  document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-CO');
+  document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
   if (EMBEBIDA) return;
   const fila = (nombre, m) => `<div class="ag"><span class="pip" style="background:${m.ident.color}"></span><div>`
     + `<div class="n">${esc(nombre)}</div><div class="m">${esc(m.ident.familia)} · ${esc(estadoTexto(m))}</div></div></div>`;

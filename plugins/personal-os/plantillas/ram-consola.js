@@ -13,7 +13,7 @@
   if (!window.OS_TOKEN) return;
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const coma = (n) => String(n).replace(".", ",");
-  const hora = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+  const hora = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   document.head.append(el("style", { textContent: `
 .orm-banda{position:sticky;top:0;z-index:50;display:flex;gap:12px;align-items:flex-start;padding:10px 16px;font-size:var(--kz-fs-s);line-height:1.5;border-bottom:1px solid var(--kz-c-border);color:var(--kz-c-text)}

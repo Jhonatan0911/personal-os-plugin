@@ -16,7 +16,7 @@
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const pad = (n) => String(n).padStart(2, "0");
   const hoyLocal = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
-  const horaDe = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+  const horaDe = (iso) => new Date(iso).toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
   document.head.append(el("style", { textContent: `
 .obr-gen{appearance:none;display:inline-flex;align-items:center;gap:8px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);background:var(--kz-c-accent);color:var(--kz-c-text-on-brand);border:1px solid var(--kz-c-accent);border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;min-height:38px}

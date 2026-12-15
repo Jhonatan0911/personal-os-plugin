@@ -58,6 +58,9 @@ animado; la red neuronal se imprime quieta.
 - **Texto sobre el cian, siempre negro** (12,55:1); el blanco da 1,67:1 y el Cloud Dancer 1,44:1.
 - **Tema claro:** fondo Cloud Dancer `#F0EEE9`, superficies blancas, texto tinta `#121212`, secundario `#55524C`; el cian
   pasa a **cian profundo `#0B6C77`** (5,29:1 sobre el fondo) con texto blanco encima (6,13:1).
+- **Excepción del tema claro: los lienzos van siempre oscuros.** El mapa, la corteza, el aprendizaje y la oficina 3D de la
+  consola son pantallas (llevan `data-theme="dark"`) y no cambian con el tema: la red, las neuronas y la escena se leen
+  sobre negro. Lo que rodea al lienzo (cabecera, riel, paneles fuera de él) sí sigue el tema claro.
 - **La red neuronal es fondo** (banner, portadas, landing): neuronas sobrias, líneas finas en el color del texto, muy
   tenues, y el cian solo en lo que se enciende. Un solo pulso, y solo en portadas y banner. Nunca como logo.
 - **Escala de seis tamaños** en variables (`--kz-fs-xs` a `--kz-fs-xxl`: 12, 14, 16, 20, 28-40 y 40-72 px); ningún

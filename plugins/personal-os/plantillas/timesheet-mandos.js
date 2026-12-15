@@ -50,7 +50,7 @@
   const cuerpo = el("div");
   const panel = el("section", { className: "tsm-panel", id: "tsm-panel", ariaLabel: "Timesheet del día" },
     el("div", { className: "tsm-cab" }, el("h3", { textContent: "Timesheet del día" }), fecha, bGen),
-    el("p", { className: "tsm-nota", textContent: "Arma los tramos desde la bitácora (horas, claves de Jira y lo que se hizo). Revísalos y edítalos: nada se escribe hasta «Aceptar y llevar al libro», que los deja como líneas TS en la bitácora y los pasa al libro como día parcial. El cierre del día con la agenda sigue en /timesheet." }),
+    el("p", { className: "tsm-nota", textContent: "Arma los tramos desde la bitácora: horas, claves de Jira y lo que se hizo. Revísalos y edítalos; nada se escribe hasta «Aceptar y llevar al libro», que los anota en la bitácora como horas registradas y los pasa al libro como día parcial. El cierre del día con la agenda sigue en /timesheet." }),
     cuerpo);
   // Arriba de Mandos, una sola vez (la vista la arma consola-app.js antes de este script).
   const colocar = () => { const col = vMandos.querySelector(".osm-col") || vMandos; if (!panel.isConnected) col.insertBefore(panel, col.firstChild); };
@@ -113,7 +113,7 @@
     bAc.onclick = async () => {
       const filas = B.filas.filter((f) => f.incluir);
       if (!filas.length) return;
-      if (!(await preguntar("Llevar al libro", `Se escriben ${filas.length} línea(s) TS en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
+      if (!(await preguntar("Llevar al libro", `Se anotan ${filas.length} tramo(s) de horas en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
       bAc.disabled = true; res.className = "tsm-res"; res.textContent = "Escribiendo…";
       try {
         const r = await fetch("/api/timesheet/aceptar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ fecha: B.fecha, filas }) });

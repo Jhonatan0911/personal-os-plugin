@@ -6,8 +6,9 @@
 <meta name="comando-build" content="__COMANDO_BUILD__">
 <title>Korteza — Consola</title>
 <!--kz-marca:favicon--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E %3Cdefs%3E%3ClinearGradient id='kz-o' x1='180' y1='260' x2='860' y2='840' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232DDCEB'/%3E%3Cstop offset='1' stop-color='%2312B3C4'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='1024' height='1024' rx='224' fill='%23000000'/%3E %3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615' fill='none' stroke='url(%23kz-o)' stroke-width='112' stroke-linecap='round'/%3E %3Ccircle cx='727' cy='345' r='76' fill='%23F0EEE9'/%3E %3C/svg%3E"><!--/kz-marca:favicon-->
-<!-- Tema antes de pintar (oscuro por defecto; el interruptor de la cabecera lo cambia y se recuerda en este navegador). -->
-<script>/* tema antes de pintar: ?tema=light|dark en la dirección lo fija (y se recuerda); si no, el guardado; oscuro por defecto */try{var q=/[?&]tema=(light|dark)/.exec(location.search);if(q)localStorage.setItem('kz-consola-tema',q[1]);}catch(_){}try{if((q?q[1]:localStorage.getItem('kz-consola-tema'))==='light')document.documentElement.setAttribute('data-theme','light');}catch(_){if(q&&q[1]==='light')document.documentElement.setAttribute('data-theme','light');}</script>
+<!-- Tema antes de pintar. Prioridad: ?tema=claro|oscuro en la dirección (no se guarda; lo usa la landing en su iframe)
+     > la elección guardada con el interruptor (kz-consola-tema) > la preferencia del sistema (prefers-color-scheme). -->
+<script>(function(){var d=document.documentElement,q=/[?&]tema=(claro|oscuro|light|dark)\b/.exec(location.search),g=null;try{g=localStorage.getItem('kz-consola-tema');}catch(_){}if(g!=='light'&&g!=='dark')g=null;var t=q?(/^(claro|light)$/.test(q[1])?'light':'dark'):g?g:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light')d.setAttribute('data-theme','light');d.setAttribute('data-kz-tema-origen',q?'url':g?'guardado':'sistema');})();</script>
 <!--
   VISTA LOCAL · NUNCA PUBLICAR. Muestra datos operativos del usuario (riesgos, compromisos, alcances,
   bitácora): no se sube a ningún servicio ni se publica como Artifact.
@@ -21,12 +22,12 @@
   El layout del mapa (fx/fy/r/label/full/scope/parent) es diseño del usuario y vive en
   <estado>/config/consola-layout.json.
 
-  DISEÑO (Korteza 6): riel con Inicio y 4 experiencias (Operación diaria, Ingeniería, Conocimiento,
-  Administración); en el celular, barra inferior. Cada experiencia tiene sus subvistas en pestañas arriba.
+  DISEÑO (Korteza 6): riel con Inicio y 4 experiencias (Operación diaria, Ingeniería, Saber y Ajustes,
+  el mismo nombre en todos los anchos); en el celular, barra inferior. Cada experiencia tiene sus subvistas en pestañas arriba.
   Las vistas siguen siendo las secciones .view de siempre: el riel solo decide cuál se muestra, y la barra
   .seg.tabs (oculta) sigue siendo el interruptor de vistas que enganchan los scripts inyectados.
   Los enlaces viejos (#hoy, #mapa, #tarjetas, #log, #mandos, #config&…) abren su lugar nuevo.
-  Tema oscuro por defecto y claro con el interruptor; los lienzos (mapa, corteza, aprendizaje, oficina)
+  Tema según el sistema, la elección guardada o ?tema=claro|oscuro; los lienzos (mapa, corteza, aprendizaje, oficina)
   quedan siempre oscuros: son pantallas (llevan data-theme="dark"). Respeta prefers-reduced-motion.
 
   MARCA: el design system de brand/ (tokens.css + korteza.css, el isotipo y la red neuronal) va incrustado
@@ -928,13 +929,15 @@ details.kz-code .kz-code__copy { top: 52px; }
     display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--kz-c-bg);
   }
   .kz-iso-sprite{position:absolute;width:0;height:0;overflow:hidden}
+  small{font-size:var(--kz-fs-xs)}   /* el «smaller» del navegador daba 11,67 px: nunca por debajo de la escala */
 
   .seg{display:inline-flex;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md);padding:3px;gap:2px}
   .seg button{appearance:none;border:0;background:transparent;color:var(--kz-c-text-2);font:500 var(--kz-fs-s)/1 var(--kz-font-ui);padding:0 12px;min-height:32px;border-radius:var(--kz-radius-sm);cursor:pointer;transition:background var(--kz-dur),color var(--kz-dur)}
   .seg button:hover{color:var(--kz-c-text);background:var(--kz-c-hover)}
   .seg button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-  /* Selección = color del texto (como la ficha elegida del design system) */
-  .seg.scope button[aria-pressed="true"]{color:var(--kz-c-text);background:var(--kz-c-hover);box-shadow:inset 0 0 0 1px var(--kz-c-text);font-weight:600}
+  /* Un solo control segmentado (ámbito, Lista/Mapa, exigencia). Selección = color del texto, como .kz-chip[aria-pressed]
+     del design system: fondo de hover, filete del color del texto y peso 600. */
+  .seg:not(.tabs) button[aria-pressed="true"]{color:var(--kz-c-text);background:var(--kz-c-hover);box-shadow:inset 0 0 0 1px var(--kz-c-text);font-weight:600}
   .seg.tabs button[aria-pressed="true"]{color:var(--kz-c-text);background:var(--kz-c-hover)}
   .seg.tabs button .n{color:var(--kz-c-text-2);font-size:var(--kz-fs-xs);margin-left:6px;font-variant-numeric:tabular-nums}
 
@@ -996,6 +999,17 @@ details.kz-code .kz-code__copy { top: 52px; }
   .pcard li .lb:not(.todo){display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
   .pcard li .meta{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:3px}
   .pcard li .meta b{color:var(--kz-c-text-2);font-weight:500}
+  /* La fila entera abre la nota (como en Inicio): el enlace se estira sobre la fila; «Ver todo» queda encima */
+  .pcard li{position:relative}
+  .pend-a{color:inherit;text-decoration:none;border-radius:var(--kz-radius-sm)}
+  .pend-a::after{content:"";position:absolute;inset:0}
+  .pcard li:has(.pend-a){cursor:pointer}
+  .pcard li:has(.pend-a):hover{background:var(--kz-c-hover)}
+  .pcard li:has(.pend-a):hover .pend-a{text-decoration:underline;text-underline-offset:3px}
+  .pend-a:focus-visible{outline:none}
+  .pcard li:has(.pend-a:focus-visible){outline:2px solid var(--kz-c-focus);outline-offset:-2px}
+  .pcard li .acc{position:relative;z-index:1}
+  @media (max-width:680px){ .pend-a{min-height:44px} }
 
   /* ===== vista BITÁCORA (log pantalla completa, más reciente ARRIBA) ===== */
   #view-log{overflow:hidden;align-items:stretch}
@@ -1068,7 +1082,13 @@ details.kz-code .kz-code__copy { top: 52px; }
     .cx-head{max-width:calc(100% - 28px)}
   }
   @media (max-width:560px){ .cx-head{display:none}
-    #view-corteza .legend{display:flex!important;flex-direction:row;flex-wrap:wrap;top:8px;bottom:auto;left:8px;right:8px;gap:4px 10px;padding:6px 10px;font-size:var(--kz-fs-xs)} }
+    #view-corteza .legend{display:flex!important;flex-direction:row;flex-wrap:wrap;top:8px;bottom:auto;left:8px;right:8px;gap:4px 10px;padding:6px 10px;font-size:var(--kz-fs-xs)}
+    /* En el celular la corteza es una página: leyenda, lienzo y panel uno debajo del otro, sin scroll dentro de scroll */
+    #view-corteza{overflow-y:auto}
+    #view-corteza .canvas-shell{flex:none;overflow:visible;display:flex;flex-direction:column}
+    #view-corteza .legend{position:relative;inset:auto;margin:8px 8px 0;order:-1}
+    #view-corteza canvas{position:relative;inset:auto;flex:none;height:clamp(300px,56vh,460px)}
+    .cx-side,.cx-side.leyendo{position:relative;inset:auto;width:auto;max-height:none;overflow:visible;margin:0 8px 16px} }
   @media (max-width:680px){ .cx-det .links button,.cx-lobes button{min-height:44px} }
 
   footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:400 var(--kz-fs-xs)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2);
@@ -1264,6 +1284,12 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-sub{flex:none;display:flex;align-items:center;gap:4px;padding:8px clamp(12px,2.4vw,22px) 0;border-bottom:1px solid var(--kz-c-border);overflow-x:auto;scrollbar-width:none}
   .kz-sub::-webkit-scrollbar{display:none}
   .kz-sub[hidden]{display:none}
+  /* Si la tira no cabe, un desvanecido con flecha en el borde dice que sigue (se ve en celular y tableta) */
+  .kz-sub::before,.kz-sub::after{position:sticky;flex:none;align-self:stretch;width:44px;z-index:2;pointer-events:none;display:flex;align-items:center;font:400 var(--kz-fs-l)/1 var(--kz-font-ui);color:var(--kz-c-text-2);opacity:0;transition:opacity var(--kz-dur)}
+  .kz-sub::before{content:"‹";left:0;margin-right:-44px;justify-content:flex-start;background:linear-gradient(to right,var(--kz-c-bg) 45%,transparent)}
+  .kz-sub::after{content:"›";right:0;margin-left:-44px;justify-content:flex-end;background:linear-gradient(to left,var(--kz-c-bg) 45%,transparent)}
+  .kz-sub.kz-mas-izq::before,.kz-sub.kz-mas-der::after{opacity:1}
+  @media (prefers-reduced-motion:reduce){.kz-sub::before,.kz-sub::after{transition:none}}
   .kz-sub [role=tab]{appearance:none;flex:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:6px 6px 0 0;padding:10px 14px;min-height:44px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);color:var(--kz-c-text-2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
   .kz-sub [role=tab]:hover{color:var(--kz-c-text);background:var(--kz-c-hover)}
   .kz-sub [role=tab][aria-selected="true"]{color:var(--kz-c-text);border-bottom-color:var(--kz-c-text)}
@@ -1271,11 +1297,9 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-sub .kz-n{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
   .kz-sub h2{font:400 var(--kz-fs-l)/1 var(--kz-font-display);margin:0 12px 0 0;padding:10px 0;color:var(--kz-c-text);flex:none}
   .kz-sub-esp{flex:1 1 auto}
-  .kz-modo{display:inline-flex;border:1px solid var(--kz-c-border-strong);border-radius:999px;padding:3px;gap:2px;flex:none;margin-bottom:6px}
-  .kz-modo button{appearance:none;border:0;background:none;color:var(--kz-c-text-2);font:600 var(--kz-fs-s)/1 var(--kz-font-ui);padding:0 12px;min-height:30px;border-radius:999px;cursor:pointer}
-  .kz-modo button[aria-pressed="true"]{background:var(--kz-c-hover);color:var(--kz-c-text);box-shadow:inset 0 0 0 1px var(--kz-c-text)}
-  .kz-modo button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+  .kz-modo{flex:none;margin-bottom:6px}   /* el mismo control segmentado (.seg) que el ámbito */
   .kz-modo[hidden]{display:none}
+  html[data-kz-ambito="no"] .seg.scope,html[data-kz-ambito="no"] .scope-sel{display:none!important}
   /* Inicio: dos columnas en escritorio (trabajo a la izquierda, sistema a la derecha) */
   #view-hoy{align-items:stretch}
   .kz-ini{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;width:min(1280px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 30px;align-items:start}
@@ -1298,6 +1322,8 @@ details.kz-code .kz-code__copy { top: 52px; }
   /* vistas nuevas (las llena salud.js con el servidor) */
   .kz-vista{overflow-y:auto}
   .kz-col{width:min(1180px,100%);margin:0 auto;padding:20px clamp(14px,3vw,26px) 34px;display:flex;flex-direction:column;gap:16px}
+  /* Vistas de una sola columna (formularios y listas cortas): columna de lectura centrada, sin un hueco a la derecha */
+  #view-timesheet .kz-col,#view-acciones .kz-col,#view-comportamiento .kz-col,#view-telegram .kz-col,#view-mantenimiento .kz-col{width:min(880px,100%)}
   .kz-col>h2{margin:0;font:var(--kz-text-h1)}
   .kz-lede{margin:-6px 0 0;font:var(--kz-text-body);color:var(--kz-c-text-2);max-width:75ch}
   .kz-sinsrv{margin:auto;max-width:520px;text-align:center;padding:40px 24px;display:flex;flex-direction:column;gap:12px;align-items:center}
@@ -1348,7 +1374,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     .kz-ctl{padding:0 10px;min-height:44px;min-width:44px;justify-content:center}
     .scope-sel{min-width:0;max-width:120px}
     .kz-link,.kz-modo button{min-height:44px}
-    #kz-os-slot{display:none}   /* en el celular, Pausar/Activar vive en Administración › Comportamiento */
+    #kz-os-slot{display:none}   /* en el celular, Pausar/Activar vive en Ajustes › Comportamiento */
     .kz-sub h2{display:none}
     .kz-toast{bottom:calc(74px + env(safe-area-inset-bottom))}
     footer .osm-pie-extra,footer #osm-linea{display:none}
@@ -1583,7 +1609,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 <div class="kz-cuerpo">
 <nav class="kz-riel" id="kz-riel" aria-label="Experiencias"></nav>
 <div class="kz-area">
-<div class="kz-sub" id="kz-sub"><h2 id="kz-sub-h"></h2><div id="kz-sub-tabs" role="tablist" aria-labelledby="kz-sub-h" style="display:flex;gap:2px"></div><span class="kz-sub-esp"></span><div class="kz-modo" id="kz-modo" role="group" aria-label="Ver los pendientes como" hidden><button type="button" data-modo="lista" aria-pressed="true">Lista</button><button type="button" data-modo="mapa" aria-pressed="false">Mapa</button></div></div>
+<div class="kz-sub" id="kz-sub"><h2 id="kz-sub-h"></h2><div id="kz-sub-tabs" role="tablist" aria-labelledby="kz-sub-h" style="display:flex;gap:2px"></div><span class="kz-sub-esp"></span><div class="seg kz-modo" id="kz-modo" role="group" aria-label="Ver los pendientes como" hidden><button type="button" data-modo="lista" aria-pressed="true">Lista</button><button type="button" data-modo="mapa" aria-pressed="false">Mapa</button></div></div>
 <main>
   <!-- ===== MAPA: grafo a pantalla completa ===== -->
   <!-- ===== HOY: qué pide atención, en orden ===== -->
@@ -1623,7 +1649,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       <div class="float legend">
         <span><i class="dot" style="color:var(--kz-c-text)"></i>Laboral</span>
         <span><i class="dot" style="color:var(--kz-c-text-2)"></i>Personal</span>
-        <span><i class="dot" style="color:var(--kz-c-accent)"></i>Korteza</span>
+        <span><i class="dot" style="color:transparent;box-shadow:inset 0 0 0 3px var(--kz-c-text)"></i>Korteza</span>
         <span><i class="dot" style="color:var(--kz-c-critical-text)"></i>Nivel 3 · alto, vencido o sin dueño</span>
         <span><i class="dot" style="color:var(--kz-c-warning-text)"></i>Nivel 2</span>
         <span><i class="dot" style="color:var(--kz-neutral-500)"></i>Nivel 1</span>
@@ -1642,9 +1668,9 @@ details.kz-code .kz-code__copy { top: 52px; }
       <div class="float legend">
         <span><i class="dot" style="color:var(--kz-c-text)"></i>Regla dura · en cian cuando se enciende</span>
         <span><i class="dot" style="color:transparent;border:1.5px solid var(--kz-c-text);box-shadow:none"></i>Criterio</span>
-        <span><i class="dot" style="color:var(--kz-c-warning-text)"></i>Propuesta (sueño)</span>
+        <span><i class="dot" style="color:transparent;border:1.5px dashed var(--kz-c-text);box-shadow:none"></i>Propuesta (sueño)</span>
         <span><i class="dot" style="color:var(--kz-c-text);border-radius:2px"></i>Control de la empresa</span>
-        <span><i class="dot" style="color:var(--kz-c-accent);border-radius:2px"></i>Control en todas las sesiones</span>
+        <span><i class="dot" style="color:transparent;border:1.5px solid var(--kz-c-text);border-radius:2px;box-shadow:none"></i>Control en todas las sesiones</span>
         <span><i class="dot" style="color:var(--kz-neutral-700);border-radius:2px"></i>Silenciado</span>
       </div>
       <aside class="float cx-side" id="cx-side" aria-label="Detalle de la corteza">
@@ -1802,7 +1828,7 @@ details.kz-code .kz-code__copy { top: 52px; }
     set('map-prio-v',p.v||'sin fijar'); document.getElementById('map-prio-note').textContent=p.note||'';
     document.getElementById('graph-scope').textContent='ámbito · '+scope;
     document.getElementById('map-empty').style.display=its.length?'none':'block';
-    document.getElementById('stream-count').textContent=st.length+' hoy'+(E.generado?' · hasta las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):'');
+    document.getElementById('stream-count').textContent=st.length+' hoy'+(E.generado?' · hasta las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'');
     set('tab-syn',st.length);
     renderCards(projs,its);
     renderLog(st);
@@ -1824,7 +1850,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       const vis8=(rows.length>8&&!abiertas.has(p.id)&&!q&&filtroCards==='todo')?rows.slice(0,8):rows;
       const lis=vis8.map(it=>
         `<li id="it-${esc(it.id)}"><span class="lvl n${esc(it.nivel)}">nivel ${esc(it.nivel)}</span>`+
-        `<div><div class="lb">${esc(it.label)}</div>`+`<div class="acc">`+(it.completo?`<details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details>`:'')+(it.archivo?`<a class="abrir" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">Abrir ↗</a>`:'')+`</div><div class="meta"><b>${esc(it.id)}</b> · ${esc(it.tag)} · ${esc(it.estado)}</div>`+
+        `<div>`+(it.archivo?`<a class="lb pend-a" target="_blank" rel="noopener" href="${esc('file:///'+String(it.archivo).replace(/\\/g,'/'))}">${esc(it.label)}<span class="kz-sr-only"> (abre la nota)</span></a>`:`<div class="lb">${esc(it.label)}</div>`)+(it.completo?`<div class="acc"><details class="mas"><summary><span class="ver">Ver todo</span><span class="ocultar">Ocultar</span></summary><div class="lb todo">${esc(it.completo)}</div></details></div>`:'')+`<div class="meta"><b>${esc(it.id)}</b> · ${esc(it.tag)} · ${esc(it.estado)}</div>`+
         `</div></li>`).join('');
       // Grupo de la lista: el nombre del proyecto y su descripción sin repetir el nombre; laboral y personal se
       // distinguen por el tono del texto del tema (nunca por los colores fijos del lienzo).
@@ -1919,7 +1945,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   let W=0,H=0,dpr=1,hover=null;
   const ip=ITEMS.map(()=>Math.random());   // partícula por arista nodo→ítem
   const np=NODES.map(()=>Math.random());   // partícula por arista núcleo→nodo
-  const nodeCol=n=>n.kind==='core'?COL.core:n.scope==='both'?COL.neutro:(n.scope==='personal'?COL.personal:COL.laboral);
+  const nodeCol=n=>n.kind==='core'?COL.laboral:n.scope==='both'?COL.neutro:(n.scope==='personal'?COL.personal:COL.laboral);
   // Jerarquía: un nodo cuelga de su `parent` si lo tiene; si no, del núcleo.
   const anchorOf=n=>(n.parent&&byId[n.parent])?byId[n.parent]:CORE;
 
@@ -2001,9 +2027,9 @@ details.kz-code .kz-code__copy { top: 52px; }
     });
     for(const [x,y,tx,col] of rotulos)drawChip(x,y,tx,col,10.5,true);
     // núcleo
-    drawNode(pb.x,pb.y,brain.r,COL.core,1,true);
+    drawNode(pb.x,pb.y,brain.r,COL.laboral,1,true);
     ctx.fillStyle=COL.fondo;ctx.beginPath();ctx.arc(pb.x,pb.y,brain.r*0.42,0,7);ctx.fill();
-    drawChip(pb.x,pb.y+brain.r+20,'Korteza',COL.core,12.5);
+    drawChip(pb.x,pb.y+brain.r+20,'Korteza',COL.laboral,12.5);
     brain._sx=pb.x;brain._sy=pb.y;brain._sr=brain.r;
     ctx.globalAlpha=1;requestAnimationFrame(draw);
   }
@@ -2159,8 +2185,8 @@ details.kz-code .kz-code__copy { top: 52px; }
       const ul=document.getElementById('cx-ctl');
       const on=CTL.filter(ctlOn).length;
       document.getElementById('cx-ctl-t').textContent=`Control en este ámbito · ${on}/${CTL.length}`;
-      ul.innerHTML=CTL.map(c=>{const o=ctlOn(c);const col=o?(c.soloEmpresa?COL.laboral:COL.core):COL.neutro;
-        return `<li class="${o?'':'off'}"><button type="button" data-ctl="${CTL.indexOf(c)}"><i style="background:${col}"></i>${esc(c.label)}<span class="s">${o?(c.soloEmpresa?'empresa':'siempre'):'silenciado'}</span></button></li>`;}).join('');
+      ul.innerHTML=CTL.map(c=>{const o=ctlOn(c);const col=o?COL.laboral:COL.neutro;
+        return `<li class="${o?'':'off'}"><button type="button" data-ctl="${CTL.indexOf(c)}"><i style="${c.soloEmpresa?'background:'+col:'background:transparent;box-shadow:inset 0 0 0 1.5px '+col}"></i>${esc(c.label)}<span class="s">${o?(c.soloEmpresa?'empresa':'siempre'):'silenciado'}</span></button></li>`;}).join('');
       ul.querySelectorAll('button[data-ctl]').forEach(b=>b.addEventListener('click',()=>verControl(CTL[+b.dataset.ctl])));
       const amb=(E.AMBITOS||[]).length?` Ámbitos declarados: ${(E.AMBITOS||[]).map(esc).join(', ')}.`:'';
       const msg={
@@ -2242,12 +2268,12 @@ details.kz-code .kz-code__copy { top: 52px; }
       // onda al cambiar de ámbito
       if(wave>0&&!reduce){const p=(performance.now()-wave)/1400;if(p<1){c2.strokeStyle=scope==='personal'?COL.personal:scope==='laboral'?COL.laboral:COL.core;c2.globalAlpha=(1-p)*.6;c2.lineWidth=2;c2.beginPath();c2.ellipse(X,Y,rx*(.2+p*1.1),ry*(.2+p*1.1),0,0,7);c2.stroke();c2.globalAlpha=1;}}
       // control (arco superior)
-      CTL.forEach((c,i)=>{const on=ctlOn(c);const col=on?(c.soloEmpresa?COL.laboral:COL.core):COL.apagado;
+      CTL.forEach((c,i)=>{const on=ctlOn(c);const col=on?COL.laboral:COL.apagado;
         c2.globalAlpha=on?.35:.12;c2.strokeStyle=col;c2.lineWidth=1;c2.setLineDash(on?[]:[3,5]);c2.beginPath();c2.moveTo(c.bx,c.by);c2.lineTo(c.ex,c.ey);c2.stroke();c2.setLineDash([]);
         if(on&&!reduce){const p=(t*.35+i*.17)%1;c2.globalAlpha=.9;c2.fillStyle=col;c2.beginPath();c2.arc(c.bx+(c.ex-c.bx)*p,c.by+(c.ey-c.by)*p,1.6,0,7);c2.fill();}
-        c2.globalAlpha=1;c2.save();c2.translate(c.bx,c.by);c2.rotate(Math.PI/4);c2.fillStyle=col;c2.fillRect(-5,-5,10,10);c2.restore();c2.shadowBlur=0;
+        c2.globalAlpha=1;c2.save();c2.translate(c.bx,c.by);c2.rotate(Math.PI/4);if(c.soloEmpresa){c2.fillStyle=col;c2.fillRect(-5,-5,10,10);}else{c2.fillStyle=COL.fondo;c2.fillRect(-5,-5,10,10);c2.strokeStyle=col;c2.lineWidth=1.6;c2.strokeRect(-4.2,-4.2,8.4,8.4);}c2.restore();c2.shadowBlur=0;
         c._sx=c.bx;c._sy=c.by;
-        if(W>=560)chip(c.bx,c.by-17-(i%2)*15,c.label,on?(c.soloEmpresa?COL.laboral:COL.core):COL.neutro,10,on?.95:.6);
+        if(W>=560)chip(c.bx,c.by-17-(i%2)*15,c.label,on?COL.laboral:COL.neutro,10,on?.95:.6);
       });
       // sinapsis
       const foco=hov&&hov.t==='n'?hov.o:sel;
@@ -2256,7 +2282,7 @@ details.kz-code .kz-code__copy { top: 52px; }
         const mx=(e.a.bx+e.b.bx)/2+(Y-(e.a.by+e.b.by)/2)*.12,my=(e.a.by+e.b.by)/2+((e.a.bx+e.b.bx)/2-X)*.12;
         const prop=e.a.estado==='propuesta'||e.b.estado==='propuesta';
         c2.globalAlpha=conFoco?.75:(va&&vb?(prop?.07:.14):.03);
-        c2.strokeStyle=conFoco?COL.core:(prop?COL.r1:COL.personal);c2.lineWidth=conFoco?1.4:1;
+        c2.strokeStyle=conFoco?COL.core:COL.personal;c2.lineWidth=conFoco?1.4:1;
         if(prop)c2.setLineDash([2,4]);c2.beginPath();c2.moveTo(e.a.bx,e.a.by);c2.quadraticCurveTo(mx,my,e.b.bx,e.b.by);c2.stroke();c2.setLineDash([]);
         if(e.hot>0&&!reduce){e.p+=dt*.9;if(e.p>1){e.hot-=.5;e.p=0;const dest=e.dir>0?e.b:e.a;dest.glow=Math.max(dest.glow||0,.7);}
           const p=e.dir>0?e.p:1-e.p,q=1-p;const px=q*q*e.a.bx+2*q*p*mx+p*p*e.b.bx,py=q*q*e.a.by+2*q*p*my+p*p*e.b.by;
@@ -2283,11 +2309,10 @@ details.kz-code .kz-code__copy { top: 52px; }
         chip(tm.px,tm.py-tm.rad-4,W<560?tm.n.split(" ")[0]:`${tm.n} · ${n}`,tm.col,W<560?9:10.5,lobeSel&&lobeSel!==k?.35:.92);}
       // sueño: propuestas parpadeando, con una línea punteada hacia el lóbulo donde caerían
       if(PROP.length){
-        chip(X,G.hy+24,`Sueño · ${PROP.length} por consolidar`,COL.r1,12,.9);
+        chip(X,G.hy+24,`Sueño · ${PROP.length} por consolidar`,COL.personal,12,.9);
         PROP.forEach((n,i)=>{const tm=TEMAS[temaDe(n)];const vis=visible(n);const fl=.45+.4*Math.sin(t*2.2+i*1.3);
-          c2.globalAlpha=vis?.18:.04;c2.strokeStyle=COL.r1;c2.setLineDash([2,5]);c2.beginPath();c2.moveTo(n.bx,n.by);c2.lineTo(tm.px,tm.py);c2.stroke();c2.setLineDash([]);
-          c2.globalAlpha=vis?(reduce?.7:fl):.1;c2.strokeStyle=COL.r1;c2.lineWidth=1.4;c2.beginPath();c2.arc(n.bx,n.by,n.r,0,7);c2.stroke();
-          c2.fillStyle=COL.r1+'55';c2.fill();n._sx=n.bx;n._sy=n.by;if(n===sel){c2.globalAlpha=1;c2.strokeStyle=COL.ink;c2.beginPath();c2.arc(n.bx,n.by,n.r+6,0,7);c2.stroke();}});
+          c2.globalAlpha=vis?.18:.04;c2.strokeStyle=COL.personal;c2.setLineDash([2,5]);c2.beginPath();c2.moveTo(n.bx,n.by);c2.lineTo(tm.px,tm.py);c2.stroke();c2.setLineDash([]);
+          c2.globalAlpha=vis?(reduce?.8:fl):.1;c2.strokeStyle=COL.laboral;c2.lineWidth=1.4;c2.setLineDash([2,2]);c2.beginPath();c2.arc(n.bx,n.by,n.r+1,0,7);c2.stroke();c2.setLineDash([]);n._sx=n.bx;n._sy=n.by;if(n===sel){c2.globalAlpha=1;c2.strokeStyle=COL.ink;c2.beginPath();c2.arc(n.bx,n.by,n.r+6,0,7);c2.stroke();}});
         c2.globalAlpha=1;
       }
     }
@@ -2333,10 +2358,10 @@ details.kz-code .kz-code__copy { top: 52px; }
     {id:'ingenieria',t:'Ingeniería',ico:svgI('<path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/><path d="m13.5 5-3 14"/>'),subs:[
       {id:'skills',t:'Skills',v:'config',tab:'skills',srv:1},{id:'agentes',t:'Agentes',v:'config',tab:'agentes',srv:1},
       {id:'oficina',t:'Oficina 3D',v:'oficina',srv:1},{id:'bd',t:'Bases de datos',v:'config',tab:'bd',srv:1}]},
-    {id:'conocimiento',t:'Conocimiento',corto:'Saber',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
+    {id:'conocimiento',t:'Saber',ico:svgI('<circle cx="12" cy="12" r="3"/><path d="M4 14c0-5 4-9 9-9 4 0 7 3 7 7 0 5-4 8-8 8"/><circle cx="18" cy="6" r="1.6" fill="currentColor"/>'),subs:[
       {id:'corteza',t:'Corteza',v:'corteza',n:'tab-co'},{id:'aprendizaje',t:'Aprendizaje',v:'aprendizaje',srv:1},
       {id:'telegram',t:'Telegram',v:'telegram',srv:1}]},
-    {id:'administracion',t:'Administración',corto:'Ajustes',ico:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),subs:[
+    {id:'administracion',t:'Ajustes',ico:svgI('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'),subs:[
       {id:'salud',t:'Salud del sistema',v:'salud',srv:1},{id:'comportamiento',t:'Comportamiento',v:'comportamiento',srv:1},
       {id:'marcas',t:'Marcas',v:'config',tab:'marcas',srv:1},{id:'terminal',t:'Terminal',v:'config',tab:'terminal',srv:1},
       {id:'uso',t:'Uso de IA',v:'uso',srv:1},{id:'mantenimiento',t:'Mantenimiento',v:'mantenimiento',srv:1}]},
@@ -2374,15 +2399,27 @@ details.kz-code .kz-code__copy { top: 52px; }
     subTabs.querySelectorAll('[role=tab]').forEach(b=>{const s=b.dataset.sub===actual.id;b.setAttribute('aria-selected',String(s));b.tabIndex=s?0:-1;});
     // La subpestaña activa siempre a la vista: se desplaza SOLO la tira (nunca la página ni el iframe que la contenga).
     const tira=document.getElementById('kz-sub'), act=subTabs.querySelector('[aria-selected="true"]');
-    if(tira&&act&&tira.scrollWidth>tira.clientWidth){
-      const tr=tira.getBoundingClientRect(), br=act.getBoundingClientRect();
-      if(br.left<tr.left+8) tira.scrollLeft+=br.left-tr.left-16;
-      else if(br.right>tr.right-8) tira.scrollLeft+=br.right-tr.right+16;
-    }
     document.getElementById('kz-sub').hidden=e.id==='inicio';
     modo.hidden=actual.id!=='pendientes';
+    if(tira&&act&&tira.scrollWidth>tira.clientWidth){
+      // deja ver un trozo de la vecina (44 px, el ancho del desvanecido) para que se note que la tira sigue
+      const tr=tira.getBoundingClientRect(), br=act.getBoundingClientRect();
+      if(br.left<tr.left+44) tira.scrollLeft+=br.left-tr.left-52;
+      else if(br.right>tr.right-44) tira.scrollLeft+=br.right-tr.right+52;
+    }
+    marcarTira();
+    // El ámbito solo se muestra donde filtra algo (Inicio, Pendientes, Bitácora y Corteza): una sola regla.
+    document.documentElement.setAttribute('data-kz-ambito',['inicio','pendientes','bitacora','corteza'].includes(actual.id)?'si':'no');
     modo.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===modoPend)));
   }
+  /** Marca en la tira si hay pestañas escondidas a la izquierda o a la derecha (desvanecido con flecha). */
+  function marcarTira(){
+    const t=document.getElementById('kz-sub'); if(!t) return;
+    t.classList.toggle('kz-mas-izq',t.scrollLeft>2);
+    t.classList.toggle('kz-mas-der',t.scrollLeft+t.clientWidth<t.scrollWidth-2);
+  }
+  document.getElementById('kz-sub').addEventListener('scroll',marcarTira,{passive:true});
+  addEventListener('resize',marcarTira); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(marcarTira);
   subTabs.addEventListener('keydown',ev=>{
     const l=[...subTabs.querySelectorAll('[role=tab]')], i=l.findIndex(b=>b.dataset.sub===actual.id);
     const j=ev.key==='ArrowRight'?(i+1)%l.length:ev.key==='ArrowLeft'?(i-1+l.length)%l.length:ev.key==='Home'?0:ev.key==='End'?l.length-1:-1;
@@ -2455,14 +2492,20 @@ details.kz-code .kz-code__copy { top: 52px; }
   document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ir]'); if(b){ev.preventDefault();KZ.ir(b.dataset.ir);}});
   document.querySelector('.kz-marca').addEventListener('click',ev=>{ev.preventDefault();KZ.ir('inicio');});
 
-  // Tema: oscuro por defecto; el claro se recuerda en este navegador (kz-consola-tema).
+  // Tema: el interruptor guarda la elección en este navegador (kz-consola-tema); ver el script del <head>.
   const temaB=document.getElementById('kz-tema');
   const pintarTema=()=>{const cl=document.documentElement.getAttribute('data-theme')==='light';
     document.getElementById('kz-tema-txt').textContent=cl?'Claro':'Oscuro'; temaB.setAttribute('aria-label',cl?'Cambiar a tema oscuro':'Cambiar a tema claro');
     temaB.querySelector('svg').innerHTML=cl?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>':'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>';};
   temaB.addEventListener('click',()=>{const cl=document.documentElement.getAttribute('data-theme')!=='light';
     if(cl) document.documentElement.setAttribute('data-theme','light'); else document.documentElement.removeAttribute('data-theme');
+    document.documentElement.setAttribute('data-kz-tema-origen','guardado');
     try{localStorage.setItem('kz-consola-tema',cl?'light':'dark');}catch(_){} pintarTema();});
+  // Sin elección guardada ni parámetro, la consola sigue al sistema también cuando este cambia.
+  if(window.matchMedia){ const mq=matchMedia('(prefers-color-scheme: light)');
+    const seguir=()=>{ if(document.documentElement.getAttribute('data-kz-tema-origen')!=='sistema') return;
+      if(mq.matches) document.documentElement.setAttribute('data-theme','light'); else document.documentElement.removeAttribute('data-theme'); pintarTema(); };
+    if(mq.addEventListener) mq.addEventListener('change',seguir); else if(mq.addListener) mq.addListener(seguir); }
   pintarTema();
 
   // Diálogo único y toast: sin servidor no hay acciones, pero el diálogo queda disponible para quien lo pida.
@@ -2489,7 +2532,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   if(E.hito&&E.hito.fecha){
     const dd=daysTo(E.hito.fecha);
     hito=dd<0?' · <span style="color:var(--kz-c-warning-text)">hito vencido</span>'
-      :' · '+esc(E.hito.etiqueta||'Hito')+' '+(dd===0?'HOY':'en '+dd+' d');
+      :' · '+esc(E.hito.etiqueta||'Hito')+' '+(dd===0?'hoy':'en '+dd+' d');
   }
   const frescura=[];
   if(E.fecha!==hoy) frescura.push('Los datos son del '+esc(E.fecha)+', no de hoy: corre /consola para regenerarlos.');
@@ -2504,7 +2547,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   document.getElementById('stamp').innerHTML=
     (E.fecha!==hoy
       ? '<b class="stamp-viejo" title="Para ponerlos al día corre: '+esc(CMD)+'">⚠ Datos del '+esc(E.fecha)+', no de hoy<span class="cmd"> · corre '+esc(CMD)+'</span></b>'
-      : '<span class="larga">hoy<span class="f"> · '+esc(E.fecha)+'</span> · </span>'+(E.generado?'a las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):''))
+      : '<span class="larga">hoy<span class="f"> · '+esc(E.fecha)+'</span> · </span>'+(E.generado?'a las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):''))
     + hito
     + (avisos.length ? ' · <button type="button" class="stamp-btn" id="stamp-av">'+avisos.length+(avisos.length===1?' aviso':' avisos')+'</button>' : '');
   const sb=document.getElementById('stamp-av');
