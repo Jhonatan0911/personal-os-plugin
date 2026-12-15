@@ -49,12 +49,6 @@
   document.head.append(el("style", { textContent: `
 .kzs-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kzs-barra .kzs-res{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
-.kzs-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text);background:var(--kz-c-surface-raised);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
-.kzs-btn:hover:not(:disabled){border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-.kzs-btn:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
-.kzs-btn:disabled,.kzs-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
-.kzs-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-.kzs-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
 .kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px;align-items:start}
 .kzs-grupo{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:6px 16px 8px}
 .kzs-grupo h3{margin:12px 0 4px;font:var(--kz-text-h4);color:var(--kz-c-text)}
@@ -70,7 +64,7 @@
 .kzs-cmd .kz-como{margin:4px 0 0}
 .kzs-cmd b{font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
 .kzs-cuando{grid-column:2;font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
-.kzs-fila .kzs-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s)}
+.kzs-fila .kz-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s)}
 .kzs-card{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .kzs-card h3,.kzs-tit{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-card h3+h3,.kzs-card .kzs-sub{margin-top:8px}
@@ -120,7 +114,7 @@
 .kzs-ts{display:grid;gap:4px;font-size:var(--kz-fs-s)}
 .kzs-ts span{color:var(--kz-c-text-2)}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.kzs-btn,.kzs-fila .kzs-btn,.kzs-campo input{min-height:44px}}
+@media (max-width:600px){.kzs-fila .kz-btn,.kzs-campo input{min-height:44px}}
 ` }));
 
   // ---------------------------------------------------------------- secciones: encabezado común
@@ -151,13 +145,13 @@
   cabeza("acciones", "Atajos del sistema y los tuyos propios, a un clic. El brief y el barrido corren uno a la vez.",
     ["Cómo se agregan las tuyas", "Se declaran en el archivo config.json de Korteza, en la sección servidor → acciones: cada una con su etiqueta, una ayuda corta y el comando que corre. Aparecen aquí al recargar."]);
   const cSalud = cabeza("salud", "Cada pieza de Korteza con su estado, desde cuándo y su último resultado. Solo lee; las acciones piden confirmación cuando tardan.");
-  const salBarra = el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", textContent: "Actualizar", onclick: () => cargarSalud(true) }), el("span", { className: "kzs-res", id: "kzs-sal-res" }));
+  const salBarra = el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Actualizar", onclick: () => cargarSalud(true) }), el("span", { className: "kzs-res", id: "kzs-sal-res" }));
   const salGrupos = el("div", { className: "kzs-grupos", id: "kzs-sal-grupos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo el estado…" }));
   if (cSalud) cSalud.append(salBarra, salGrupos, el("div", { id: "kzs-salud-detalle" }));
   const cComp = cabeza("comportamiento", "Cuánto insiste Korteza y si está activo en tus sesiones de Claude.");
   const osCard = el("section", { className: "kzs-ajuste" }, el("h3", { className: "kzs-tit", textContent: "Korteza en tus sesiones" }),
     el("p", { id: "kzs-os-txt", textContent: "…" }),
-    el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kzs-btn", id: "kzs-os-b", textContent: "…", onclick: () => { const b = $("#osm-os-b"); if (b) b.click(); } })));
+    el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", id: "kzs-os-b", textContent: "…", onclick: () => { const b = $("#osm-os-b"); if (b) b.click(); } })));
   // Formulario de ajustes agrupado en una columna legible (sin dos tarjetas cortas flotando en un área vacía).
   if (cComp) cComp.append(el("div", { className: "kzs-ajustes" }, el("section", { className: "kzs-ajuste", id: "kzs-comp-exig" }), osCard));
   // El texto del estado de Korteza sigue al de la cabecera, que consola-app mantiene al día.
@@ -170,7 +164,7 @@
   // ---------------------------------------------------------------- Mantenimiento
   const cMan = cabeza("mantenimiento", "Pon al día los datos de esta consola y revisa que el servidor local arranque solo con Windows.");
   if (cMan) {
-    const bRec = el("button", { type: "button", className: "kzs-btn prim", textContent: "Reconstruir la consola" });
+    const bRec = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reconstruir la consola" });   // igual que en Salud del sistema
     const res = el("span", { className: "kzs-res" });
     bRec.addEventListener("click", async () => {
       if (bRec.disabled) return; bRec.disabled = true; res.textContent = "Reconstruyendo…";
@@ -187,7 +181,7 @@
     ];
     const lista = el("div", {});
     for (const [t, d, c] of CMDS) {
-      const b = el("button", { type: "button", className: "kzs-btn", textContent: "Copiar", "aria-label": "Copiar el comando: " + t });
+      const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Copiar", "aria-label": "Copiar el comando: " + t });
       b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(c); b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1500); } catch (_) { b.textContent = "Cópialo a mano"; } });
       lista.append(el("div", { className: "kzs-cmd" }, el("div", {}, el("b", { textContent: t }), el("p", { textContent: d }),
         el("details", { className: "kz-como" }, el("summary", { textContent: "Ver el comando" }), el("p", {}, el("code", { textContent: c })))), b));
@@ -234,7 +228,7 @@
       !c.en_curso && c.desde && c.estado !== "ok" ? "desde: " + hora(c.desde) : null, c.proximo ? "próximo: " + hora(c.proximo) : null].filter(Boolean).join(" · ");
     let b = null;
     if (c.accion) {
-      b = el("button", { type: "button", className: "kzs-btn", textContent: c.accion.etiqueta });
+      b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: c.accion.etiqueta });
       if (c.accion.trabajo) b.dataset.trabajo = c.accion.trabajo;
       b.addEventListener("click", async () => {
         if (b.disabled) return;
@@ -339,7 +333,7 @@
         t.vivo && t.vivo.ultimo ? el("dt", { textContent: "Última respuesta" }) : null, t.vivo && t.vivo.ultimo ? el("dd", { textContent: hora(t.vivo.ultimo) }) : null),
       t.error ? el("p", { textContent: "Último error: " + t.error }) : null);
     // Una sola acción primaria por pantalla: sin token, «Guardar token»; con token y el bot apagado, «Encender el bot».
-    const bOn = el("button", { type: "button", className: "kzs-btn" + (t.activo ? " peligro" : t.token ? " prim" : ""), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
+    const bOn = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.activo ? " kz-btn--secondary peligro" : t.token ? " kz-btn--primary" : " kz-btn--secondary"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
     bOn.addEventListener("click", async () => {
       const quiere = !t.activo;
       if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan."))) return;
@@ -351,7 +345,7 @@
     estado.append(el("div", { className: "kzs-barra" }, bOn));
 
     tokenIn = el("input", { type: "password", id: "kzs-tg-token", autocomplete: "off", spellcheck: "false", placeholder: t.token ? "Pega uno nuevo para reemplazarlo" : "123456:ABC…" });
-    const bTok = el("button", { type: "button", className: "kzs-btn" + (t.token ? "" : " prim"), textContent: t.token ? "Reemplazar token" : "Guardar token" });
+    const bTok = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.token ? " kz-btn--secondary" : " kz-btn--primary"), textContent: t.token ? "Reemplazar token" : "Guardar token" });
     const resTok = el("span", { className: "kzs-res", role: "status" });
     bTok.addEventListener("click", async () => {
       if (!tokenIn.value.trim()) { resTok.textContent = "Pega el token que te dio @BotFather."; return; }
@@ -367,7 +361,7 @@
       el("div", { className: "kzs-campo" }, el("label", { for: "kzs-tg-token", textContent: "Token" }), tokenIn, bTok), resTok);
 
     const codigoBox = el("div", {});
-    const bCod = el("button", { type: "button", className: "kzs-btn", textContent: "Generar código", disabled: !t.token });
+    const bCod = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Generar código", disabled: !t.token });
     bCod.addEventListener("click", async () => {
       bCod.disabled = true;
       const j = await post("/api/config/telegram/codigo").catch((e) => ({ ok: false, mensaje: e.message }));
@@ -377,7 +371,7 @@
         el("p", { textContent: "Escríbele al bot «/emparejar " + j.codigo + "». Sirve una sola vez y vence " + hora(j.vence) + " (" + j.minutos + " min)." }));
     });
     const chats = (t.chats || []).map((c) => {
-      const b = el("button", { type: "button", className: "kzs-btn peligro", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
+      const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
       b.addEventListener("click", async () => {
         if (!(await confirmar("Revocar el chat", "«" + (c.nombre || c.id) + "» deja de poder hablar con el bot. Para volver tendrá que emparejarse con un código nuevo."))) return;
         const j = await post("/api/config/telegram/revocar", { id: c.id }).catch((e) => ({ ok: false, mensaje: e.message }));
@@ -400,7 +394,7 @@
         const m = await getJ("/api/config/movil");
         const act = (m.dispositivos || []).filter((d) => d.estado === "activo");
         caja.append(act.length ? el("ul", { className: "kzs-lista" }, ...act.map((d) => {
-          const b = el("button", { type: "button", className: "kzs-btn peligro", textContent: "Desconectar" });
+          const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Desconectar" });
           b.addEventListener("click", async () => {
             if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro."))) return;
             const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: e.message }));
@@ -421,7 +415,7 @@
     const h = el("h3", {}, "Timesheet del día", el("button", { type: "button", className: "kz-link kz-mas", textContent: "Abrir", "aria-label": "Abrir el timesheet en Operación", "data-ir": "timesheet" }));
     p.replaceChildren(h, filas.length
       ? el("div", { className: "kzs-ts" }, ...filas.slice(0, 4).map((x) => el("div", {}, el("span", { textContent: (x.desde || "") + "–" + (x.hasta || "") + " " }), (x.jira ? x.jira + " · " : "") + (x.tarea || "").slice(0, 60))),
-        el("p", { textContent: filas.length + " tramo(s) en borrador, sin aceptar." }))
+        el("p", { textContent: filas.length + (filas.length === 1 ? " tramo en borrador, sin aceptar." : " tramos en borrador, sin aceptar.") }))
       : el("p", { textContent: "Sin borrador hoy. Ármalo desde la bitácora en Operación › Timesheet." }));
   }
 

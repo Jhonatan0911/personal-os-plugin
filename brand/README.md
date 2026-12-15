@@ -61,6 +61,8 @@ animado; la red neuronal se imprime quieta.
 - **Excepción del tema claro: los lienzos van siempre oscuros.** El mapa, la corteza, el aprendizaje y la oficina 3D de la
   consola son pantallas (llevan `data-theme="dark"`) y no cambian con el tema: la red, las neuronas y la escena se leen
   sobre negro. Lo que rodea al lienzo (cabecera, riel, paneles fuera de él) sí sigue el tema claro.
+  En la oficina 3D, suelos, paredes y muebles van en grises cálidos oscuros y el cian solo se enciende en el agente que
+  trabaja; los accesorios de cada agente (sombrero, casco, insignia) conservan su color porque lo identifican.
 - **La red neuronal es fondo** (banner, portadas, landing): neuronas sobrias, líneas finas en el color del texto, muy
   tenues, y el cian solo en lo que se enciende. Un solo pulso, y solo en portadas y banner. Nunca como logo.
 - **Escala de seis tamaños** en variables (`--kz-fs-xs` a `--kz-fs-xxl`: 12, 14, 16, 20, 28-40 y 40-72 px); ningún

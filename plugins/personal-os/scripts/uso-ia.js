@@ -114,7 +114,9 @@ function actualizar(opts = {}) {
       } finally { await fh.close(); }
       e.offset = pos - resto.length; cambios++;   // la última línea incompleta se vuelve a leer la próxima vez
     }
-    if (cambios) guardarIndice(ix);
+    // Se guarda también sin cambios si aún no existe: con el historial vacío, el índice vacío es la marca de «ya leído»
+    // (si no, la pestaña se quedaba esperando la primera lectura para siempre).
+    if (cambios || !fs.existsSync(INDICE)) guardarIndice(ix);
     return ix;
   })().finally(() => { corriendo = null; });
   return corriendo;

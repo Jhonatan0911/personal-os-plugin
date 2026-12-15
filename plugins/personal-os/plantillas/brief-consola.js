@@ -54,11 +54,6 @@
 .obr-otra input:focus-visible,.obr-otra select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:1px}
 .obr-pie{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .obr-pie .obr-msg{flex:1;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}
-.obr-btn{appearance:none;font:600 var(--kz-fs-s) var(--kz-font-ui);border-radius:10px;min-height:40px;padding:0 16px;background:transparent;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text);cursor:pointer}
-.obr-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-.obr-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-.obr-btn:disabled,.obr-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
-.obr-btn:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .obr-cambiar{appearance:none;align-self:flex-start;text-align:left;background:none;border:0;padding:0;margin-top:8px;font:inherit;font-size:var(--kz-fs-xs);color:var(--kz-c-text);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 /* celular: área táctil mínima de 44 px */
 @media (max-width:600px){.obr-gen{min-height:44px}.obr-cambiar{display:inline-flex;align-items:center;min-height:44px;margin-top:0}}
@@ -156,8 +151,8 @@
     lista.append(el("label", { className: "obr-op" }, rOtra, el("div", { className: "obr-v", textContent: "Otra" }), el("div", { className: "obr-otra" }, tOtra, sAmb, nOtra)));
 
     const msg = el("span", { className: "obr-msg", role: "status" }); msg.setAttribute("aria-live", "polite");
-    const guardar = el("button", { type: "button", className: "obr-btn prim", textContent: "Guardar", disabled: true });
-    const ahoraNo = el("button", { type: "button", className: "obr-btn", textContent: forzada ? "Cancelar" : "Ahora no" });
+    const guardar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Guardar", disabled: true });
+    const ahoraNo = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: forzada ? "Cancelar" : "Ahora no" });
     const elegida = () => { const r = lista.querySelector("input[type=radio]:checked"); return r ? r.value : null; };
     const valida = () => { const e = elegida(); guardar.disabled = !e || (e === "otra" && !tOtra.value.trim()); msg.textContent = e ? "Sin guardar" : ""; };
     lista.addEventListener("change", valida); tOtra.addEventListener("input", () => { if (tOtra.value.trim()) rOtra.checked = true; valida(); });

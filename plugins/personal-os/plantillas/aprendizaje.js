@@ -14,6 +14,7 @@
   const tabs = document.querySelector(".seg.tabs"), main = document.querySelector("main");
   if (!tabs || !main) return;
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
+  const pl = (n, s, p) => n + " " + (n === 1 ? s : p);   // «1 respuesta», «3 respuestas»
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   document.head.append(el("style", { textContent: `
@@ -26,10 +27,7 @@
 .apr-cnt b{color:var(--kz-c-text);font-weight:600}
 .apr-sueno .bad{color:var(--kz-c-critical-text)}.apr-sueno .ok{color:var(--kz-c-success-text)}
 .apr-esp{margin-left:auto;display:flex;gap:8px;align-items:center}
-.apr-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
-.apr-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.apr-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-.apr-btn:disabled,.apr-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:default}
-.apr-btn:focus-visible,.apr-rb:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+.apr-rb:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .apr-chk{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);display:flex;gap:6px;align-items:center;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:10px;padding:6px 10px;cursor:pointer}
 .apr-chk input{accent-color:var(--kz-c-accent);margin:0}
 .apr-leg{position:absolute;top:50px;left:16px;width:262px;background:var(--kz-c-surface);border:1px solid var(--kz-c-border-strong);border-radius:16px;padding:12px 14px;z-index:3}
@@ -74,7 +72,7 @@ dialog.apr-dlg p{margin:0 0 16px;color:var(--kz-c-text-2);font-size:var(--kz-fs-
 dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
 @media (max-width:760px){.apr-leg{display:none}.apr-hint{display:none}}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.apr-btn,.apr-chk{min-height:44px}.apr-chk input{width:20px;height:20px}}
+@media (max-width:600px){.apr-chk{min-height:44px}.apr-chk input{width:20px;height:20px}}
 ` }));
 
   // ------------------------------------------------------------ pestaña y vista
@@ -99,10 +97,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const cnt = el("span", { className: "apr-cnt" });
   const chkEsp = el("input", { type: "checkbox" });
   const lblEsp = el("label", { className: "apr-chk" }, chkEsp, el("span"));
-  const bFin = el("button", { type: "button", className: "apr-btn prim", textContent: "Finalizar lección" });
-  const bSalir = el("button", { type: "button", className: "apr-btn", textContent: "Descartar respuestas" });
+  const bFin = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Finalizar lección" });
+  const bSalir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar respuestas" });
   // Soñar (13/12/2026): lanza el sueño semanal a mano, haya o no lecciones, y dice cuándo fue el último.
-  const bSonar = el("button", { type: "button", className: "apr-btn", textContent: "☾ Soñar", title: "Repasa la semana y propone lecciones nuevas" });
+  const bSonar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "☾ Soñar", title: "Repasa la semana y propone lecciones nuevas" });
   bSonar.dataset.trabajo = "sueno";   // salud.js lo deja deshabilitado mientras el sueño corre (uno a la vez)
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
@@ -124,7 +122,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   vista.append(cv, hud, leg, hint, deck, btns, vacio, fin);
 
   const dlg = el("dialog", { className: "apr-dlg" }, el("h2"), el("p"), el("div", { className: "pie" },
-    el("button", { type: "button", className: "apr-btn", textContent: "Cancelar" }), el("button", { type: "button", className: "apr-btn prim", textContent: "Sí, aplicar" })));
+    el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cancelar" }), el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Sí, aplicar" })));
   document.body.append(dlg);
   function confirmar(titulo, texto, si) {
     if (window.KZ && window.KZ.confirmar) return window.KZ.confirmar(titulo, texto, si || "Sí, aplicar");   // el diálogo único de la consola
@@ -229,10 +227,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     S.hist = orden; S.idx = orden.length;
     const viejo = performance.now() - 5000;
     S.born = S.cola.filter((p) => S.dec[p.id] && S.dec[p.id] !== "descartar").map((p) => ({ p, k: S.dec[p.id], t: viejo }));
-    linea(`recuperé ${orden.length} respuesta(s) sin aplicar de esta lección`, "ok");
+    linea(`recuperé ${pl(orden.length, "respuesta", "respuestas")} sin aplicar de esta lección`, "ok");
   }
   chkEsp.addEventListener("change", async () => {
-    if (pendientes() && !(await confirmar("Respuestas sin aplicar", `Tienes ${pendientes()} respuesta(s) sin aplicar. Si cambias la lista se pierden. ¿Sigues?`, "Sí, cambiar"))) { chkEsp.checked = !chkEsp.checked; return; }
+    if (pendientes() && !(await confirmar("Respuestas sin aplicar", `Tienes ${pl(pendientes(), "respuesta", "respuestas")} sin aplicar. Si cambias la lista se pierden. ¿Sigues?`, "Sí, cambiar"))) { chkEsp.checked = !chkEsp.checked; return; }
     borrarBorrador();
     armarCola(); colocar(); pintar();
   });
@@ -241,7 +239,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   function pintar() {
     deck.innerHTML = "";
     const total = S.cola.length, quedan = S.cola.slice(S.idx);
-    cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") + (Object.keys(S.omit).length ? ` · ${Object.keys(S.omit).length} omitida(s)` : "") : "";
+    cnt.innerHTML = total ? `Lección · ${Math.min(S.idx + 1, total)} de ${total}` + (pendientes() ? ` · <b>${pendientes()} sin aplicar</b>` : "") + (Object.keys(S.omit).length ? ` · ${pl(Object.keys(S.omit).length, "omitida", "omitidas")}` : "") : "";
     bFin.disabled = !pendientes() || S.enviando; bSalir.hidden = !pendientes(); bU.disabled = !S.hist.length;
     const sinNada = !total;
     vacio.hidden = !(sinNada || !quedan.length);
@@ -253,7 +251,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       // Sin lecciones, el botón de soñar va también aquí, a la vista.
       const sz = S.sueno;
       if (sz && sz.disponible) {
-        const b = el("button", { type: "button", className: "apr-btn prim", textContent: sz.en_curso ? "☾ Soñando…" : "☾ Soñar ahora", disabled: Boolean(sz.en_curso) });
+        const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: sz.en_curso ? "☾ Soñando…" : "☾ Soñar ahora", disabled: Boolean(sz.en_curso) });
         b.addEventListener("click", sonar); vacio.append(b);
       }
       return;
@@ -307,14 +305,14 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     else if (e.key === "ArrowDown") { e.preventDefault(); responder("omitir"); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); deshacer(); }
   });
-  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se pierden las ${pendientes()} respuesta(s) de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { borrarBorrador(); armarCola(); colocar(); pintar(); } };
+  bSalir.onclick = async () => { if (await confirmar("Descartar respuestas", `Se ${pendientes() === 1 ? "pierde la respuesta" : "pierden las " + pendientes() + " respuestas"} de esta lección; la corteza no cambia.`, "Sí, descartarlas")) { borrarBorrador(); armarCola(); colocar(); pintar(); } };
   addEventListener("beforeunload", (e) => { if (pendientes() && !S.enviando) { e.preventDefault(); e.returnValue = ""; } });
 
   // ------------------------------------------------------------ aplicar
   bFin.onclick = async () => {
     const d = S.dec, n = Object.values(d), a = n.filter((x) => x === "aprender").length, c = n.filter((x) => x === "criterio").length, x = n.length - a - c;
     if (!n.length) return;
-    if (!(await confirmar("Finalizar lección", `Vas a aplicar ${n.length} respuesta(s): ${a} a aprender, ${c} como criterio y ${x} a descartar. Lo que entra a la corteza aplica desde la próxima sesión de Claude; la versión anterior de cada nota queda en el historial y nada se borra. Lo que no respondiste u omitiste sigue pendiente para la próxima lección.`))) return;
+    if (!(await confirmar("Finalizar lección", `Vas a aplicar ${pl(n.length, "respuesta", "respuestas")}: ${a} a aprender, ${c} como criterio y ${x} a descartar. Lo que entra a la corteza aplica desde la próxima sesión de Claude; la versión anterior de cada nota queda en el historial y nada se borra. Lo que no respondiste u omitiste sigue pendiente para la próxima lección.`))) return;
     S.enviando = true; pintar(); linea("aplicando la lección…", "trab");
     try {
       const r = await fetch("/api/accion/aprendizaje-decidir", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ decisiones: d }) });
@@ -475,9 +473,9 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     const n = (k) => bien.filter((r) => r.decision === k).length;
     const stats = [["Aprendidas", n("aprender"), "var(--kz-c-text)"], ["Criterios", n("criterio"), "var(--kz-c-text)"], ["Conexiones", conex, "var(--kz-c-text)"], ["Archivadas", n("descartar"), "var(--kz-c-text-2)"]];
     fUi.innerHTML = `<h2>${entran.length ? "¡Lección terminada!" : "Lección terminada"}</h2>
-      <div class="sub">${entran.length ? `Tu corteza creció: ${entran.length} lección(es) y ${conex} conexión(es) con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span style="color:var(--kz-c-critical-text)">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
+      <div class="sub">${entran.length ? `Tu corteza creció: ${pl(entran.length, "lección", "lecciones")} y ${pl(conex, "conexión", "conexiones")} con lo que ya sabías. Aplica desde la próxima sesión de Claude.` : "Esta vez no entró nada nuevo; lo descartado quedó archivado."}${mal.length ? `<br><span style="color:var(--kz-c-critical-text)">${mal.length} no se pudo aplicar: ${esc(mal.map((r) => `${r.id} (${r.que})`).join("; "))}</span>` : ""}</div>
       <div class="apr-stats">${stats.map((s) => `<div class="apr-stat"><div class="h" style="color:${s[2]}">${s[0]}</div><div class="v" data-v="${s[1]}">0</div></div>`).join("")}</div>`;
-    const seguir = el("button", { type: "button", className: "apr-btn prim", textContent: "Continuar" });
+    const seguir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Continuar" });
     seguir.onclick = () => { fin.hidden = true; F = null; S.enviando = false; cargar(); };
     fUi.append(seguir);
     setTimeout(() => { fUi.classList.add("on"); fUi.querySelectorAll(".v").forEach((v) => { let i = 0; const e = +v.dataset.v, it = setInterval(() => { v.textContent = i; if (i++ >= e) clearInterval(it); }, 70); }); seguir.focus(); }, 1300 + inner.length * 650 + 1400);

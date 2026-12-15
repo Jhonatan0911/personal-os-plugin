@@ -114,7 +114,7 @@ const html = fs.readFileSync(path.join(EST, 'consola.html'), 'utf8')
   .replace('<h3>Esta vista y el resto</h3>', '<h3>Esta demostración</h3>')
   .replace(/<p id="kz-ini-archivo-p">[^<]*<\/p>/, '<p id="kz-ini-archivo-p">Recorre Inicio, Pendientes (en lista o en mapa), la Bitácora y la Corteza con datos de ejemplo. En tu equipo, Korteza suma la salud del sistema, el timesheet, las acciones, las skills, los agentes, la oficina 3D, Telegram y los ajustes.</p>')
   .replace('Para abrirlo todo, escribe <code>/consola</code> en Claude Code.', 'Después de instalarlo, escribe <code>/consola</code> en Claude Code.')
-  .replace(`'<span class="larga">hoy<span class="f"> · '+esc(E.fecha)+'</span> · </span>'`, `'<span class="larga">datos de ejemplo · </span>'`);
+  .replace(`'<span class="larga">hoy<span class="f"> · '+esc(fCorta(E.fecha))+'</span> · </span>'`, `'<span class="larga">datos de ejemplo · </span>'`);
 fs.writeFileSync(path.join(OUT, 'consola.html'), html, 'utf8');
 const datos = fs.readFileSync(path.join(EST, '_datos', 'datos.js'), 'utf8')
   .split(TMP.replace(/\\/g, '\\\\')).join('<demo>').split(TMP).join('<demo>')

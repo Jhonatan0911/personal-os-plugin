@@ -23,14 +23,13 @@
   document.head.append(el("style", { textContent: `
 #view-uso{overflow:auto}
 #view-uso [hidden]{display:none!important}
-.uso-col{width:min(1160px,100%);margin:0;padding:16px clamp(14px,3vw,44px) 34px;display:flex;flex-direction:column;gap:16px}
+.uso-col{width:min(var(--kz-ret-ancho),100%);margin:0;padding:16px var(--kz-ret-pad) 34px;display:flex;flex-direction:column;gap:16px}
 .uso-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .uso-top .kz-lede{margin:0;flex:1 1 320px}
-.uso-top select,.uso-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
-.uso-btn:hover,.uso-top select:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-.uso-btn:disabled{background:var(--kz-c-surface);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:progress}
-.uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-sello.error{color:var(--kz-c-critical-text)}
-.uso-btn:focus-visible,.uso-top select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+.uso-top select{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
+.uso-top select:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
+.uso-sello{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-left:auto}.uso-sello.error{color:var(--kz-c-critical-text)}
+.uso-top select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 .uso-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .uso-tile{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:14px 16px}
 .uso-tile .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
@@ -69,9 +68,10 @@
 .uso-os{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:6px}
 .uso-os div{border:1px solid var(--kz-c-border);border-radius:12px;padding:10px 12px;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2)}.uso-os b{display:block;font-size:var(--kz-fs-m);color:var(--kz-c-text);margin-bottom:2px}
 .uso-cargando{padding:4px 0;text-align:left;color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
+.uso-vacio{padding:var(--kz-space-6,24px) 0;max-width:62ch}.uso-vacio h3{margin:0 0 8px;font:var(--kz-text-h4);color:var(--kz-c-text)}.uso-vacio p{margin:0 0 8px;font:var(--kz-text-body);color:var(--kz-c-text-2)}
 details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:10px}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.uso-top select,.uso-btn{min-height:44px;min-width:44px}#view-uso summary{display:flex;align-items:center;min-height:44px}}
+@media (max-width:600px){.uso-top select{min-height:44px;min-width:44px}#view-uso summary{display:flex;align-items:center;min-height:44px}}
 ` }));
 
   // ------------------------------------------------------------ pestaña y vista
@@ -87,7 +87,7 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
   });
 
   const col = el("div", { className: "uso-col" });
-  const selSem = el("select", { ariaLabel: "Semana", hidden: true }), bRef = el("button", { type: "button", className: "uso-btn", textContent: "Actualizar" });
+  const selSem = el("select", { ariaLabel: "Semana", hidden: true }), bRef = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Actualizar" });
   const sello = el("span", { className: "uso-sello", ariaLive: "polite" });
   const top = el("div", { className: "uso-top" }, el("p", { className: "kz-lede", textContent: "Cuánto gastas por semana y en qué: el límite del plan, los tokens por día y por ámbito y lo que cuesta Korteza." }), sello, selSem, bRef);
   const esqueleto = () => el("div", { className: "uso-esq", ariaBusy: "true", ariaLabel: "Cargando el uso de la semana" },
@@ -109,14 +109,25 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
         sondeo = setTimeout(cargar, 3000); return;
       }
       const antes = datos ? datos.totales.peticiones : null;
-      datos = j; pintar();
+      datos = j;
+      // Historial vacío (instalación nueva o carpeta sin sesiones): un vacío que dice qué hacer, no tablas en cero.
+      if (!j.totales || !j.totales.peticiones && !(j.semanas || []).length) { vacio(); }
+      else pintar();
       const nuevas = antes != null && j.semana.inicio === (semana || j.semana.inicio) ? j.totales.peticiones - antes : 0;
-      sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` + (nuevas > 0 ? ` · ${nuevas} respuesta(s) nuevas` : antes != null ? " · sin cambios desde la última lectura" : "");
+      sello.textContent = `actualizado a las ${new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}` + (nuevas > 0 ? ` · ${nuevas} ${nuevas === 1 ? "respuesta nueva" : "respuestas nuevas"}` : antes != null ? " · sin cambios desde la última lectura" : "");
     } catch (e) { cuerpo.innerHTML = `<div class="uso-cargando">No pude leer el uso: ${esc(e.message)}</div>`; sello.className = "uso-sello error"; sello.textContent = "no se pudo actualizar"; }
     finally { bRef.disabled = false; bRef.textContent = "Actualizar"; }
   }
   selSem.addEventListener("change", () => { semana = selSem.value; cargar(); });
   bRef.addEventListener("click", cargar);
+
+  function vacio() {
+    selSem.hidden = true;
+    cuerpo.replaceChildren(el("div", { className: "uso-vacio" },
+      el("h3", { textContent: "Todavía no hay uso que medir" }),
+      el("p", { textContent: "Aquí verás los tokens de cada semana, cuánto es laboral y cuánto personal, las sesiones que más gastan y lo que cuesta Korteza. Se llena solo con tus sesiones de Claude Code en este equipo." }),
+      el("p", { textContent: "Abre una sesión de Claude Code, trabaja un rato y vuelve a esta pestaña: con «Actualizar» lee lo nuevo." })));
+  }
 
   function pintar() {
     const d = datos, t = d.totales, tot = t.total || 1; selSem.hidden = false;

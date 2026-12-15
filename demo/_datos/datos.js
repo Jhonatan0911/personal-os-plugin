@@ -3,7 +3,7 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-12-15T08:34:52.531Z",
+ "generado": "2026-12-15T10:04:10.109Z",
  "fecha": "2026-12-15",
  "hito": {
   "etiqueta": "Entrega Cliente A",
@@ -149,7 +149,7 @@ window.ESTADO = {
    "nivel": 3,
    "fecha": "2026-12-13",
    "atraso": 2,
-   "estado": "vencido hace 2 d (2026-12-13)",
+   "estado": "vencido hace 2 d (13 dic)",
    "tag": "espera a tercero",
    "label": "Certificación del cliente. Pedida hace 11 días.",
   },
@@ -191,7 +191,7 @@ window.ESTADO = {
    "cli": "CLA",
    "clase": "alcance",
    "nivel": 3,
-   "estado": "entrega 2026-12-21 (en 4 háb.) · 1 punto(s) sin dueño",
+   "estado": "entrega el 21 dic (en 4 días hábiles) · 1 punto sin dueño",
    "fecha": "2026-12-21",
    "atraso": 0,
    "tag": "alcance",

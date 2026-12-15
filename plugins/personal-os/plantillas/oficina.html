@@ -29,8 +29,8 @@
 <!-- marca Implante: korteza.css trae las fuentes, los tokens base y los semánticos por tema -->
 <link rel="stylesheet" href="/plantillas/marca/manual/korteza.css">
 <script>
-  // Mismo tema que la consola (misma clave): oscuro por omisión.
-  try { document.documentElement.dataset.theme = localStorage.getItem('kz-consola-tema') === 'light' ? 'light' : 'dark'; } catch (_) { document.documentElement.dataset.theme = 'dark'; }
+  // La oficina es un lienzo: siempre oscura, también con el tema claro de la consola (como Mapa y Corteza).
+  document.documentElement.dataset.theme = 'dark';
 </script>
 <style>
   /* Marca Implante: los tokens de /plantillas/marca/manual/korteza.css; la escena toma el fondo del tema. */
@@ -53,6 +53,7 @@
   .chip:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
   .chip[aria-pressed=true]{color:var(--kz-c-text);border-color:var(--kz-c-text);background:var(--kz-c-hover)}
   .chip:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+  header .esp{flex:1}
   .grupo{pointer-events:auto;display:flex;gap:5px;margin-left:6px;flex-wrap:wrap}
   #panel{position:fixed;right:14px;top:64px;width:296px;max-height:calc(100% - 88px);overflow:auto;
     z-index:5;background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);padding:14px}
@@ -101,15 +102,15 @@
   <h1>Mi oficina</h1>
   <span class="sub" id="reloj"></span>
   <span class="grupo">
-    <button class="chip vista" data-vista="todo" aria-pressed="true">todo</button>
-    <button class="chip vista" data-vista="principal" aria-pressed="false">principal</button>
-    <button class="chip vista" data-vista="developers" aria-pressed="false">developers</button>
-    <button class="chip vista" data-vista="juntas" aria-pressed="false">juntas</button>
-    <button class="chip vista" data-vista="descanso" aria-pressed="false">descanso</button>
+    <button class="chip vista" data-vista="todo" aria-pressed="true">Todas las salas</button>
+    <button class="chip vista" data-vista="principal" aria-pressed="false">Principal</button>
+    <button class="chip vista" data-vista="developers" aria-pressed="false">Desarrollo</button>
+    <button class="chip vista" data-vista="juntas" aria-pressed="false">Juntas</button>
+    <button class="chip vista" data-vista="descanso" aria-pressed="false">Descanso</button>
   </span>
-  <span style="flex:1"></span>
-  <button class="chip" id="btnParedes" aria-pressed="true" title="Las paredes se desvanecen solas cuando estorban la vista">paredes</button>
-  <button class="chip" id="btnEtiquetas" aria-pressed="true">etiquetas</button>
+  <span class="esp"></span>
+  <button class="chip" id="btnParedes" aria-pressed="true" title="Las paredes se desvanecen solas cuando estorban la vista">Paredes</button>
+  <button class="chip" id="btnEtiquetas" aria-pressed="true">Nombres</button>
 </header>
 
 <aside id="panel">
@@ -205,21 +206,23 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 // ===================================================================== paleta
 
+// Marca Implante: la oficina es un lienzo oscuro como el resto de la consola. Superficies en grises neutros
+// cálidos (los de la marca), sin pasteles; el único color de actividad es el cian del agente que trabaja.
 const P = {
-  cielo:    0xeef1ea,   // fondo: hueso con un velo de salvia
-  suelo:    0xd9c9ad,   // roble claro
-  alfombra: 0xe8e4d6,
-  pared:    0xf3f0e7,   // yeso cálido
-  rodapie:  0xe4dfd1,
-  mesaTapa: 0xe5d7bd,   // madera clara
-  metal:    0xb9bcc0,
-  plastico: 0x3a4048,   // carcasas de monitor y teclado
-  tela:     0xd3cdc2,   // gris cálido (lino)
-  maceta:   0xd7b49a,   // terracota suave
-  hoja:     0x7fa878,
-  hojaClara:0x9ec495,
-  bola:     0xfdf6e3,
-  neta:     0xf7f5ee,
+  cielo:    0x000000,   // fondo: el negro de la marca (se reemplaza por --kz-c-bg)
+  suelo:    0x2b2a28,   // gris cálido oscuro
+  alfombra: 0x242321,
+  pared:    0x3b3a37,
+  rodapie:  0x2e2d2a,
+  mesaTapa: 0x4b4945,
+  metal:    0x8a8780,
+  plastico: 0x1b1b1c,   // carcasas de monitor y teclado
+  tela:     0x3e3c39,
+  maceta:   0x4b4945,
+  hoja:     0x6e776b,   // verde apagado: la planta no compite con el cian
+  hojaClara:0x858d82,
+  bola:     0xd9d6cf,
+  neta:     0xd9d6cf,
 };
 
 // ===================================================================== escena y render
@@ -508,8 +511,8 @@ const MAT = {
 
 const geoRedonda = (w, h, d, r = 0.05, s = 4) => new RoundedBoxGeometry(w, h, d, s, r);
 
-/** Etiqueta flotante. Fondo claro y tinta oscura, a juego con la oficina luminosa. */
-function etiqueta(texto, color = '#2b3038', escala = 1) {
+/** Etiqueta flotante. Fondo oscuro y tinta Cloud Dancer, como los rótulos de los otros lienzos. */
+function etiqueta(texto, color = '#F0EEE9', escala = 1) {
   const pad = 10, fs = 34;
   const c = document.createElement('canvas');
   let g = c.getContext('2d');
@@ -518,9 +521,9 @@ function etiqueta(texto, color = '#2b3038', escala = 1) {
   c.height = fs + pad * 2;
   g = c.getContext('2d');
   g.font = `640 ${fs}px ui-sans-serif, system-ui, sans-serif`;
-  g.fillStyle = 'rgba(251,250,246,.92)';
+  g.fillStyle = 'rgba(18,18,18,.9)';
   g.roundRect(0, 0, c.width, c.height, 14); g.fill();
-  g.strokeStyle = 'rgba(43,48,56,.10)'; g.lineWidth = 2;
+  g.strokeStyle = 'rgba(240,238,233,.18)'; g.lineWidth = 2;
   g.roundRect(1, 1, c.width - 2, c.height - 2, 13); g.stroke();
   g.fillStyle = color; g.textBaseline = 'middle';
   g.fillText(texto, pad, c.height / 2 + 1);
@@ -610,7 +613,7 @@ function alfombra(clave, nombre, x1, z1, x2, z2, color, redonda = false) {
   a.position.set(cx, 0.012, cz);
   a.receiveShadow = true;
   escena.add(a);
-  const l = etiqueta(nombre, '#55524C', .9);
+  const l = etiqueta(nombre, '#B8B4AC', .9);
   l.position.set(x1 + 1.9, 1.0, z1 + 0.5);
   escena.add(l);
 }
@@ -1226,7 +1229,7 @@ function crearMascota(ident, nombre) {
   ponerAccesorio(piv, A, ident.accesorio);
 
   const cimaTotal = A.cima + (ident.remate === 1 ? .24 : 0) + (ident.accesorio === 'casco' || ident.accesorio === 'boina' ? .1 : 0);
-  const nom = etiqueta(nombre, '#2b3038', .8);
+  const nom = etiqueta(nombre, '#F0EEE9', .8);
   nom.position.y = cimaTotal * TALLA + .3; nom.visible = etiquetasVisibles; g.add(nom);
   const check = new THREE.Sprite(matCheck);
   check.scale.set(.3, .3, 1); check.position.set(.5, cimaTotal * TALLA + .08, 0); check.visible = false; g.add(check);
@@ -1250,10 +1253,10 @@ const PANTALLAS = ['codigo', 'kanban', 'tabla', 'grafica', 'correo'];
  * y `os`), uno por agente, en orden alfabético: la asignación es estable entre recargas.
  */
 function construirOficina(residentes) {
-  alfombra('principal', 'Oficina principal', -10.4, -6.4, 10.4, 2.2, '#e9ecec');
-  alfombra('developers', 'Developers', -4.4, 5.0, 4.4, 11.4, '#ebe8e2');
-  alfombra('juntas', 'Sala de juntas', 5.2, 4.4, 10.4, 10.4, '#ece9e4');
-  alfombra('descanso', 'Descanso', -10.4, 4.2, -4.6, 11.4, '#f2ece2', true);
+  alfombra('principal', 'Oficina principal', -10.4, -6.4, 10.4, 2.2, '#262523');
+  alfombra('developers', 'Desarrollo', -4.4, 5.0, 4.4, 11.4, '#252422');
+  alfombra('juntas', 'Sala de juntas', 5.2, 4.4, 10.4, 10.4, '#272624');
+  alfombra('descanso', 'Descanso', -10.4, 4.2, -4.6, 11.4, '#292826', true);
 
   // --- Paredes: perímetro con ventanales insinuados por los huecos, y tabiques con puerta.
   pared(SUELO.minX, SUELO.minZ, SUELO.maxX, SUELO.minZ, { x: 0, z: 1 });                 // fondo
@@ -1277,7 +1280,7 @@ function construirOficina(residentes) {
 
   // --- Developers: open space para los visitantes de GSD y sueltos. 6 escritorios + sitios de pie.
   for (let i = 0; i < 6; i++) {
-    const e = escritorio((i % 3) * 3 - 3, 6.2 + Math.floor(i / 3) * 3.1, '#C4B5A5', 'codigo');
+    const e = escritorio((i % 3) * 3 - 3, 6.2 + Math.floor(i / 3) * 3.1, '#4B4945', 'codigo');
     e.luz.intensity = .12;
     DEV.push({ sitio: { x: e.x + 1.4, z: e.z + .5 }, ocupante: null, luz: e.luz });
   }
@@ -1294,7 +1297,7 @@ function construirOficina(residentes) {
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
     SILLAS.push({ sitio: { x: 7.8 + Math.cos(a) * 2.3, z: 7.3 + Math.sin(a) * 2.3, mirarA: centroMesa }, ocupante: null });
-    const s = silla('#D9D3C7');
+    const s = silla('#3B3A37');
     s.position.set(7.8 + Math.cos(a) * 2.0, 0, 7.3 + Math.sin(a) * 2.0);
     s.rotation.y = -a + Math.PI / 2; escena.add(s);
   }
@@ -1302,7 +1305,7 @@ function construirOficina(residentes) {
     const a = (i / 4) * Math.PI * 2;
     SILLAS.push({ sitio: { x: 7.8 + Math.cos(a) * 2.35, z: 7.3 + Math.sin(a) * 2.35, mirarA: centroMesa }, ocupante: null });
   }
-  const tvTex = texPantalla('grafica', '#d97757');
+  const tvTex = texPantalla('grafica', '#B8B4AC');
   const tv = new THREE.Mesh(geoRedonda(2.2, 1.3, .07, .03), MAT.plastico);
   tv.position.set(7.8, 1.9, 3.35); escena.add(tv);
   const tvPan = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.15),
@@ -1329,7 +1332,7 @@ function construirOficina(residentes) {
 const ZONAS = {
   todo:       { nombre: 'Toda la oficina',   min: { x: -11.5, z: -7.5 }, max: { x: 11.5, z: 12.5 } },
   principal:  { nombre: 'Oficina principal', min: { x: -11,   z: -7   }, max: { x: 11,   z: 3.1  } },
-  developers: { nombre: 'Developers',        min: { x: -4.5,  z: 3.3  }, max: { x: 4.8,  z: 12   } },
+  developers: { nombre: 'Desarrollo',        min: { x: -4.5,  z: 3.3  }, max: { x: 4.8,  z: 12   } },
   juntas:     { nombre: 'Sala de juntas',    min: { x: 4.9,   z: 3.3  }, max: { x: 11,   z: 12   } },
   descanso:   { nombre: 'Zona de descanso',  min: { x: -11,   z: 3.3  }, max: { x: -4.6, z: 12   } },
 };
@@ -1647,7 +1650,7 @@ function pintarPanel() {
     : '<div class="vacio">Nadie de visita: los demás agentes entran solo mientras corren.</div>';
   const trabajando = [...masc.values()].filter((m) => m.trabajando).length;
   document.getElementById('pie').textContent =
-    `${res.length} residente(s) · ${vis.length} de visita · ${trabajando} trabajando · servido en 127.0.0.1, no sale de esta máquina`;
+    `${res.length} ${res.length === 1 ? "residente" : "residentes"} · ${vis.length} de visita · ${trabajando} trabajando · servido en 127.0.0.1, no sale de esta máquina`;
 }
 
 // ===================================================================== datos
@@ -1785,7 +1788,7 @@ function actualizarResaltado() {
   for (const [clave, m] of ALFOMBRAS) {
     const activa = clave === zonaBajoCursor && clave !== vistaActual;
     const objetivo = activa ? 0.16 : 0;
-    m.emissive.lerp(new THREE.Color(activa ? 0x9fc9b4 : 0x000000), .12);
+    m.emissive.lerp(new THREE.Color(activa ? 0x2ddceb : 0x000000), .12);
     m.emissiveIntensity += (objetivo - m.emissiveIntensity) * .15;
   }
 }

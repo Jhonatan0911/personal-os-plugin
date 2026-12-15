@@ -215,6 +215,9 @@ const idDe = (fm, archivo) => txt(fm.id) || archivo.replace(/\.md$/, '').split(/
 
 const ITEMS = [];
 const sinNodo = [];
+// Fecha visible en un solo formato, el de calendario: «21 dic» (año solo si no es el actual).
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const fechaCorta = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); if (!m) return String(iso || ''); return (+m[3]) + ' ' + MESES[+m[2] - 1] + (m[1] === HOY.slice(0, 4) ? '' : ' ' + m[1]); };
 const diasEntre = (a, b) => Math.round((Date.parse(b + 'T00:00:00') - Date.parse(a + 'T00:00:00')) / 864e5);
 
 /**
@@ -270,7 +273,7 @@ for (const nota of leerNotas('compromisos')) {
   ITEMS.push({
     id, cli, clase: 'compromiso',
     nivel: vencido ? 3 : (fecha ? 2 : 1), fecha, atraso: vencido ? diasEntre(fecha, HOY) : 0,
-    estado: vencido ? `vencido hace ${diasEntre(fecha, HOY)} d (${fecha})` : (fecha === HOY ? 'vence HOY' : estadoCorto(fm.estado)),
+    estado: vencido ? `vencido hace ${diasEntre(fecha, HOY)} d (${fechaCorta(fecha)})` : (fecha === HOY ? 'vence HOY' : estadoCorto(fm.estado)),
     tag: primeraClave(fm.issues) || (/tercero/.test(txt(fm.direccion)) ? 'espera a tercero' : 'compromiso'),
     label: etiqueta(fm, nota.cuerpo), completo: completoDe(fm, nota.cuerpo), archivo: path.join(STATE, 'compromisos', nota.archivo),
   });
@@ -293,10 +296,10 @@ for (const nota of leerNotas('alcances')) {
   else if (habiles !== null && habiles <= 5) nivel = 2;
   let estado = est;
   if (!entrega) estado = 'SIN FECHA de entrega';
-  else if (habiles !== null && habiles < 0) estado = `vencido hace ${diasEntre(entrega, HOY)} d (${entrega})`;
+  else if (habiles !== null && habiles < 0) estado = `vencido hace ${diasEntre(entrega, HOY)} d (${fechaCorta(entrega)})`;
   else if (habiles === 0) estado = 'entrega HOY';
-  else if (habiles !== null) estado = `entrega ${entrega} (en ${habiles} háb.)`;
-  if (sinDueno > 0) estado += ` · ${sinDueno} punto(s) sin dueño`;
+  else if (habiles !== null) estado = `entrega el ${fechaCorta(entrega)} (en ${habiles} ${habiles === 1 ? "día hábil" : "días hábiles"})`;
+  if (sinDueno > 0) estado += ` · ${sinDueno} ${sinDueno === 1 ? "punto" : "puntos"} sin dueño`;
   ITEMS.push({
     id, cli, clase: 'alcance', nivel, estado, fecha: entrega, atraso: entrega && entrega < HOY ? diasEntre(entrega, HOY) : 0,
     tag: 'alcance',
@@ -348,7 +351,7 @@ if (sinNodo.length) {
   for (const x of sinNodo) (porProyecto[x.proyecto] = porProyecto[x.proyecto] || []).push(x.id);
   const sinCampo = porProyecto['(sin campo proyecto)']; delete porProyecto['(sin campo proyecto)'];
   const nombres = Object.keys(porProyecto);
-  if (nombres.length) aviso(`${nombres.length} proyecto(s) no están en el mapa (añádelos a mapa_proyecto_a_nodo): ${nombres.map((n) => `«${recortar(n, 50)}» (${porProyecto[n].join(', ')})`).join('; ')}`);
+  if (nombres.length) aviso(`${nombres.length} ${nombres.length === 1 ? "proyecto no está" : "proyectos no están"} en el mapa (añádelos a mapa_proyecto_a_nodo): ${nombres.map((n) => `«${recortar(n, 50)}» (${porProyecto[n].join(', ')})`).join('; ')}`);
   if (sinCampo) aviso(`notas sin campo «proyecto» (complétalo en la nota): ${sinCampo.join(', ')}`);
 }
 
@@ -574,7 +577,7 @@ const nPer = ITEMS.filter((i) => byId[i.cli].scope === 'personal').length;
 console.log(`Consola neuronal · datos de ${HOY}`);
 console.log(`Nodos: ${NODOS.length} · Ítems: ${ITEMS.length} (laboral ${nLab} · personal ${nPer}) · Sinapsis: ${SINAPSIS.length}`);
 console.log(CORTEZA
-  ? `Corteza: ${CORTEZA.notas.filter((n) => n.estado === 'vigente').length} lecciones vigentes · ${CORTEZA.propuestas.length} propuesta(s) · ${CORTEZA.semanas} semana(s) consolidadas · control: ${CONTROL.length} vigías`
+  ? `Corteza: ${CORTEZA.notas.filter((n) => n.estado === 'vigente').length} lecciones vigentes · ${CORTEZA.propuestas.length} ${CORTEZA.propuestas.length === 1 ? "propuesta" : "propuestas"} · ${CORTEZA.semanas} ${CORTEZA.semanas === 1 ? "semana consolidada" : "semanas consolidadas"} · control: ${CONTROL.length} vigías`
   : 'Corteza: sin configurar (config.json → conocimiento.dir)');
 // Los avisos se imprimen y además viajan en datos.js: uno que no se ve no sirve de nada.
 if (avisos.length) {

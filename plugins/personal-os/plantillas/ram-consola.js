@@ -49,7 +49,7 @@
       html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)} (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Revisa el servidor con <code>os-servidor.js --salud</code>.`;
     } else if (e.nivel === "rojo") {
       clase = "rojo";
-      html = `<strong>Memoria en rojo:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %). Deriva el frente al PC2: primero la skill <code>checkpoint</code>, luego <code>derivar.js --repo &lt;repo&gt;</code> (simula; con <code>--aplicar</code> lo hace).${top ? ` Lo que más pesa: ${top}.` : ""}`;
+      html = `<strong>Memoria crítica:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %). Deriva el frente al PC2: primero la skill <code>checkpoint</code>, luego <code>derivar.js --repo &lt;repo&gt;</code> (simula; con <code>--aplicar</code> lo hace).${top ? ` Lo que más pesa: ${top}.` : ""}`;
     } else if (e.nivel === "amarillo") {
       clase = "amarillo";
       html = `<strong>Memoria baja:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %).${top ? ` Lo que más pesa: ${top}.` : ""}`;

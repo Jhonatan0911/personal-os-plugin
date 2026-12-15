@@ -22,10 +22,7 @@
 .tsm-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:16px;padding:16px}
 .tsm-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .tsm-cab h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text);flex:1}
-.tsm-nota{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin:0 0 10px;line-height:1.5}
-.tsm-btn{appearance:none;font:600 var(--kz-fs-xs) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:10px;padding:7px 12px;cursor:pointer}
-.tsm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.tsm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}.tsm-btn:disabled,.tsm-btn.prim:disabled{background:var(--kz-c-surface-raised);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:default}
-.tsm-btn:focus-visible,.tsm-panel input:focus-visible,.tsm-panel select:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:1px}
+.tsm-nota{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin:0 0 10px;line-height:1.5}
 .tsm-panel input,.tsm-panel select{font:var(--kz-fs-s) var(--kz-font-ui);background:var(--kz-c-surface-raised);color:var(--kz-c-text);border:1px solid var(--kz-c-border);border-radius:8px;padding:5px 7px;min-width:0}
 .tsm-panel input[type=time]{width:92px}.tsm-panel input.clave{width:118px;font-family:var(--kz-font-mono)}
 .tsm-tabla{width:100%;border-collapse:collapse;font-size:var(--kz-fs-s)}
@@ -42,11 +39,11 @@
 .tsm-res{font-size:var(--kz-fs-s)}.tsm-res.ok{color:var(--kz-c-success-text)}.tsm-res.error{color:var(--kz-c-critical-text)}
 .tsm-x{background:none;border:0;color:var(--kz-c-text-2);cursor:pointer;font-size:var(--kz-fs-s);min-width:44px;min-height:44px}.tsm-x:hover{color:var(--kz-c-critical-text)}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.tsm-btn,.tsm-panel input,.tsm-panel select,.tsm-huecos button{min-height:44px}}
+@media (max-width:600px){.tsm-panel input,.tsm-panel select,.tsm-huecos button{min-height:44px}}
 ` }));
 
   const fecha = el("input", { type: "date", value: hoy(), ariaLabel: "Día del timesheet" });
-  const bGen = el("button", { type: "button", className: "tsm-btn prim", textContent: "Generar borrador" });
+  const bGen = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Generar borrador" });
   const cuerpo = el("div");
   const panel = el("section", { className: "tsm-panel", id: "tsm-panel", ariaLabel: "Timesheet del día" },
     el("div", { className: "tsm-cab" }, el("h3", { textContent: "Timesheet del día" }), fecha, bGen),
@@ -108,12 +105,12 @@
     }
     huecos.append(el("button", { type: "button", textContent: "+ tramo", onclick: () => { B.filas.push({ desde: "", hasta: "", jira: "", categoria: "", cliente: "", tarea: "", confianza: "", incluir: true }); guardar(); pintar(); } }));
     const total = el("span", { className: "tsm-nota", style: "margin:0" }), res = el("span", { className: "tsm-res" });
-    const bAc = el("button", { type: "button", className: "tsm-btn prim", textContent: "Aceptar y llevar al libro" });
-    const bDes = el("button", { type: "button", className: "tsm-btn", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "¿Descarto este borrador? No se escribió nada todavía.")) { olvidar(B.fecha); B = null; pintar(); } } });
+    const bAc = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Aceptar y llevar al libro" });
+    const bDes = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "¿Descarto este borrador? No se escribió nada todavía.")) { olvidar(B.fecha); B = null; pintar(); } } });
     bAc.onclick = async () => {
       const filas = B.filas.filter((f) => f.incluir);
       if (!filas.length) return;
-      if (!(await preguntar("Llevar al libro", `Se anotan ${filas.length} tramo(s) de horas en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
+      if (!(await preguntar("Llevar al libro", `Se ${filas.length === 1 ? "anota 1 tramo" : "anotan " + filas.length + " tramos"} de horas en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
       bAc.disabled = true; res.className = "tsm-res"; res.textContent = "Escribiendo…";
       try {
         const r = await fetch("/api/timesheet/aceptar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ fecha: B.fecha, filas }) });
@@ -125,7 +122,7 @@
     };
     function resumen() {
       const m = B.filas.filter((f) => f.incluir).reduce((s, f) => s + Math.max(0, (min(f.hasta) || 0) - (min(f.desde) || 0)), 0);
-      total.textContent = `${B.filas.filter((f) => f.incluir).length} tramo(s) · ${(m / 60).toFixed(2)} h` + (B.personal_min ? ` · ${B.personal_min} min personales fuera del timesheet` : "");
+      total.textContent = `${((k) => k + (k === 1 ? " tramo" : " tramos"))(B.filas.filter((f) => f.incluir).length)} · ${(m / 60).toFixed(2)} h` + (B.personal_min ? ` · ${B.personal_min} min personales fuera del timesheet` : "");
     }
     resumen();
     cuerpo.replaceChildren(el("div", { style: "overflow:auto" }, tabla), huecos, el("div", { className: "tsm-pie" }, total, el("span", { className: "esp" }), res, bDes, bAc));

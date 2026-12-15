@@ -1484,19 +1484,21 @@ function saludSistema() {
       ? { estado: 'ok', ultimo_ok: null, detalle: 'instalado: el servidor arranca al iniciar sesión' }
       : { estado: 'apagado', ultimo_ok: null, detalle: 'no instalado: node os-servidor.js --instalar-tarea' });
   }
+  // Cifras como en la banda de memoria de la consola: coma decimal y su unidad.
+  const coma = (n) => String(n).replace('.', ',');
   try {
     const r = require('./ram-vigia.js').estadoConsola();
     const sinLatido = r.edad_s != null && r.edad_s > r.sin_latido_s;
     add('nucleo', 'ram', 'Vigía de RAM', !r.activo ? { estado: 'apagado', ultimo_ok: r.latido || null, detalle: r.rol === 'worker' ? 'equipo worker: no aplica' : 'apagado en config.json → ram' }
       : sinLatido ? { estado: 'caido', ultimo_ok: r.latido || null, desde: r.latido || null, detalle: `sin latido hace ${Math.round(r.edad_s / 60)} min` }
       : { estado: r.nivel === 'rojo' ? 'caido' : r.nivel === 'amarillo' ? 'degradado' : 'ok', ultimo_ok: r.latido || null,
-        detalle: r.libre_gb != null ? `${r.libre_gb} GB libres de ${r.total_gb} · nivel ${r.nivel || 'verde'}` : `nivel ${r.nivel || 'sin dato'}` });
+        detalle: (r.libre_gb != null ? `${coma(r.libre_gb)} GB libres de ${coma(r.total_gb)} GB · ` : '') + ({ rojo: 'memoria crítica', amarillo: 'memoria baja' }[r.nivel] || (r.nivel ? 'memoria suficiente' : 'sin dato')) });
   } catch (e) { add('nucleo', 'ram', 'Vigía de RAM', { estado: 'caido', ultimo_ok: null, detalle: String(e && e.message).slice(0, 200) }); }
   // ---- Datos
   const datos = STATE ? mtimeIso(path.join(STATE, '_datos', 'datos.js')) : null;
   add('datos', 'consola', 'Datos de la consola', !datos ? { estado: 'caido', ultimo_ok: null, detalle: 'sin construir: corre /consola' }
     : { estado: esDeHoy(datos) ? 'ok' : 'degradado', ultimo_ok: datos, detalle: esDeHoy(datos) ? 'construidos hoy' : 'no son de hoy: reconstruye la consola' },
-    { id: 'consola-build', etiqueta: 'Reconstruir' });
+    { id: 'consola-build', etiqueta: 'Reconstruir la consola' });
   const tab = STATE ? mtimeIso(path.join(STATE, 'tablero.md')) : null;
   add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'no existe: genera el brief' }
     : { estado: esDeHoy(tab) ? 'ok' : 'degradado', ultimo_ok: tab, detalle: esDeHoy(tab) ? 'de hoy' : 'no es de hoy' });
@@ -1547,7 +1549,7 @@ function saludSistema() {
     const txt = C.leerTexto(bit, null);
     const horas = txt ? (txt.match(/^## (\d{2}:\d{2})/gm) || []).map((x) => x.slice(3)) : [];
     add('sesiones', 'hooks', 'Hooks de sesión (bitácora de hoy)', horas.length
-      ? { estado: 'ok', ultimo_ok: mtimeIso(bit), detalle: `${horas.length} encabezado(s) hoy · el último a las ${horas[horas.length - 1]}` }
+      ? { estado: 'ok', ultimo_ok: mtimeIso(bit), detalle: `${horas.length} ${horas.length === 1 ? "encabezado" : "encabezados"} hoy · el último a las ${horas[horas.length - 1]}` }
       : { estado: 'degradado', ultimo_ok: null, detalle: txt === null ? 'la bitácora de hoy no existe: sin sesiones hoy o los hooks no corrieron' : 'la bitácora de hoy no tiene encabezados ## HH:MM: ¿se cayeron los hooks?' });
     let ultimo = null;
     try {

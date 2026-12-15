@@ -21,7 +21,7 @@
   // planos). Una sola definición por componente: nada de capas por ronda ni !important salvo [hidden].
   document.head.append(el("style", { textContent: `
 #view-oficina [hidden],#view-config [hidden],#view-mandos [hidden]{display:none!important}
-.osm-col{width:min(1080px,100%);margin:0 auto;padding:18px clamp(14px,3vw,26px) 30px;display:flex;flex-direction:column;gap:16px;overflow:auto;flex:1 1 auto;min-height:0}
+.osm-col{width:min(var(--kz-ret-ancho),100%);margin:0;padding:18px var(--kz-ret-pad) 30px;display:flex;flex-direction:column;gap:16px;overflow:auto;flex:1 1 auto;min-height:0}
 .osm-k{font:var(--kz-text-h4);color:var(--kz-c-text);margin:0 0 12px}
 .osm-panel{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:var(--kz-radius-lg);padding:20px}
 .osm-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
@@ -40,9 +40,19 @@
 .osm-b{appearance:none;text-align:left;display:flex;flex-direction:column;gap:3px;background:transparent;border:0;border-bottom:1px solid var(--kz-c-border);border-radius:0;padding:12px 4px;min-height:44px;color:var(--kz-c-text);font:inherit;cursor:pointer;transition:background var(--kz-dur)}
 .osm-b:hover{background:var(--kz-c-hover)}.osm-b b{font-size:var(--kz-fs-s);font-weight:600}.osm-b span{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
 .osm-b[aria-busy=true]{color:var(--kz-c-text-2);cursor:progress}
-.osm-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 var(--kz-fs-s)/1 var(--kz-font-ui);background:transparent;color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md);padding:0 14px;min-height:36px;cursor:pointer;transition:background var(--kz-dur),border-color var(--kz-dur)}
-.osm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}.osm-btn.prim{background:var(--kz-c-accent);color:var(--kz-c-text-on-brand);border-color:var(--kz-c-accent)}.osm-btn.prim:hover{background:var(--kz-c-accent-hover);border-color:var(--kz-c-accent-hover)}.osm-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical) 45%,transparent)}
-:is(.osm-b,.osm-btn):focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+/* Botones: los del DS (kz-btn). Solo el matiz de peligro (texto crítico) y el de quitar son propios de la app. */
+.kz-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
+.kz-btn.q{color:var(--kz-c-critical-text)}
+/* Deshabilitado: el rótulo se sigue leyendo (AA) aunque el botón no responda */
+.kz-btn:disabled{color:var(--kz-c-text-2)}
+.osm-b:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+/* Oficina 3D: la escena ocupa toda la vista; el interruptor flota abajo con fondo propio para leerse sobre la escena */
+.osm-of-marco{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--kz-c-bg)}
+.osm-of-btn{position:absolute;bottom:14px;right:14px;z-index:2;background:var(--kz-c-surface)}
+.osm-of-apagada{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
+.osm-of-apagada .osm-nota{max-width:460px;margin:0}
+.osm-ico-c{display:inline-flex}.osm-min0{min-width:0}.osm-mt2{margin-top:8px}.osm-mt3{margin-top:var(--sp-3,12px)}.osm-mt5{margin-top:var(--sp-5,24px)}.osm-mb3{margin-bottom:var(--sp-3,12px)}.osm-ver-alto{max-height:60vh}
+.osm-cab-fila{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .osm-pie{display:inline-flex;align-items:center;gap:10px}
 .osm-pie .luz{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--kz-c-text-2);margin-right:6px}
 .osm-pie .luz.on{background:var(--kz-c-success-text);box-shadow:none}.osm-pie .luz.off{background:var(--kz-c-warning-text)}
@@ -54,9 +64,6 @@ dialog.osm-dlg{color:var(--kz-c-text);margin:auto}
 dialog.osm-dlg:not([open]){display:none}
 dialog.osm-dlg::backdrop{background:var(--kz-c-overlay)}dialog.osm-dlg h2{margin:0;font:var(--kz-text-h4)}dialog.osm-dlg p{margin:0;color:var(--kz-c-text-2);font:var(--kz-text-body)}
 /* botones de los diálogos: los mismos de Config (sans, sin mayúsculas); el diálogo vive en <body> */
-dialog.osm-dlg .osm-btn{min-height:40px;padding:0 16px}
-dialog.osm-dlg .osm-btn:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover)}
-dialog.osm-dlg .osm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
 .osm-pie-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}.osm-pie-f .esp{flex:1}
 .osm-vacio{color:var(--kz-c-text-2);font-size:var(--kz-fs-s)}
 .osm-saltar{position:absolute;top:0;left:0;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
@@ -76,7 +83,7 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 
 /* ==================================================================== CONFIG (propuesta A) */
 #view-config{--sp-1:var(--kz-space-1);--sp-2:var(--kz-space-2);--sp-3:var(--kz-space-3);--sp-4:var(--kz-space-4);--sp-5:var(--kz-space-6);--sp-6:var(--kz-space-8)}
-#view-config .osm-cfg{width:min(1240px,100%);gap:0;padding:var(--sp-5) clamp(16px,3vw,24px) var(--sp-6);font:var(--kz-fs-s)/1.5 var(--kz-font-ui);scroll-padding-bottom:96px}
+#view-config .osm-cfg{width:min(var(--kz-ret-ancho),100%);margin:0;gap:0;padding:var(--sp-5) var(--kz-ret-pad) var(--sp-6);font:var(--kz-fs-s)/1.5 var(--kz-font-ui);scroll-padding-bottom:96px}
 .osm-cfg>*{flex-shrink:0}
 .osm-cfg-h{margin:0 0 var(--sp-1);font:var(--kz-text-h1);color:var(--kz-c-text)}
 .osm-lede{margin:0 0 var(--sp-5);font-size:var(--kz-fs-s);color:var(--kz-c-text-2);max-width:70ch}
@@ -224,12 +231,9 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-aviso-c.amb{background:var(--kz-c-warning-subtle)}
 .osm-aviso-c svg{flex:none;margin-top:1px;color:var(--kz-c-critical-text)}.osm-aviso-c.amb svg{color:var(--kz-c-warning-text)}
 /* pie de guardado: [Quitar] … [estado] [Descartar] [Guardar]; fijo abajo mientras hay cambios */
-#view-config .osm-btn{font:600 var(--kz-fs-s) var(--kz-font-ui);border-radius:var(--kz-radius-md);min-height:40px;padding:0 var(--sp-4);background:transparent;border-color:var(--kz-c-control-border)}
-#view-config .osm-btn.prim{background:var(--kz-c-accent);border-color:var(--kz-c-accent);color:var(--kz-c-text-on-brand)}
-#view-config .osm-btn.q{border-color:transparent;color:var(--kz-c-critical-text);padding:0 var(--sp-1)}
-#view-config .osm-btn.q:hover{text-decoration:underline;text-underline-offset:3px}
-#view-config .osm-btn:disabled{background:var(--kz-c-surface);border-color:var(--kz-c-border);color:var(--kz-c-text-2);cursor:not-allowed}
-#view-config .osm-btn[aria-busy=true]{cursor:progress}
+#view-config .kz-btn.q{padding:0 var(--sp-1)}
+#view-config .kz-btn.q:hover{text-decoration:underline;text-underline-offset:3px}
+.kz-btn[aria-busy=true]{cursor:progress}
 .osm-pg{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap;margin-top:var(--sp-5);padding-top:var(--sp-4);border-top:1px solid var(--kz-c-border);background:var(--kz-c-bg)}
 .osm-pg .est{margin-left:auto;font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
 .osm-pg .est.sucio{color:var(--kz-c-warning-text)}.osm-pg .est.ok{color:var(--kz-c-success-text)}.osm-pg .est.err{color:var(--kz-c-critical-text)}
@@ -240,6 +244,8 @@ table.osm-perm{width:100%;border-collapse:collapse}
 @keyframes osm-late{50%{opacity:.5}}
 .osm-vacio-caja{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-6) var(--sp-5);border:1px dashed var(--kz-c-border-strong);border-radius:14px;max-width:60ch;color:var(--kz-c-text-2);line-height:1.5}
 .osm-vacio-caja b{color:var(--kz-c-text);font-size:var(--kz-fs-m);font-weight:600}
+/* Sin skill elegida: una indicación tranquila junto a la lista, no un panel de relleno con borde punteado */
+.osm-det-skills>.osm-vacio-caja{border:0;padding:var(--sp-2) 0;background:none}
 .osm-err-caja{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) var(--sp-4);border-radius:12px;background:var(--kz-c-critical-subtle);color:var(--kz-c-text-2);font-size:var(--kz-fs-s);line-height:1.5}
 .osm-err-caja>svg{color:var(--kz-c-critical-text);flex:none;margin-top:2px}
 .osm-err-caja>div{display:grid;gap:var(--sp-2);justify-items:start}
@@ -387,7 +393,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   .osm-pg .q{order:9;flex:1 1 100%;justify-content:flex-start;text-align:left;min-height:40px}
   .osm-perm .lg{display:none}.osm-perm .sh{display:inline}
   .osm-pill.osm-tg,details.osm-mas>summary{min-height:44px}
-  .osm-btn,#view-config .osm-btn{min-height:44px}.osm-search,.osm-search input{min-height:44px}
+  .kz-btn{min-height:44px}.osm-search,.osm-search input{min-height:44px}
   details.osm-g>summary.osm-grp{min-height:44px;margin:var(--sp-1) 0 0}
   #view-config select,#view-config input[type=text],#view-config input[type=password],#view-config input[type=color]{min-height:44px}
 }
@@ -439,17 +445,21 @@ dialog.osm-dlg.ancho{max-width:600px}
   const OF_CLAVE = "os-oficina";
   const ofEncendida = () => { try { return localStorage.getItem(OF_CLAVE) !== "off"; } catch (_) { return true; } };
   // Absoluto a toda la vista: como ítem flex el iframe se quedaba en sus 150 px por defecto.
-  const ofMarco = el("iframe", { title: "Oficina 3D de los agentes", style: "position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--kz-c-bg)" });
-  const ofBoton = el("button", { type: "button", className: "osm-btn", style: "position:absolute;bottom:14px;right:14px;z-index:2" });   // abajo: arriba están los chips de la escena
-  const ofApagada = el("div", { style: "position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px" },
+  // La oficina es un lienzo: siempre oscura, también con el tema claro (como Mapa, Corteza y Aprendizaje), así sus
+  // controles superpuestos toman los colores del tema oscuro y se leen sobre la escena.
+  vOficina.dataset.theme = "dark";
+  const ofMarco = el("iframe", { title: "Oficina 3D de los agentes", className: "osm-of-marco" });
+  const ofBoton = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary osm-of-btn" });   // abajo: arriba están los chips de la escena
+  const ofApagada = el("div", { className: "osm-of-apagada" },
     el("p", { className: "osm-k", textContent: "Oficina apagada" }),
-    el("p", { className: "osm-nota", style: "max-width:460px;margin:0", textContent: "Está apagada para aliviar la carga: no corre la escena 3D ni usa GPU. Tus agentes siguen trabajando igual; su estado lo ves en Ingeniería › Agentes." }),
-    el("button", { type: "button", className: "osm-btn prim", textContent: "Encender la oficina", onclick: () => ofFijar(true) }));
+    el("p", { className: "osm-nota", textContent: "Está apagada para aliviar la carga: no corre la escena 3D ni usa GPU. Tus agentes siguen trabajando igual; su estado lo ves en Ingeniería › Agentes." }),
+    el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Encender la oficina", onclick: () => ofFijar(true) }));
   // La vista ya es position:absolute (inset:0) por la consola: es el contenedor de la escena; no se le cambia el position.
   vOficina.append(ofBoton, ofMarco, ofApagada);
+  const ICONO_APAGAR = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>';
   function ofSync() {
     const on = ofEncendida(), visible = vOficina.classList.contains("active");
-    ofBoton.textContent = on ? "⏻ Apagar oficina" : "⏻ Encender"; ofBoton.hidden = !on;
+    ofBoton.innerHTML = ICONO_APAGAR + "<span>Apagar la oficina</span>"; ofBoton.hidden = !on;
     ofApagada.hidden = on; ofMarco.hidden = !on;
     const quiere = on && visible ? "/estado/oficina.html?embebida=1" : "about:blank";
     if (!ofMarco.src.endsWith(quiere)) ofMarco.src = quiere;
@@ -547,7 +557,10 @@ dialog.osm-dlg.ancho{max-width:600px}
     if (!est) return;
     const act = est.os.activo;
     const os = $("#osm-os"); os.replaceChildren(el("span", { className: "luz " + (act ? "on" : "off") }), act ? "Korteza activo" : "Korteza en pausa");
-    $("#osm-os-b").textContent = act ? "Pausar" : "Activar";
+    // En la cabecera el estado va dentro del propio botón (punto verde = activo, ámbar = en pausa): sin rótulo aparte.
+    const ob = $("#osm-os-b"); ob.replaceChildren(el("span", { className: "luz " + (act ? "on" : "off"), ariaHidden: "true" }), act ? "Pausar" : "Activar");
+    ob.setAttribute("aria-label", act ? "Korteza está activo. Pausar Korteza" : "Korteza está en pausa. Activar Korteza");
+    ob.title = act ? "Korteza activo en todas las sesiones" : "Korteza en pausa";
     filas.os.textContent = act ? "activo" : "en pausa"; filas.os.className = "val " + (act ? "osm-ok" : "osm-aviso");
     for (const [k, iso, falta] of [["tablero", est.tablero.md, "no existe"], ["consola", est.consola, "sin construir"]]) {
       const f = fmt(iso); filas[k].textContent = f ? f.t + (f.hoy ? "" : " · no es de hoy") : falta;
@@ -633,7 +646,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     ojo: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
     engranaje: '<svg class="osm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   };
-  const svg = (k) => { const s = el("span", { style: "display:inline-flex" }); s.innerHTML = SVG[k]; return s.firstChild; };
+  const svg = (k) => { const s = el("span", { className: "osm-ico-c" }); s.innerHTML = SVG[k]; return s.firstChild; };
   // La pestaña de la consola: icono SVG en vez del emoji (AP-18)
   { const b = tabs.querySelector('button[data-view="config"]'); if (b) { b.textContent = "Config"; b.prepend(svg("engranaje")); b.setAttribute("aria-label", "Configuración"); } }
 
@@ -645,9 +658,9 @@ dialog.osm-dlg.ancho{max-width:600px}
   function pieGuardar(quitar, o) {
     o = o || {};
     const est = el("span", { className: "est", role: "status" }); est.setAttribute("aria-live", "polite");
-    const g = el("button", { type: "button", className: "osm-btn prim g", textContent: "Guardar", disabled: true });
-    const d = el("button", { type: "button", className: "osm-btn d", textContent: o.cancelar ? "Cancelar" : "Descartar", disabled: !o.cancelar });
-    const q = quitar ? el("button", { type: "button", className: "osm-btn q", textContent: quitar }) : null;
+    const g = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary g", textContent: "Guardar", disabled: true });
+    const d = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary d", textContent: o.cancelar ? "Cancelar" : "Descartar", disabled: !o.cancelar });
+    const q = quitar ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: quitar }) : null;
     const caja = el("div", { className: "osm-pg" }, ...[q, est, d, g].filter(Boolean));
     return { caja, est, g, d, q,
       sucio() { est.textContent = "● Sin guardar"; est.className = "est sucio"; g.disabled = false; d.disabled = false; caja.classList.add("sucio"); },
@@ -669,7 +682,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     caja.replaceChildren(el("div", { className: "osm-err-caja", role: "alert" }, svg("alerta"), el("div", {},
       el("b", { textContent: `No pude leer ${que}.` }),
       el("span", { textContent: red ? "No pude hablar con el servidor local de la consola. Revisa que siga corriendo (Ajustes › Salud del sistema) y vuelve a intentar." : "El servidor local respondió con un error. Vuelve a intentar; si sigue, el detalle técnico ayuda a revisarlo." }),
-      el("button", { type: "button", className: "osm-btn", textContent: "Reintentar", onclick: reintentar }),
+      el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reintentar", onclick: reintentar }),
       el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: String(e && e.message || e) })))));
   };
   const vacio = (titulo, texto, ...acciones) => el("div", { className: "osm-vacio-caja" }, el("b", { textContent: titulo }), el("span", { textContent: texto }), ...acciones.filter(Boolean));
@@ -744,7 +757,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     b.addEventListener("click", () => { splits[tab].classList.remove("ver-det"); cfg.scrollTop = 0; const x = elegido(); if (x) { x.scrollIntoView({ block: "center" }); x.focus({ preventScroll: true }); } });
     return b;
   };
-  const saltar = (det) => el("button", { type: "button", className: "osm-btn osm-saltar", textContent: "Saltar a la ficha", onclick: () => { const h = det.querySelector(".osm-ficha-h") || det; h.tabIndex = -1; h.focus(); } });
+  const saltar = (det) => el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary osm-saltar", textContent: "Saltar a la ficha", onclick: () => { const h = det.querySelector(".osm-ficha-h") || det; h.tabIndex = -1; h.focus(); } });
 
   // ==================================================================== CONFIG · agentes
   // Lista por familia (filas con mascota y estado real) y ficha plana (objetivo, meta, límites, equipo, actividad,
@@ -812,7 +825,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const ag = { datos: null, actual: null, sucio: false, filtro: "" };
   const agLista = el("div", {});
   const agDet = el("div", { className: "osm-det" });
-  const bNuevo = el("button", { type: "button", className: "osm-btn", textContent: "+ Nuevo agente" });
+  const bNuevo = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "+ Nuevo agente" });
   const vacioDet = () => agDet.replaceChildren(vacio("Elige un agente", "Verás su oficio, su objetivo, sus límites y su memoria. Los tuyos se editan aquí; los demás tienen candado. Para crear uno, usa «+ Nuevo agente»."));
   vacioDet();
   paneles.agentes.append(
@@ -878,8 +891,8 @@ dialog.osm-dlg.ancho{max-width:600px}
       a.memoria ? el("span", { className: "osm-pill" }, svg("memoria"), "Con memoria") : null);
     const estado = el("span", { className: "osm-row-e" }); estado.dataset.estadoDe = a.nombre;
     const heroe = el("div", { className: "osm-heroe" }, mascota(a, 96),
-      el("div", { style: "min-width:0" }, el("h3", { className: "osm-ficha-h", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
-        el("p", { className: "osm-etq", style: "margin-top:8px" }, estado)));
+      el("div", { className: "osm-min0" }, el("h3", { className: "osm-ficha-h", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
+        el("p", { className: "osm-etq osm-mt2" }, estado)));
     const herr = a.herramientas || [];
     const equipo = el("div", { className: "osm-herr" }, ...(herr.length ? herr : ["todas (hereda las de la sesión)"]).map((h) => el("span", { className: "osm-pill mono" + (RIESGO.escribe.has(h) ? " w" : RIESGO.ejecuta.has(h) ? " x" : ""), textContent: h, title: RIESGO.escribe.has(h) ? "escribe archivos" : RIESGO.ejecuta.has(h) ? "ejecuta comandos" : "" })));
     const dato = (titulo, ...hijos) => [el("h4", { className: "osm-sub", textContent: titulo }), ...hijos];
@@ -894,10 +907,10 @@ dialog.osm-dlg.ancho{max-width:600px}
         el("td", { textContent: x.duracion_s == null ? "sin cierre" : x.duracion_s < 60 ? `${x.duracion_s} s` : `${Math.round(x.duracion_s / 60)} min` }),
         el("td", { textContent: x.tarea || "tarea no registrada" }), el("td", { textContent: "sesión " + (x.sesion || "?") })))) : el("p", { className: "osm-vacio", textContent: "Sin ejecuciones registradas." })];
     const mem = el("div", {});
-    const crudo = el("details", { className: "osm-mas", style: "margin-top:var(--sp-5)" }, el("summary", { textContent: "Instrucciones completas" }), el("div", { className: "osm-ver", style: "margin-top:8px", textContent: a.instrucciones || "" }));
+    const crudo = el("details", { className: "osm-mas osm-mt5" }, el("summary", { textContent: "Instrucciones completas" }), el("div", { className: "osm-ver osm-mt2", textContent: a.instrucciones || "" }));
     const pie = a.candado ? notaI(a.grupo === "propios" ? "Lo mantiene el plugin de Korteza: un cambio a mano se pierde en la próxima actualización."
       : a.grupo === "integrados" ? "Viene integrado en Claude Code: no tiene archivo y no se edita." : "Lo mantiene otra herramienta o lo instalaste aparte. No se edita desde aquí.")
-      : el("div", { className: "osm-pg" }, el("span", { className: "est" }), el("button", { type: "button", className: "osm-btn", textContent: "Editar ficha", onclick: () => agForm(a) }));
+      : el("div", { className: "osm-pg" }, el("span", { className: "est" }), el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Editar ficha", onclick: () => agForm(a) }));
     agDet.replaceChildren(volver("agentes", "Agentes", () => agLista.querySelector('.osm-row[aria-current="true"]')), heroe,
       ...(a.objetivo ? dato("Objetivo", el("p", { className: "osm-p", textContent: a.objetivo })) : []),
       ...(a.meta ? dato("Meta de cierre", el("p", { className: "osm-p", textContent: a.meta })) : []),
@@ -915,23 +928,23 @@ dialog.osm-dlg.ancho{max-width:600px}
     caja.replaceChildren(el("h4", { className: "osm-sub", textContent: `Memoria · índice ${m.lineas_indice}/200 líneas` }),
       el("div", { className: "osm-rej" },
         el("div", {}, el("p", { className: "osm-etq", textContent: "Conocimiento (lo escribes tú)" }), con.length ? el("ul", { className: "osm-ul osm-mem" }, ...con) : el("p", { className: "osm-vacio", textContent: "Sin conocimiento todavía." }),
-          a.candado ? null : el("button", { type: "button", className: "osm-btn", style: "margin-top:8px", textContent: "+ Conocimiento", onclick: () => agConocimiento(a, null) })),
+          a.candado ? null : el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary osm-mt2", textContent: "+ Conocimiento", onclick: () => agConocimiento(a, null) })),
         el("div", {}, el("p", { className: "osm-etq", textContent: "Experiencia (la escribe el agente)" }), exp.length ? el("ul", { className: "osm-ul osm-mem" }, ...exp) : el("p", { className: "osm-vacio", textContent: "Aún no ha guardado experiencia." }))),
-      m.indice ? el("details", { className: "osm-mas", style: "margin-top:var(--sp-3)" }, el("summary", { textContent: "MEMORY.md (lo que el agente ve al arrancar)" }), el("div", { className: "osm-ver", style: "margin-top:8px", textContent: m.indice })) : "");
+      m.indice ? el("details", { className: "osm-mas osm-mt3" }, el("summary", { textContent: "MEMORY.md (lo que el agente ve al arrancar)" }), el("div", { className: "osm-ver osm-mt2", textContent: m.indice })) : "");
   }
   async function agArchivo(a, f) {
     const r = await fetch(`/api/config/memoria?agente=${encodeURIComponent(a.nombre)}&ruta=${encodeURIComponent(f.ruta)}`).then((x) => x.json());
     const editable = f.grupo === "conocimiento" && !a.candado;
     agDet.replaceChildren(
-      el("button", { type: "button", className: "osm-lnk", style: "margin-bottom:var(--sp-3)", onclick: () => agVer(a, true) }, svg("atras"), "Volver a la ficha"),
+      el("button", { type: "button", className: "osm-lnk osm-mb3", onclick: () => agVer(a, true) }, svg("atras"), "Volver a la ficha"),
       el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: f.titulo }), el("span", { className: "osm-slug", textContent: `${a.nombre} · ${f.ruta}` })),
-      el("div", { className: "osm-ver", style: "max-height:60vh", textContent: r.contenido || "" }),
+      el("div", { className: "osm-ver osm-ver-alto", textContent: r.contenido || "" }),
       editable ? el("div", { className: "osm-pg" },
-        el("button", { type: "button", className: "osm-btn q", textContent: "Borrar", onclick: async () => {
+        el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: "Borrar", onclick: async () => {
           if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente."))) return;
           const x = await accion("agente-conocimiento-borrar", { agente: a.nombre, slug: f.ruta.split("/")[1].slice(0, -3) }); decir(x.mensaje, x.ok ? "ok" : "error"); if (x.ok) agVer(a, true);
         } }), el("span", { className: "est" }),
-        el("button", { type: "button", className: "osm-btn prim", textContent: "Editar", onclick: () => agConocimiento(a, { slug: f.ruta.split("/")[1].slice(0, -3), titulo: f.titulo, contenido: r.contenido }) })) : "");
+        el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Editar", onclick: () => agConocimiento(a, { slug: f.ruta.split("/")[1].slice(0, -3), titulo: f.titulo, contenido: r.contenido }) })) : "");
   }
   const slugDe = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   const campo = (lab, ctl, ayuda) => { const ay = ayuda ? el("small", { id: ctl.id + "-ay", textContent: ayuda }) : null; if (ay) ctl.setAttribute("aria-describedby", ay.id);
@@ -1041,9 +1054,9 @@ dialog.osm-dlg.ancho{max-width:600px}
   // título y la línea los da el servidor (META_SKILL). La ficha trae los ajustes de la skill que los declare.
   const sk = { datos: null, actual: null, filtro: "" };
   const skLista = el("div", {});
-  const skDet = el("div", { className: "osm-det" });
+  const skDet = el("div", { className: "osm-det osm-det-skills" });
   const skVacio = () => skDet.replaceChildren(vacio("Elige una skill", "Verás qué hace y cuándo se usa. Las que dicen cuántos entregables generan tienen ajustes que puedes prender o apagar.",
-    el("button", { type: "button", className: "osm-btn", textContent: "Abrir los ajustes de Paso a producción", hidden: !(sk.datos && sk.datos.skills.some((x) => x.ajustes)), onclick: () => { const s = sk.datos && sk.datos.skills.find((x) => x.ajustes); if (s) skVer(s); } })));
+    el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Abrir los ajustes de Paso a producción", hidden: !(sk.datos && sk.datos.skills.some((x) => x.ajustes)), onclick: () => { const s = sk.datos && sk.datos.skills.find((x) => x.ajustes); if (s) skVer(s); } })));
   skVacio();
   paneles.skills.append(el("div", { className: "osm-tp-h" }, el("p", { textContent: "Qué hace cada skill y qué genera. Solo algunas tienen ajustes." })), split("skills", el("div", { className: "osm-lista" }, saltar(skDet), buscador("Buscar skill", (q) => { sk.filtro = q; if (sk.datos) skPintar(); }), skLista), skDet));
   conEsqueleto(skLista, 6);
@@ -1054,7 +1067,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     catch (e) { errorCarga(skLista, "las skills", e, skCargar); return; }
     skLista.removeAttribute("aria-busy");
     cuentas.skills.textContent = sk.datos.skills.length;
-    const atajo = skDet.querySelector(".osm-vacio-caja .osm-btn"); if (atajo) atajo.hidden = !sk.datos.skills.some((x) => x.ajustes);
+    const atajo = skDet.querySelector(".osm-vacio-caja .kz-btn"); if (atajo) atajo.hidden = !sk.datos.skills.some((x) => x.ajustes);
     skPintar();
     if (!pp.datos && sk.datos.skills.some((s) => s.ajustes && s.ajustes.panel === "paso-produccion")) ppCargar().then(skPintar);
     if (!sk.restaurado) {
@@ -1246,7 +1259,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const bd = { datos: null, actual: null, sucio: false, reloj: null, tic: null, filtro: "" };
   const bdLista = el("div", {});
   const bdDet = el("div", { className: "osm-det" });
-  const bdNueva = el("button", { type: "button", className: "osm-btn", textContent: "+ Nueva conexión" });
+  const bdNueva = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "+ Nueva conexión" });
   const bdVacio = () => bdDet.replaceChildren(vacio("Elige una conexión", "Verás sus datos y qué puede hacer Claude en ella: leer, escribir o cambiar la estructura. Para agregar una, usa «+ Nueva conexión»."));
   bdVacio();
   conEsqueleto(bdLista, 2);
@@ -1262,7 +1275,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("p", {}, el("b", { textContent: "Quién lo hace cumplir. " }), "El guardia de Claude Code revisa cada comando antes de correrlo y el ejecutor vuelve a revisar el plan: si el SQL cambió después de tu OK, no corre. Los lectores de los proyectos (dbread, mongoread) leen esta misma tabla."),
       el("p", {}, el("b", { textContent: "Esta tabla manda. " }), "Para una conexión registrada aquí, lo que elijas vale también sobre las reglas de tu organización, incluso en producción. Los servidores que no registres siguen con las reglas de la organización."),
       el("p", {}, el("b", { textContent: "La contraseña. " }), "Se guarda en el almacén de credenciales de tu sistema (en Windows, el Administrador de credenciales), no en un archivo. No viaja al abrir la página. El botón del ojo la pide al servidor local de tu computador solo cuando lo pulsas y se vuelve a ocultar a los 30 segundos o al salir de la ficha. Para cambiarla, escribe la nueva y guarda; si dejas el campo vacío se conserva la que hay.")),
-    el("div", { className: "osm-pie-f" }, el("span", { className: "esp" }), el("button", { type: "button", className: "osm-btn prim", textContent: "Entendido" })));
+    el("div", { className: "osm-pie-f" }, el("span", { className: "esp" }), el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Entendido" })));
   document.body.append(bdAyuda);
   bdAyudaBtn.addEventListener("click", () => { bdAyuda.showModal(); bdAyuda.querySelector("button").focus(); });
   bdAyuda.querySelector("button").addEventListener("click", () => bdAyuda.close());
@@ -1378,7 +1391,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const iEtq = el("input", { type: "text", id: "osm-bd-etq", maxLength: 30, placeholder: "nombre de la etiqueta", autocomplete: "off" });
     const errEtq = el("small", { className: "err", id: "osm-bd-etq-err", hidden: true });
     iEtq.setAttribute("aria-describedby", errEtq.id);
-    const bEtq = el("button", { type: "button", className: "osm-btn", textContent: "Crear" });
+    const bEtq = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Crear" });
     const cajaNueva = el("div", { className: "osm-nueva-e", hidden: true }, el("label", { htmlFor: "osm-bd-etq", className: "osm-saltar", textContent: "Nueva etiqueta" }), iEtq, bEtq);
     const bMas = el("button", { type: "button", className: "osm-pill osm-tg add", textContent: "+ Nueva etiqueta" });
     bMas.setAttribute("aria-expanded", "false");
@@ -1636,7 +1649,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const id = "osm-mc-cod";
     const i = el("input", { type: "password", id, autocomplete: "off", maxLength: 100, placeholder: "Código de acceso", spellcheck: false });
     const aviso = el("p", { className: "osm-err", role: "alert", hidden: true });
-    const b = el("button", { type: "button", className: "osm-btn", textContent: "Desbloquear" });
+    const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Desbloquear" });
     const ir = async () => {
       aviso.hidden = true; if (!i.value.trim()) { aviso.textContent = "Escribe el código."; aviso.hidden = false; return; }
       b.disabled = true; b.textContent = "Probando…";
@@ -1682,7 +1695,7 @@ dialog.osm-dlg.ancho{max-width:600px}
           return el("li", {}, btn);
         })) : el("p", { className: "osm-tm-l", textContent: amb === "laboral" ? "Ninguna todavía." : "Ninguna todavía. Lo personal (universidad, proyectos propios) usará esta." }));
     };
-    const nueva = el("button", { type: "button", className: "osm-btn", textContent: "+ Nueva marca" });
+    const nueva = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "+ Nueva marca" });
     nueva.addEventListener("click", () => mcEditar(null));
     izq.append(grupo("laboral"), grupo("personal"), el("div", {}, nueva), mc.ed ? mcEditor() : "", mcFormCodigo());
     mcCaja.replaceChildren(izq, mcPrevia());
@@ -1737,8 +1750,8 @@ dialog.osm-dlg.ancho{max-width:600px}
         if (a.size > 2 * 1024 * 1024) { mcPie.error("La imagen pasa de 2 MB."); return; }
         const r = new FileReader(); r.onload = () => { e.imgs[tipo] = r.result; mcSucio(); mcPintar(); }; r.readAsDataURL(a);
       });
-      const subir = el("button", { type: "button", className: "osm-btn", textContent: actual ? "Cambiar" : "Subir PNG" }); subir.addEventListener("click", () => f.click());
-      const quitar = actual ? el("button", { type: "button", className: "osm-btn q", textContent: "Quitar" }) : "";
+      const subir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: actual ? "Cambiar" : "Subir PNG" }); subir.addEventListener("click", () => f.click());
+      const quitar = actual ? el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: "Quitar" }) : "";
       if (quitar) quitar.addEventListener("click", () => { e.imgs[tipo] = null; mcSucio(); mcPintar(); });
       return [el("p", { className: "osm-tm-l", textContent: `${titulo} · ${ayuda}` }),
         el("div", { className: "osm-tm-img" + (cuadrado ? " ico" : "") }, el("span", { className: "pv" }, actual ? el("img", { src: actual, alt: titulo }) : "sin imagen"), subir, quitar, f)];
@@ -1762,10 +1775,10 @@ dialog.osm-dlg.ancho{max-width:600px}
     op.addEventListener("input", () => { mk.marca_agua_opacidad = op.value / 100; opV.textContent = `${op.value} %`; mcSucio(); mcRefrescarPrevia(); });
     const pos = el("select", { id: "osm-mc-pos" }, ...TM_POS.map(([v, t]) => el("option", { value: v, textContent: t, selected: v === mk.marca_agua_posicion })));
     pos.addEventListener("change", () => { mk.marca_agua_posicion = pos.value; mcSucio(); mcRefrescarPrevia(); });
-    const cerrar = el("button", { type: "button", className: "osm-btn", textContent: "Cerrar" });
+    const cerrar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cerrar" });
     cerrar.addEventListener("click", async () => { if (e.sucio && !(await confirmar("Cambios sin guardar", "Si cierras el editor se pierden los cambios de esta marca. ¿Los descartas?"))) return; mc.ed = null; mcPintar(); });
     return el("section", { className: "osm-tm-ed", ariaLabel: "Editar marca" },
-      el("div", { style: "display:flex;align-items:center;gap:8px;justify-content:space-between" }, el("h3", { textContent: e.id ? `Editar «${mk.nombre}»` : "Nueva marca" }), cerrar),
+      el("div", { className: "osm-cab-fila" }, el("h3", { textContent: e.id ? `Editar «${mk.nombre}»` : "Nueva marca" }), cerrar),
       partir,
       ...campo("osm-mc-nombre", "Nombre", mk.nombre, 60, "en documentos y en la bienvenida de Claude Code", (v) => { mk.nombre = v; }),
       ...campo("osm-mc-corto", "Nombre corto", mk.corto, 24, "franjas y etiquetas", (v) => { mk.corto = v; }),
@@ -1808,7 +1821,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   function tmPintar() {
     const d = tm.datos; if (!d) return;
     if (!d.marcas || !d.marcas.length) {
-      const ir = el("button", { type: "button", className: "osm-btn prim", textContent: "Ir a Marcas" }); ir.addEventListener("click", () => irTab("marcas", true));
+      const ir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Ir a Marcas" }); ir.addEventListener("click", () => irTab("marcas", true));
       tmCaja.replaceChildren(vacio("Primero necesitas una marca", "Crea una desde una paleta de referencia o abre la de tu organización con su código de acceso en la pestaña Marcas. Después la eliges aquí para tu terminal.", ir));
       return;
     }
@@ -1821,7 +1834,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const sel = el("select", { id: "osm-tm-marca", disabled: !b.encendido },
       ...["laboral", "personal"].map((amb) => { const xs = d.marcas.filter((x) => x.ambito === amb); return xs.length ? el("optgroup", { label: amb === "laboral" ? "Laborales" : "Personales" }, ...xs.map((x) => el("option", { value: x.id, textContent: x.nombre, selected: x.id === b.activa }))) : null; }).filter(Boolean));
     sel.addEventListener("change", () => { b.activa = sel.value; tm.sucio = true; tmPintar(); tmPie.sucio(); tmFoco("osm-tm-marca"); });
-    const editar = el("button", { type: "button", className: "osm-btn", textContent: "Editar esta marca" });
+    const editar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Editar esta marca" });
     editar.addEventListener("click", () => { irTab("marcas"); const x = mc.datos && mc.datos.marcas.find((y) => y.id === b.activa); if (x) mcEditar(x); });
     const izq = el("div", { className: "osm-tm-izq" }, el("section", { className: "osm-tm-sec", ariaLabel: "Activación" },
       el("h3", { textContent: "Activación" }),
