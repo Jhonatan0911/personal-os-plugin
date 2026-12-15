@@ -1,6 +1,6 @@
 /* Korteza · tokens de marca. Fuente única de color y tipografía de la marca.
    Paleta «Implante»: negro puro, líneas finas en Cloud Dancer y un solo color de actividad, el cian.
-   El único degradado es el del logo, de cian a cian. */
+   El único degradado es el del logo: dos cianes cercanos. */
 :root {
   /* Base · modo oscuro (por defecto) */
   --kz-black: #000000;        /* fondo */
@@ -20,10 +20,10 @@
   --kz-cyan-deep: #0B6C77;    /* el cian del tema claro (5,29:1 sobre Cloud Dancer) */
   --kz-on-cyan-deep: #FFFFFF;
 
-  /* Degradado del logo: SOLO en la órbita del isotipo, de cian a cian (nunca hacia azul ni violeta).
+  /* Degradado del logo: SOLO en la órbita del isotipo, dos paradas cercanas de cian (nunca hacia azul ni violeta).
      Botones, texto, fondos, bordes y la red van en cian sólido. */
-  --kz-logo-gradient: linear-gradient(135deg, #7AF0F7 0%, #2DDCEB 50%, #0FA3B5 100%);
-  --kz-logo-gradient-light: linear-gradient(135deg, #1096A5 0%, #0B6C77 50%, #084F57 100%);
+  --kz-logo-gradient: linear-gradient(135deg, #2DDCEB 0%, #12B3C4 100%);        /* 12,55:1 a 8,27:1 sobre negro */
+  --kz-logo-gradient-light: linear-gradient(135deg, #0B6C77 0%, #085A63 100%);  /* 5,29:1 a 6,83:1 sobre Cloud Dancer */
 
   /* Funcionales · oscuro */
   --kz-success: #5FD49A;

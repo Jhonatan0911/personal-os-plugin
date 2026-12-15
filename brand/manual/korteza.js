@@ -80,9 +80,9 @@
   function injectSprite() {
     var s = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">';
     Object.keys(ICONS).forEach(function (k) { s += '<symbol id="kz-i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; });
-    /* Isotipo que sigue al tema: órbita en --kz-c-mark-orbit (degradado de cian a cian, 135°) y núcleo en --kz-c-mark-dot */
-    var grad = function (id, c) { return '<linearGradient id="' + id + '" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".5" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>'; };
-    s += '<defs>' + grad('kz-mark-og', ['#7AF0F7', '#2DDCEB', '#0FA3B5']) + grad('kz-mark-og-light', ['#1096A5', '#0B6C77', '#084F57']) + '</defs>';
+    /* Isotipo que sigue al tema: órbita en --kz-c-mark-orbit (degradado de dos cianes cercanos, 135°) y núcleo en --kz-c-mark-dot */
+    var grad = function (id, c) { return '<linearGradient id="' + id + '" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>'; };
+    s += '<defs>' + grad('kz-mark-og', ['#2DDCEB', '#12B3C4']) + grad('kz-mark-og-light', ['#0B6C77', '#085A63']) + '</defs>';
     s += '<symbol id="kz-mark" viewBox="0 0 1024 1024"><path d="' + MARK + '" fill="none" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--kz-c-mark-orbit,url(#kz-mark-og))"/>' +
       '<circle cx="727" cy="345" r="62" style="fill:var(--kz-c-mark-dot,#F0EEE9)"/></symbol>';
     document.body.insertAdjacentHTML('afterbegin', s + '</svg>');
@@ -247,8 +247,8 @@
       if (!fg || !bg) return;
       var r = KZ.contrast(fg, bg), aa = r >= 4.5, aaL = r >= 3, aaa = r >= 7;
       var tr = document.createElement('tr');
-      tr.innerHTML = '<td><span style="display:inline-grid;place-items:center;min-width:64px;height:32px;padding:0 10px;border-radius:6px;font:600 14px/1 var(--kz-font-ui);border:1px solid var(--kz-c-border);background:' + bg + ';color:' + fg + '">Aa 123</span></td>' +
-        '<td class="kz-mono" style="font-size:12.5px">' + p[0] + '<br><span class="kz-muted">sobre ' + p[1] + '</span></td>' +
+      tr.innerHTML = '<td><span class="kz-contrast-sample" style="background:' + bg + ';color:' + fg + '">Aa 123</span></td>' +
+        '<td class="kz-mono kz-mono--s">' + p[0] + '<br><span class="kz-muted">sobre ' + p[1] + '</span></td>' +
         '<td class="kz-mono">' + r.toFixed(2) + ':1</td>' +
         '<td>' + tag(aa, p[2] === 'ui' ? 'n/a' : null) + '</td><td>' + tag(aaL) + '</td><td>' + tag(aaa) + '</td>';
       body.appendChild(tr);
@@ -260,9 +260,9 @@
   function renderScales(box) {
     var names = box.getAttribute('data-kz-scales').split(',');
     var steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
-    var labels = { cyan: 'Cyan · actividad', neutral: 'Neutral · Cloud Dancer', success: 'Success', warning: 'Warning', critical: 'Critical', info: 'Info' };
+    var labels = { cyan: 'Cian · actividad', neutral: 'Neutral · Cloud Dancer', success: 'Éxito (success)', warning: 'Aviso (warning)', critical: 'Crítico (critical)', info: 'Información (info)' };
     box.innerHTML = names.map(function (n) {
-      return '<div class="kz-print-keep"><div class="kz-scale__label">' + (labels[n] || n) + '<span>' + (n === 'neutral' ? '100 = Cloud Dancer · 400 y 700 = secundarios' : '400 = token oscuro · 700 = token claro') + ' · clic para copiar</span></div><div class="kz-scale">' +
+      return '<div class="kz-print-keep"><div class="kz-scale__label"><span class="kz-scale__name">' + (labels[n] || n) + '</span><span class="kz-scale__desc">' + (n === 'neutral' ? 'El paso 100 es Cloud Dancer; 400 y 700, los secundarios' : 'El paso 400 es el del tema oscuro y el 700, el del claro') + '</span></div><div class="kz-scale">' +
         steps.map(function (s) {
           var hex = cssVar('--kz-' + n + '-' + s).toUpperCase(), fg = KZ.readableOn(hex);
           return '<button type="button" class="kz-scale__step' + ((n === 'neutral' ? (s === 100 || s === 400 || s === 700) : (s === 400 || s === 700)) ? ' is-base' : '') + '" style="background:' + hex + ';color:' + fg + '" data-kz-copy="' + hex + '" aria-label="' + n + ' ' + s + ' ' + hex + ', copiar"><span>' + s + '</span><span>' + hex + '</span></button>';
@@ -281,7 +281,7 @@
       }).join('');
       probe.remove();
       var bg = t === 'dark' ? '#000000' : '#F0EEE9', fg = t === 'dark' ? '#F0EEE9' : '#121212';
-      return '<div class="kz-semantic__col" data-theme="' + t + '" style="background:' + bg + ';color:' + fg + '"><div class="kz-overline">Tema ' + (t === 'dark' ? 'oscuro' : 'claro') + '</div>' + rows + '</div>';
+      return '<div class="kz-semantic__col" data-theme="' + t + '" style="background:' + bg + ';color:' + fg + '"><h3 class="kz-semantic__title">Tema ' + (t === 'dark' ? 'oscuro' : 'claro') + '</h3>' + rows + '</div>';
     });
     box.innerHTML = cols.join('');
   }

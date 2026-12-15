@@ -13,7 +13,7 @@ Sin «™» hasta la revisión en la SIC.
 | `tokens.css` | Colores y tipografías: la fuente única de la marca. |
 | `fonts/` | Fuentes empaquetadas en woff2 (latin y latin-ext, sin red): Ubuntu 300/400/500/700 e itálica 400, Inter y JetBrains Mono variables (400-700). `fonts.css` trae los `@font-face`; licencias en `UFL.txt` (Ubuntu) y `OFL.txt` (Inter y JetBrains Mono). |
 | `banner.html` | Banner 1344×756 para la landing y redes; se exporta a PNG con un navegador sin ventana. |
-| `red-neuronal.js` | Motivo de fondo: red de neuronas determinista (semilla fija) en un `<svg data-kz-red>`; estructura en `currentColor`, lo activo en cian, pulsos que respetan `prefers-reduced-motion`. |
+| `red-neuronal.js` | Motivo de fondo: «neuronas sobrias» deterministas (semilla fija) en un `<svg data-kz-red>`: núcleos pequeños sin halo, dendritas cortas y axones curvos en `currentColor` a 0,06-0,18 de opacidad, pocas sinapsis en cian sólido. Quieta por defecto; con `data-pulse` lleva un solo pulso lento (solo portadas y banner), apagado con `prefers-reduced-motion` y al imprimir. |
 | `manual/index.html` | **Manual de marca e identidad**: posicionamiento, isotipo, logotipo, construcción, tamaños, versiones, usos incorrectos, paleta, «El cian es actividad», tipografía, iconografía, voz y aplicaciones. |
 | `manual/design-system.html` | **Design System (Atomic Design)**: fundamentos (escalas 50-900, semánticos oscuro/claro, contraste WCAG en vivo, espacio, radios, elevación, texto), átomos, moléculas y organismos vivos con «Úsalo / Evítalo» y su HTML copiable. |
 | `manual/korteza.css` | Hoja del sistema sobre `tokens.css`: escalas, variables semánticas `--kz-c-*`, tema oscuro y claro (`data-theme="light"`), componentes `kz-` e impresión A4 horizontal. |
@@ -35,23 +35,29 @@ Desde la raíz del repo, en **PowerShell** (no Git Bash, que convierte las rutas
 ```powershell
 powershell -ExecutionPolicy Bypass -File brand\generar-pdf.ps1
 ```
-Imprime en tema oscuro, A4 horizontal, una sección por página. El banner sale de `pdf/banner.png`, no del iframe
+Imprime en tema oscuro, A4 horizontal: cada sección empieza en página nueva y sus bloques no se parten. El banner sale de `pdf/banner.png`, no del iframe
 animado; la red neuronal se imprime quieta.
 
 ## Reglas
 - **Paleta «Implante»:** fondo negro `#000000`, superficies `#0E0E0F`, líneas `#262628`. Texto **Cloud Dancer**
   `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino.
 - **El cian `#2DDCEB` es el único color de actividad**: la órbita del logo, lo que se enciende (sinapsis, en vivo),
-  la acción principal (una por pantalla) y el foco. Si no está activo, no es cian.
-- **El único degradado es el del logo**, en la órbita del isotipo y de cian a cian a 135°: `#7AF0F7 → #2DDCEB → #0FA3B5`
-  en oscuro (`--kz-logo-gradient`) y `#1096A5 → #0B6C77 → #084F57` en claro (`--kz-logo-gradient-light`). Nunca hacia
+  la acción principal (una por pantalla), el foco y el control encendido (casilla, opción, interruptor). Si no está
+  activo, no es cian. **La selección** (pestaña, ficha, página, enlace del índice) va en el color del texto, y avatares,
+  contadores, barras y filetes van en neutro o en su color de estado.
+- **Sin resplandores:** ni `glow` ni halos. Al pasar el cursor, el primario solo cambia de tono (`--kz-c-accent-hover`).
+- **El único degradado es el del logo**, en la órbita del isotipo y con dos cianes cercanos a 135°: `#2DDCEB → #12B3C4`
+  en oscuro (`--kz-logo-gradient`, 12,55:1 a 8,27:1 sobre negro) y `#0B6C77 → #085A63` en claro
+  (`--kz-logo-gradient-light`, 5,29:1 a 6,83:1 sobre Cloud Dancer). Nunca hacia
   azul ni violeta. Botones, texto, fondos, bordes y la red van en cian sólido. El núcleo del isotipo es sólido:
   Cloud Dancer en oscuro, tinta `#121212` en claro.
 - **Texto sobre el cian, siempre negro** (12,55:1); el blanco da 1,67:1 y el Cloud Dancer 1,44:1.
 - **Tema claro:** fondo Cloud Dancer `#F0EEE9`, superficies blancas, texto tinta `#121212`, secundario `#55524C`; el cian
   pasa a **cian profundo `#0B6C77`** (5,29:1 sobre el fondo) con texto blanco encima (6,13:1).
-- **La red neuronal es fondo** (banner, portadas, landing): líneas finas en el color del texto, muy tenues, y el cian
-  solo en lo que se enciende. Nunca como logo.
+- **La red neuronal es fondo** (banner, portadas, landing): neuronas sobrias, líneas finas en el color del texto, muy
+  tenues, y el cian solo en lo que se enciende. Un solo pulso, y solo en portadas y banner. Nunca como logo.
+- **Escala de seis tamaños** en variables (`--kz-fs-xs` a `--kz-fs-xxl`: 12, 14, 16, 20, 28-40 y 40-72 px); ningún
+  tamaño suelto ni texto por debajo de 12 px. En celular, todo control mide al menos 44 px.
 - **Tipografía:** Ubuntu (títulos ligeros 300-400 y logotipo 700), Inter (interfaz), JetBrains Mono (datos y código).
   Siempre desde `fonts/fonts.css`, nunca desde Google Fonts: la marca funciona sin red.
 - **Lema:** «Intelligence in Motion.» El cierre en español es «Organiza. Decide. Ejecuta. Aprende.».
