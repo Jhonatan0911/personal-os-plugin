@@ -7,49 +7,37 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="tokens.css">
 <style>
-  html, body { margin: 0; background: var(--kz-deep-space); }
-  .kzb { position: relative; width: 1344px; height: 756px; overflow: hidden; color: var(--kz-light);
-    font-family: var(--kz-font-ui);
-    background:
-      radial-gradient(900px 600px at 82% 38%, rgba(57,123,255,.16), transparent 60%),
-      radial-gradient(700px 500px at 10% 0%, rgba(0,212,255,.08), transparent 60%),
-      var(--kz-deep-space); }
-  .kzb-head { position: absolute; left: 84px; top: 70px; display: flex; align-items: center; gap: 34px; }
-  .kzb-head img { width: 170px; height: 170px; }
-  .kzb-bar { width: 4px; height: 140px; border-radius: 2px; background: linear-gradient(var(--kz-cyan), var(--kz-violet)); }
-  .kzb-name { font-family: var(--kz-font-display); font-weight: 700; font-size: 96px; letter-spacing: 3px; line-height: 1; }
-  .kzb-tag { margin-top: 14px; color: var(--kz-muted); font-size: 23px; font-weight: 500; letter-spacing: 6px; }
-  .kzb-copy { position: absolute; left: 88px; top: 280px; width: 790px; }
-  .kzb-copy h1 { margin: 0; font-family: var(--kz-font-display); font-weight: 700; font-size: 52px; line-height: 1.12; }
-  .kzb-copy h1 span { background: var(--kz-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .kzb-copy p { margin: 18px 0 0; color: #C9D2E3; font-size: 21px; line-height: 1.45; }
-  .kzb-brain { position: absolute; right: 16px; top: 34px; width: 520px; height: 480px; }
-  .kzb-brain canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .kzb-chip { position: absolute; padding: 9px 14px; border-radius: 10px; font-size: 14px; white-space: nowrap;
-    background: rgba(23,31,50,.86); border: 1px solid var(--kz-line); color: var(--kz-light); }
-  .kzb-feats { position: absolute; left: 0; right: 0; bottom: 96px; display: grid; grid-template-columns: repeat(5, 1fr);
-    border-top: 1px solid var(--kz-line); padding: 26px 56px 0; }
-  .kzb-feat { padding: 0 18px; border-left: 1px solid var(--kz-line); text-align: center; }
-  .kzb-feat:first-child { border-left: 0; }
-  .kzb-feat b { display: block; font-size: 18px; font-weight: 600; }
-  .kzb-feat span { display: block; margin-top: 6px; color: var(--kz-muted); font-size: 15px; line-height: 1.35; }
-  .kzb-feat i { display: block; width: 26px; height: 3px; margin: 0 auto 12px; border-radius: 2px; background: var(--kz-gradient); }
-  .kzb-foot { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 12px 34px;
-    border: 1px solid rgba(0,212,255,.45); border-radius: 999px; font-size: 21px; font-weight: 600; white-space: nowrap; }
-  .kzb-foot em { font-style: normal; color: var(--kz-cyan); }
-  .kzb-foot em + em { color: var(--kz-violet); }
-  /* Al imprimir, el texto degradado (background-clip: text) deja marcos finos en Chrome: va en color sólido, como en el manual */
-  @media print {
-    html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .kzb-copy h1 span { background: none !important; color: var(--kz-cyan) !important; -webkit-text-fill-color: currentColor; }
-  }
+  html, body { margin: 0; background: var(--kz-black); }
+  .kzb { position: relative; width: 1344px; height: 756px; overflow: hidden; color: var(--kz-cloud);
+    font-family: var(--kz-font-ui); background: var(--kz-black); }
+  /* Red neuronal de fondo: estructura en Cloud Dancer muy tenue; solo lo que se enciende va en cian */
+  .kzb-red { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--kz-cloud); --kz-red-on: var(--kz-cyan);
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 76%); mask-image: linear-gradient(180deg, #000 62%, transparent 76%); }
+  .kzb-head { position: absolute; left: 88px; top: 84px; display: flex; align-items: center; gap: 22px; }
+  .kzb-head svg { width: 84px; height: 84px; }
+  .kzb-name { font-family: var(--kz-font-display); font-weight: 700; font-size: 40px; letter-spacing: .08em; line-height: 1; }
+  .kzb-tag { margin-top: 10px; color: var(--kz-muted); font-size: 14px; font-weight: 500; letter-spacing: .3em; }
+  .kzb-copy { position: absolute; left: 88px; top: 248px; width: 640px; }
+  .kzb-copy h1 { margin: 0; font-family: var(--kz-font-display); font-weight: 300; font-size: 66px; line-height: 1.04; letter-spacing: -.01em; }
+  .kzb-copy p { margin: 24px 0 0; max-width: 540px; color: var(--kz-muted); font-size: 20px; line-height: 1.5; }
+  .kzb-feats { position: absolute; left: 88px; right: 88px; bottom: 64px; display: grid; grid-template-columns: repeat(5, 1fr);
+    border-top: 1px solid var(--kz-line); padding-top: 24px; }
+  .kzb-feat { padding-right: 24px; }
+  .kzb-feat b { display: block; font-size: 16px; font-weight: 600; }
+  .kzb-feat span { display: block; margin-top: 6px; color: var(--kz-muted); font-size: 14px; line-height: 1.4; }
+  .kzb-live { margin-top: 28px; display: flex; align-items: center; gap: 10px; color: var(--kz-muted);
+    font: 500 15px/1 var(--kz-font-ui); letter-spacing: .02em; }
+  .kzb-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--kz-cyan); box-shadow: 0 0 0 4px rgba(45, 220, 235, .16); }
+  @media print { html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 </style>
 </head>
 <body>
 <div class="kzb">
+  <svg class="kzb-red" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+       data-kz-red data-seed="11" data-count="42" data-region="0.44 -0.04 1.03 0.78" data-fade="0.42" data-active="6" data-scale="1.15"></svg>
+
   <div class="kzb-head">
-    <img src="logo-symbol.svg" alt="">
-    <div class="kzb-bar"></div>
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="kzb-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7AF0F7"/><stop offset=".5" stop-color="#2DDCEB"/><stop offset="1" stop-color="#0FA3B5"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="url(#kzb-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></svg>
     <div>
       <div class="kzb-name">KORTEZA</div>
       <div class="kzb-tag">INTELLIGENCE IN MOTION.</div>
@@ -57,84 +45,20 @@
   </div>
 
   <div class="kzb-copy">
-    <h1>El sistema operativo<br>para <span>tu trabajo.</span></h1>
+    <h1>El sistema operativo<br>para tu trabajo.</h1>
     <p>Una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
-  </div>
-
-  <!-- El mismo cerebro 3D de la landing (constelación de index.html), con la paleta de Korteza -->
-  <div class="kzb-brain" aria-hidden="true">
-    <canvas id="kzb-field"></canvas>
-    <span class="kzb-chip" style="left:38%;top:0%">Compromisos</span>
-    <span class="kzb-chip" style="left:80%;top:24%">Riesgos</span>
-    <span class="kzb-chip" style="left:72%;top:84%">Agentes</span>
-    <span class="kzb-chip" style="left:26%;top:91%">Seguimiento</span>
-    <span class="kzb-chip" style="left:7%;top:15%">Conocimiento</span>
+    <div class="kzb-live"><i></i>Organiza. Decide. Ejecuta. Aprende.</div>
   </div>
 
   <!-- Cada promesa tiene detrás un mecanismo real del plugin -->
   <div class="kzb-feats">
-    <div class="kzb-feat"><i></i><b>Guardia de producción</b><span>Frena lo que no debe correr, fuera del modelo</span></div>
-    <div class="kzb-feat"><i></i><b>Memoria supervisada</b><span>Solo aprende lo que tú apruebas</span></div>
-    <div class="kzb-feat"><i></i><b>Agentes con criterio</b><span>Proponen y revisan; tú decides</span></div>
-    <div class="kzb-feat"><i></i><b>Compromisos con evidencia</b><span>Manda el estado, no el comentario</span></div>
-    <div class="kzb-feat"><i></i><b>Retomas en segundos</b><span>Handoff y bitácora por frente</span></div>
+    <div class="kzb-feat"><b>Guardia de producción</b><span>Frena lo que no debe correr, fuera del modelo</span></div>
+    <div class="kzb-feat"><b>Memoria supervisada</b><span>Solo aprende lo que tú apruebas</span></div>
+    <div class="kzb-feat"><b>Agentes con criterio</b><span>Proponen y revisan; tú decides</span></div>
+    <div class="kzb-feat"><b>Compromisos con evidencia</b><span>Manda el estado, no el comentario</span></div>
+    <div class="kzb-feat"><b>Retomas en segundos</b><span>Handoff y bitácora por frente</span></div>
   </div>
-
-  <div class="kzb-foot">Organiza. Decide. <em>Ejecuta.</em> <em>Aprende.</em></div>
 </div>
-<script>
-/* Constelación 3D tomada de la landing (index.html): hemisferios con circunvoluciones, cerebelo y tronco. */
-(function(){
-  var cv = document.getElementById('kzb-field'), ctx = cv.getContext('2d');
-  var W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
-  cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var nodes = [], edges = [], n = 520, sd = 7, t = 0, spin = .35;
-  var rnd = function(){ sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-  var push = function(x, y, z, hub){ nodes.push({ x:x, y:y, z:z, s:.55 + rnd()*.8, ph:rnd()*6.283, sp:.4 + rnd()*.9, hub:hub }); };
-  var nHem = Math.round(n*.80), nCer = Math.round(n*.13), nTr = n - nHem - nCer;
-  for (var h = 0; h < nHem; h++) {
-    var lado = h % 2 ? 1 : -1, th = rnd()*6.283, ph = Math.acos(rnd()*2 - 1);
-    var dx = Math.sin(ph)*Math.cos(th), dy = Math.sin(ph)*Math.sin(th), dz = Math.cos(ph);
-    var g = 1 + .07*Math.sin(dz*11 + dy*7)*Math.cos(dy*9 - dz*4), adentro = rnd() < .12 ? .55 + rnd()*.35 : 1;
-    var x = lado*(.035 + Math.abs(dx)*.36), y = dy*.5, z = dz*.8;
-    if (y > .24) y = .24 + (y - .24)*.35;
-    if (z > .45 && y < 0) y *= .9;
-    push(x*g*adentro, y*g*adentro - .06, z*g*adentro, rnd() < .1);
-  }
-  for (var c = 0; c < nCer; c++) { var t2 = rnd()*6.283, p2 = Math.acos(rnd()*2 - 1);
-    push(Math.sin(p2)*Math.cos(t2)*.4, .36 + Math.sin(p2)*Math.sin(t2)*.17, -.58 + Math.cos(p2)*.24, rnd() < .08); }
-  for (var k = 0; k < nTr; k++) { var f = rnd(); push((rnd() - .5)*.12, .3 + f*.5, -.28 - f*.08 + (rnd() - .5)*.08, false); }
-  var D = .15;
-  for (var a = 0; a < nodes.length; a++) { var cerca = [];
-    for (var b = 0; b < nodes.length; b++) { if (a === b) continue;
-      var ex = nodes[a].x - nodes[b].x, ey = nodes[a].y - nodes[b].y, ez = nodes[a].z - nodes[b].z, d = Math.sqrt(ex*ex + ey*ey + ez*ez);
-      if (d < D) cerca.push([d, b]); }
-    cerca.sort(function(m, q){ return m[0] - q[0]; });
-    for (var e = 0; e < Math.min(5, cerca.length); e++) if (a < cerca[e][1]) edges.push([a, cerca[e][1], cerca[e][0] / D]); }
-  /* Paleta Korteza: las neuronas pasan de cian a violeta según su posición en pantalla; las sinapsis son cian */
-  var mix = function(p){ var c1 = [0,212,255], c2 = [57,123,255], c3 = [152,92,255], A = p < .5 ? c1 : c2, B = p < .5 ? c2 : c3, u = p < .5 ? p*2 : (p - .5)*2;
-    return Math.round(A[0] + (B[0]-A[0])*u) + ',' + Math.round(A[1] + (B[1]-A[1])*u) + ',' + Math.round(A[2] + (B[2]-A[2])*u); };
-  var draw = function(){
-    t += 1/60; if (!reduce) spin += .004;
-    var ry = 1.05 + Math.sin(spin)*.75, rx = -.18, cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
-    var R = Math.min(W, H)*.8, ox = W*.52, oy = H*.5, Q = [];
-    for (var i = 0; i < nodes.length; i++) { var nd = nodes[i], y0 = nd.y + (reduce ? 0 : Math.sin(t*nd.sp + nd.ph)*.008);
-      var x1 = nd.x*cY + nd.z*sY, z1 = nd.z*cY - nd.x*sY, y1 = y0*cX - z1*sX, z2 = y0*sX + z1*cX, kk = 2/(2.95 - z2);
-      Q.push({ x:ox + x1*kk*R, y:oy + y1*kk*R, k:kk, n:nd }); }
-    ctx.clearRect(0, 0, W, H); ctx.lineWidth = 1;
-    for (var e2 = 0; e2 < edges.length; e2++) { var A = Q[edges[e2][0]], B = Q[edges[e2][1]];
-      var depth = Math.min(1, ((A.k + B.k)/2 - .5)/.55), al = (1 - edges[e2][2]*.6)*.62*(.3 + depth*.7);
-      var col = (A.n.hub || B.n.hub) ? '0,212,255' : mix(Math.max(0, Math.min(1, (A.x + B.x)/2/W)));
-      ctx.strokeStyle = 'rgba(' + col + ',' + Math.min(.6, al).toFixed(3) + ')';
-      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); }
-    for (var q2 = 0; q2 < Q.length; q2++) { var q = Q[q2], rr = q.n.s*q.k*(q.n.hub ? 2.4 : 1.4), pulse = q.n.hub && !reduce ? .5 + .5*Math.sin(t*2.2 + q.n.ph) : 1;
-      ctx.fillStyle = 'rgba(' + (q.n.hub ? '0,229,255' : mix(Math.max(0, Math.min(1, q.x/W)))) + ',' + ((q.n.hub ? 1 : .85)*pulse*Math.min(1, q.k*.9)).toFixed(3) + ')';
-      ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, 6.283); ctx.fill(); }
-    if (!reduce) requestAnimationFrame(draw);
-  };
-  draw();
-})();
-</script>
+<script src="red-neuronal.js"></script>
 </body>
 </html>

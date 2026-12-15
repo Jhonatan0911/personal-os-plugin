@@ -76,9 +76,15 @@
     flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'
   };
   KZ.ICONS = ICONS;
+  var MARK = 'M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646';
   function injectSprite() {
-    var s = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">';
+    var s = '<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">';
     Object.keys(ICONS).forEach(function (k) { s += '<symbol id="kz-i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; });
+    /* Isotipo que sigue al tema: órbita en --kz-c-mark-orbit (degradado de cian a cian, 135°) y núcleo en --kz-c-mark-dot */
+    var grad = function (id, c) { return '<linearGradient id="' + id + '" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".5" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/></linearGradient>'; };
+    s += '<defs>' + grad('kz-mark-og', ['#7AF0F7', '#2DDCEB', '#0FA3B5']) + grad('kz-mark-og-light', ['#1096A5', '#0B6C77', '#084F57']) + '</defs>';
+    s += '<symbol id="kz-mark" viewBox="0 0 1024 1024"><path d="' + MARK + '" fill="none" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--kz-c-mark-orbit,url(#kz-mark-og))"/>' +
+      '<circle cx="727" cy="345" r="62" style="fill:var(--kz-c-mark-dot,#F0EEE9)"/></symbol>';
     document.body.insertAdjacentHTML('afterbegin', s + '</svg>');
   }
   KZ.icon = function (name, cls) { return '<svg class="kz-icon' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#kz-i-' + name + '"/></svg>'; };
@@ -201,8 +207,13 @@
   function initSnippets() {
     document.querySelectorAll('.kz-demo').forEach(function (demo) {
       var srcs = demo.querySelectorAll('[data-kz-src]'); if (!srcs.length) return;
-      var code = [].map.call(srcs, function (el) { return dedent(el.innerHTML); }).join('\n\n')
-        .replace(/ data-kz-[a-z-]+="[^"]*"/g, '').replace(/ is-(hover|pressed|focus)/g, '');
+      /* La red neuronal ya dibujada no va al snippet: se copia el <svg data-kz-red> vacío */
+      var code = [].map.call(srcs, function (el) {
+        var c = el.cloneNode(true);
+        c.querySelectorAll('svg[data-kz-red]').forEach(function (r) { r.innerHTML = ''; r.removeAttribute('data-kz-red-ok'); });
+        return dedent(c.innerHTML);
+      }).join('\n\n')
+        .replace(/ data-kz-(?!red=)[a-z-]+="[^"]*"/g, '').replace(/ data-kz-red=""/g, ' data-kz-red').replace(/ is-(hover|pressed|focus)/g, '');
       var d = document.createElement('details'); d.className = 'kz-code';
       d.innerHTML = '<summary>' + KZ.icon('chevron-right', 'kz-icon--s') + 'Ver código HTML</summary>' +
         '<button type="button" class="kz-btn kz-btn--secondary kz-btn--s kz-code__copy">' + KZ.icon('copy') + 'Copiar</button>' +
@@ -224,7 +235,7 @@
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
   KZ.contrast = function (a, b) { var l1 = lum(hexToRgb(a)), l2 = lum(hexToRgb(b)); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
-  KZ.readableOn = function (bg) { return KZ.contrast(bg, '#081020') >= KZ.contrast(bg, '#FFFFFF') ? '#081020' : '#FFFFFF'; };
+  KZ.readableOn = function (bg) { return KZ.contrast(bg, '#000000') >= KZ.contrast(bg, '#FFFFFF') ? '#000000' : '#FFFFFF'; };
   function cssVar(name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); }
   KZ.cssVar = cssVar;
 
@@ -249,12 +260,12 @@
   function renderScales(box) {
     var names = box.getAttribute('data-kz-scales').split(',');
     var steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
-    var labels = { cyan: 'Cyan', blue: 'Blue · Info', violet: 'Violet', neutral: 'Neutral', success: 'Success', warning: 'Warning', critical: 'Critical' };
+    var labels = { cyan: 'Cyan · actividad', neutral: 'Neutral · Cloud Dancer', success: 'Success', warning: 'Warning', critical: 'Critical', info: 'Info' };
     box.innerHTML = names.map(function (n) {
-      return '<div class="kz-print-keep"><div class="kz-scale__label">' + (labels[n] || n) + '<span>500 = token exacto · clic para copiar</span></div><div class="kz-scale">' +
+      return '<div class="kz-print-keep"><div class="kz-scale__label">' + (labels[n] || n) + '<span>' + (n === 'neutral' ? '100 = Cloud Dancer · 400 y 700 = secundarios' : '400 = token oscuro · 700 = token claro') + ' · clic para copiar</span></div><div class="kz-scale">' +
         steps.map(function (s) {
           var hex = cssVar('--kz-' + n + '-' + s).toUpperCase(), fg = KZ.readableOn(hex);
-          return '<button type="button" class="kz-scale__step' + (s === 500 ? ' is-base' : '') + '" style="background:' + hex + ';color:' + fg + '" data-kz-copy="' + hex + '" aria-label="' + n + ' ' + s + ' ' + hex + ', copiar"><span>' + s + '</span><span>' + hex + '</span></button>';
+          return '<button type="button" class="kz-scale__step' + ((n === 'neutral' ? (s === 100 || s === 400 || s === 700) : (s === 400 || s === 700)) ? ' is-base' : '') + '" style="background:' + hex + ';color:' + fg + '" data-kz-copy="' + hex + '" aria-label="' + n + ' ' + s + ' ' + hex + ', copiar"><span>' + s + '</span><span>' + hex + '</span></button>';
         }).join('') + '</div></div>';
     }).join('');
   }
@@ -269,7 +280,7 @@
         return '<div class="kz-semantic__row"><i style="background:' + v + '"></i><span>--kz-c-' + n + '</span><span>' + v.replace(/\s/g, '') + '</span></div>';
       }).join('');
       probe.remove();
-      var bg = t === 'dark' ? '#081020' : '#FFFFFF', fg = t === 'dark' ? '#F8FAFC' : '#081020';
+      var bg = t === 'dark' ? '#000000' : '#F0EEE9', fg = t === 'dark' ? '#F0EEE9' : '#121212';
       return '<div class="kz-semantic__col" data-theme="' + t + '" style="background:' + bg + ';color:' + fg + '"><div class="kz-overline">Tema ' + (t === 'dark' ? 'oscuro' : 'claro') + '</div>' + rows + '</div>';
     });
     box.innerHTML = cols.join('');

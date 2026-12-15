@@ -5,14 +5,16 @@ Sin «™» hasta la revisión en la SIC.
 
 | Archivo | Uso |
 |---|---|
-| `logo-symbol.svg` | Isotipo «Neural Orbit» a color (redes, avatar, encabezados). |
-| `logo-primary.svg` | Isotipo + KORTEZA + lema, sobre fondo oscuro. |
+| `logo-symbol.svg` | Isotipo «Neural Orbit» para fondo negro: órbita en degradado de cian a cian, núcleo Cloud Dancer. |
+| `logo-symbol-light.svg` | El mismo isotipo para fondo claro: órbita en degradado de cian profundo, núcleo tinta. |
+| `logo-primary.svg` | Isotipo + KORTEZA + lema, para fondo negro. |
 | `logo-monochrome.svg` | Un solo color (`currentColor`): sellos, impresión, fondos claros. |
-| `favicon.svg` | Ícono de pestaña: fondo Deep Space y trazo más grueso para 16-32 px. |
+| `favicon.svg` | Ícono de pestaña: fondo negro y trazo más grueso para 16-32 px. |
 | `tokens.css` | Colores y tipografías: la fuente única de la marca. |
 | `fonts/` | Fuentes empaquetadas en woff2 (latin y latin-ext, sin red): Ubuntu 300/400/500/700 e itálica 400, Inter y JetBrains Mono variables (400-700). `fonts.css` trae los `@font-face`; licencias en `UFL.txt` (Ubuntu) y `OFL.txt` (Inter y JetBrains Mono). |
 | `banner.html` | Banner 1344×756 para la landing y redes; se exporta a PNG con un navegador sin ventana. |
-| `manual/index.html` | **Manual de marca e identidad**: posicionamiento, isotipo, logotipo, construcción, tamaños, versiones, usos incorrectos, paleta, degradado, tipografía, iconografía, voz y aplicaciones. |
+| `red-neuronal.js` | Motivo de fondo: red de neuronas determinista (semilla fija) en un `<svg data-kz-red>`; estructura en `currentColor`, lo activo en cian, pulsos que respetan `prefers-reduced-motion`. |
+| `manual/index.html` | **Manual de marca e identidad**: posicionamiento, isotipo, logotipo, construcción, tamaños, versiones, usos incorrectos, paleta, «El cian es actividad», tipografía, iconografía, voz y aplicaciones. |
 | `manual/design-system.html` | **Design System (Atomic Design)**: fundamentos (escalas 50-900, semánticos oscuro/claro, contraste WCAG en vivo, espacio, radios, elevación, texto), átomos, moléculas y organismos vivos con «Úsalo / Evítalo» y su HTML copiable. |
 | `manual/korteza.css` | Hoja del sistema sobre `tokens.css`: escalas, variables semánticas `--kz-c-*`, tema oscuro y claro (`data-theme="light"`), componentes `kz-` e impresión A4 horizontal. |
 | `manual/korteza.js` | Sin dependencias: tema (recordado y según el sistema), íconos, tabs, toast, modal, copiar HEX, menú lateral y tabla de contraste. |
@@ -33,19 +35,31 @@ Desde la raíz del repo, en **PowerShell** (no Git Bash, que convierte las rutas
 ```powershell
 powershell -ExecutionPolicy Bypass -File brand\generar-pdf.ps1
 ```
-Imprime en tema oscuro, A4 horizontal, una sección por página. En el PDF el texto degradado sale en color sólido
-(Chrome dibuja marcos finos con `background-clip: text`) y el banner sale de `pdf/banner.png`, no del iframe animado.
+Imprime en tema oscuro, A4 horizontal, una sección por página. El banner sale de `pdf/banner.png`, no del iframe
+animado; la red neuronal se imprime quieta.
 
 ## Reglas
-- **El degradado** `#00D4FF → #397BFF → #985CFF` se usa solo en el isotipo, la acción principal y un acento por pantalla.
-- **Fondo:** Deep Space `#081020`, superficies `#171F32`. Texto `#F8FAFC`, secundario `#A9B4CC`.
-- **Tipografía:** Ubuntu (títulos y logotipo; 300, 400, 500, 700), Inter (interfaz), JetBrains Mono (datos y código).
+- **Paleta «Implante»:** fondo negro `#000000`, superficies `#0E0E0F`, líneas `#262628`. Texto **Cloud Dancer**
+  `#F0EEE9` (PANTONE 11-4201), nunca blanco puro; secundario `#A8A59E`. Sin violeta ni azul marino.
+- **El cian `#2DDCEB` es el único color de actividad**: la órbita del logo, lo que se enciende (sinapsis, en vivo),
+  la acción principal (una por pantalla) y el foco. Si no está activo, no es cian.
+- **El único degradado es el del logo**, en la órbita del isotipo y de cian a cian a 135°: `#7AF0F7 → #2DDCEB → #0FA3B5`
+  en oscuro (`--kz-logo-gradient`) y `#1096A5 → #0B6C77 → #084F57` en claro (`--kz-logo-gradient-light`). Nunca hacia
+  azul ni violeta. Botones, texto, fondos, bordes y la red van en cian sólido. El núcleo del isotipo es sólido:
+  Cloud Dancer en oscuro, tinta `#121212` en claro.
+- **Texto sobre el cian, siempre negro** (12,55:1); el blanco da 1,67:1 y el Cloud Dancer 1,44:1.
+- **Tema claro:** fondo Cloud Dancer `#F0EEE9`, superficies blancas, texto tinta `#121212`, secundario `#55524C`; el cian
+  pasa a **cian profundo `#0B6C77`** (5,29:1 sobre el fondo) con texto blanco encima (6,13:1).
+- **La red neuronal es fondo** (banner, portadas, landing): líneas finas en el color del texto, muy tenues, y el cian
+  solo en lo que se enciende. Nunca como logo.
+- **Tipografía:** Ubuntu (títulos ligeros 300-400 y logotipo 700), Inter (interfaz), JetBrains Mono (datos y código).
   Siempre desde `fonts/fonts.css`, nunca desde Google Fonts: la marca funciona sin red.
 - **Lema:** «Intelligence in Motion.» El cierre en español es «Organiza. Decide. Ejecuta. Aprende.».
 - **Los textos solo prometen lo que el código hace.** Nada de «evita todos los errores» ni «trazabilidad total»
   (auditoría externa del 13/12, H1 y H11).
 - **Nunca un cerebro como símbolo principal**: la marca es la órbita, que tiene que leerse a 24 px.
-- **Texto sobre el degradado, siempre Deep Space** (4,80:1 en el violeta; el blanco sobre cian da 1,77:1).
-- **Tema claro:** cian, azul y violeta solo como acento; el texto de marca es Blue 700 `#2652A9`.
-- **Estados:** Vigente = Success, Vencido = Critical, En QA = Info (azul), Bloqueado = Warning.
+- **Estados:** Vigente = Success, Vencido = Critical, En QA = Info, Bloqueado = Warning. Solo comunican estados.
 - **Datos de ejemplo siempre ficticios:** Ana Ejemplo, Proyecto Demo, DEMO-123.
+- Histórico: hasta el 14/12/2026 la paleta fue «Intelligence Spectrum» (degradado cian → azul → violeta sobre azul
+  marino); se retiró porque se veía genérica. `tokens.css` conserva alias deprecados (`--kz-gradient`,
+  `--kz-deep-space`, `--kz-light`) solo para que la landing no se rompa: ya apuntan a la paleta nueva.
