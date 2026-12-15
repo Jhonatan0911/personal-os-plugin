@@ -73,14 +73,6 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
-  /* Alias deprecados: la landing (index.html de la raíz) aún los usa. No usar en piezas nuevas.
-     --kz-gradient ya no es un degradado: es el cian sólido escrito como imagen para no romper
-     background-clip:text ni border-image. */
-  --kz-deep-space: var(--kz-black);
-  --kz-light: var(--kz-cloud);
-  --kz-cyan-dot: var(--kz-cyan);
-  --kz-gradient: linear-gradient(var(--kz-cyan), var(--kz-cyan));
-
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
@@ -252,8 +244,6 @@ code, kbd, pre, .kz-mono, .kz-semantic__row, .kz-swatch__val, .kz-space-row, .kz
 .kz-muted { color: var(--kz-c-text-2); }
 .kz-mono--s { font-size: var(--kz-fs-xs); }
 .kz-strong { color: var(--kz-c-text); font-weight: 600; }
-/* Alias deprecado (la landing aún lo usa): ya no hay texto degradado, es el color de acento sólido */
-.kz-gradient-text { color: var(--kz-c-text-brand); }
 /* Isotipo que sigue al tema: <svg class="kz-logo__mark"><use href="#kz-mark"/></svg>. El símbolo #kz-mark
    (en la página) pinta la órbita con --kz-c-mark-orbit y el núcleo con --kz-c-mark-dot. */
 
@@ -556,14 +546,14 @@ code, kbd, pre, .kz-mono, .kz-semantic__row, .kz-swatch__val, .kz-space-row, .kz
 .kz-health__state--ok { color: var(--kz-c-success-text); } .kz-health__state--degradado { color: var(--kz-c-warning-text); } .kz-health__state--caido { color: var(--kz-c-critical-text); }
 
 /* ---- Modal ---- */
-.kz-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: var(--kz-c-overlay); backdrop-filter: blur(3px); }
+.kz-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: var(--kz-c-overlay); }
 .kz-modal[hidden] { display: none; }
 .kz-modal__dialog { width: min(100%, 460px); max-height: calc(100vh - 32px); overflow: auto; background: var(--kz-c-surface-raised); border: 1px solid var(--kz-c-border-strong); border-radius: var(--kz-radius-xl); box-shadow: var(--kz-shadow-3); padding: 24px; display: grid; gap: 14px; animation: kz-modal-in .2s var(--kz-ease); }
 .kz-modal__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--kz-c-critical-subtle); color: var(--kz-c-critical-text); }
 .kz-modal__title { font: var(--kz-text-h4); }
 .kz-modal__text { color: var(--kz-c-text-2); font: var(--kz-text-body); }
 .kz-modal__actions { display: flex; flex-wrap: wrap-reverse; justify-content: flex-end; gap: 8px; padding-top: 6px; }
-.kz-modal--inline { position: static; background: none; backdrop-filter: none; padding: 0; place-items: start; }
+.kz-modal--inline { position: static; background: none; padding: 0; place-items: start; }
 .kz-modal--inline .kz-modal__dialog { animation: none; }
 @keyframes kz-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 body.kz-has-modal { overflow: hidden; }

@@ -71,5 +71,5 @@ animado; la red neuronal se imprime quieta.
 - **Estados:** Vigente = Success, Vencido = Critical, En QA = Info, Bloqueado = Warning. Solo comunican estados.
 - **Datos de ejemplo siempre ficticios:** Ana Ejemplo, Proyecto Demo, DEMO-123.
 - Histórico: hasta el 14/12/2026 la paleta fue «Intelligence Spectrum» (degradado cian → azul → violeta sobre azul
-  marino); se retiró porque se veía genérica. `tokens.css` conserva alias deprecados (`--kz-gradient`,
-  `--kz-deep-space`, `--kz-light`) solo para que la landing no se rompa: ya apuntan a la paleta nueva.
+  marino); se retiró porque se veía genérica. Sus alias (`--kz-gradient`, `--kz-deep-space`, `--kz-light`,
+  `--kz-cyan-dot`, `.kz-gradient-text`) se retiraron el 15/12/2026, cuando la landing y la consola dejaron de usarlos.

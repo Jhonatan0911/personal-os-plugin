@@ -36,14 +36,6 @@
   --kz-warning-deep: #8A5A00;
   --kz-info-deep: #24599E;
 
-  /* Alias deprecados: la landing (index.html de la raíz) aún los usa. No usar en piezas nuevas.
-     --kz-gradient ya no es un degradado: es el cian sólido escrito como imagen para no romper
-     background-clip:text ni border-image. */
-  --kz-deep-space: var(--kz-black);
-  --kz-light: var(--kz-cloud);
-  --kz-cyan-dot: var(--kz-cyan);
-  --kz-gradient: linear-gradient(var(--kz-cyan), var(--kz-cyan));
-
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
