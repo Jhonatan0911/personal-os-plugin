@@ -39,6 +39,10 @@
 .osm-acc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:0 28px}
 .osm-b{appearance:none;text-align:left;display:flex;flex-direction:column;gap:3px;background:transparent;border:0;border-bottom:1px solid var(--kz-c-border);border-radius:0;padding:12px 4px;min-height:44px;color:var(--kz-c-text);font:inherit;cursor:pointer;transition:background var(--kz-dur)}
 .osm-b:hover{background:var(--kz-c-hover)}.osm-b b{font-size:var(--kz-fs-s);font-weight:600}.osm-b span{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
+.osm-b:has(>.osm-b-v){flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+.osm-b .osm-b-t{display:flex;flex-direction:column;gap:3px;min-width:0;color:inherit}.osm-b .osm-b-t b{color:var(--kz-c-text)}
+.osm-b .osm-b-v{flex:none;font:600 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text);border:1px solid var(--kz-c-border-strong);border-radius:var(--kz-radius-md,10px);padding:6px 14px;min-height:36px;display:inline-flex;align-items:center}
+.osm-b:hover .osm-b-v{border-color:var(--kz-c-text)}
 .osm-b[aria-busy=true]{color:var(--kz-c-text-2);cursor:progress}
 /* Botones: los del DS (kz-btn). Solo el matiz de peligro (texto crítico) y el de quitar son propios de la app. */
 .kz-btn.peligro{color:var(--kz-c-critical-text);border-color:color-mix(in srgb,var(--kz-c-critical-text) 55%,transparent)}
@@ -83,7 +87,7 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 
 /* ==================================================================== CONFIG (propuesta A) */
 #view-config{--sp-1:var(--kz-space-1);--sp-2:var(--kz-space-2);--sp-3:var(--kz-space-3);--sp-4:var(--kz-space-4);--sp-5:var(--kz-space-6);--sp-6:var(--kz-space-8)}
-#view-config .osm-cfg{width:min(var(--kz-ret-ancho),100%);margin:0;gap:0;padding:var(--sp-5) var(--kz-ret-pad) var(--sp-6);font:var(--kz-fs-s)/1.5 var(--kz-font-ui);scroll-padding-bottom:96px}
+#view-config .osm-cfg{width:100%;margin:0;gap:0;padding:var(--sp-5) var(--kz-ret-pad) var(--sp-6);font:var(--kz-fs-s)/1.5 var(--kz-font-ui);scroll-padding-bottom:96px}
 .osm-cfg>*{flex-shrink:0}
 .osm-cfg-h{margin:0 0 var(--sp-1);font:var(--kz-text-h1);color:var(--kz-c-text)}
 .osm-lede{margin:0 0 var(--sp-5);font-size:var(--kz-fs-s);color:var(--kz-c-text-2);max-width:70ch}
@@ -102,6 +106,10 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 /* lista + ficha */
 .osm-split{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:var(--sp-6);align-items:start}
 .osm-lista{position:relative;display:flex;flex-direction:column;min-width:0}
+/* lista vacía: un solo vacío a todo el ancho; la ficha solo aparece cuando hay un formulario (p. ej. conexión nueva) */
+.osm-split-vacio .osm-search{display:none}
+.osm-split-vacio:has(>.osm-det>.osm-vacio-caja:only-child){grid-template-columns:1fr}
+.osm-split-vacio>.osm-det:has(>.osm-vacio-caja:only-child){display:none}
 .osm-det{min-width:0}
 /* escritorio: la ficha se queda a la vista junto a la lista y se desplaza sola si es larga (al elegir no se mueve la página) */
 @media (min-width:901px){.osm-det{position:sticky;top:0;max-height:var(--cfg-h,80vh);overflow:auto;overscroll-behavior:contain;padding-right:var(--sp-2)}}
@@ -112,6 +120,7 @@ button.osm-saltar:focus{position:static;width:auto;height:auto;overflow:visible;
 .osm-cuenta{font:var(--kz-text-caption);color:var(--kz-c-text-2);margin:0 var(--sp-3) var(--sp-1)}
 .osm-grp{display:flex;align-items:center;gap:6px;margin:var(--sp-4) 0 var(--sp-1);padding:0 var(--sp-3);font:600 var(--kz-fs-s)/1.4 var(--kz-font-ui);color:var(--kz-c-text-2)}
 .osm-grp:first-of-type{margin-top:var(--sp-2)}
+.osm-grp-n{font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
 .osm-ul{list-style:none;margin:0;padding:0}
 /* fila: sin borde en reposo; seleccionada con fondo suave y filete en el color del texto (la selección no es actividad) */
 .osm-row{appearance:none;position:relative;display:flex;align-items:flex-start;gap:var(--sp-3);width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:10px var(--sp-3);color:var(--kz-c-text);font:inherit;cursor:pointer;transition:background .15s}
@@ -346,6 +355,7 @@ table.osm-perm{width:100%;border-collapse:collapse}
 .osm-mc-chk{margin-top:var(--sp-2)}
 /* ayuda «?» */
 .osm-ayuda{appearance:none;position:relative;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid var(--kz-c-control-border);background:transparent;color:var(--kz-c-text-2);font:600 var(--kz-fs-s) var(--kz-font-ui);cursor:pointer}
+  @media (max-width:600px){.osm-ayuda{width:44px;height:44px}}
 .osm-ayuda::after{content:"";position:absolute;inset:-8px}
 .osm-ayuda:hover{border-color:var(--kz-c-text-2);background:var(--kz-c-hover);color:var(--kz-c-text)}.osm-ayuda:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 dialog.osm-dlg.ancho{max-width:600px}
@@ -483,7 +493,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       const of = ofEncendida() ? (vOficina.classList.contains("active") ? "oficina corriendo" : "oficina en pausa") : "oficina apagada";
       // En el pie, una frase de usuario; el desglose (servidor y página) queda en el detalle al pasar el cursor.
       const total = (srv || 0) + (pag || 0);
-      r.textContent = "· " + [total ? `Korteza usa unos ${total} MB de memoria` : null, of].filter(Boolean).join(" · ");
+      r.textContent = [total ? `Korteza usa unos ${total} MB de memoria` : null, of].filter(Boolean).join(" · ");
       r.title = "Detalle: " + [srv != null ? `servidor local ${srv} MB (memoria real del proceso)` : null, pag != null ? `esta página ~${pag} MB (memoria JavaScript que reporta el navegador; no incluye GPU)` : null].filter(Boolean).join(" · ") + ". La oficina solo consume mientras su pestaña está abierta y encendida.";
     } catch (_) { /* el pie nunca rompe la consola */ }
   }
@@ -491,12 +501,12 @@ dialog.osm-dlg.ancho{max-width:600px}
   const decir = (t, tono) => { const l = $("#osm-linea"); l.textContent = t ? "· " + t : ""; l.className = tono || ""; };
 
   const dlg = el("dialog", { className: "osm-dlg kz-modal__dialog" }, el("h2", { className: "kz-modal__title" }), el("p", { className: "kz-modal__text" }),
-    el("div", { className: "kz-modal__actions" }, el("button", { type: "button", className: "kz-btn kz-btn--secondary", textContent: "Cancelar" }), el("button", { type: "button", className: "kz-btn kz-btn--primary", textContent: "Sí, hacerlo" })));
+    el("div", { className: "kz-modal__actions" }, el("button", { type: "button", className: "kz-btn kz-btn--secondary", textContent: "Cancelar" }), el("button", { type: "button", className: "kz-btn kz-btn--primary", textContent: "Confirmar" })));
   document.body.append(dlg);
   function confirmar(titulo, texto, textoSi) {
     dlg.querySelector("h2").textContent = titulo; dlg.querySelector("p").textContent = texto;
     const [no, si] = dlg.querySelectorAll("button");
-    si.textContent = textoSi || "Sí, hacerlo";
+    si.textContent = textoSi || "Confirmar";
     return new Promise((ok) => {
       const fin = (v) => { dlg.close(); si.onclick = no.onclick = null; ok(v); };
       si.onclick = () => fin(true); no.onclick = () => fin(false);
@@ -521,7 +531,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   }
   async function correr(id, o) {
     o = o || {};
-    if (o.confirmar && !(await confirmar(o.etiqueta || id, o.confirmar))) return;
+    if (o.confirmar && !(await confirmar(o.etiqueta || id, o.confirmar, o.verbo || o.etiqueta || "Confirmar"))) return;
     if (o.boton) o.boton.setAttribute("aria-busy", "true");
     decir(`${o.etiqueta || id}: en marcha…`, "trab");
     try {
@@ -578,8 +588,8 @@ dialog.osm-dlg.ancho{max-width:600px}
 
     const valorDe = (id) => (inds.find((i) => i.id === id) || {}).valor;
     const cumple = (c) => c && valorDe(c.indicador) === c.valor;
+    // «Reconstruir la consola» vive solo en Ajustes › Mantenimiento (Salud enlaza ahí): aquí no se repite.
     const propias = [
-      { id: "consola-build", etiqueta: "Reconstruir la consola", ayuda: "relee el estado y regenera los datos de esta vista", recargar: true },
       { id: "abrir", etiqueta: "Tablero del día", ayuda: "abre la vista del día", cuerpo: { destino: "tablero" } },
       { id: "abrir", etiqueta: "Bitácora de hoy", ayuda: "abre la nota de hoy", cuerpo: { destino: "bitacora-hoy" } },
       { id: "abrir", etiqueta: "Carpeta de estado", ayuda: "abre la carpeta de tu estado en el explorador", cuerpo: { destino: "estado" } },
@@ -589,7 +599,11 @@ dialog.osm-dlg.ancho{max-width:600px}
     // deshabilitado mientras corren (lo maneja salud.js por data-trabajo) y un segundo clic no lanza otro.
     const COMO_TRABAJO = { brief: "brief-consola", barrido: "barrido-ahora", sueno: "sueno-lanzar" };
     pAcc.replaceChildren(...propias.concat(delUsuario).map((a) => {
-      const b = el("button", { type: "button", className: "osm-b" }, el("b", { textContent: a.etiqueta }), el("span", { textContent: a.ayuda || "" }));
+      // La fila entera es el botón; a la derecha dice qué hace al pulsarla (Abrir o Ejecutar).
+      const verbo = a.id === "abrir" ? "Abrir" : "Ejecutar";
+      const b = el("button", { type: "button", className: "osm-b" }, el("span", { className: "osm-b-t" }, el("b", { textContent: a.etiqueta }), el("span", { textContent: a.ayuda || "" })),
+        el("span", { className: "osm-b-v", textContent: verbo, ariaHidden: "true" }));
+      b.setAttribute("aria-label", `${verbo}: ${a.etiqueta}${a.ayuda ? ", " + a.ayuda : ""}`);
       const idReal = COMO_TRABAJO[a.id] || a.id;
       if (COMO_TRABAJO[a.id]) b.dataset.trabajo = a.id;
       b.addEventListener("click", async () => {
@@ -685,7 +699,10 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Reintentar", onclick: reintentar }),
       el("details", {}, el("summary", { textContent: "Detalle técnico" }), el("code", { textContent: String(e && e.message || e) })))));
   };
+  // El componente de vacío de toda la consola: título, una línea y, si hay, su acción. Lo usan también Uso, Timesheet
+  // y Terminal por KZ.vacio (una sola forma de decir «aquí todavía no hay nada»).
   const vacio = (titulo, texto, ...acciones) => el("div", { className: "osm-vacio-caja" }, el("b", { textContent: titulo }), el("span", { textContent: texto }), ...acciones.filter(Boolean));
+  window.KZ = window.KZ || {}; window.KZ.vacio = vacio;
   const fila = (o) => {   // fila de lista: { titulo, sub, extra, actual, alClic, antes }
     const b = el("button", { type: "button", className: "osm-row" }, o.antes || "",
       el("span", { className: "osm-row-c" }, el("span", { className: "osm-row-t", textContent: o.titulo }), o.sub ? el("span", { className: "osm-row-s", textContent: o.sub }) : "", o.debajo || ""),
@@ -825,7 +842,13 @@ dialog.osm-dlg.ancho{max-width:600px}
   const ag = { datos: null, actual: null, sucio: false, filtro: "" };
   const agLista = el("div", {});
   const agDet = el("div", { className: "osm-det" });
-  const bNuevo = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "+ Nuevo agente" });
+  // Mientras la lista carga no hay con qué validar el nombre del agente nuevo: el botón espera.
+  const bNuevo = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cargando…", disabled: true });
+  const bNuevoListo = () => { bNuevo.disabled = false; bNuevo.textContent = "+ Nuevo agente"; };
+  // En pantalla, el nombre legible; el identificador del archivo queda como dato tenue.
+  const MAYUS = { jira: "Jira", outlook: "Outlook", teams: "Teams", claude: "Claude", code: "Code", pr: "PR", bd: "BD", ui: "UI", ux: "UX", sql: "SQL" };
+  const tituloAg = (a) => (window.IdentidadAgente && window.IdentidadAgente.titulo) ? window.IdentidadAgente.titulo(a) : a.oficio || String(a.nombre || "").split(/[-_\s]+/).filter(Boolean)
+    .map((p, i) => MAYUS[p.toLowerCase()] || (i ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())).join(" ");
   const vacioDet = () => agDet.replaceChildren(vacio("Elige un agente", "Verás su oficio, su objetivo, sus límites y su memoria. Los tuyos se editan aquí; los demás tienen candado. Para crear uno, usa «+ Nuevo agente»."));
   vacioDet();
   paneles.agentes.append(
@@ -837,7 +860,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     if (!ag.datos) conEsqueleto(agLista, 4);
     try { const r = await fetch("/api/config/agentes"); if (!r.ok) throw new Error("respuesta " + r.status); ag.datos = await r.json(); marcaVisible(ag.datos.agentes); }
     catch (e) { errorCarga(agLista, "los agentes", e, () => agCargar(sel)); return; }
-    agLista.removeAttribute("aria-busy");
+    agLista.removeAttribute("aria-busy"); bNuevoListo();
     cuentas.agentes.textContent = ag.datos.agentes.length;
     agPintar();
     const quiere = sel || (!ag.restaurado && ag.pedido) || (!ag.restaurado && ult.ag);
@@ -859,7 +882,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       hay += l.length;
       const tieneActual = ag.actual && l.some((a) => a.nombre === ag.actual.nombre);
       const sec = el("details", { className: "osm-g", open: q || tieneActual ? true : l.length <= 5 });
-      const sum = el("summary", { className: "osm-grp" }, `${FAMILIAS[g].titulo} · ${l.length}`);
+      const sum = el("summary", { className: "osm-grp" }, FAMILIAS[g].titulo, el("span", { className: "osm-grp-n", textContent: String(l.length) }));
       if (g !== "mios") sum.append(svg("candado"));
       sec.append(sum);
       if (FAMILIA_NOTA[g]) sec.append(el("p", { className: "osm-grp-nota", textContent: FAMILIA_NOTA[g] }));
@@ -867,9 +890,9 @@ dialog.osm-dlg.ancho{max-width:600px}
       sec.append(el("ul", { className: "osm-ul" }, ...l.map((a) => {
         const t = actDe(a.nombre);
         const est = el("span", {}); est.dataset.estadoDe = a.nombre;
-        return fila({ antes: mascota(a, 34), titulo: a.nombre, sub: a.lema ? `«${a.lema}»` : a.oficio || a.que_hace || "",
-          debajo: el("span", { className: "osm-row-d" }, est, t && t.usos7 ? ` · ${t.usos7} esta semana` : ""),
-          actual: ag.actual && ag.actual.nombre === a.nombre, title: a.que_hace || "", alClic: () => agVer(a) });
+        return fila({ antes: mascota(a, 34), titulo: tituloAg(a), sub: a.lema ? `«${a.lema}»` : a.que_hace || "",
+          debajo: el("span", { className: "osm-row-d" }, est, t && t.usos7 ? `, ${t.usos7} esta semana` : ""),
+          actual: ag.actual && ag.actual.nombre === a.nombre, title: a.nombre + (a.que_hace ? ": " + a.que_hace : ""), alClic: () => agVer(a) });
       })));
       hijos.push(sec);
     }
@@ -877,7 +900,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     agLista.replaceChildren(...hijos);
     aplicarEstados();
   }
-  const agPuede = async () => !ag.sucio || confirmar("Cambios sin guardar", "Tienes cambios sin guardar en este agente. ¿Los descartas?");
+  const agPuede = async () => !ag.sucio || confirmar("Cambios sin guardar", "Tienes cambios sin guardar en este agente. ¿Los descartas?", "Descartar cambios");
 
   async function agVer(a, forzar, restaurando) {
     if (!forzar && !(await agPuede())) return;
@@ -891,7 +914,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       a.memoria ? el("span", { className: "osm-pill" }, svg("memoria"), "Con memoria") : null);
     const estado = el("span", { className: "osm-row-e" }); estado.dataset.estadoDe = a.nombre;
     const heroe = el("div", { className: "osm-heroe" }, mascota(a, 96),
-      el("div", { className: "osm-min0" }, el("h3", { className: "osm-ficha-h", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
+      el("div", { className: "osm-min0" }, el("h3", { className: "osm-ficha-h", textContent: tituloAg(a) }), el("span", { className: "osm-slug", title: "Identificador del agente", textContent: a.nombre }), a.lema ? el("p", { className: "osm-lema", textContent: `«${a.lema}»` }) : null, pills,
         el("p", { className: "osm-etq osm-mt2" }, estado)));
     const herr = a.herramientas || [];
     const equipo = el("div", { className: "osm-herr" }, ...(herr.length ? herr : ["todas (hereda las de la sesión)"]).map((h) => el("span", { className: "osm-pill mono" + (RIESGO.escribe.has(h) ? " w" : RIESGO.ejecuta.has(h) ? " x" : ""), textContent: h, title: RIESGO.escribe.has(h) ? "escribe archivos" : RIESGO.ejecuta.has(h) ? "ejecuta comandos" : "" })));
@@ -941,7 +964,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       el("div", { className: "osm-ver osm-ver-alto", textContent: r.contenido || "" }),
       editable ? el("div", { className: "osm-pg" },
         el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--ghost q", textContent: "Borrar", onclick: async () => {
-          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente."))) return;
+          if (!(await confirmar(`Borrar «${f.titulo}»`, "Se mueve a la papelera de Korteza y sale del índice del agente.", "Borrar"))) return;
           const x = await accion("agente-conocimiento-borrar", { agente: a.nombre, slug: f.ruta.split("/")[1].slice(0, -3) }); decir(x.mensaje, x.ok ? "ok" : "error"); if (x.ok) agVer(a, true);
         } }), el("span", { className: "est" }),
         el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Editar", onclick: () => agConocimiento(a, { slug: f.ruta.split("/")[1].slice(0, -3), titulo: f.titulo, contenido: r.contenido }) })) : "");
@@ -1011,7 +1034,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     P.limpio();
     const bG = P.g, bD = P.d, bB = P.q;
     const f = el("div", {},
-      el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: nuevo ? "Nuevo agente" : `Ficha de ${a.nombre}` }), el("span", { className: "osm-slug", textContent: nuevo ? "nuevo · tuyo" : "tuyo" })), err, prev,
+      el("div", { className: "osm-det-h" }, el("h3", { className: "osm-ficha-h", textContent: nuevo ? "Nuevo agente" : `Ficha de ${tituloAg(a)}` }), el("span", { className: "osm-slug", textContent: nuevo ? "Tuyo, sin guardar" : a.nombre })), err, prev,
       el("div", { className: "osm-rej" }, campo("Nombre", iN, "Minúsculas, números y guiones. Es como Claude lo invoca."), campo("Oficio", iOf, "La etiqueta bajo el nombre.")),
       campo("Lema", iLe, "Su personalidad en una línea."),
       el("div", { className: "osm-rej" }, el("div", { className: "osm-f" }, el("span", { className: "l", textContent: "Color (el oficial de Claude Code)" }), colores), campo("Accesorio", iAc)),
@@ -1040,7 +1063,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       finally { bG.removeAttribute("aria-busy"); }
     });
     if (bB) bB.addEventListener("click", async () => {
-      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera de Korteza (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva."))) return;
+      if (!(await confirmar(`Borrar «${a.nombre}»`, "Se mueve a la papelera de Korteza (no se pierde) y Claude Code deja de usarlo en unos segundos. Su memoria se conserva.", "Borrar agente"))) return;
       const r = await accion("agente-borrar", { nombre: a.nombre }); decir(r.mensaje, r.ok ? "ok" : "error");
       if (r.ok) { ag.sucio = false; ag.actual = null; vacioDet(); await agCargar(); }
     });
@@ -1249,7 +1272,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   });
   ppTodo.addEventListener("click", async () => {
     const n = ppEfectivos().size; if (!n) return;
-    if (!(await confirmar("Generar todo el paquete", `Vuelven a generarse y a exigirse los ${n} entregables que tenías apagados. Se guarda al aceptar y puedes deshacerlo durante 10 segundos.`))) return;
+    if (!(await confirmar("Generar todo el paquete", `Vuelven a generarse y a exigirse los ${n} entregables que tenías apagados. Se guarda al aceptar y puedes deshacerlo durante 10 segundos.`, "Generar todo"))) return;
     await ppGuardar([], null, true); ppAvisoHijo.textContent = "";
   });
 
@@ -1313,7 +1336,10 @@ dialog.osm-dlg.ancho{max-width:600px}
   }
   function bdPintar() {
     const todas = bd.datos.conexiones || [];
-    if (!todas.length) { bdLista.replaceChildren(vacio("No hay conexiones todavía", "Crea la primera con «+ Nueva conexión»: su servidor, usuario y permisos.")); return; }
+    // Sin conexiones: un solo vacío con su acción (sin buscador ni «Elige una conexión» al lado).
+    splits.bd.classList.toggle("osm-split-vacio", !todas.length);
+    if (!todas.length) { bdLista.replaceChildren(vacio("No hay conexiones todavía", "Agrega la primera con su servidor, usuario y permisos.",
+      el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Nueva conexión", onclick: () => bdNueva.click() }))); return; }
     const q = bd.filtro || "";
     const l = q ? todas.filter((c) => [c.nombre, ...(c.etiquetas || [])].join(" ").toLowerCase().includes(q)) : todas;
     const hijos = q ? [el("p", { className: "osm-cuenta", role: "status", textContent: l.length ? `${l.length} de ${todas.length}` : `Ninguna conexión coincide con «${q}».` })] : [];
@@ -1329,7 +1355,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   }
   function bdOcultarClave() { clearTimeout(bd.reloj); clearInterval(bd.tic); bd.reloj = null; bd.tic = null; }
   async function bdVer(c, forzar, restaurando) {
-    if (bd.sucio && !forzar && !(await confirmar("Descartar cambios", "Esta conexión tiene cambios sin guardar. ¿Los descartas?"))) return;
+    if (bd.sucio && !forzar && !(await confirmar("Descartar cambios", "Esta conexión tiene cambios sin guardar. ¿Los descartas?", "Descartar cambios"))) return;
     bdOcultarClave();
     bd.actual = c ? c.id : null; bd.sucio = false; bdPintar();
     if (c) { recordar("bd", c.id); if (tabActual === "bd") escribirEnlace("bd", c.id); }
@@ -1403,7 +1429,7 @@ dialog.osm-dlg.ancho{max-width:600px}
         const prender = !sel.has(t);
         const autos = Object.keys(perm).filter((k) => perm[k] === "automatico");
         if (prender && t === "produccion" && autos.length
-          && !(await confirmar("Base de producción con acciones automáticas", `Esta conexión tiene en automático: ${autos.join(", ")}. Si la marcas como producción, Claude lo hará en producción sin preguntarte. ¿La marcas igual?`))) return;
+          && !(await confirmar("Base de producción con acciones automáticas", `Esta conexión tiene en automático: ${autos.join(", ")}. Si la marcas como producción, Claude lo hará en producción sin preguntarte. ¿La marcas igual?`, "Marcar como producción"))) return;
         if (prender) sel.add(t); else sel.delete(t);
         b.setAttribute("aria-pressed", String(prender)); marcar();
       });
@@ -1439,7 +1465,7 @@ dialog.osm-dlg.ancho{max-width:600px}
             r.addEventListener("change", async () => {
               const verbo = a.id === "leer" ? "consultaría" : `haría «${a.nombre.toLowerCase()}»`;
               if (m === "automatico" && sel.has("produccion")
-                && !(await confirmar(`${a.nombre} automático en producción`, `Claude ${verbo} en esta base de producción sin preguntarte. ¿Lo dejas así?`))) {
+                && !(await confirmar(`${a.nombre} automático en producción`, `Claude ${verbo} en esta base de producción sin preguntarte. ¿Lo dejas así?`, "Dejar en automático"))) {
                 const prev = tr.querySelector(`input[value="${perm[a.id]}"]`); if (prev) prev.checked = true; return;
               }
               perm[a.id] = m; tocadoSensible = true; marcar();
@@ -1473,7 +1499,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       return ok;
     };
     P.d.addEventListener("click", async () => {
-      if (bd.sucio && tocadoSensible && !(await confirmar("Descartar cambios", "Cambiaste permisos o la contraseña de esta conexión. Si descartas, se pierden. ¿Los descartas?"))) return;
+      if (bd.sucio && tocadoSensible && !(await confirmar("Descartar cambios", "Cambiaste permisos o la contraseña de esta conexión. Si descartas, se pierden. ¿Los descartas?", "Descartar cambios"))) return;
       bd.sucio = false;
       if (nueva) { bd.actual = null; bdPintar(); bdVacio(); splits.bd.classList.remove("ver-det"); } else bdVer(bd.datos.conexiones.find((x) => x.id === c.id), true, true);
     });
@@ -1493,7 +1519,7 @@ dialog.osm-dlg.ancho{max-width:600px}
       finally { P.g.textContent = "Guardar"; P.g.removeAttribute("aria-busy"); }
     });
     if (P.q) P.q.addEventListener("click", async () => {
-      if (!(await confirmar("Quitar conexión", `«${c.nombre}» sale de la lista. Su archivo se respalda en la papelera de conexiones; si lo usaba otra herramienta, el archivo se queda donde está.`))) return;
+      if (!(await confirmar("Quitar conexión", `«${c.nombre}» sale de la lista. Su archivo se respalda en la papelera de conexiones; si lo usaba otra herramienta, el archivo se queda donde está.`, "Quitar conexión"))) return;
       try {
         const r = await fetch("/api/config/bd/quitar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ id: c.id }) });
         const j = await r.json(); if (!j.ok) throw new Error(j.mensaje);
@@ -1712,7 +1738,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   const mcRefrescarPrevia = () => { const d = mcCaja.querySelector(".osm-tm-der"); if (d) d.replaceWith(mcPrevia()); };
 
   async function mcEditar(x) {
-    if (mc.ed && mc.ed.sucio && !(await confirmar("Cambios sin guardar", `Tienes cambios sin guardar en «${mc.ed.marca.nombre || "la marca nueva"}». ¿Los descartas?`))) return;
+    if (mc.ed && mc.ed.sucio && !(await confirmar("Cambios sin guardar", `Tienes cambios sin guardar en «${mc.ed.marca.nombre || "la marca nueva"}». ¿Los descartas?`, "Descartar cambios"))) return;
     const base = x || mc.datos.marcas.find((y) => y.predeterminada) || mc.datos.marcas[0];
     mc.ed = { id: x ? x.id : null, sucio: false, imgs: {},
       marca: { nombre: x ? x.nombre : "", corto: x ? x.corto : "", lema: x ? x.lema : "", ambito: x ? x.ambito : "laboral", predeterminada: x ? x.predeterminada : false,
@@ -1776,7 +1802,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     const pos = el("select", { id: "osm-mc-pos" }, ...TM_POS.map(([v, t]) => el("option", { value: v, textContent: t, selected: v === mk.marca_agua_posicion })));
     pos.addEventListener("change", () => { mk.marca_agua_posicion = pos.value; mcSucio(); mcRefrescarPrevia(); });
     const cerrar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Cerrar" });
-    cerrar.addEventListener("click", async () => { if (e.sucio && !(await confirmar("Cambios sin guardar", "Si cierras el editor se pierden los cambios de esta marca. ¿Los descartas?"))) return; mc.ed = null; mcPintar(); });
+    cerrar.addEventListener("click", async () => { if (e.sucio && !(await confirmar("Cambios sin guardar", "Si cierras el editor se pierden los cambios de esta marca. ¿Los descartas?", "Descartar cambios"))) return; mc.ed = null; mcPintar(); });
     return el("section", { className: "osm-tm-ed", ariaLabel: "Editar marca" },
       el("div", { className: "osm-cab-fila" }, el("h3", { textContent: e.id ? `Editar «${mk.nombre}»` : "Nueva marca" }), cerrar),
       partir,
@@ -1812,7 +1838,7 @@ dialog.osm-dlg.ancho{max-width:600px}
   mcPie.d.addEventListener("click", () => { const e = mc.ed; if (!e) return; mc.ed = null; mcEditar(e.id ? mc.datos.marcas.find((y) => y.id === e.id) : null); });
   mcPie.q.addEventListener("click", async () => {
     const e = mc.ed; if (!e || !e.id) return;
-    if (!(await confirmar("Quitar marca", `Se borra «${e.marca.nombre}» de tus marcas. Sus imágenes quedan en la carpeta de marcas por si las necesitas.`))) return;
+    if (!(await confirmar("Quitar marca", `Se borra «${e.marca.nombre}» de tus marcas. Sus imágenes quedan en la carpeta de marcas por si las necesitas.`, "Quitar marca"))) return;
     try { mc.datos = await mcEnviar({ accion: "quitar", id: e.id }); mc.ed = null; mc.ver = Date.now(); mc.aviso = "Marca quitada."; mcPintar(); mcRefrescarTerminal(); }
     catch (err) { mcPie.error("No se quitó: " + err.message); }
   });
@@ -1854,7 +1880,7 @@ dialog.osm-dlg.ancho{max-width:600px}
 
   tmPie.d.addEventListener("click", () => { tm.borrador = tmDesdeDatos(); tm.sucio = false; tm.plan = null; tmPintar(); tmPie.limpio(); });
   tmPie.g.addEventListener("click", async () => {
-    if (!tm.borrador.encendido && tm.datos.encendido && !(await confirmar("Apagar el tema de la marca", "Windows Terminal vuelve a sus colores de fábrica, Claude Code deja de cargar el mod en las sesiones nuevas y PowerShell y CMD vuelven a su prompt normal. Puedes volver a prenderlo aquí cuando quieras."))) return;
+    if (!tm.borrador.encendido && tm.datos.encendido && !(await confirmar("Apagar el tema de la marca", "Windows Terminal vuelve a sus colores de fábrica, Claude Code deja de cargar el mod en las sesiones nuevas y PowerShell y CMD vuelven a su prompt normal. Puedes volver a prenderlo aquí cuando quieras.", "Apagar el tema"))) return;
     tmPie.ocupado("Aplicando…"); tmPie.g.setAttribute("aria-busy", "true");
     try {
       const r = await fetch("/api/config/terminal", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(tm.borrador) });
@@ -1903,7 +1929,7 @@ dialog.osm-dlg.ancho{max-width:600px}
     if (!b || b === tabPermitida || b.dataset.view === "config" || !vConfig.classList.contains("active") || !(ag.sucio || bd.sucio)) { tabPermitida = null; return; }
     ev.preventDefault(); ev.stopImmediatePropagation();
     const que = [ag.sucio ? "la ficha del agente" : "", bd.sucio ? "la conexión de base de datos" : ""].filter(Boolean).join(" y ");
-    if (!(await confirmar("Cambios sin guardar", `Tienes cambios sin guardar en ${que}. Si sales de Config se pierden. ¿Los descartas?`))) return;
+    if (!(await confirmar("Cambios sin guardar", `Tienes cambios sin guardar en ${que}. Si sales de Config se pierden. ¿Los descartas?`, "Descartar cambios"))) return;
     ag.sucio = false; bd.sucio = false;
     if (ag.actual) agVer(ag.actual, true, true); else vacioDet();
     const c = bd.actual && bd.datos ? bd.datos.conexiones.find((x) => x.id === bd.actual) : null;

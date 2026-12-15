@@ -147,7 +147,7 @@ if (process.argv.includes('--asegurar')) {
   const terminar = (ok, d, que) => {
     let info = {}; try { info = JSON.parse(d); } catch (_) { /* texto de error */ }
     if (ok) {
-      console.log(`${que}: Personal OS ${info.version || '?'} en ${url}`);
+      console.log(`${que}: Korteza ${info.version || '?'} en ${url}`);
       if (process.platform === 'win32') console.log(`Arranque al iniciar Windows: ${fs.existsSync(LNK_INICIO) ? 'instalado' : 'NO instalado (node os-servidor.js --instalar-tarea)'}`);
       if (process.argv.includes('--abrir')) {
         const n = abrirNavegador(url);
@@ -1276,8 +1276,8 @@ function ultimoSueno() {
 function suenoEstado() { return Object.assign({ disponible: suenoDisponible(), ultimo: ultimoSueno() }, trabajo('sueno')); }
 // Claude resume la semana y propone lecciones: tarda varios minutos
 const suenoLanzar = () => suenoDisponible()
-  ? Object.assign({ disponible: true }, lanzarTrabajo('sueno', { nombre: 'el sueño', trabajando: 'repasando la semana y escribiendo lecciones…', tope: 45 * 60 * 1000 }))
-  : { ok: false, disponible: false, mensaje: C.esWorker() ? 'el sueño corre en el equipo principal' : 'no hay acción «sueno» en config.json → servidor.acciones' };
+  ? Object.assign({ disponible: true }, lanzarTrabajo('sueno', { nombre: 'el repaso semanal', trabajando: 'repasando la semana y escribiendo lecciones…', tope: 45 * 60 * 1000 }))
+  : { ok: false, disponible: false, mensaje: C.esWorker() ? 'el repaso semanal corre en el equipo principal' : 'no hay acción «sueno» en config.json → servidor.acciones' };
 
 // ------------------------------------------------------------------ barrido automático de correo y Teams
 // config.json → correo.barrido_auto = { activo, cada_min, modelo }. El servidor corre la acción `barrido` cada `cada_min`
@@ -1384,7 +1384,7 @@ const PROPIAS = {
   'os-flag': (b) => {
     if (typeof b.activo !== 'boolean') return { ok: false, mensaje: 'falta activo: true|false' };
     fs.writeFileSync(path.join(C.OS_HOME, 'state.flag'), b.activo ? 'active' : 'paused', 'utf8');
-    return { ok: true, mensaje: `Personal OS ${b.activo ? 'activado' : 'pausado'} · aplica desde la próxima sesión` };
+    return { ok: true, mensaje: `Korteza ${b.activo ? 'activado' : 'pausado'} · aplica desde la próxima sesión` };
   },
   exigencia: (b) => {
     const n = require('./exigencia.js').fijar(b.nivel);
@@ -1500,7 +1500,7 @@ function saludSistema() {
     : { estado: esDeHoy(datos) ? 'ok' : 'degradado', ultimo_ok: datos, detalle: esDeHoy(datos) ? 'construidos hoy' : 'no son de hoy: reconstruye la consola' },
     { id: 'consola-build', etiqueta: 'Reconstruir la consola' });
   const tab = STATE ? mtimeIso(path.join(STATE, 'tablero.md')) : null;
-  add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'no existe: genera el brief' }
+  add('datos', 'tablero', 'Tablero del día', !tab ? { estado: 'degradado', ultimo_ok: null, detalle: 'Aún no se generó: usa Generar brief' }
     : { estado: esDeHoy(tab) ? 'ok' : 'degradado', ultimo_ok: tab, detalle: esDeHoy(tab) ? 'de hoy' : 'no es de hoy' });
   // ---- Trabajos
   add('trabajos', 'brief', 'Brief', estadoTrabajo(trabajo('brief'), briefDisponible() ? null : (C.esWorker() ? 'corre en el equipo principal' : 'sin acción «brief» en config.json → servidor.acciones'), tab),
@@ -1519,8 +1519,8 @@ function saludSistema() {
   add('trabajos', 'destilado', 'Destilado nocturno', Object.assign(ed, { hora: d.hora }));
   const s = suenoEstado();
   const es = estadoTrabajo(trabajo('sueno'), s.disponible ? null : (C.esWorker() ? 'corre en el equipo principal' : 'sin acción «sueno» en config.json → servidor.acciones'), s.ultimo && s.ultimo.fin);
-  if (es.estado === 'ok' && s.ultimo && s.ultimo.validacion === 'falla') Object.assign(es, { estado: 'degradado', detalle: 'el último sueño no pasó la validación' });
-  add('trabajos', 'sueno', 'Sueño semanal', es, s.disponible ? { id: 'sueno-lanzar', etiqueta: 'Soñar', trabajo: 'sueno', confirmar: 'Claude repasa la semana y propone lecciones; tarda varios minutos.' } : null);
+  if (es.estado === 'ok' && s.ultimo && s.ultimo.validacion === 'falla') Object.assign(es, { estado: 'degradado', detalle: 'el último repaso semanal no pasó la validación' });
+  add('trabajos', 'sueno', 'Repaso semanal', es, s.disponible ? { id: 'sueno-lanzar', etiqueta: 'Repasar la semana', trabajo: 'sueno', confirmar: 'Claude repasa la semana y propone lecciones; tarda varios minutos.' } : null);
   // ---- Cerebro (relojes del servidor)
   const cer = cfg.cerebro || {};
   add('cerebro', 'grafo', 'Grafo del cerebro', estadoReloj('grafo', { cada: 'cada hora' }));
@@ -1970,6 +1970,6 @@ servidor.listen(PUERTO, '127.0.0.1', () => {
     });
   };
   setTimeout(grafoReloj, 60000); setInterval(grafoReloj, 60 * 60000).unref();
-  console.log(`Personal OS ${VERSION} en ${url} · solo 127.0.0.1 · estado: ${STATE || '(sin configurar)'}`);
+  console.log(`Korteza ${VERSION} en ${url} · solo 127.0.0.1 · estado: ${STATE || '(sin configurar)'}`);
   if (process.argv.includes('--abrir') && process.platform === 'win32') execFile('cmd', ['/c', 'start', '', url], { windowsHide: true }, () => {});
 });

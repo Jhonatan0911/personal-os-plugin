@@ -226,7 +226,12 @@ const pedir = (ruta) => new Promise((res) => {
     v('ram.json: latido, nivel, GB y 5 procesos como máximo, sin rutas', rj.latido && rj.nivel === 'rojo' && rj.libre_gb === 0.8 && rj.total_gb === 16
       && rj.procesos.length <= 5 && rj.procesos[0].nombre === 'editor.exe' && rj.procesos[1].mb === 2048 && rj.procesos.every((p) => !/[\\/:]/.test(p.nombre)), JSON.stringify(rj.procesos));
     const aRojo = Rv.avisoPrompt(t0 + 3 * 60000 + 30000);
-    v('ram: en rojo con latido fresco el prompt propone derivar', /PC1 sin RAM \(0,8 GB libres\)/.test(aRojo) && /checkpoint/.test(aRojo) && /derivar\.js/.test(aRojo), aRojo);
+    v('ram: en rojo con latido fresco el prompt propone checkpoint, sin otro equipo no nombra derivar', /MEMORIA CRÍTICA \(0,8 GB libres\)/.test(aRojo) && /checkpoint/.test(aRojo) && !/derivar\.js|PC2/.test(aRojo), aRojo);
+    { const cfgD = leerCfg(), antes = JSON.stringify(cfgD); cfgD.equipo = Object.assign({}, cfgD.equipo, { worker: { ssh: 'otro-equipo' } });
+      fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(cfgD, null, 2));
+      const aRojoW = Rv.avisoPrompt(t0 + 3 * 60000 + 30000);
+      fs.writeFileSync(path.join(HOME, 'config.json'), JSON.stringify(JSON.parse(antes), null, 2));
+      v('ram: con un segundo equipo configurado el prompt además propone derivar.js', /checkpoint/.test(aRojoW) && /derivar\.js/.test(aRojoW), aRojoW); }
     v('ram: con el latido de hace 4 min no dice nada (ni rojo viejo ni testigo)', Rv.avisoPrompt(t0 + 7 * 60000) === '');
     v('ram: con el latido de hace más de 5 min el testigo dice que no late', /VIGÍA DE RAM SIN LATIDO/.test(Rv.avisoPrompt(t0 + 9 * 60000)));
     await unCiclo(4, 8);

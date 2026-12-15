@@ -80,7 +80,7 @@
   const EMBLEMAS = {
     sinapsis: `<g transform="translate(50 79)"><circle r="7.5" fill="#0A0A0A" opacity=".55"/><circle r="2.4" fill="#F0EEE9"/><g stroke="#F0EEE9" stroke-width="1.3"><line x1="0" y1="0" x2="5" y2="-4"/><line x1="0" y1="0" x2="-5" y2="-3"/><line x1="0" y1="0" x2="1" y2="5.5"/></g></g>`,
     estrella: `<g transform="translate(50 79)" fill="#F0EEE9">${[0, 45, 90, 135].map((r) => `<rect x="-1.3" y="-7" width="2.6" height="14" rx="1.3" transform="rotate(${r})"/>`).join("")}</g>`,
-    g: `<g transform="translate(50 79)"><rect x="-8" y="-7" width="16" height="14" rx="4" fill="#0A0A0A" opacity=".7"/><text y="4.2" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="11" font-weight="700" fill="#D9D3C7">G</text></g>`,
+    g: `<g transform="translate(50 79)"><rect x="-9" y="-8" width="18" height="16" rx="4" fill="#0A0A0A" opacity=".7"/><text y="4.4" text-anchor="middle" style="font-family:var(--kz-font-mono,'JetBrains Mono',ui-monospace,Consolas,monospace)" font-size="12" font-weight="700" fill="#D9D3C7">G</text></g>`,
   };
   let idM = 0;
   /** SVG de la mascota de un agente. Clases: .cu cuerpo, .oj ojos, .chispa (trabajando), .ok (terminó). */
@@ -107,5 +107,10 @@ ${fam.emblema ? EMBLEMAS[fam.emblema] : ""}<g class="oj">${ojos}</g>${bocaS}${AC
     return { svg, semilla: h, identidad: I };
   }
 
-  raiz.IdentidadAgente = { identidad, svg, familiaDe, FAMILIAS, PALETA, ACCESORIOS, hash, matiz };
+  // Nombre legible de un agente: su oficio si lo tiene; si no, el identificador en palabras («brief-jira» → «Brief Jira»).
+  const MAYUS = { jira: "Jira", outlook: "Outlook", teams: "Teams", claude: "Claude", code: "Code", pr: "PR", bd: "BD", ui: "UI", ux: "UX", sql: "SQL", gsd: "GSD", ia: "IA", ai: "IA" };
+  const titulo = (a) => (a && a.oficio) || String((a && a.nombre) || a || "").split(/[-_\s]+/).filter(Boolean)
+    .map((p, i) => MAYUS[p.toLowerCase()] || (i ? p.toLowerCase() : p.charAt(0).toUpperCase() + p.slice(1).toLowerCase())).join(" ");
+
+  raiz.IdentidadAgente = { identidad, svg, familiaDe, FAMILIAS, PALETA, ACCESORIOS, hash, matiz, titulo };
 })(typeof window !== "undefined" ? window : globalThis);

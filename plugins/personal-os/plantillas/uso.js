@@ -121,8 +121,14 @@ details.uso-det summary{cursor:pointer;font-size:var(--kz-fs-xs);color:var(--kz-
   selSem.addEventListener("change", () => { semana = selSem.value; cargar(); });
   bRef.addEventListener("click", cargar);
 
+  // Vacío con el componente común de la consola (KZ.vacio) y su propia acción; sin él, el vacío local.
   function vacio() {
     selSem.hidden = true;
+    if (window.KZ && KZ.vacio) {
+      const ir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Leer mis sesiones ahora", onclick: cargar });
+      cuerpo.replaceChildren(KZ.vacio("Todavía no hay uso que medir", "Aquí verás los tokens de cada semana, cuánto es laboral y cuánto personal, las sesiones que más gastan y lo que cuesta Korteza. Se llena solo con tus sesiones de Claude Code en este equipo: abre una, trabaja un rato y vuelve.", ir));
+      return;
+    }
     cuerpo.replaceChildren(el("div", { className: "uso-vacio" },
       el("h3", { textContent: "Todavía no hay uso que medir" }),
       el("p", { textContent: "Aquí verás los tokens de cada semana, cuánto es laboral y cuánto personal, las sesiones que más gastan y lo que cuesta Korteza. Se llena solo con tus sesiones de Claude Code en este equipo." }),

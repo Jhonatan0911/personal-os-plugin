@@ -47,7 +47,7 @@ try {
          + `\`exigencia.js --set <nivel>\` o editando \`exigencia.json\`).`
          + (ex.aviso ? ` ⚠️ ${ex.aviso}; se usa el nivel por defecto.` : '') + `\n${ex.tono}\n`;
     if (ex.nivel === 'cuartel') {
-      out += '\n> En `cuartel` el vigía manda: sus CRÍTICOS se atienden antes que la petición que '
+      out += '\n> En `máximo` el vigía manda: sus CRÍTICOS se atienden antes que la petición que '
            + 'traiga el usuario, y posponerlos requiere que él lo diga explícitamente.\n';
     }
   } catch (e) { /* sin dial: comportamiento por defecto */ }

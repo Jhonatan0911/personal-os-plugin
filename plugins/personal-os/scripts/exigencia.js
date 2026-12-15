@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /*
- * Personal OS — NIVEL DE EXIGENCIA (el dial).
+ * Korteza — NIVEL DE EXIGENCIA (el dial).
  *
  * Un solo dial que gradúa cuánto aprieta el sistema. Lo leen el arranque (que ajusta el tono del
  * preámbulo) y el vigía de compromisos (que ajusta sus umbrales). Se mueve con /exigencia o con:
- *     node exigencia.js --set <facil|normal|estricto|cuartel>
+ *     node exigencia.js --set <facil|normal|estricto|maximo>   (maximo = id interno `cuartel`)
  *
  * Fuente de verdad: ~/.claude/personal-os/exigencia.json → {"nivel": "estricto", ...}
  * Si falta el archivo o el nivel no existe, se usa `estricto`: el lado seguro del error es
@@ -45,8 +45,9 @@ const NIVELES = {
           'Exige issue, responsable y fecha antes de aceptar cualquier trabajo, y estimación ' +
           'antes de aceptar una fecha. Cierra siempre con las tres recomendaciones.',
   },
+  // El id `cuartel` se conserva (exigencia.json ya guardado); en la interfaz se dice «máximo».
   cuartel: {
-    etiqueta: 'cuartel', orden: 4,
+    etiqueta: 'máximo', orden: 4,
     max_dias_sin_verificar: 0,      // sin tolerancia: o se cruzó hoy, o está sin vigilancia
     ventana_critica_dias: 10, max_compromisos_vencidos: 99,
     detectar_sin_declarar: true, avisar_fin_de_semana: true,
@@ -57,7 +58,8 @@ const NIVELES = {
   },
 };
 
-function normaliza(s) { return C.sinTildes(s); }
+/** Acepta el id o la etiqueta visible: «máximo» y «maximo» son el nivel `cuartel`. */
+function normaliza(s) { const n = C.sinTildes(s); return n === 'maximo' ? 'cuartel' : n; }
 
 function leer() {
   let nivel = POR_DEFECTO;

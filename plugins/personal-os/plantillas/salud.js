@@ -7,7 +7,7 @@
  *   · pinta la Salud del sistema desde GET /api/salud/sistema (solo lectura) y el chip de la cabecera;
  *   · pinta Telegram (estado, token, emparejar, chats, encender/apagar). El token nunca se muestra ni se devuelve;
  *   · aplica el candado de trabajos: Brief y Barrido son uno a la vez (el brief también barre el correo) y el
- *     Sueño, uno a la vez; todo botón con data-trabajo queda deshabilitado mientras corre su trabajo.
+ *     repaso semanal, uno a la vez; todo botón con data-trabajo queda deshabilitado mientras corre su trabajo.
  * Abierta como archivo (sin servidor) no hace nada: la consola muestra «necesita el servidor».
  * Prefijo de clases: kzs-.
  */
@@ -29,7 +29,7 @@
     return n;
   }
   const decir = (t, tono) => (KZ.decir ? KZ.decir(t, tono) : KZ.toast ? KZ.toast(t, tono) : null);
-  const confirmar = (t, x) => (KZ.confirmar ? KZ.confirmar(t, x) : Promise.resolve(window.confirm(t + "\n\n" + x)));
+  const confirmar = (t, x, si) => (KZ.confirmar ? KZ.confirmar(t, x, si) : Promise.resolve(window.confirm(t + "\n\n" + x)));
   async function post(ruta, cuerpo) {
     const r = await fetch(ruta, { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify(cuerpo || {}) });
     const j = await r.json().catch(() => ({ ok: false, mensaje: "respuesta " + r.status }));
@@ -49,14 +49,15 @@
   document.head.append(el("style", { textContent: `
 .kzs-barra{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .kzs-barra .kzs-res{font-size:var(--kz-fs-s);color:var(--kz-c-text-2)}
-.kzs-grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:14px;align-items:start}
+/* Salud: una sola columna; en cada fila el estado va en su propia columna, alineado entre filas y grupos */
+.kzs-grupos{display:flex;flex-direction:column;gap:14px;max-width:880px}
 .kzs-grupo{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:6px 16px 8px}
 .kzs-grupo h3{margin:12px 0 4px;font:var(--kz-text-h4);color:var(--kz-c-text)}
-.kzs-fila{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--kz-c-border)}
+.kzs-fila{display:grid;grid-template-columns:auto minmax(0,1fr) 7.5rem 12rem;gap:4px 12px;align-items:start;padding:10px 0;border-top:1px solid var(--kz-c-border)}
 .kzs-fila:first-of-type{border-top:0}
 .kzs-fila .kz-luz{margin-top:6px}
 .kzs-fila b{font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
-.kzs-est{font:600 var(--kz-fs-xs) var(--kz-font-ui);margin-left:8px}
+.kzs-est{grid-column:3;grid-row:1;font:600 var(--kz-fs-xs)/1.4 var(--kz-font-ui);padding-top:2px}
 .kzs-est.ok{color:var(--kz-c-success-text)}.kzs-est.degradado{color:var(--kz-c-warning-text)}.kzs-est.caido{color:var(--kz-c-critical-text)}.kzs-est.apagado,.kzs-est.pendiente{color:var(--kz-c-text-2)}
 .kzs-det{grid-column:2;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.45;overflow-wrap:anywhere}
 .kzs-fila .kz-como{grid-column:2;margin:0}
@@ -64,7 +65,9 @@
 .kzs-cmd .kz-como{margin:4px 0 0}
 .kzs-cmd b{font:500 var(--kz-fs-s) var(--kz-font-ui);color:var(--kz-c-text)}
 .kzs-cuando{grid-column:2;font:var(--kz-fs-xs) var(--kz-font-mono);color:var(--kz-c-text-2)}
-.kzs-fila .kz-btn{grid-row:1/span 3;grid-column:3;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s)}
+.kzs-fila .kz-btn,.kzs-fila .kzs-ir{grid-row:1/span 3;grid-column:4;min-height:36px;padding:0 12px;font-size:var(--kz-fs-s);justify-self:end}
+.kzs-fila .kzs-ir{display:inline-flex;align-items:center}
+@media (max-width:600px){.kzs-fila{grid-template-columns:auto minmax(0,1fr) auto}.kzs-est{grid-column:2;grid-row:auto}.kzs-fila .kz-btn,.kzs-fila .kzs-ir{grid-column:3}}
 .kzs-card{background:var(--kz-c-surface);border:1px solid var(--kz-c-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
 .kzs-card h3,.kzs-tit{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-card h3+h3,.kzs-card .kzs-sub{margin-top:8px}
@@ -73,7 +76,11 @@
 .kzs-ajuste h3{margin:0;font:var(--kz-text-h4);color:var(--kz-c-text)}
 .kzs-ajuste{display:flex;flex-direction:column;gap:12px;padding:20px 0;border-top:1px solid var(--kz-c-border)}
 .kzs-ajuste:first-child{border-top:0;padding-top:4px}
-.kzs-ajuste p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55}
+.kzs-ajuste p{margin:0;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);line-height:1.55;max-width:72ch}
+/* Comportamiento y Timesheet: texto a ~72 caracteres por línea */
+#view-comportamiento .kzs-ajustes,#view-timesheet .kz-lede,#view-timesheet .tsm-panel p{max-width:72ch}
+.kzs-cmd-c{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.kzs-cmd-c code{background:var(--kz-c-bg);border:1px solid var(--kz-c-border);border-radius:8px;padding:6px 10px}
 #kzs-comp-exig #osm-exig{background:none;border:0;padding:0;border-radius:0;box-shadow:none}
 /* «Cómo se configura»: el detalle técnico plegado, fuera de la entrada */
 .kz-como{margin-top:-6px;font-size:var(--kz-fs-s);color:var(--kz-c-text-2);max-width:75ch}
@@ -114,7 +121,7 @@
 .kzs-ts{display:grid;gap:4px;font-size:var(--kz-fs-s)}
 .kzs-ts span{color:var(--kz-c-text-2)}
 /* celular: área táctil mínima de 44 px */
-@media (max-width:600px){.kzs-fila .kz-btn,.kzs-campo input{min-height:44px}}
+@media (max-width:600px){.kzs-fila .kz-btn,.kzs-fila .kzs-ir,.kzs-campo input{min-height:44px}}
 ` }));
 
   // ---------------------------------------------------------------- secciones: encabezado común
@@ -142,23 +149,23 @@
     if (es && cEs && es.parentElement !== cEs) cEs.append(es);
   }
   cabeza("timesheet", "Arma el borrador desde la bitácora, revísalo y acéptalo cuando esté bien. Nada se escribe antes de «Aceptar».");
-  cabeza("acciones", "Atajos del sistema y los tuyos propios, a un clic. El brief y el barrido corren uno a la vez.",
+  cabeza("acciones", "Atajos del sistema y los tuyos propios, a un clic. Mientras corre el brief no se puede lanzar el barrido, y al revés: el brief ya barre el correo.",
     ["Cómo se agregan las tuyas", "Se declaran en el archivo config.json de Korteza, en la sección servidor → acciones: cada una con su etiqueta, una ayuda corta y el comando que corre. Aparecen aquí al recargar."]);
   const cSalud = cabeza("salud", "Cada pieza de Korteza con su estado, desde cuándo y su último resultado. Solo lee; las acciones piden confirmación cuando tardan.");
   const salBarra = el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Actualizar", onclick: () => cargarSalud(true) }), el("span", { className: "kzs-res", id: "kzs-sal-res" }));
   const salGrupos = el("div", { className: "kzs-grupos", id: "kzs-sal-grupos" }, el("p", { className: "kzs-vacio", textContent: "Leyendo el estado…" }));
   if (cSalud) cSalud.append(salBarra, salGrupos, el("div", { id: "kzs-salud-detalle" }));
   const cComp = cabeza("comportamiento", "Cuánto insiste Korteza y si está activo en tus sesiones de Claude.");
+  // Pausar o activar vive en un solo lugar: el botón de la cabecera. Aquí solo se dice el estado y dónde está.
   const osCard = el("section", { className: "kzs-ajuste" }, el("h3", { className: "kzs-tit", textContent: "Korteza en tus sesiones" }),
-    el("p", { id: "kzs-os-txt", textContent: "…" }),
-    el("div", { className: "kzs-barra" }, el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", id: "kzs-os-b", textContent: "…", onclick: () => { const b = $("#osm-os-b"); if (b) b.click(); } })));
+    el("p", { id: "kzs-os-txt", textContent: "…" }));
   // Formulario de ajustes agrupado en una columna legible (sin dos tarjetas cortas flotando en un área vacía).
   if (cComp) cComp.append(el("div", { className: "kzs-ajustes" }, el("section", { className: "kzs-ajuste", id: "kzs-comp-exig" }), osCard));
   // El texto del estado de Korteza sigue al de la cabecera, que consola-app mantiene al día.
   const espejoOs = () => { const o = $("#osm-os"), b = $("#osm-os-b"); if (!o || !b) return;
     const act = /activo/.test(o.textContent) && !/pausa/.test(o.textContent);
-    $("#kzs-os-txt").textContent = act ? "Activo: cada sesión nueva de Claude lee tu estado al arrancar." : "En pausa: las sesiones nuevas de Claude no leen tu estado. Se reactiva con un clic o con /os-on.";
-    $("#kzs-os-b").textContent = act ? "Pausar Korteza" : "Activar Korteza"; };
+    $("#kzs-os-txt").textContent = (act ? "Activo: cada sesión nueva de Claude lee tu estado al arrancar." : "En pausa: las sesiones nuevas de Claude no leen tu estado.") +
+      " Se pausa o se activa con el botón de la cabecera, arriba a la derecha."; };
   { const o = $("#osm-os"); if (o) new MutationObserver(espejoOs).observe(o, { childList: true, subtree: true, characterData: true }); espejoOs(); }
 
   // ---------------------------------------------------------------- Mantenimiento
@@ -172,7 +179,7 @@
       catch (e) { res.textContent = "No se pudo: " + e.message; }
       finally { bRec.disabled = false; }
     });
-    // Cada tarea dicha para el usuario; el comando exacto queda plegado en «Ver el comando», con su botón de copiar.
+    // Cada tarea dicha para el usuario; el comando exacto queda plegado en «Ver el comando», con «Copiar» a su lado.
     const CMDS = [
       ["Ver si el servidor responde", "Dice si está en marcha, su versión y si arranca solo con Windows.", "node os-servidor.js --salud"],
       ["Arrancar el servidor", "Lo enciende si está apagado. /consola lo hace por ti.", "node os-servidor.js --asegurar"],
@@ -184,7 +191,7 @@
       const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Copiar", "aria-label": "Copiar el comando: " + t });
       b.addEventListener("click", async () => { try { await navigator.clipboard.writeText(c); b.textContent = "Copiado"; setTimeout(() => (b.textContent = "Copiar"), 1500); } catch (_) { b.textContent = "Cópialo a mano"; } });
       lista.append(el("div", { className: "kzs-cmd" }, el("div", {}, el("b", { textContent: t }), el("p", { textContent: d }),
-        el("details", { className: "kz-como" }, el("summary", { textContent: "Ver el comando" }), el("p", {}, el("code", { textContent: c })))), b));
+        el("details", { className: "kz-como" }, el("summary", { textContent: "Ver el comando" }), el("div", { className: "kzs-cmd-c" }, el("code", { textContent: c }), b)))));
     }
     // Formulario agrupado en una columna: bloques separados por filete, sin tarjetas.
     cMan.append(el("div", { className: "kzs-ajustes" },
@@ -227,12 +234,16 @@
     const cuando = [c.en_curso ? "corriendo desde " + hora(c.desde) : null, c.ultimo_ok ? "último bien: " + hora(c.ultimo_ok) : null,
       !c.en_curso && c.desde && c.estado !== "ok" ? "desde: " + hora(c.desde) : null, c.proximo ? "próximo: " + hora(c.proximo) : null].filter(Boolean).join(" · ");
     let b = null;
-    if (c.accion) {
+    // Reconstruir vive en Mantenimiento: aquí la fila lleva allá.
+    if (c.accion && c.accion.id === "consola-build") {
+      b = el("button", { type: "button", className: "kz-link kzs-ir", textContent: "Ir a Mantenimiento" });
+      b.addEventListener("click", () => window.KZ && KZ.ir && KZ.ir("mantenimiento"));
+    } else if (c.accion) {
       b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: c.accion.etiqueta });
       if (c.accion.trabajo) b.dataset.trabajo = c.accion.trabajo;
       b.addEventListener("click", async () => {
         if (b.disabled) return;
-        if (c.accion.confirmar && !(await confirmar(c.accion.etiqueta, c.accion.confirmar))) return;
+        if (c.accion.confirmar && !(await confirmar(c.accion.etiqueta, c.accion.confirmar, c.accion.etiqueta))) return;
         b.disabled = true;
         try {
           const j = await post("/api/accion/" + c.accion.id);
@@ -244,7 +255,7 @@
     }
     const lg = legible(c);
     const f = el("div", { className: "kzs-fila" }, el("span", { className: "kz-luz " + c.estado, "aria-hidden": "true" }),
-      el("div", {}, el("b", { textContent: NOMBRE[c.id] || c.nombre }), el("span", { className: "kzs-est " + c.estado, textContent: c.en_curso ? "corriendo" : ESTADO_TXT[c.estado] || c.estado })),
+      el("b", { textContent: NOMBRE[c.id] || c.nombre }), el("span", { className: "kzs-est " + c.estado, textContent: c.en_curso ? "corriendo" : ESTADO_TXT[c.estado] || c.estado }),
       b, el("div", { className: "kzs-det", textContent: lg.txt }), cuando ? el("div", { className: "kzs-cuando", textContent: cuando }) : null,
       lg.tec ? el("details", { className: "kz-como" }, el("summary", { textContent: "Ver detalle" }), el("p", { textContent: lg.tec })) : null);
     return f;
@@ -295,7 +306,7 @@
       const bloq = t === "sueno" ? CORRE.sueno : CORRE.brief || CORRE.barrido;
       if (bloq) {
         if (!b.disabled) { b.disabled = true; b.dataset.kzBloq = "1"; }
-        b.title = t === "sueno" ? "El sueño ya está corriendo" : CORRE.brief ? "El brief está corriendo (también barre el correo): espera a que termine" : "El barrido de correo y Teams está corriendo: espera a que termine";
+        b.title = t === "sueno" ? "El repaso semanal ya está corriendo" : CORRE.brief ? "El brief está corriendo (también barre el correo): espera a que termine" : "El barrido de correo y Teams está corriendo: espera a que termine";
       } else if (b.dataset.kzBloq) { b.disabled = false; delete b.dataset.kzBloq; b.removeAttribute("title"); }
     });
   };
@@ -336,7 +347,7 @@
     const bOn = el("button", { type: "button", className: "kz-btn kz-btn--s" + (t.activo ? " kz-btn--secondary peligro" : t.token ? " kz-btn--primary" : " kz-btn--secondary"), textContent: t.activo ? "Apagar el bot" : "Encender el bot" });
     bOn.addEventListener("click", async () => {
       const quiere = !t.activo;
-      if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan."))) return;
+      if (!(await confirmar(quiere ? "Encender el bot" : "Apagar el bot", quiere ? "El servidor empieza a leer los mensajes del bot y responde solo a los chats emparejados." : "El bot deja de responder hasta que lo vuelvas a encender. Los chats emparejados se conservan.", quiere ? "Encender el bot" : "Apagar el bot"))) return;
       bOn.disabled = true;
       const j = await post("/api/config/telegram/activo", { activo: quiere }).catch((e) => ({ ok: false, mensaje: e.message }));
       decir(j.ok ? (quiere ? "Bot encendido" : "Bot apagado") : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error");
@@ -373,7 +384,7 @@
     const chats = (t.chats || []).map((c) => {
       const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Revocar", "aria-label": "Revocar " + (c.nombre || c.id) });
       b.addEventListener("click", async () => {
-        if (!(await confirmar("Revocar el chat", "«" + (c.nombre || c.id) + "» deja de poder hablar con el bot. Para volver tendrá que emparejarse con un código nuevo."))) return;
+        if (!(await confirmar("Revocar el chat", "«" + (c.nombre || c.id) + "» deja de poder hablar con el bot. Para volver tendrá que emparejarse con un código nuevo.", "Revocar el chat"))) return;
         const j = await post("/api/config/telegram/revocar", { id: c.id }).catch((e) => ({ ok: false, mensaje: e.message }));
         decir(j.ok ? "Chat revocado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
       });
@@ -396,7 +407,7 @@
         caja.append(act.length ? el("ul", { className: "kzs-lista" }, ...act.map((d) => {
           const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary peligro", textContent: "Desconectar" });
           b.addEventListener("click", async () => {
-            if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro."))) return;
+            if (!(await confirmar("Desconectar el celular", "«" + (d.nombre || d.id) + "» deja de ver tu cerebro.", "Desconectar"))) return;
             const j = await post("/api/config/movil/revocar", { id: d.id }).catch((e) => ({ ok: false, mensaje: e.message }));
             decir(j.ok ? "Celular desconectado" : "No se pudo: " + j.mensaje, j.ok ? "ok" : "error"); cargarTelegram();
           });

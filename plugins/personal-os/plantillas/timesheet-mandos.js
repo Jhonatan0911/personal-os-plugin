@@ -15,7 +15,7 @@
   const el = (tag, props, ...hijos) => { const e = document.createElement(tag); Object.assign(e, props || {}); for (const h of hijos) if (h != null) e.append(h); return e; };
   const hoy = () => new Date().toLocaleDateString("en-CA");
   // Confirmación con el diálogo único de la consola; sin él, el nativo.
-  const preguntar = (titulo, texto) => (window.KZ && window.KZ.confirmar) ? window.KZ.confirmar(titulo, texto) : Promise.resolve(confirm(texto));
+  const preguntar = (titulo, texto, si) => (window.KZ && window.KZ.confirmar) ? window.KZ.confirmar(titulo, texto, si) : Promise.resolve(confirm(texto));
   const min = (h) => { const [a, b] = String(h || "").split(":").map(Number); return Number.isFinite(a) && Number.isFinite(b) ? a * 60 + b : null; };
 
   document.head.append(el("style", { textContent: `
@@ -62,24 +62,29 @@
   async function generar() {
     const f = fecha.value || hoy();
     const previo = recuperar(f);
-    if (previo && previo.filas && previo.filas.length && !(await preguntar("Reemplazar el borrador", "Ya hay un borrador sin aceptar para ese día. ¿Lo reemplazo por uno nuevo desde la bitácora?"))) { B = previo; return pintar(); }
+    if (previo && previo.filas && previo.filas.length && !(await preguntar("Reemplazar el borrador", "Ya hay un borrador sin aceptar para ese día. ¿Lo reemplazo por uno nuevo desde la bitácora?", "Reemplazar"))) { B = previo; return pintar(); }
     bGen.disabled = true; bGen.textContent = "Generando…";
     try {
       const r = await fetch("/api/timesheet/borrador?fecha=" + encodeURIComponent(f)); const j = await r.json();
-      if (r.status === 404) { cuerpo.innerHTML = '<p class="tsm-nota">El borrador del timesheet todavía no está configurado en este equipo.</p><details class="kz-como"><summary>Cómo se configura</summary><p>En el archivo config.json de Korteza, sección servidor → timesheet: el comando que arma el borrador desde la bitácora y el que lo acepta.</p></details>'; return; }
+      if (r.status === 404) { cuerpo.replaceChildren(vacioTs("El timesheet no está configurado en este equipo", "En el archivo config.json de Korteza, sección servidor → timesheet, van el comando que arma el borrador desde la bitácora y el que lo acepta. Al recargar, «Generar borrador» funciona.")); return; }
       if (!r.ok || j.ok === false) throw new Error(j.mensaje || "respuesta " + r.status);
       B = { ...j, filas: (j.filas || []).map((x) => ({ ...x, incluir: true })) }; guardar(); pintar();
     } catch (e) { cuerpo.innerHTML = `<p class="tsm-res error">No pude generar el borrador: ${String(e.message).replace(/</g, "&lt;")}</p>`; }
     finally { bGen.disabled = false; bGen.textContent = "Generar borrador"; }
   }
   bGen.addEventListener("click", generar);
-  fecha.addEventListener("change", () => { const p = recuperar(fecha.value); if (p) { B = p; pintar(); } else { B = null; cuerpo.replaceChildren(); } });
+  fecha.addEventListener("change", () => { const p = recuperar(fecha.value); if (p) { B = p; pintar(); } else { B = null; pintar(); } });
   { const p = recuperar(hoy()); if (p) { B = p; } }
 
+  // Vacío con el componente común de la consola (KZ.vacio); sin él, una nota.
+  function vacioTs(titulo, texto, accion) {
+    return window.KZ && KZ.vacio ? KZ.vacio(titulo, texto, accion) : el("p", { className: "tsm-nota", textContent: titulo + ". " + texto });
+  }
+  const vacioInicial = () => vacioTs("Todavía no hay borrador para este día", "Se arma desde la bitácora: cada tramo con su hora, su issue y su categoría. Elige el día arriba y usa «Generar borrador»: lo revisas aquí y nada se escribe en el libro hasta «Aceptar».");
   function opciones(lista, valor) { return [...new Set([...(lista || []), valor].filter(Boolean))].map((x) => el("option", { value: x, textContent: x, selected: x === valor })); }
   function pintar() {
-    if (!B) return cuerpo.replaceChildren();
-    if (B.aviso && !B.filas.length) { cuerpo.replaceChildren(el("p", { className: "tsm-nota", textContent: B.aviso })); return; }
+    if (!B) return cuerpo.replaceChildren(vacioInicial());
+    if (B.aviso && !B.filas.length) { cuerpo.replaceChildren(vacioTs("Nada que registrar en este día", B.aviso)); return; }
     const tabla = el("table", { className: "tsm-tabla" });
     tabla.append(el("thead", { innerHTML: "<tr><th></th><th>Desde</th><th>Hasta</th><th>Clave</th><th>Categoría</th><th>Cliente</th><th>Qué se hizo</th><th>Confianza</th><th></th></tr>" }));
     const tb = el("tbody");
@@ -106,11 +111,11 @@
     huecos.append(el("button", { type: "button", textContent: "+ tramo", onclick: () => { B.filas.push({ desde: "", hasta: "", jira: "", categoria: "", cliente: "", tarea: "", confianza: "", incluir: true }); guardar(); pintar(); } }));
     const total = el("span", { className: "tsm-nota", style: "margin:0" }), res = el("span", { className: "tsm-res" });
     const bAc = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Aceptar y llevar al libro" });
-    const bDes = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "¿Descarto este borrador? No se escribió nada todavía.")) { olvidar(B.fecha); B = null; pintar(); } } });
+    const bDes = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar borrador", onclick: async () => { if (await preguntar("Descartar el borrador", "No se escribió nada todavía: el borrador se pierde.", "Descartar borrador")) { olvidar(B.fecha); B = null; pintar(); } } });
     bAc.onclick = async () => {
       const filas = B.filas.filter((f) => f.incluir);
       if (!filas.length) return;
-      if (!(await preguntar("Llevar al libro", `Se ${filas.length === 1 ? "anota 1 tramo" : "anotan " + filas.length + " tramos"} de horas en la bitácora del ${B.fecha} y se llevan al libro como día parcial. ¿Sigo?`))) return;
+      if (!(await preguntar("Llevar al libro", `Se ${filas.length === 1 ? "anota 1 tramo" : "anotan " + filas.length + " tramos"} de horas en la bitácora del ${B.fecha} y se llevan al libro como día parcial.`, "Llevar al libro"))) return;
       bAc.disabled = true; res.className = "tsm-res"; res.textContent = "Escribiendo…";
       try {
         const r = await fetch("/api/timesheet/aceptar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: JSON.stringify({ fecha: B.fecha, filas }) });
@@ -127,5 +132,5 @@
     resumen();
     cuerpo.replaceChildren(el("div", { style: "overflow:auto" }, tabla), huecos, el("div", { className: "tsm-pie" }, total, el("span", { className: "esp" }), res, bDes, bAc));
   }
-  if (B) pintar();
+  pintar();
 })();

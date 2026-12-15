@@ -55,11 +55,17 @@ nota('compromisos', 'C-02', { titulo: 'Enviar acta firmada', proyecto: 'Cliente 
 nota('compromisos', 'C-03', { titulo: 'Entregar el taller del módulo 2', proyecto: 'curso', fecha_limite: masDias(4), estado: 'abierto' }, 'Taller práctico.');
 nota('compromisos', 'C-04', { titulo: 'Publicar la versión del proyecto personal', proyecto: 'proyecto-lado', fecha_limite: 'null', estado: 'abierto' }, 'Sin fecha todavía.');
 nota('alcances', 'A-001', { titulo: 'Ajustes del módulo de reportes (10 puntos)', cliente: 'Cliente A', fecha_entrega: masDias(6), estado: 'activo', puntos_sin_responsable: 1 }, 'Diez puntos prometidos con fecha.');
+// Las horas de la bitácora se cuentan hacia atrás desde la hora de generación: ninguna queda después del
+// «hasta las …» de la consola. Antes de las 10:00 se usan horas de la madrugada, siempre del mismo día.
+const hhmm = (min) => { const m = Math.max(0, min); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+const AHORA_MIN = (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+const DESDE_MIN = AHORA_MIN > 600 ? 480 : 0;   // desde las 08:00 si ya pasaron las 10:00; si no, desde medianoche
+const hace = (min) => hhmm(Math.round(DESDE_MIN + (AHORA_MIN - 5 - DESDE_MIN) * (1 - min / 600)));   // reparte las entradas hasta ahora
 w(path.join(EST, 'bitacora', `${HOY}.md`), [
-  '## 08:05', '- **OS:** Brief del día: #1 = entrega de reportes de Cliente A', '## 09:40',
-  '- **OS:** Reporte de pagos: el total pasó a una función; el modelo solo redacta', '## 11:20',
-  '- **OS:** Curso: repaso del módulo 2 con ejercicios', '## 14:10', '- **OS:** Revisión de PR contra sus criterios de aceptación',
-  '## 17:30', '- **OS:** El sueño semanal propuso 3 lecciones nuevas', ''].join('\n'));
+  `## ${hace(560)}`, '- **OS:** Brief del día: #1 = entrega de reportes de Cliente A', `## ${hace(420)}`,
+  '- **OS:** Reporte de pagos: el total pasó a una función; el modelo solo redacta', `## ${hace(300)}`,
+  '- **OS:** Curso: repaso del módulo 2 con ejercicios', `## ${hace(160)}`, '- **OS:** Revisión de PR contra sus criterios de aceptación',
+  `## ${hace(20)}`, '- **OS:** El repaso semanal propuso 3 lecciones nuevas', ''].join('\n'));
 
 // ---------- corteza de ejemplo
 let sd = 5; const rnd = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };

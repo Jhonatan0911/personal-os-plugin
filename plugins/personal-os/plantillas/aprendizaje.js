@@ -42,7 +42,7 @@
 .apr-card p{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin:0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .apr-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .apr-chip{font:var(--kz-fs-xs) var(--kz-font-mono);padding:3px 8px;border-radius:99px;border:1px solid var(--kz-c-border-strong);color:var(--kz-c-text-2)}
-.apr-chip.c{color:var(--kz-c-text);border-color:var(--kz-c-border-strong)}.apr-chip.p{color:var(--kz-c-text-2);border-color:color-mix(in srgb,var(--kz-c-text-2) 40%,transparent)}.apr-chip.w{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 40%,transparent)}
+.apr-chip.c{color:var(--kz-c-text);border-color:var(--kz-c-border-strong)}.apr-id{margin:8px 0 0!important;font:var(--kz-fs-xs) var(--kz-font-mono)!important;color:var(--kz-c-text-2)!important}.apr-chip.p{color:var(--kz-c-text-2);border-color:color-mix(in srgb,var(--kz-c-text-2) 40%,transparent)}.apr-chip.w{color:var(--kz-c-warning-text);border-color:color-mix(in srgb,var(--kz-c-warning) 40%,transparent)}
 .apr-stamp{position:absolute;top:14px;font:800 var(--kz-fs-m) var(--kz-font-ui);padding:4px 10px;border:3px solid;border-radius:10px;opacity:0;pointer-events:none}
 .apr-stamp.y{right:16px;color:var(--kz-c-accent);border-color:var(--kz-c-accent);transform:rotate(-12deg)}
 .apr-stamp.n{left:16px;color:var(--kz-c-text-2);border-color:var(--kz-c-text-2);transform:rotate(12deg)}
@@ -100,12 +100,12 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
   const bFin = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: "Finalizar lección" });
   const bSalir = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Descartar respuestas" });
   // Soñar (13/12/2026): lanza el sueño semanal a mano, haya o no lecciones, y dice cuándo fue el último.
-  const bSonar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "☾ Soñar", title: "Repasa la semana y propone lecciones nuevas" });
+  const bSonar = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--secondary", textContent: "Repasar la semana", title: "Repaso semanal: lee la bitácora de la semana y propone lecciones nuevas" });
   bSonar.dataset.trabajo = "sueno";   // salud.js lo deja deshabilitado mientras el sueño corre (uno a la vez)
   const infoSueno = el("span", { className: "apr-cnt apr-sueno" });
   const hud = el("div", { className: "apr-hud" }, cnt, infoSueno, el("div", { className: "apr-esp" }, lblEsp, bSonar, bSalir, bFin));
   const leg = el("div", { className: "apr-leg", innerHTML: `<h3>Tus respuestas</h3>
-    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el sueño.</span></div></div>
+    <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-text)">✓</span><div><b>Aprender <kbd>→</kbd></b><span class="d">Entra a la corteza como la propuso el repaso semanal.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">★</span><div><b>Criterio <kbd>↑</kbd></b><span class="d">Entra como criterio: se tiene en cuenta, no obliga.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text);border-color:var(--kz-c-border-strong)">✕</span><div><b>Descartar <kbd>←</kbd></b><span class="d">No entra. Se archiva sin borrar y vuelve si se repite.</span></div></div>
     <div class="it"><span class="ic" style="color:var(--kz-c-text-2);border-color:var(--kz-c-border-strong)">↷</span><div><b>Omitir <kbd>↓</kbd></b><span class="d">Sin decidir: sigue pendiente para la próxima lección.</span></div></div>` });
@@ -171,13 +171,13 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     S.sueno = s || null;
     bSonar.hidden = !(s && s.disponible);
     bSonar.disabled = Boolean(s && s.en_curso);
-    bSonar.textContent = s && s.en_curso ? "☾ Soñando…" : "☾ Soñar";
+    bSonar.textContent = s && s.en_curso ? "Repasando…" : "Repasar la semana";
     if (!s) { infoSueno.innerHTML = ""; return; }
-    if (s.en_curso) { infoSueno.innerHTML = `soñando desde las ${esc(horaCorta(s.desde))}: repasa la semana y escribe lecciones (tarda unos minutos)`; seguirSueno(); return; }
+    if (s.en_curso) { infoSueno.innerHTML = `repaso semanal en curso desde las ${esc(horaCorta(s.desde))}: lee la semana y escribe lecciones (tarda unos minutos)`; seguirSueno(); return; }
     const u = s.ultimo;
-    if (!u) { infoSueno.innerHTML = "Todavía no ha soñado en este equipo"; return; }
-    const val = u.validacion === "falla" ? ' · <span class="bad">⚠ sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
-    infoSueno.innerHTML = `último sueño: <b>${esc(fechaHora(u.fin))}</b>${val}`;
+    if (!u) { infoSueno.innerHTML = "Aún no hay repaso semanal en este equipo"; return; }
+    const val = u.validacion === "falla" ? ' · <span class="bad">sus lecciones no pasaron la revisión</span>' : u.validacion === "ok" ? ' · <span class="ok">revisión ok</span>' : "";
+    infoSueno.innerHTML = `último repaso semanal: <b>${esc(fechaHora(u.fin))}</b>${val}`;
   }
   function seguirSueno() {
     if (sigueSueno) return;
@@ -185,23 +185,23 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       let s; try { const r = await fetch("/api/sueno/estado"); s = await r.json(); } catch (_) { return; }
       if (s.en_curso) return pintarSueno(s);
       clearInterval(sigueSueno); sigueSueno = null;
-      linea(s.mensaje || (s.ok ? "el sueño terminó" : "el sueño falló"), s.ok ? "ok" : "error");
+      linea(s.mensaje || (s.ok ? "el repaso semanal terminó" : "el repaso semanal falló"), s.ok ? "ok" : "error");
       // Con respuestas sin aplicar no se recarga la lista: se perderían de la vista. Las nuevas llegan al finalizar.
-      if (pendientes()) { pintarSueno(s); linea("el sueño terminó: finaliza la lección para ver sus lecciones nuevas", s.ok ? "ok" : "error"); }
+      if (pendientes()) { pintarSueno(s); linea("el repaso semanal terminó: finaliza la lección para ver sus lecciones nuevas", s.ok ? "ok" : "error"); }
       else cargar();
     }, 5000);
   }
   async function sonar() {
     if (S.sueno && S.sueno.en_curso) return;
-    if (!(await confirmar("Soñar ahora", "Claude repasa la bitácora de esta semana, la resume y propone lo que aprendió. Corre en segundo plano unos minutos y no toca Jira, correo ni Teams. ¿Lo lanzo?", "Sí, soñar"))) return;
-    bSonar.disabled = true; bSonar.textContent = "☾ Soñando…";
+    if (!(await confirmar("Repasar la semana ahora", "Claude repasa la bitácora de esta semana, la resume y propone lo que aprendió. Corre en segundo plano unos minutos y no toca Jira, correo ni Teams.", "Repasar la semana"))) return;
+    bSonar.disabled = true; bSonar.textContent = "Repasando…";
     try {
       const r = await fetch("/api/accion/sueno-lanzar", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: "{}" });
       const j = await r.json();
       if (!r.ok || !j.ok) throw new Error(j.mensaje || ("respuesta " + r.status));
-      linea(j.mensaje || "el sueño lanzado", "trab");
+      linea(j.mensaje || "repaso semanal lanzado", "trab");
       pintarSueno(Object.assign({}, S.sueno, j, { en_curso: true, disponible: true }));
-    } catch (e) { linea("no pude lanzar el sueño: " + e.message, "error"); pintarSueno(S.sueno); }
+    } catch (e) { linea("no pude lanzar el repaso semanal: " + e.message, "error"); pintarSueno(S.sueno); }
   }
   bSonar.addEventListener("click", sonar);
   function armarCola() {
@@ -247,11 +247,11 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     [bN, bC, bY, bS].forEach((b) => { b.disabled = !quedan.length; });
     if (sinNada) {
       const u = S.datos && S.datos.ultimaRevision;
-      vacio.innerHTML = `<h2>No hay lecciones nuevas</h2><p>El sueño revisa la semana y propone lo que aprendió; cuando deje propuestas aparecerán aquí.${u ? ` Última revisión a mano: ${esc(u)}.` : ""}</p>`;
-      // Sin lecciones, el botón de soñar va también aquí, a la vista.
+      vacio.innerHTML = `<h2>No hay lecciones nuevas</h2><p>El repaso semanal lee la semana y propone lo que aprendió; cuando deje propuestas aparecerán aquí.${u ? ` Última revisión a mano: ${esc(u)}.` : ""}</p>`;
+      // Sin lecciones, el botón del repaso semanal va también aquí, a la vista.
       const sz = S.sueno;
       if (sz && sz.disponible) {
-        const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: sz.en_curso ? "☾ Soñando…" : "☾ Soñar ahora", disabled: Boolean(sz.en_curso) });
+        const b = el("button", { type: "button", className: "kz-btn kz-btn--s kz-btn--primary", textContent: sz.en_curso ? "Repasando…" : "Repasar la semana ahora", disabled: Boolean(sz.en_curso) });
         b.addEventListener("click", sonar); vacio.append(b);
       }
       return;
@@ -263,9 +263,10 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
     quedan.slice(0, 3).reverse().forEach((p, j, a) => {
       const prof = a.length - 1 - j, c = el("div", { className: "apr-card" });
       c.style.transform = `translateY(${-prof * 12}px) scale(${1 - prof * 0.05})`; c.style.opacity = 1; c.style.visibility = prof > 1 ? "hidden" : ""; if (prof > 0) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden");
-      const tipo = p.ajusta ? `amplía ${p.ajusta}` : "nueva";
-      c.innerHTML = `<div class="apr-chips"><span class="apr-chip c">${esc(p.id)}</span><span class="apr-chip">${esc(p.tema)}</span><span class="apr-chip p">${esc(tipo)}</span><span class="apr-chip">${p.casos} caso${p.casos === 1 ? "" : "s"}</span>${p.nivel === "criterio" ? '<span class="apr-chip">criterio</span>' : ""}${p.enEspera ? '<span class="apr-chip w">en espera</span>' : ""}</div>
-        <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p>
+      // El código de la lección no encabeza: va tenue debajo del título. Lo que amplía se dice por su título.
+      const tipo = p.ajusta ? (S.titulos[p.ajusta] ? `amplía «${corto(S.titulos[p.ajusta], 28)}»` : "amplía una lección") : "nueva";
+      c.innerHTML = `<div class="apr-chips"><span class="apr-chip c">${esc(p.tema)}</span><span class="apr-chip p">${esc(tipo)}</span><span class="apr-chip">${p.casos} caso${p.casos === 1 ? "" : "s"}</span>${p.nivel === "criterio" ? '<span class="apr-chip">criterio</span>' : ""}${p.enEspera ? '<span class="apr-chip w">en espera</span>' : ""}</div>
+        <h2>${esc(p.titulo)}</h2><p>${esc(p.regla || "")}</p><p class="apr-id">${esc(p.id)}</p>
         <div class="apr-stamp y">APRENDER</div><div class="apr-stamp n">DESCARTAR</div><div class="apr-stamp c">CRITERIO</div>`;
       if (p.ajusta && S.titulos[p.ajusta]) c.title = `Amplía ${p.ajusta}: ${S.titulos[p.ajusta]}`;
       deck.append(c); if (prof === 0) arrastre(c);
@@ -415,47 +416,36 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (f > 0.05) { g.save(); }
       g.fillStyle = f > 0.05 ? `rgba(${C.cyan},${0.5 + f * 0.5})` : pv ? `rgb(${C.cloud})` : hot ? `rgba(${C.cyan},.85)` : `rgba(${C.n5},.45)`;
       g.beginPath(); g.arc(n.x, n.y, pv ? 5 : 3.2 + f * 3, 0, 7); g.fill(); if (f > 0.05) g.restore();
-      if (pv || hot) etiquetas.push([n.x, n.y - 18, n.id + (n.label ? " · " + corto(n.label, 40) : ""), pv ? `rgb(${C.cloud})` : `rgb(${C.cyan})`]);
+      if (pv || hot) etiquetas.push([n.x, n.y - 18, n.label ? corto(n.label, 40) : n.id, pv ? `rgb(${C.cloud})` : `rgb(${C.cyan})`]);
     });
     S.born.forEach((b) => {
       const a2 = (t - b.t) / 1000, k = ease(a2 / 0.8), x = HC.x + (b.x - HC.x) * k, y = HC.y + (b.y - HC.y) * k, col = b.k === "criterio" ? C.n5 : C.cyan;
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(HC.x, HC.y); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = LIVE[v]; if (n) curva(g, x, y, n, col, e, b, j, t, a2, 0.18); }); }
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 6.5, 0, 7); g.fill(); g.restore();
-      g.fillStyle = `rgba(${C.cloud},.9)`; g.font = "600 12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(b.p.id, x, y - 12);
+      rotuloDentro(g, corto(b.p.titulo || b.p.id, 30), x, y - 12, `rgba(${C.cloud},.9)`, "600 12px Inter, system-ui, sans-serif");
     });
     PILLS = []; etiquetas.forEach((l) => pill(g, ...l));
     halo(g, HC.x, HC.y, 52, t / 1000, mood());
   }
 
-  // La aureola: mascota del aprendizaje (núcleo con cara, órbitas con electrones y aureola).
+  // Texto centrado que nunca se sale del lienzo: se recorta con «…» y se corre hacia dentro.
+  function rotuloDentro(g, txt, x, y, col, font) {
+    g.font = font; while (txt.length > 6 && g.measureText(txt).width > W - 16) txt = txt.slice(0, -2).trimEnd() + "…";
+    const w = g.measureText(txt).width; x = Math.min(Math.max(x, w / 2 + 8), W - w / 2 - 8);
+    g.fillStyle = col; g.textAlign = "center"; g.fillText(txt, x, y);
+  }
+  // El centro: un núcleo neutro con su órbita (sin cara ni electrones, para no competir con la marca).
+  // Cambia de tono según la decisión: verde al aprender, gris al descartar.
   function halo(g, x, y, R, t, m) {
-    const pulse = m === "talk" ? Math.abs(Math.sin(t * 9)) * 0.06 : Math.sin(t * 2) * 0.03;
-    const col = m === "yes" ? C.ok : m === "no" ? C.n5 : C.cloud;   // la mascota es neutra: el único cian de la vista es el botón ✓
+    const pulse = m === "talk" ? Math.abs(Math.sin(t * 6)) * 0.04 : Math.sin(t * 2) * 0.02;
+    const col = m === "yes" ? C.ok : m === "no" ? C.n5 : C.cloud;
     g.save();
-    g.strokeStyle = `rgb(${col})`; g.lineWidth = R * 0.06; g.beginPath(); g.arc(x, y, R * (1.12 + pulse), 0, 7); g.stroke();
-    g.globalAlpha = 0.35; g.lineWidth = R * 0.02; g.beginPath(); g.arc(x, y, R * (1.28 + Math.sin(t * 1.3) * 0.04), 0, 7); g.stroke(); g.restore();
-    const ec = (m === "yes" ? [C.ok, C.ok, C.cloud] : m === "no" ? [C.n5, C.n5, C.n5] : [C.cloud, C.n5, C.cloud]).map((v) => `rgb(${v})`);
-    for (let i = 0; i < 3; i++) {
-      const a = (i * Math.PI) / 3 + t * 0.25, rx = R * 0.92, ry = R * 0.34;
-      g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = m === "no" ? `rgba(${C.n5},.25)` : `rgba(${C.cloud},.28)`; g.lineWidth = Math.max(1, R * 0.018);
-      g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, 7); g.stroke();
-      const e = t * (m === "no" ? 0.6 : m === "party" ? 4 : 1.6) * (1 + i * 0.3) + i * 2;
-      g.fillStyle = ec[i]; g.beginPath(); g.arc(Math.cos(e) * rx, Math.sin(e) * ry, R * 0.065, 0, 7); g.fill(); g.restore();
-    }
-    const cr = R * 0.34 * (1 + pulse);
-    g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, cr, 0, 7); g.fill(); g.restore();
-    const parpadeo = t % 4 < 0.12, ex = cr * 0.36, ey = y - cr * 0.05;
-    g.fillStyle = `rgb(${C.negro})`; g.strokeStyle = `rgb(${C.negro})`; g.lineWidth = Math.max(1.5, cr * 0.11); g.lineCap = "round";
-    [-1, 1].forEach((s) => { g.beginPath();
-      if (m === "yes" || m === "party") { g.arc(x + s * ex, ey + cr * 0.08, cr * 0.15, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
-      else if (m === "no" || parpadeo) { g.moveTo(x + s * ex - cr * 0.12, ey); g.lineTo(x + s * ex + cr * 0.12, ey); g.stroke(); }
-      else { g.arc(x + s * ex, ey, cr * 0.11, 0, 7); g.fill(); } });
-    g.beginPath();
-    if (m === "no") { g.moveTo(x - cr * 0.15, y + cr * 0.38); g.lineTo(x + cr * 0.15, y + cr * 0.38); }
-    else if (m === "talk") { g.ellipse(x, y + cr * 0.36, cr * 0.12, cr * (0.05 + pulse * 1.2), 0, 0, 7); g.fill(); }
-    else { g.arc(x, y + cr * 0.22, cr * 0.2, 0.2 * Math.PI, 0.8 * Math.PI); }
-    g.stroke();
+    g.strokeStyle = `rgba(${col},.55)`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, R * (1 + pulse), 0, 7); g.stroke();
+    g.strokeStyle = `rgba(${col},.18)`; g.lineWidth = 1; g.setLineDash([2, 6]); g.beginPath(); g.arc(x, y, R * 1.3, 0, 7); g.stroke(); g.setLineDash([]);
+    const a = t * (m === "party" ? 2.4 : 0.7); g.fillStyle = `rgba(${col},.8)`; g.beginPath(); g.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, 2.6, 0, 7); g.fill();
+    g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, R * 0.22 * (1 + pulse), 0, 7); g.fill();
+    g.restore();
   }
 
   // ------------------------------------------------------------ final: las conexiones nuevas en elipse
@@ -488,7 +478,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       const x = cx + Math.cos(n.a) * R2 * n.j * ax, y = cy + Math.sin(n.a) * R2 * n.j; n.x = x; n.y = y; const f = n.f; n.f = f * 0.96;
       if (f > 0.05) { g.save(); }
       g.fillStyle = f > 0.05 ? `rgba(${C.cyan},${0.5 + f * 0.5})` : `rgba(${C.cyan},.7)`; g.beginPath(); g.arc(x, y, 4 + f * 3, 0, 7); g.fill(); if (f > 0.05) g.restore();
-      g.fillStyle = `rgba(${C.cloud},.88)`; g.font = "12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(n.id + (n.label ? " · " + corto(n.label, 34) : ""), x, y + (Math.sin(n.a) > 0 ? 18 : -10));
+      rotuloDentro(g, n.label ? corto(n.label, 34) : n.id, x, y + (Math.sin(n.a) > 0 ? 18 : -10), `rgba(${C.cloud},.88)`, "12px Inter, system-ui, sans-serif");
     });
     inner.forEach((b) => {
       const a2 = (t - b.t) / 1000; if (a2 < 0) return;
@@ -496,7 +486,7 @@ dialog.apr-dlg .pie{display:flex;gap:8px;justify-content:flex-end}
       if (a2 < 0.8) { g.strokeStyle = `rgba(${col},.3)`; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }
       else { const e = ease((a2 - 0.8) / 0.7); destinos(b.p).forEach((v, j) => { const n = ring.find((r) => r.id === v); if (n && n.x != null) curva(g, x, y, n, col, e, b, j, t, a2, 0.15); }); }
       g.save(); g.fillStyle = `rgb(${col})`; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.restore();
-      g.fillStyle = `rgb(${C.cloud})`; g.font = "600 12px Inter, system-ui, sans-serif"; g.textAlign = "center"; g.fillText(b.p.id, x, y - 13);
+      rotuloDentro(g, corto(b.p.titulo || b.p.id, 30), x, y - 13, `rgb(${C.cloud})`, "600 12px Inter, system-ui, sans-serif");
     });
     g.globalAlpha = 1;
     if (F.sp.length < 60 && age < 6) for (let i = 0; i < 2; i++) { const a = Math.random() * 7; F.sp.push({ x: cx, y: cy, vx: Math.cos(a) * (1 + Math.random() * 2.5), vy: Math.sin(a) * (1 + Math.random() * 2.5), l: 1, c: Math.random() < 0.5 ? C.cyan : C.cloud }); }

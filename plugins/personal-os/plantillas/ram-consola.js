@@ -3,8 +3,8 @@
  *
  * Lo inyecta os-servidor.js al servir la consola. Lee /api/ram/estado al abrir y cada minuto y, arriba de todas las
  * pestañas, muestra una franja (clases propias orm-, CO-099):
- *   · amarillo: memoria baja y qué procesos pesan más;
- *   · rojo: además, propone derivar el frente al PC2 (checkpoint y luego derivar.js);
+ *   · amarillo: memoria baja (una línea; el detalle con lo que más pesa, al tocar «Ver detalle»);
+ *   · rojo: memoria crítica, con la misma forma;
  *   · sin latido (más de 5 min): el reloj de RAM no late (CO-070).
  * En verde, en un equipo worker, con el vigía apagado o sin servidor (consola abierta como archivo) no aparece nada.
  */
@@ -24,13 +24,25 @@
 .orm-banda.amarillo .orm-ico{color:var(--kz-c-warning-text)}.orm-banda.rojo .orm-ico,.orm-banda.muerto .orm-ico{color:var(--kz-c-critical-text)}
 .orm-banda strong{font-weight:650}
 .orm-banda code{font-family:var(--kz-font-mono);font-size:var(--kz-fs-xs)}
+.orm-banda .orm-txt{min-width:0;flex:1}
+.orm-banda .orm-fila{display:flex;gap:8px 12px;align-items:baseline;flex-wrap:wrap}
+.orm-banda .orm-ver{appearance:none;background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--kz-c-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.orm-banda .orm-ver:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
+.orm-banda .orm-det{margin:4px 0 0;color:var(--kz-c-text)}
+@media (max-width:600px){.orm-banda{align-items:center;padding:4px 4px 4px 12px}.orm-banda .orm-fila{flex-wrap:nowrap}.orm-banda .orm-linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.orm-banda .orm-ver{min-height:44px;flex:none}.orm-banda .orm-cerrar{margin:0}}
 .orm-banda .orm-cerrar{margin:-10px -10px -10px auto;appearance:none;background:none;border:0;color:var(--kz-c-text-2);font:inherit;cursor:pointer;padding:0;min-width:44px;min-height:44px;flex:none}
 .orm-banda .orm-cerrar:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
 ` }));
 
   const ICO = '<svg class="orm-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5"/><path d="M12 18h.01"/></svg>';
-  const texto = el("div", { className: "orm-txt" });
-  const cerrar = el("button", { type: "button", className: "orm-cerrar", textContent: "✕", title: "Ocultar hasta que cambie el nivel" });
+  const linea = el("span", { className: "orm-linea" });
+  const verDet = el("button", { type: "button", className: "orm-ver", textContent: "Ver detalle" });
+  verDet.setAttribute("aria-expanded", "false");
+  const detalle = el("p", { className: "orm-det", hidden: true });
+  const texto = el("div", { className: "orm-txt" }, el("div", { className: "orm-fila" }, linea, verDet), detalle);
+  verDet.addEventListener("click", () => { const ver = detalle.hidden; detalle.hidden = !ver; verDet.setAttribute("aria-expanded", String(ver)); verDet.textContent = ver ? "Ocultar detalle" : "Ver detalle"; });
+  const cerrar = el("button", { type: "button", className: "orm-cerrar", title: "Ocultar hasta que cambie el nivel",
+    innerHTML: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>' });
   cerrar.setAttribute("aria-label", "Ocultar el aviso de memoria hasta que cambie el nivel");
   const banda = el("div", { className: "orm-banda", role: "status", hidden: true });
   banda.setAttribute("aria-live", "polite");
@@ -49,15 +61,20 @@
       html = `<strong>El vigía de RAM no late</strong> desde las ${hora(e.latido)} (hace ${Math.round(e.edad_s / 60)} min): nadie está midiendo la memoria. Revisa el servidor con <code>os-servidor.js --salud</code>.`;
     } else if (e.nivel === "rojo") {
       clase = "rojo";
-      html = `<strong>Memoria crítica:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %). Deriva el frente al PC2: primero la skill <code>checkpoint</code>, luego <code>derivar.js --repo &lt;repo&gt;</code> (simula; con <code>--aplicar</code> lo hace).${top ? ` Lo que más pesa: ${top}.` : ""}`;
+      html = `<strong>Memoria crítica:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB. Guarda el avance y cierra lo que no uses.`;
     } else if (e.nivel === "amarillo") {
       clase = "amarillo";
-      html = `<strong>Memoria baja:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %).${top ? ` Lo que más pesa: ${top}.` : ""}`;
+      html = `<strong>Memoria baja:</strong> ${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB.`;
     }
     if (!clase) { banda.hidden = true; callado = null; return; }
     const clave = clase + (e.nivel_desde || "");
     banda.className = "orm-banda " + clase; banda.dataset.clave = clave;
-    texto.innerHTML = html;   // los nombres de proceso vienen limpios del servidor ([\w.\- ] solamente)
+    linea.innerHTML = html;
+    // El detalle (porcentaje y lo que más pesa) va plegado: una línea en la franja, el resto al pedirlo.
+    // Los nombres de proceso vienen limpios del servidor ([\w.\- ] solamente) y van como texto.
+    detalle.textContent = clase === "muerto" ? "" : `${coma(e.libre_pct)} % libre.` + (top ? ` Lo que más pesa: ${top}.` : "");
+    verDet.hidden = !detalle.textContent;
+    if (verDet.hidden) detalle.hidden = true;
     banda.hidden = callado === clave;
   }
 

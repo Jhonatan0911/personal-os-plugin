@@ -163,10 +163,10 @@ function registrar(muestra, procs, u, ahoraMs = Date.now()) {
 /** Texto de la notificación (título y cuerpo). */
 function textoNotificacion(e) {
   const top = (e.procesos || []).slice(0, 3).map((p) => `${p.nombre} ${p.mb} MB`).join(', ');
-  const titulo = e.nivel === 'rojo' ? 'Personal OS · RAM en rojo' : 'Personal OS · RAM en amarillo';
+  const titulo = e.nivel === 'rojo' ? 'Korteza · memoria crítica' : 'Korteza · memoria baja';
   const cuerpo = `${coma(e.libre_gb)} GB libres de ${coma(e.total_gb)} GB (${coma(e.libre_pct)} %).`
     + (top ? ` Lo que más pesa: ${top}.` : '')
-    + (e.nivel === 'rojo' ? ' Propón derivar el frente al PC2: checkpoint y luego derivar.js.' : '');
+    + (e.nivel === 'rojo' ? ' Guarda el avance y cierra lo que no uses.' : '');
   return { titulo, cuerpo: cuerpo.slice(0, 250) };
 }
 
@@ -177,7 +177,7 @@ function comandoNotificacion(e, segundos = 16) {
   const icono = e.nivel === 'rojo' ? 'Error' : 'Warning';
   const ps = 'Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; '
     + '$n = New-Object System.Windows.Forms.NotifyIcon; $n.Icon = [System.Drawing.SystemIcons]::Warning; '
-    + "$n.Text = 'Personal OS'; $n.Visible = $true; "
+    + "$n.Text = 'Korteza'; $n.Visible = $true; "
     + `$n.ShowBalloonTip(15000, $env:OS_RAM_TITULO, $env:OS_RAM_CUERPO, [System.Windows.Forms.ToolTipIcon]::${icono}); `
     + `Start-Sleep -Seconds ${Number(segundos) || 16}; $n.Dispose()`;
   return { args: ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', ps],
@@ -233,10 +233,13 @@ function avisoPrompt(ahoraMs = Date.now()) {
         + `Díselo a ${C.nombreCorto()} en una línea.`;
     }
     if (e.nivel === 'rojo' && edad < LATIDO_FRESCO_MS) {
-      const scripts = C.SCRIPTS_DIR.replace(/\\/g, '/');
       const top = (e.procesos || []).slice(0, 3).map((p) => `${p.nombre} ${p.mb} MB`).join(', ');
-      return `⚠️ PC1 sin RAM (${coma(e.libre_gb)} GB libres): propón a ${C.nombreCorto()} derivar el frente al PC2: primero la skill checkpoint, luego derivar.js `
-        + `(\`node "${scripts}/derivar.js" --repo <repo del frente>\` simula; con --aplicar lo hace).${top ? ` Lo que más pesa: ${top}.` : ''}`;
+      // Seguir en otro equipo solo se propone si hay uno configurado (config.json → equipo.worker.ssh).
+      const w = (cfgFresca().equipo || {}).worker, otro = w && typeof w === 'object' && w.ssh;
+      const scripts = C.SCRIPTS_DIR.replace(/\\/g, '/');
+      return `⚠️ MEMORIA CRÍTICA (${coma(e.libre_gb)} GB libres): propón a ${C.nombreCorto()} guardar el avance con la skill checkpoint `
+        + `y cerrar lo que más pesa.${top ? ` Lo que más pesa: ${top}.` : ''}`
+        + (otro ? ` Con el segundo equipo configurado puede seguir allí: \`node "${scripts}/derivar.js" --repo <repo del frente>\` (simula; con --aplicar lo hace).` : '');
     }
     return '';
   } catch (_) { return ''; }

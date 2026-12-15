@@ -135,7 +135,7 @@
 
 <div id="error"><div class="caja" style="max-width:620px">
   <h2>Esto no se abre con doble clic</h2>
-  <p>La oficina necesita el servidor local del Personal OS: three.js solo se distribuye como módulos ES y
+  <p>La oficina necesita el servidor local de Korteza: three.js solo se distribuye como módulos ES y
      el navegador los bloquea por <code>file://</code>. Arráncalo así:</p>
   <pre>node automation/os-servidor.js</pre>
   <p class="tenue">Luego entra a <code>http://127.0.0.1:7318/estado/oficina.html</code> (o ábrela desde la consola).</p>
@@ -530,10 +530,37 @@ function etiqueta(texto, color = '#F0EEE9', escala = 1) {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  // 0.64 de alto: a 1440 px los nombres de los agentes se leen a unos 12 px (antes ~8 px).
-  sp.scale.set((c.width / c.height) * 0.64 * escala, 0.64 * escala, 1);
+  // Tamaño fijo en pantalla (no escala con la cámara): la letra nunca baja de 12 px, ni en el celular ni con la
+  // cámara lejos. ajustarEtiquetas() lo recalcula al cambiar el tamaño del lienzo.
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: false }));
+  sp.renderOrder = 10;   // siempre encima de paredes y muebles: un rótulo a medio tapar no se lee
+  sp.userData.px = Math.max(21, 24 * escala); sp.userData.asp = c.width / c.height;
+  ETIQUETAS.add(sp); medirEtiqueta(sp);
   return sp;
+}
+// Alto de la etiqueta en px de pantalla → escala del sprite. Con sizeAttenuation apagado, el alto en pantalla es
+// escala · P[1][1] · alto_del_lienzo / 2; la letra ocupa 34/54 del alto de la etiqueta (21 px → 13 px de letra).
+const ETIQUETAS = new Set();
+function medirEtiqueta(sp) {
+  const h = (renderer && renderer.domElement.clientHeight) || 600, p11 = 1 / Math.tan((camara.fov * Math.PI) / 360);
+  const sy = (sp.userData.px * 2) / (p11 * h);
+  sp.scale.set(sy * sp.userData.asp, sy, 1);
+}
+function ajustarEtiquetas() { for (const sp of ETIQUETAS) medirEtiqueta(sp); }
+// Con tamaño fijo en pantalla, en un lienzo chico las etiquetas se montarían: en cada cuadro se proyectan y la que
+// choca con una ya puesta se oculta (las salas primero, luego los agentes que están más cerca de la cámara).
+const _v = new THREE.Vector3();
+function despejarEtiquetas() {
+  const el = renderer.domElement, w = el.clientWidth, h = el.clientHeight, puestas = [];
+  const lista = [...ETIQUETAS].filter((sp) => sp.visible && sp.parent && (() => { let p = sp; while (p) { if (!p.visible) return false; p = p.parent; } return true; })())
+    .map((sp) => { sp.getWorldPosition(_v); const d = _v.distanceTo(camara.position); _v.project(camara); return { sp, x: (_v.x + 1) / 2 * w, y: (1 - _v.y) / 2 * h, d, z: _v.z }; })
+    .sort((a, b) => (b.sp.userData.px - a.sp.userData.px) || (a.d - b.d));
+  for (const o of lista) {
+    const ancho = o.sp.userData.px * o.sp.userData.asp, alto = o.sp.userData.px;
+    const choca = o.z > 1 || puestas.some((p) => Math.abs(p.x - o.x) < (p.w + ancho) / 2 + 2 && Math.abs(p.y - o.y) < (p.h + alto) / 2 + 1);
+    o.sp.material.opacity = choca ? 0 : 1;
+    if (!choca) puestas.push({ x: o.x, y: o.y, w: ancho, h: alto });
+  }
 }
 
 // ===================================================================== decorado
@@ -1229,7 +1256,7 @@ function crearMascota(ident, nombre) {
   ponerAccesorio(piv, A, ident.accesorio);
 
   const cimaTotal = A.cima + (ident.remate === 1 ? .24 : 0) + (ident.accesorio === 'casco' || ident.accesorio === 'boina' ? .1 : 0);
-  const nom = etiqueta(nombre, '#F0EEE9', .8);
+  const nom = etiqueta(tituloAg(nombre), '#F0EEE9', .8);
   nom.position.y = cimaTotal * TALLA + .3; nom.visible = etiquetasVisibles; g.add(nom);
   const check = new THREE.Sprite(matCheck);
   check.scale.set(.3, .3, 1); check.position.set(.5, cimaTotal * TALLA + .08, 0); check.visible = false; g.add(check);
@@ -1388,6 +1415,7 @@ function redimensionar() {
   const w = lienzo.clientWidth || innerWidth;
   const h = lienzo.clientHeight || innerHeight;
   renderer.setSize(w, h, false);
+  ajustarEtiquetas();
   camara.aspect = w / h;
   camara.updateProjectionMatrix();
   encuadrar(vistaActual, true);
@@ -1440,6 +1468,8 @@ const ENTRADA = {
 };
 
 const identDe = (a) => window.IdentidadAgente.identidad(a);
+// Nombre legible del agente (el identificador queda en el título de la fila).
+function tituloAg(nombre) { const I = window.IdentidadAgente; return I && I.titulo ? I.titulo(nombre) : nombre; }
 
 /** ¿Terminó hace menos de 10 min? Se usa el fin de la última ejecución; si no viene, `ultima`. */
 function terminoHacePoco(act) {
@@ -1613,6 +1643,7 @@ function animar() {
   actualizarResaltado();
   avanzarViaje(dt);
   colocarCamara();
+  despejarEtiquetas();
   renderer.render(escena, camara);
   requestAnimationFrame(animar);
 }
@@ -1641,11 +1672,11 @@ function pintarPanel() {
   document.getElementById('reloj').textContent = new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
   if (EMBEBIDA) return;
   const fila = (nombre, m) => `<div class="ag"><span class="pip" style="background:${m.ident.color}"></span><div>`
-    + `<div class="n">${esc(nombre)}</div><div class="m">${esc(m.ident.familia)} · ${esc(estadoTexto(m))}</div></div></div>`;
+    + `<div class="n" title="${esc(nombre)}">${esc(tituloAg(nombre))}</div><div class="m">${esc(m.ident.familia)} · ${esc(estadoTexto(m))}</div></div></div>`;
   const res = [...masc].filter(([, m]) => m.rol === 'residente').sort((a, b) => a[0].localeCompare(b[0]));
   const vis = [...masc].filter(([, m]) => m.rol === 'visitante' && !m.saliendo);
   document.getElementById('lista').innerHTML = res.length ? res.map(([n, m]) => fila(n, m)).join('')
-    : '<div class="vacio">No hay agentes residentes (familias «míos» y «Personal OS»).</div>';
+    : '<div class="vacio">No hay agentes residentes (los tuyos y los de Korteza).</div>';
   document.getElementById('visitas').innerHTML = vis.length ? vis.map(([n, m]) => fila(n, m)).join('')
     : '<div class="vacio">Nadie de visita: los demás agentes entran solo mientras corren.</div>';
   const trabajando = [...masc.values()].filter((m) => m.trabajando).length;
@@ -1663,9 +1694,12 @@ async function cargarAgentes() {
   PORTIPO = (d.actividad && d.actividad.porTipo) || {};
 }
 
-let ultimoFallo = '';
+let ultimoFallo = '', saliendo = false;
+addEventListener('pagehide', () => { saliendo = true; });
+// Dentro de la consola, la oficina solo consulta mientras su pestaña está a la vista.
+const aLaVista = () => { try { const fe = window.frameElement; return !fe || !!fe.offsetParent; } catch (_) { return true; } };
 async function refrescar() {
-  if (document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible' || saliendo || !aLaVista()) return;
   try {
     const r = await fetch('/api/config/actividad', { cache: 'no-store' });
     if (!r.ok) throw new Error('/api/config/actividad respondió ' + r.status);
@@ -1675,6 +1709,7 @@ async function refrescar() {
     pintarPanel();
     ultimoFallo = '';
   } catch (e) {
+    if (saliendo || !aLaVista()) return;   // se cerró o se cambió de vista a mitad de la consulta: no es un fallo
     const msg = (e && e.message) || String(e);
     if (msg !== ultimoFallo) {   // un servidor caído no debe llenar el log cada 5 s
       ultimoFallo = msg;
