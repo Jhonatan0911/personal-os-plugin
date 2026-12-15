@@ -11,8 +11,8 @@
   .kzb { position: relative; width: 1344px; height: 756px; overflow: hidden; color: var(--kz-cloud);
     font-family: var(--kz-font-ui); background: var(--kz-black); }
   /* Red neuronal de fondo: neuronas sobrias en Cloud Dancer muy tenue, pocas sinapsis en cian y un solo pulso lento */
-  .kzb-red { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--kz-cloud); --kz-red-on: var(--kz-cyan);
-    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 76%); mask-image: linear-gradient(180deg, #000 62%, transparent 76%); }
+  /* Un racimo de unas 20 neuronas en la esquina superior derecha; no ocupa media lámina */
+  .kzb-red { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--kz-cloud); --kz-red-on: var(--kz-cyan); }
   .kzb-head { position: absolute; left: 88px; top: 84px; display: flex; align-items: center; gap: 22px; }
   .kzb-head svg { width: 84px; height: 84px; }
   .kzb-name { font-family: var(--kz-font-display); font-weight: 700; font-size: 40px; letter-spacing: .08em; line-height: 1; }
@@ -34,10 +34,10 @@
 <body>
 <div class="kzb">
   <svg class="kzb-red" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-       data-kz-red data-pulse data-seed="11" data-count="42" data-region="0.44 -0.04 1.03 0.78" data-fade="0.42" data-active="4" data-scale="1.15"></svg>
+       data-kz-red data-pulse data-seed="11" data-count="20" data-region="0.7 -0.04 1.03 0.5" data-fade="0.3" data-active="3" data-scale="1.05"></svg>
 
   <div class="kzb-head">
-    <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="kzb-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="url(#kzb-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></svg>
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="kzb-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="url(#kzb-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></svg>
     <div>
       <div class="kzb-name">KORTEZA</div>
       <div class="kzb-tag">INTELLIGENCE IN MOTION.</div>
@@ -56,7 +56,7 @@
     <div class="kzb-feat"><b>Memoria supervisada</b><span>Solo aprende lo que tú apruebas</span></div>
     <div class="kzb-feat"><b>Agentes con criterio</b><span>Proponen y revisan; tú decides</span></div>
     <div class="kzb-feat"><b>Compromisos con evidencia</b><span>Manda el estado, no el comentario</span></div>
-    <div class="kzb-feat"><b>Retomas en segundos</b><span>Handoff y bitácora por frente</span></div>
+    <div class="kzb-feat"><b>Retomas donde quedaste</b><span>Handoff y bitácora por frente</span></div>
   </div>
 </div>
 <script src="red-neuronal.js"></script>

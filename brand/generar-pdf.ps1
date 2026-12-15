@@ -1,7 +1,8 @@
 # Genera los PDF del manual de marca y del design system de Korteza con Edge sin ventana.
 # Uso:  powershell -ExecutionPolicy Bypass -File brand\generar-pdf.ps1
 # Salida: brand\pdf\Korteza-Manual-de-marca.pdf y brand\pdf\Korteza-Design-System.pdf
-# Se imprime siempre en tema oscuro (?theme=dark), A4 horizontal, sin encabezado ni pie del navegador.
+# Se imprime siempre en tema oscuro (?theme=dark), A4 horizontal, sin encabezado ni pie del navegador:
+# los margenes y el pie (titulo y folio) los pone korteza.css con @page.
 
 $ErrorActionPreference = 'Stop'
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
@@ -38,7 +39,13 @@ foreach ($j in $jobs) {
     "--user-data-dir=`"$prof`"", '--virtual-time-budget=8000', '--window-size=1123,794',
     "--print-to-pdf=`"$out`"", "`"$url`""
   )
-  Start-Process -FilePath $edge -ArgumentList $edgeArgs -Wait -WindowStyle Hidden
+  # Edge sin ventana a veces se queda colgado al imprimir: se espera 120 s y se reintenta una vez
+  for ($try = 1; $try -le 2; $try++) {
+    $p = Start-Process -FilePath $edge -ArgumentList $edgeArgs -WindowStyle Hidden -PassThru
+    if ($p.WaitForExit(120000)) { break }
+    Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+    Write-Output ("AVISO  Edge no termino en 120 s (intento {0})" -f $try)
+  }
   Remove-Item -Recurse -Force $prof -ErrorAction SilentlyContinue
   if (Test-Path $out) {
     $kb = [Math]::Round((Get-Item $out).Length / 1KB)

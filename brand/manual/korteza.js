@@ -24,6 +24,11 @@
   var param = (location.search.match(/[?&]theme=(dark|light)/) || [])[1];
   KZ.setTheme = function (t, persist) {
     root.setAttribute('data-theme', t);
+    /* Al imprimir, los márgenes de la página toman el fondo del tema (el CSS no puede leer el tema dentro de @page) */
+    var pg = document.getElementById('kz-page-bg');
+    if (!pg) { pg = document.createElement('style'); pg.id = 'kz-page-bg'; document.head.appendChild(pg); }
+    var pc = t === 'light' ? '#55524C' : '#A8A59E';
+    pg.textContent = '@page { background: ' + (t === 'light' ? '#F0EEE9' : '#000000') + '; @bottom-left { color: ' + pc + '; } @bottom-right { color: ' + pc + '; } }';
     if (persist) { try { localStorage.setItem(STORE, t); } catch (e) { /* file:// sin almacenamiento */ } }
     document.querySelectorAll('[data-kz-theme-toggle]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(t === 'light'));
@@ -84,6 +89,8 @@
     var grad = function (id, c) { return '<linearGradient id="' + id + '" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>'; };
     s += '<defs>' + grad('kz-mark-og', ['#2DDCEB', '#12B3C4']) + grad('kz-mark-og-light', ['#0B6C77', '#085A63']) + '</defs>';
     s += '<symbol id="kz-mark" viewBox="0 0 1024 1024"><path d="' + MARK + '" fill="none" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--kz-c-mark-orbit,url(#kz-mark-og))"/>' +
+      /* Anillo de 16 unidades en el color del fondo: separa el núcleo de la órbita sin depender del contraste entre los dos */
+      '<circle cx="727" cy="345" r="78" style="fill:var(--kz-c-mark-gap,var(--kz-c-bg,#000))"/>' +
       '<circle cx="727" cy="345" r="62" style="fill:var(--kz-c-mark-dot,#F0EEE9)"/></symbol>';
     document.body.insertAdjacentHTML('afterbegin', s + '</svg>');
   }
@@ -260,7 +267,7 @@
   function renderScales(box) {
     var names = box.getAttribute('data-kz-scales').split(',');
     var steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900];
-    var labels = { cyan: 'Cian · actividad', neutral: 'Neutral · Cloud Dancer', success: 'Éxito (success)', warning: 'Aviso (warning)', critical: 'Crítico (critical)', info: 'Información (info)' };
+    var labels = { cyan: 'Cian, el color de actividad', neutral: 'Neutral, desde Cloud Dancer',success: 'Éxito (success)', warning: 'Aviso (warning)', critical: 'Crítico (critical)', info: 'Información (info)' };
     box.innerHTML = names.map(function (n) {
       return '<div class="kz-print-keep"><div class="kz-scale__label"><span class="kz-scale__name">' + (labels[n] || n) + '</span><span class="kz-scale__desc">' + (n === 'neutral' ? 'El paso 100 es Cloud Dancer; 400 y 700, los secundarios' : 'El paso 400 es el del tema oscuro y el 700, el del claro') + '</span></div><div class="kz-scale">' +
         steps.map(function (s) {
@@ -323,7 +330,12 @@
 
     document.addEventListener('click', function (e) {
       var t;
-      if ((t = e.target.closest('[data-kz-theme-toggle]'))) KZ.setTheme(KZ.getTheme() === 'light' ? 'dark' : 'light', true);
+      if ((t = e.target.closest('[data-kz-header-menu]'))) {
+        /* Encabezado de la consola en celular: el botón de menú abre y cierra la lista de destinos */
+        var hd = t.closest('.kz-header'), on = !hd.classList.contains('is-open');
+        hd.classList.toggle('is-open', on); t.setAttribute('aria-expanded', String(on));
+      }
+      else if ((t = e.target.closest('[data-kz-theme-toggle]'))) KZ.setTheme(KZ.getTheme() === 'light' ? 'dark' : 'light', true);
       else if ((t = e.target.closest('[data-kz-copy]'))) KZ.copy(t.getAttribute('data-kz-copy'), 'Copiado');
       else if ((t = e.target.closest('[data-kz-toast]'))) KZ.toast(t.getAttribute('data-kz-toast'), t.getAttribute('data-kz-toast-type') || 'success');
       else if ((t = e.target.closest('[data-kz-modal-open]'))) KZ.openModal(t.getAttribute('data-kz-modal-open'));

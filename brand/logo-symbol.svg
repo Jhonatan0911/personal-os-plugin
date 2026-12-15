@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="t">
   <title id="t">Korteza · Neural Orbit</title>
-  <!-- Para fondos oscuros: órbita en degradado de dos cianes cercanos (#2DDCEB a #12B3C4, 135°), núcleo sólido en Cloud Dancer (#F0EEE9). Para fondos claros: logo-symbol-light.svg -->
+  <!-- Para fondos oscuros: órbita en degradado de dos cianes cercanos (#2DDCEB a #12B3C4, 135°), núcleo sólido en Cloud Dancer (#F0EEE9), separado de la órbita por un anillo de 16 unidades en negro (el fondo). Para fondos claros: logo-symbol-light.svg -->
   <defs><linearGradient id="kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs>
   <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"
         fill="none" stroke="url(#kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="727" cy="345" r="78" fill="#000000"/>
   <circle cx="727" cy="345" r="62" fill="#F0EEE9"/>
 </svg>

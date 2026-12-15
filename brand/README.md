@@ -45,6 +45,10 @@ animado; la red neuronal se imprime quieta.
   la acción principal (una por pantalla), el foco y el control encendido (casilla, opción, interruptor). Si no está
   activo, no es cian. **La selección** (pestaña, ficha, página, enlace del índice) va en el color del texto, y avatares,
   contadores, barras y filetes van en neutro o en su color de estado.
+- **Enlaces en el color del texto, subrayados** (también `.kz-btn--link` y los del pie): el cian no marca enlaces.
+  **Contadores en neutro**, también el de avisos: la urgencia la dice la etiqueta de estado, no el contador.
+- **Núcleo separado:** en el isotipo, un anillo de 16/1024 en el color del fondo separa el núcleo de la órbita, para
+  que no dependa del contraste entre los dos (en `#kz-mark` lo toma de `--kz-c-mark-gap`, por defecto `--kz-c-bg`).
 - **Sin resplandores:** ni `glow` ni halos. Al pasar el cursor, el primario solo cambia de tono (`--kz-c-accent-hover`).
 - **El único degradado es el del logo**, en la órbita del isotipo y con dos cianes cercanos a 135°: `#2DDCEB → #12B3C4`
   en oscuro (`--kz-logo-gradient`, 12,55:1 a 8,27:1 sobre negro) y `#0B6C77 → #085A63` en claro

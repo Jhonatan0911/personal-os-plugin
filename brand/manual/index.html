@@ -15,8 +15,10 @@
   /* Solo de esta página (prefijo mb-). Todos los tamaños de letra salen de la escala --kz-fs-* */
   .mb-lock { display: flex; align-items: center; gap: 14px; font-size: var(--kz-fs-l); }
   .mb-lock .kz-logo__mark { width: 48px; height: 48px; }
+  .mb-cover { grid-template-rows: auto 1fr auto; align-content: stretch; }
+  .mb-cover-body { align-self: center; display: grid; gap: 12px; }
   .mb-cover-title { max-width: 11ch; }
-  .mb-lead { max-width: 52ch; }
+  @page { @bottom-left { content: "KORTEZA  \2014  Manual de marca e identidad, v2.0"; } }
   .mb-gap { margin-top: 16px; } .mb-gap-l { margin-top: 32px; } .mb-note { margin-top: 8px; }
   .mb-span-all { grid-column: 1 / -1; }
   .mb-ink { color: var(--kz-ink); } .mb-cloud { color: var(--kz-cloud); }
@@ -105,10 +107,13 @@
   .mb-app__kpis b { display: block; font: 300 var(--kz-fs-xl)/1.1 var(--kz-font-display); }
   .mb-app__kpis span { display: block; font: var(--kz-text-body-s); color: var(--kz-c-text); }
   .mb-app__kpis small { display: block; margin-top: 2px; font: var(--kz-text-caption); color: var(--kz-c-text-2); }
-  @media (max-width: 639px) { .mb-app .kz-table th:nth-child(3), .mb-app .kz-table td:nth-child(3), .mb-app .kz-table th:nth-child(4), .mb-app .kz-table td:nth-child(4) { display: none; } }
+  @media screen and (max-width: 639px) { .mb-app .kz-table th:nth-child(3), .mb-app .kz-table td:nth-child(3), .mb-app .kz-table th:nth-child(4), .mb-app .kz-table td:nth-child(4) { display: none; } }
   .mb-post { position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 320px; border-radius: var(--kz-radius-lg); overflow: hidden; isolation: isolate;
     background: var(--kz-black); color: var(--kz-cloud); border: 1px solid var(--kz-line); display: flex; flex-direction: column; justify-content: space-between; padding: 22px; }
   .mb-post > :not(.kz-red-bg) { position: relative; z-index: 1; }
+  .mb-post--light { background: var(--kz-paper); color: var(--kz-ink); border-color: var(--kz-neutral-500); }
+  .mb-post.mb-post--light h4 { color: var(--kz-ink); }
+  .mb-post.mb-post--light p { color: var(--kz-muted-light); }
   .mb-post h4 { margin: 0; font: 300 var(--kz-fs-xl)/1.05 var(--kz-font-display); color: var(--kz-cloud); }
   .mb-post p { margin: 8px 0 0; font: 400 var(--kz-fs-s)/1.4 var(--kz-font-ui); color: var(--kz-muted); }
   .mb-agent { font: 600 var(--kz-fs-s)/1.3 var(--kz-font-ui); }
@@ -116,10 +121,13 @@
   .mb-appicon { border-radius: 16px; box-shadow: inset 0 0 0 1px var(--kz-line); }
   .mb-term { width: 100%; max-width: 320px; padding: 12px 14px; border-radius: var(--kz-radius-md); background: var(--kz-surface); border: 1px solid var(--kz-line); font: 400 var(--kz-fs-xs)/1.6 var(--kz-font-mono); color: var(--kz-muted); }
   .mb-term__on { color: var(--kz-cyan); } .mb-term__txt { color: var(--kz-cloud); } .mb-term__ok { color: var(--kz-success); } .mb-term__crit { color: var(--kz-critical); }
-  @media print { .mb-net { min-height: 150px; } .mb-sw6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .kz-type-row { padding: 6px 0; } .mb-app { padding: 14px; } .mb-post { max-width: 240px; } .mb-family { grid-template-columns: 120px minmax(0, 1.3fr) minmax(0, 1fr); padding: 12px 0; } .mb-versions .kz-spec__stage { height: 130px; } }
+  @media print { .mb-net { min-height: 150px; } .mb-sw6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .kz-type-row { padding: 6px 0; } .mb-app { padding: 14px; } .mb-post { max-width: 240px; } .mb-family { grid-template-columns: 120px minmax(0, 1.3fr) minmax(0, 1fr); padding: 12px 0; } .mb-versions .kz-spec__stage { height: 130px; }
+    .mb-banner-print { width: 62%; } .mb-family__aa { font-size: var(--kz-fs-xl); } .kz-type-row { padding: 4px 0; } .kz-iconset__item { padding: 8px 4px; } }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
 </style>
 </head>
 <body>
+<a class="kz-skip" href="#contenido">Saltar al contenido</a>
 <!-- Isotipo monocromo incrustado: mismo trazado de ../logo-monochrome.svg, para heredar currentColor -->
 <svg class="kz-sr-only" aria-hidden="true">
   <symbol id="kz-mark-mono" viewBox="0 0 1024 1024">
@@ -169,19 +177,22 @@
 <div class="kz-doc-body">
 <main class="kz-doc-main" id="contenido">
 
-  <!-- Portada: la red neuronal es fondo (con el único pulso del manual); el símbolo sigue siendo la órbita -->
-  <section class="kz-doc-section kz-cover" id="portada">
+  <!-- Portada de documento: logo, nombre del documento, el lema como único titular y el colofón.
+       La red es un racimo pequeño en la esquina superior derecha, con el único pulso del manual -->
+  <section class="kz-doc-section kz-cover mb-cover" id="portada">
     <svg class="kz-red-bg" viewBox="0 0 1200 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-         data-kz-red data-pulse data-seed="23" data-count="34" data-region="0.5 0 1.04 1" data-fade="0.45" data-active="4"></svg>
+         data-kz-red data-pulse data-seed="23" data-count="20" data-region="0.7 -0.02 1.03 0.46" data-fade="0.3" data-active="3" data-scale="0.9"></svg>
     <div class="mb-lock"><svg class="kz-logo__mark" role="img" aria-label="Isotipo Neural Orbit de Korteza"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></div>
-    <div class="kz-overline">Manual de marca e identidad · v2.0</div>
-    <h1 class="kz-display mb-cover-title">Intelligence in&nbsp;Motion.</h1>
-    <p class="kz-body-l kz-muted mb-lead">El sistema operativo para tu trabajo: una red de seguridad que conecta conocimiento, memoria, compromisos y ejecución técnica, y te avisa antes de que algo se te pase.</p>
-    <div class="kz-row">
-      <a class="kz-btn kz-btn--primary kz-btn--l kz-no-print" href="#que-es">Empezar</a>
-      <a class="kz-btn kz-btn--secondary kz-btn--l kz-no-print" href="design-system.html">Ir al Design System</a>
+    <div class="mb-cover-body">
+      <p class="kz-cover__kicker">Manual de marca e identidad</p>
+      <h1 class="kz-display mb-cover-title">Intelligence in&nbsp;Motion.</h1>
     </div>
-    <div class="kz-cover__meta"><span>Plugin de Claude Code · antes «Personal OS»</span><span>Diciembre 2026</span><span>Organiza. Decide. Ejecuta. Aprende.</span></div>
+    <dl class="kz-cover__colophon">
+      <div><dt>Versión</dt><dd>2.0</dd></div>
+      <div><dt>Fecha</dt><dd>Diciembre de 2026</dd></div>
+      <div><dt>Producto</dt><dd>Plugin de Claude Code, antes «Personal OS»</dd></div>
+      <div><dt>Contiene</dt><dd>Identidad, lenguaje visual, voz y aplicaciones</dd></div>
+    </dl>
   </section>
 
   <section class="kz-doc-section" id="que-es">
@@ -208,19 +219,19 @@
     </div>
   </section>
 
-  <section class="kz-doc-section" id="isotipo">
+  <section class="kz-doc-section kz-print-break" id="isotipo">
     <div class="kz-doc-section__head">
-      <h2 class="kz-h1">Isotipo · Neural Orbit</h2>
-      <p class="kz-doc-section__lead">Una órbita que se cierra sobre sí misma y un núcleo que la recorre: información en movimiento que vuelve organizada. La órbita lleva el cian, el color principal de la marca, en un degradado de dos cianes cercanos. Tiene que leerse a 24 px.</p>
+      <h2 class="kz-h1">Isotipo</h2>
+      <p class="kz-doc-section__lead">Se llama Neural Orbit: una órbita que se cierra sobre sí misma y un núcleo que la recorre: información en movimiento que vuelve organizada. La órbita lleva el cian, el color principal de la marca, en un degradado de dos cianes cercanos. Tiene que leerse a 24 px.</p>
     </div>
     <div class="kz-grid kz-grid--2">
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark mb-stage-xl" data-theme="dark"><img class="mb-img-xl" src="../logo-symbol.svg" alt="Isotipo sobre negro: órbita cian y núcleo Cloud Dancer"></div>
-        <div class="kz-spec__cap"><b>Sobre negro</b> · <code>logo-symbol.svg</code> · órbita en degradado 135° <code>#2DDCEB → #12B3C4</code>, núcleo sólido Cloud Dancer <code>#F0EEE9</code>.</div>
+        <div class="kz-spec__cap"><b>Sobre negro</b> <code>logo-symbol.svg</code>: órbita en degradado 135° <code>#2DDCEB → #12B3C4</code>, núcleo sólido Cloud Dancer <code>#F0EEE9</code>.</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--light mb-stage-xl" data-theme="light"><img class="mb-img-xl" src="../logo-symbol-light.svg" alt="Isotipo sobre Cloud Dancer: órbita cian profundo y núcleo tinta"></div>
-        <div class="kz-spec__cap"><b>Sobre claro</b> · <code>logo-symbol-light.svg</code> · órbita en degradado 135° <code>#0B6C77 → #085A63</code>, núcleo sólido Tinta <code>#121212</code>.</div>
+        <div class="kz-spec__cap"><b>Sobre claro</b> <code>logo-symbol-light.svg</code>: órbita en degradado 135° <code>#0B6C77 → #085A63</code>, núcleo sólido Tinta <code>#121212</code>.</div>
       </div>
     </div>
     <div class="kz-cols kz-cols--3 mb-gap-l">
@@ -230,7 +241,7 @@
       </div>
       <div class="kz-cols__item">
         <h3 class="kz-cols__title">El núcleo</h3>
-        <p class="kz-cols__text">El punto es la señal que Korteza detecta y te avisa. Va sólido, en el color del texto (Cloud Dancer o tinta), y su diámetro es la unidad <b>x</b> de construcción.</p>
+        <p class="kz-cols__text">El punto es la señal que Korteza detecta y te avisa. Va sólido, en el color del texto (Cloud Dancer o tinta), y su diámetro es la unidad <b>x</b> de construcción. Un anillo del color del fondo (16/1024) lo separa de la órbita, así no depende del contraste entre los dos.</p>
       </div>
       <div class="kz-cols__item">
         <h3 class="kz-cols__title">Lo que no es</h3>
@@ -249,17 +260,17 @@
         <div class="kz-spec__stage kz-spec__stage--dark mb-stage-l" data-theme="dark">
           <span class="kz-logo kz-logo--tagline kz-logo--xl"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__bar"></span><span><span class="kz-logo__name">KORTEZA</span><span class="kz-logo__tag">INTELLIGENCE IN MOTION.</span></span></span>
         </div>
-        <div class="kz-spec__cap"><b>Horizontal</b> · uso principal: encabezados, documentos, landing. El lema va a 12 px fijos; en logos pequeños se quita (<code>.kz-logo--compact</code>).</div>
+        <div class="kz-spec__cap"><b>Horizontal</b> Uso principal: encabezados, documentos, landing. El lema va a 12 px fijos; en logos pequeños se quita (<code>.kz-logo--compact</code>).</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--light mb-stage-l" data-theme="light">
           <span class="kz-logo kz-logo--stacked kz-logo--xl"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span><span class="kz-logo__bar"></span><span class="kz-logo__tag">INTELLIGENCE IN MOTION.</span></span>
         </div>
-        <div class="kz-spec__cap"><b>Apilado</b> · avatares, portadas cuadradas, stickers. En claro, la órbita pasa a cian profundo.</div>
+        <div class="kz-spec__cap"><b>Apilado</b> Avatares, portadas cuadradas, stickers. En claro, la órbita pasa a cian profundo.</div>
       </div>
       <div class="kz-spec mb-span-all">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img class="mb-img-master" src="../logo-primary.svg" alt="Logotipo principal de Korteza"></div>
-        <div class="kz-spec__cap"><b>Archivo maestro</b> · <code>brand/logo-primary.svg</code> (1200×400) para fondo negro. En HTML se arma con el componente <code>.kz-logo</code> y el símbolo <code>#kz-mark</code>, que adaptan el color al tema.</div>
+        <div class="kz-spec__cap"><b>Archivo maestro</b> <code>brand/logo-primary.svg</code> (1200×400) para fondo negro. En HTML se arma con el componente <code>.kz-logo</code> y el símbolo <code>#kz-mark</code>, que adaptan el color al tema.</div>
       </div>
     </div>
   </section>
@@ -286,7 +297,7 @@
             <text x="93" y="1050" text-anchor="middle" fill="#8A8780" font-family="JetBrains Mono, monospace" font-size="44" font-weight="500">1x</text>
           </svg>
         </div>
-        <div class="kz-spec__cap"><b>Isotipo</b> · caja = límite del trazo; zona rayada = área de respeto de 1x; círculo punteado = núcleo, que define x.</div>
+        <div class="kz-spec__cap"><b>Isotipo</b> Caja = límite del trazo; zona rayada = área de respeto de 1x; círculo punteado = núcleo, que define x.</div>
       </div>
       <div class="kz-stack">
         <div class="kz-spec">
@@ -295,7 +306,7 @@
               <span class="kz-logo kz-logo--xl"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span>
             </div>
           </div>
-          <div class="kz-spec__cap"><b>Logotipo horizontal</b> · margen libre = 1x (la altura del isotipo ÷ 6, aprox.). Separación isotipo–filete–nombre = 0,55 em.</div>
+          <div class="kz-spec__cap"><b>Logotipo horizontal</b> Margen libre = 1x (la altura del isotipo ÷ 6, aprox.). Separación isotipo–filete–nombre = 0,55 em.</div>
         </div>
         <table class="kz-table">
           <thead><tr><th>Medida</th><th>Regla</th></tr></thead>
@@ -319,24 +330,24 @@
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
           <div class="mb-sizes">
-            <figure><img src="../favicon.svg" alt="Favicon a 16 px" width="16" height="16"><figcaption>16 px · favicon</figcaption></figure>
-            <figure><img src="../logo-symbol.svg" alt="Isotipo a 24 px" width="24" height="24"><figcaption>24 px · mínimo</figcaption></figure>
-            <figure><img src="../logo-symbol.svg" alt="Isotipo a 32 px" width="32" height="32"><figcaption>32 px · recomendado UI</figcaption></figure>
-            <figure><span class="kz-logo kz-logo--s kz-logo--compact"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span><figcaption>120 px · mínimo horizontal</figcaption></figure>
+            <figure><img src="../favicon.svg" alt="Favicon a 16 px" width="16" height="16"><figcaption>16 px, favicon</figcaption></figure>
+            <figure><img src="../logo-symbol.svg" alt="Isotipo a 24 px" width="24" height="24"><figcaption>24 px, mínimo</figcaption></figure>
+            <figure><img src="../logo-symbol.svg" alt="Isotipo a 32 px" width="32" height="32"><figcaption>32 px, recomendado UI</figcaption></figure>
+            <figure><span class="kz-logo kz-logo--s kz-logo--compact"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span><figcaption>120 px, mínimo horizontal</figcaption></figure>
           </div>
         </div>
-        <div class="kz-spec__cap"><b>Color sobre negro</b> · tamaño real (sin ampliar).</div>
+        <div class="kz-spec__cap"><b>Color sobre negro</b> Tamaño real (sin ampliar).</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--light" data-theme="light">
           <div class="mb-sizes mb-ink">
-            <figure><img src="../logo-symbol-light.svg" alt="Isotipo claro a 24 px" width="24" height="24"><figcaption>24 px · color</figcaption></figure>
-            <figure><svg width="16" height="16" role="img" aria-label="Monocromo a 16 px"><use href="#kz-mark-mono"/></svg><figcaption>16 px · mono</figcaption></figure>
-            <figure><svg width="24" height="24" role="img" aria-label="Monocromo a 24 px"><use href="#kz-mark-mono"/></svg><figcaption>24 px · mono</figcaption></figure>
-            <figure><svg width="32" height="32" role="img" aria-label="Monocromo a 32 px"><use href="#kz-mark-mono"/></svg><figcaption>32 px · mono</figcaption></figure>
+            <figure><img src="../logo-symbol-light.svg" alt="Isotipo claro a 24 px" width="24" height="24"><figcaption>24 px, color</figcaption></figure>
+            <figure><svg width="16" height="16" role="img" aria-label="Monocromo a 16 px"><use href="#kz-mark-mono"/></svg><figcaption>16 px, mono</figcaption></figure>
+            <figure><svg width="24" height="24" role="img" aria-label="Monocromo a 24 px"><use href="#kz-mark-mono"/></svg><figcaption>24 px, mono</figcaption></figure>
+            <figure><svg width="32" height="32" role="img" aria-label="Monocromo a 32 px"><use href="#kz-mark-mono"/></svg><figcaption>32 px, mono</figcaption></figure>
           </div>
         </div>
-        <div class="kz-spec__cap"><b>Sobre claro</b> · el logotipo horizontal no baja de 120 px de ancho (impreso: 30 mm).</div>
+        <div class="kz-spec__cap"><b>Sobre claro</b> El logotipo horizontal no baja de 120 px de ancho (impreso: 30 mm).</div>
       </div>
     </div>
   </section>
@@ -349,19 +360,19 @@
     <div class="kz-grid kz-grid--4 mb-versions">
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><span class="kz-logo kz-logo--l"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span></div>
-        <div class="kz-spec__cap"><b>Color · oscuro</b> · órbita en degradado de cian, núcleo y nombre <code>#F0EEE9</code> sobre <code>#000000</code>.</div>
+        <div class="kz-spec__cap"><b>Color sobre oscuro</b> Órbita en degradado de cian, núcleo y nombre <code>#F0EEE9</code> sobre <code>#000000</code>.</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--light" data-theme="light"><span class="kz-logo kz-logo--l"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span></div>
-        <div class="kz-spec__cap"><b>Color · claro</b> · órbita en degradado de cian profundo, núcleo y nombre <code>#121212</code> sobre <code>#F0EEE9</code>.</div>
+        <div class="kz-spec__cap"><b>Color sobre claro</b> Órbita en degradado de cian profundo, núcleo y nombre <code>#121212</code> sobre <code>#F0EEE9</code>.</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><span class="kz-logo kz-logo--l mb-cloud"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark-mono"/></svg><span class="kz-logo__name">KORTEZA</span></span></div>
-        <div class="kz-spec__cap"><b>Monocromo · oscuro</b> · todo en Cloud Dancer.</div>
+        <div class="kz-spec__cap"><b>Monocromo sobre oscuro</b> Todo en Cloud Dancer.</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--light" data-theme="light"><span class="kz-logo kz-logo--l mb-ink"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark-mono"/></svg><span class="kz-logo__name">KORTEZA</span></span></div>
-        <div class="kz-spec__cap"><b>Monocromo · claro</b> · todo en Tinta.</div>
+        <div class="kz-spec__cap"><b>Monocromo sobre claro</b> Todo en Tinta.</div>
       </div>
     </div>
   </section>
@@ -382,7 +393,7 @@
             <circle cx="727" cy="345" r="62" fill="rgb(0,229,255)"/>
           </svg>
         </div>
-        <div class="kz-spec__cap"><b>No mezclar el degradado con azul o violeta</b> · el degradado del logo son dos cianes cercanos; este era el de la identidad anterior.</div>
+        <div class="kz-spec__cap"><b>No mezclar el degradado con azul o violeta</b> El degradado del logo son dos cianes cercanos; este era el de la identidad anterior.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
@@ -392,32 +403,32 @@
             <circle cx="727" cy="345" r="62" fill="#2DDCEB"/>
           </svg>
         </div>
-        <div class="kz-spec__cap"><b>No invertir los colores</b> · la órbita en blanco con el núcleo cian no es la marca: la órbita es cian y el núcleo, del color del texto.</div>
+        <div class="kz-spec__cap"><b>No invertir los colores</b> La órbita en blanco con el núcleo cian no es la marca: la órbita es cian y el núcleo, del color del texto.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img class="mb-img-m mb-bad-hue" src="../logo-symbol.svg" alt="Isotipo recoloreado (incorrecto)"></div>
-        <div class="kz-spec__cap"><b>No recolorear</b> · ni otros tonos ni otros acentos; para un solo color, la monocroma.</div>
+        <div class="kz-spec__cap"><b>No recolorear</b> Ni otros tonos ni otros acentos; para un solo color, la monocroma.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
         <div class="kz-spec__stage kz-spec__stage--light" data-theme="light"><img class="mb-img-wide" src="../logo-primary.svg" alt="Logotipo para fondo negro usado sobre claro (incorrecto)"></div>
-        <div class="kz-spec__cap"><b>No poner la versión oscura sobre claro</b> · el nombre y el núcleo desaparecen y el cian pierde contraste (1,44:1).</div>
+        <div class="kz-spec__cap"><b>No poner la versión oscura sobre claro</b> El nombre y el núcleo desaparecen y el cian pierde contraste (1,44:1).</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img class="mb-bad-stretch" src="../logo-symbol.svg" alt="Isotipo deformado (incorrecto)"></div>
-        <div class="kz-spec__cap"><b>No deformar</b> · ni estirar ni aplastar; escalar siempre en proporción.</div>
+        <div class="kz-spec__cap"><b>No deformar</b> Ni estirar ni aplastar; escalar siempre en proporción.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark"><img class="mb-img-m mb-bad-rot" src="../logo-symbol.svg" alt="Isotipo girado (incorrecto)"></div>
-        <div class="kz-spec__cap"><b>No girar</b> · el núcleo siempre arriba a la derecha.</div>
+        <div class="kz-spec__cap"><b>No girar</b> El núcleo siempre arriba a la derecha.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
         <div class="kz-spec__stage mb-noise"><img class="mb-img-m" src="../logo-symbol.svg" alt="Isotipo sobre fondo ruidoso (incorrecto)"></div>
-        <div class="kz-spec__cap"><b>No sobre fondo ruidoso</b> · patrones, fotos con mucho detalle o colores que compiten.</div>
+        <div class="kz-spec__cap"><b>No sobre fondo ruidoso</b> Patrones, fotos con mucho detalle o colores que compiten.</div>
       </div>
       <div class="kz-spec kz-wrong">
         <span class="kz-wrong__x" aria-hidden="true"><svg class="kz-icon kz-icon--s"><use href="#kz-i-x"/></svg></span>
@@ -430,57 +441,57 @@
             <span class="kz-logo__name">KORTEZA</span>
           </span>
         </div>
-        <div class="kz-spec__cap"><b>No poner un cerebro de logo</b> · la red de neuronas es fondo; el símbolo es la órbita.</div>
+        <div class="kz-spec__cap"><b>No poner un cerebro de logo</b> La red de neuronas es fondo; el símbolo es la órbita.</div>
       </div>
     </div>
   </section>
 
-  <section class="kz-doc-section" id="paleta">
+  <section class="kz-doc-section kz-print-break" id="paleta">
     <div class="kz-doc-section__head">
-      <h2 class="kz-h1">Paleta · Implante</h2>
-      <p class="kz-doc-section__lead">Negro puro, líneas finas y un solo color de actividad: el cian. El texto es Cloud Dancer (PANTONE 11-4201), nunca blanco puro. Los valores salen de <code>brand/tokens.css</code>; haz clic en un HEX para copiarlo.</p>
+      <h2 class="kz-h1">Paleta Implante</h2>
+      <p class="kz-doc-section__lead">Negro puro, líneas finas y un solo color de actividad: el cian. El texto es Cloud Dancer (PANTONE 11-4201), nunca blanco puro. Los valores salen de <code>brand/tokens.css</code>; <span class="kz-only-screen">haz clic en un HEX para copiarlo.</span></p>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Modo oscuro · por defecto</h3>
+      <h3 class="kz-doc-sub">Modo oscuro, el predeterminado</h3>
       <div class="kz-grid mb-sw6">
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-black">Fondo</div><div class="kz-swatch__info"><span class="kz-swatch__name">Negro</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#000000">#000000</button> · --kz-black</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-surface">Superficie</div><div class="kz-swatch__info"><span class="kz-swatch__name">Superficie</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0E0E0F">#0E0E0F</button> · --kz-surface</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-line">Bordes</div><div class="kz-swatch__info"><span class="kz-swatch__name">Línea</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#262628">#262628</button> · --kz-line</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cloud">Texto</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cloud Dancer</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F0EEE9">#F0EEE9</button> · PANTONE 11-4201</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-muted">Secundario</div><div class="kz-swatch__info"><span class="kz-swatch__name">Texto secundario</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#A8A59E">#A8A59E</button> · --kz-muted</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cyan">Actividad · texto negro</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cian</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#2DDCEB">#2DDCEB</button> · --kz-cyan</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-black">Fondo</div><div class="kz-swatch__info"><span class="kz-swatch__name">Negro</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#000000">#000000</button><br>--kz-black</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-surface">Superficie</div><div class="kz-swatch__info"><span class="kz-swatch__name">Superficie</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0E0E0F">#0E0E0F</button><br>--kz-surface</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-line">Bordes</div><div class="kz-swatch__info"><span class="kz-swatch__name">Línea</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#262628">#262628</button><br>--kz-line</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cloud">Texto</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cloud Dancer</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F0EEE9">#F0EEE9</button><br>PANTONE 11-4201</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-muted">Secundario</div><div class="kz-swatch__info"><span class="kz-swatch__name">Texto secundario</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#A8A59E">#A8A59E</button><br>--kz-muted</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cyan">Actividad, texto negro</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cian</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#2DDCEB">#2DDCEB</button><br>--kz-cyan</span></div></div>
       </div>
     </div>
     <div class="kz-print-keep">
       <h3 class="kz-doc-sub">Modo claro</h3>
       <div class="kz-grid mb-sw6">
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cloud">Fondo</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cloud Dancer</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F0EEE9">#F0EEE9</button> · --kz-paper</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-white">Superficie</div><div class="kz-swatch__info"><span class="kz-swatch__name">Blanco</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#FFFFFF">#FFFFFF</button> · --kz-white</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-line-light">Bordes</div><div class="kz-swatch__info"><span class="kz-swatch__name">Línea clara</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#DDD8CD">#DDD8CD</button> · --kz-line-light</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-ink">Texto</div><div class="kz-swatch__info"><span class="kz-swatch__name">Tinta</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#121212">#121212</button> · --kz-ink</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-muted-light">Secundario</div><div class="kz-swatch__info"><span class="kz-swatch__name">Secundario claro</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#55524C">#55524C</button> · --kz-muted-light</span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-deep">Actividad · texto blanco</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cian profundo</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0B6C77">#0B6C77</button> · --kz-cyan-deep</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-cloud">Fondo</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cloud Dancer</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F0EEE9">#F0EEE9</button><br>--kz-paper</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-white">Superficie</div><div class="kz-swatch__info"><span class="kz-swatch__name">Blanco</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#FFFFFF">#FFFFFF</button><br>--kz-white</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-line-light">Bordes</div><div class="kz-swatch__info"><span class="kz-swatch__name">Línea clara</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#DDD8CD">#DDD8CD</button><br>--kz-line-light</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-ink">Texto</div><div class="kz-swatch__info"><span class="kz-swatch__name">Tinta</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#121212">#121212</button><br>--kz-ink</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-muted-light">Secundario</div><div class="kz-swatch__info"><span class="kz-swatch__name">Secundario claro</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#55524C">#55524C</button><br>--kz-muted-light</span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-deep">Actividad, texto blanco</div><div class="kz-swatch__info"><span class="kz-swatch__name">Cian profundo</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0B6C77">#0B6C77</button><br>--kz-cyan-deep</span></div></div>
       </div>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Degradado del logo · solo en la órbita del isotipo</h3>
+      <h3 class="kz-doc-sub">Degradado del logo, solo en la órbita del isotipo</h3>
       <div class="kz-grid kz-grid--2">
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-grad">Oscuro · 135°</div><div class="kz-swatch__info"><span class="kz-swatch__name">--kz-logo-gradient</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#2DDCEB">#2DDCEB</button> → <button class="kz-copy-hex" data-kz-copy="#12B3C4">#12B3C4</button></span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-grad-light">Claro · 135°</div><div class="kz-swatch__info"><span class="kz-swatch__name">--kz-logo-gradient-light</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0B6C77">#0B6C77</button> → <button class="kz-copy-hex" data-kz-copy="#085A63">#085A63</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-grad">Oscuro, 135°</div><div class="kz-swatch__info"><span class="kz-swatch__name">--kz-logo-gradient</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#2DDCEB">#2DDCEB</button> → <button class="kz-copy-hex" data-kz-copy="#12B3C4">#12B3C4</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-grad-light">Claro, 135°</div><div class="kz-swatch__info"><span class="kz-swatch__name">--kz-logo-gradient-light</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#0B6C77">#0B6C77</button> → <button class="kz-copy-hex" data-kz-copy="#085A63">#085A63</button></span></div></div>
       </div>
       <p class="kz-caption mb-note">Dos paradas cercanas para que no se vea plástico. Como gráfico, todo el recorrido pasa 3:1: en oscuro va de 12,55:1 a 8,27:1 sobre negro y en claro, de 5,29:1 a 6,83:1 sobre Cloud Dancer.</p>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Funcionales · oscuro y claro</h3>
+      <h3 class="kz-doc-sub">Funcionales en oscuro y claro</h3>
       <div class="kz-grid kz-grid--swatch">
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-success">Vigente · OK</div><div class="kz-swatch__info"><span class="kz-swatch__name">Éxito</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#5FD49A">#5FD49A</button> · claro <button class="kz-copy-hex" data-kz-copy="#1F7A43">#1F7A43</button></span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-critical">Vencido · Caído</div><div class="kz-swatch__info"><span class="kz-swatch__name">Crítico</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#FF8A75">#FF8A75</button> · claro <button class="kz-copy-hex" data-kz-copy="#B42318">#B42318</button></span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-warning">Bloqueado · Degradado</div><div class="kz-swatch__info"><span class="kz-swatch__name">Aviso</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F4C152">#F4C152</button> · claro <button class="kz-copy-hex" data-kz-copy="#8A5A00">#8A5A00</button></span></div></div>
-        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-info">En QA · Aviso</div><div class="kz-swatch__info"><span class="kz-swatch__name">Información</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#8EC5FF">#8EC5FF</button> · claro <button class="kz-copy-hex" data-kz-copy="#24599E">#24599E</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-success">Vigente, OK</div><div class="kz-swatch__info"><span class="kz-swatch__name">Éxito</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#5FD49A">#5FD49A</button><br>claro <button class="kz-copy-hex" data-kz-copy="#1F7A43">#1F7A43</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-critical">Vencido, Caído</div><div class="kz-swatch__info"><span class="kz-swatch__name">Crítico</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#FF8A75">#FF8A75</button><br>claro <button class="kz-copy-hex" data-kz-copy="#B42318">#B42318</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-warning">Bloqueado, Degradado</div><div class="kz-swatch__info"><span class="kz-swatch__name">Aviso</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#F4C152">#F4C152</button><br>claro <button class="kz-copy-hex" data-kz-copy="#8A5A00">#8A5A00</button></span></div></div>
+        <div class="kz-swatch"><div class="kz-swatch__chip mb-c-info">En QA, Aviso</div><div class="kz-swatch__info"><span class="kz-swatch__name">Información</span><span class="kz-swatch__val"><button class="kz-copy-hex" data-kz-copy="#8EC5FF">#8EC5FF</button><br>claro <button class="kz-copy-hex" data-kz-copy="#24599E">#24599E</button></span></div></div>
       </div>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Proporción de uso · modo oscuro</h3>
+      <h3 class="kz-doc-sub">Proporción de uso en modo oscuro</h3>
       <div class="kz-proportion" role="img" aria-label="Proporción: negro 70 %, superficie 15 %, Cloud Dancer 10 %, secundario 4 %, cian 1 %">
         <div class="mb-p-black">Negro 70 %</div>
         <div class="mb-p-surface">Superficie 15 %</div>
@@ -488,7 +499,7 @@
         <div class="mb-p-muted" title="Secundario 4 %"></div>
         <div class="mb-p-cyan" title="Cian 1 %"></div>
       </div>
-      <p class="kz-caption mb-note">Secundario 4 % · Cian 1 %: casi nada, por eso se ve. Los funcionales aparecen solo cuando hay un estado que comunicar.</p>
+      <p class="kz-caption mb-note">Secundario 4 % y cian 1 %: casi nada, por eso se ve. Los funcionales aparecen solo cuando hay un estado que comunicar.</p>
     </div>
   </section>
 
@@ -501,9 +512,9 @@
       <div class="kz-spec__stage kz-spec__stage--dark mb-net" data-theme="dark">
         <svg class="kz-red-bg" viewBox="0 0 1100 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
              data-kz-red data-seed="5" data-count="26" data-region="0 0 1 1" data-fade="0" data-active="3" data-scale="0.9"></svg>
-        <span class="mb-net__label">La red es fondo: neuronas tenues en Cloud Dancer · solo unas pocas sinapsis en cian</span>
+        <span class="mb-net__label">La red es fondo: neuronas tenues en Cloud Dancer y solo unas pocas sinapsis en cian</span>
       </div>
-      <div class="kz-spec__cap"><b>Motivo · red neuronal</b> · <code>brand/red-neuronal.js</code>: núcleos pequeños, dendritas cortas y axones en curva, con líneas entre 0,06 y 0,18 de opacidad. Semilla fija y sin halos. Solo la portada y el banner llevan un pulso lento, que se detiene con <code>prefers-reduced-motion</code> y al imprimir.</div>
+      <div class="kz-spec__cap"><b>Motivo: red neuronal</b> <code>brand/red-neuronal.js</code> dibuja núcleos pequeños, dendritas cortas y axones en curva, con líneas entre 0,06 y 0,18 de opacidad. Semilla fija y sin halos. Solo la portada y el banner llevan un pulso lento, que se detiene con <code>prefers-reduced-motion</code> y al imprimir.</div>
     </div>
     <div class="kz-dos mb-gap-l">
       <div class="kz-dos__col kz-dos__col--do">
@@ -565,30 +576,30 @@
     <div>
       <div class="mb-family">
         <div class="mb-family__aa mb-f-display" aria-hidden="true">Aa</div>
-        <div><h3 class="mb-family__name">Ubuntu · títulos</h3><p class="mb-family__use">300 · 400 · 500 · 700. Titulares en 300-400, el logotipo KORTEZA en 700 y cifras grandes en 300.</p></div>
+        <div><h3 class="mb-family__name">Ubuntu para títulos</h3><p class="mb-family__use">Pesos 300, 400, 500 y 700. Titulares en 300-400, el logotipo KORTEZA en 700 y cifras grandes en 300.</p></div>
         <p class="mb-glyphs mb-f-display">ABCDEFGHIJKLMNÑ 0123456789</p>
       </div>
       <div class="mb-family">
         <div class="mb-family__aa mb-f-ui" aria-hidden="true">Aa</div>
-        <div><h3 class="mb-family__name">Inter · interfaz</h3><p class="mb-family__use">400 · 500 · 600 · 700. Texto corrido, botones, formularios y navegación.</p></div>
+        <div><h3 class="mb-family__name">Inter para la interfaz</h3><p class="mb-family__use">Pesos 400, 500, 600 y 700. Texto corrido, botones, formularios y navegación.</p></div>
         <p class="mb-glyphs mb-f-ui">abcdefghijklmnñ ¿?¡! áéíóú</p>
       </div>
       <div class="mb-family">
         <div class="mb-family__aa mb-f-mono" aria-hidden="true">Aa</div>
-        <div><h3 class="mb-family__name">JetBrains Mono · datos</h3><p class="mb-family__use">400 · 500 · 600. Claves (DEMO-123), horas, HEX, código y rutas.</p></div>
+        <div><h3 class="mb-family__name">JetBrains Mono para datos</h3><p class="mb-family__use">Pesos 400, 500 y 600. Claves (DEMO-123), horas, HEX, código y rutas.</p></div>
         <p class="mb-glyphs mb-f-mono">DEMO-123 · 08:45 · #2DDCEB</p>
       </div>
     </div>
     <div class="kz-print-keep">
-      <h3 class="kz-doc-sub">Escala · seis tamaños</h3>
+      <h3 class="kz-doc-sub">Escala de seis tamaños</h3>
       <div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Portada · Ubuntu 300<br>40-72 px</span><span class="kz-display">Intelligence in Motion.</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Título de sección · Ubuntu 300 · 28-40 px</span><span class="kz-h1">Compromisos de la semana</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Subtítulo · Ubuntu 400 · 20 px</span><span class="kz-h2">Riesgos abiertos</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Cuerpo · Inter 400 · 16 px</span><span class="kz-body">El punto 3 del Proyecto Demo sigue sin responsable; vence el viernes.</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Secundario · Inter 400 · 14 px</span><span class="kz-body-s">Última sincronización correcta hace 12 minutos.</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Leyenda · Inter 500 · 12 px</span><span class="kz-caption">Última verificación: hoy 08:45 (hora local)</span></div>
-        <div class="kz-type-row"><span class="kz-type-row__meta">Datos · JetBrains Mono 400 · 14 px</span><span class="kz-mono">DEMO-123 · En QA · 2,5 h</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Portada<br>Ubuntu 300, 40-72 px</span><span class="kz-display">Intelligence in Motion.</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Título de sección<br>Ubuntu 300, 28-40 px</span><span class="kz-h1">Compromisos de la semana</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Subtítulo<br>Ubuntu 400, 20 px</span><span class="kz-h2">Riesgos abiertos</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Cuerpo<br>Inter 400, 16 px</span><span class="kz-body">El punto 3 del Proyecto Demo sigue sin responsable; vence el viernes.</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Secundario<br>Inter 400, 14 px</span><span class="kz-body-s">Última sincronización correcta hace 12 minutos.</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Leyenda<br>Inter 500, 12 px</span><span class="kz-caption">Última verificación: hoy 08:45 (hora local)</span></div>
+        <div class="kz-type-row"><span class="kz-type-row__meta">Datos<br>JetBrains Mono 400, 14 px</span><span class="kz-mono">DEMO-123 · En QA · 2,5 h</span></div>
       </div>
       <p class="kz-caption mb-note">Seis tamaños y ninguno más: 12, 14, 16, 20, 28-40 y 40-72 px. Nada de texto por debajo de 12 px.</p>
     </div>
@@ -652,12 +663,15 @@
       <p class="kz-doc-section__lead">La marca en sus superficies reales: banner, consola, redes, avatar, ícono, terminal y tarjeta. Siempre negro, líneas finas y un solo punto de cian donde algo está activo.</p>
     </div>
     <div class="kz-print-keep">
-      <div class="kz-frame-scale" data-kz-scale data-w="1344" data-h="756">
-        <iframe src="../banner.html" title="Banner de Korteza 1344×756" loading="eager" tabindex="-1"></iframe>
-      </div>
+      <a class="kz-frame-link kz-only-screen" href="../banner.html" target="_blank" rel="noopener" aria-label="Abrir el banner a tamaño real (1344 × 756) en una pestaña nueva">
+        <span class="kz-frame-scale" data-kz-scale data-w="1344" data-h="756">
+          <iframe src="../banner.html" title="Banner de Korteza 1344×756" loading="eager" tabindex="-1"></iframe>
+        </span>
+        <span class="kz-frame-link__hint">Abrir a tamaño real</span>
+      </a>
       <!-- Para el PDF: captura del mismo banner que genera generar-pdf.ps1 (el iframe no se imprime fiel) -->
       <img class="kz-print-only mb-banner-print" src="../pdf/banner.png" alt="Banner de Korteza">
-      <p class="kz-caption mb-note">Banner · <code>brand/banner.html</code> (1344×756), embebido y escalado. Lleva el único pulso de la red fuera de la portada.</p>
+      <p class="kz-caption mb-note">Banner en <code>brand/banner.html</code> (1344×756). Lleva el único pulso de la red fuera de la portada.</p>
     </div>
 
     <div class="kz-print-keep">
@@ -687,7 +701,7 @@
       <p class="kz-caption mb-note">El único cian de la pantalla es la acción principal. Sigue al tema: en claro, el botón pasa a cian profundo con texto blanco. Cada cifra lleva su comparación.</p>
     </div>
 
-    <div class="kz-grid kz-grid--3 mb-gap-l">
+    <div class="kz-grid kz-grid--2 mb-gap-l">
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
           <div class="mb-post">
@@ -697,13 +711,24 @@
             <div><h4>Tu trabajo,<br>conectado.</h4><p>Organiza. Decide. Ejecuta. Aprende.</p></div>
           </div>
         </div>
-        <div class="kz-spec__cap"><b>Redes · post 1:1</b> · red de fondo en la esquina, quieta; título en Ubuntu 300.</div>
+        <div class="kz-spec__cap"><b>Redes, post 1:1 en oscuro</b> Red de fondo en la esquina, quieta; título en Ubuntu 300.</div>
+      </div>
+      <div class="kz-spec">
+        <div class="kz-spec__stage kz-spec__stage--light" data-theme="light">
+          <div class="mb-post mb-post--light" data-theme="light">
+            <svg class="kz-red-bg" viewBox="0 0 320 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+                 data-kz-red data-seed="41" data-count="10" data-region="0.42 -0.04 1.05 0.56" data-fade="0.4" data-active="1" data-scale="0.8"></svg>
+            <span class="kz-logo kz-logo--m"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__name">KORTEZA</span></span>
+            <div><h4>Tu trabajo,<br>conectado.</h4><p>Organiza. Decide. Ejecuta. Aprende.</p></div>
+          </div>
+        </div>
+        <div class="kz-spec__cap"><b>Redes, post 1:1 sobre Cloud Dancer</b> Texto tinta, la órbita y la única sinapsis activa en cian profundo; filete <code>#8A8780</code> (3,09:1).</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
           <div class="kz-row">
             <span class="kz-avatar kz-avatar--agent kz-avatar--l"><img src="../logo-symbol.svg" alt=""><span class="kz-avatar__status"></span></span>
-            <div><b class="mb-agent">Agente Korteza</b><div class="kz-caption">Revisor · en línea</div></div>
+            <div><b class="mb-agent">Agente Korteza</b><div class="kz-caption">Revisor, en línea</div></div>
           </div>
           <div class="kz-row mb-icons">
             <img class="mb-appicon" src="../favicon.svg" alt="Ícono de app 72 px" width="72" height="72">
@@ -711,7 +736,7 @@
             <img src="../favicon.svg" alt="Ícono de app 24 px" width="24" height="24">
           </div>
         </div>
-        <div class="kz-spec__cap"><b>Avatar e ícono de app</b> · isotipo sobre negro con filete de 1 px; <code>favicon.svg</code> con esquinas de 22 %.</div>
+        <div class="kz-spec__cap"><b>Avatar e ícono de app</b> Isotipo sobre negro con filete de 1 px; <code>favicon.svg</code> con esquinas de 22 %.</div>
       </div>
       <div class="kz-spec">
         <div class="kz-spec__stage kz-spec__stage--dark" data-theme="dark">
@@ -721,7 +746,7 @@
             próximo: C-012 (entrega de reportes) · vie 12:00
           </div>
         </div>
-        <div class="kz-spec__cap"><b>Terminal</b> · línea de estado: el punto cian dice que está vivo; los estados, en sus funcionales.</div>
+        <div class="kz-spec__cap"><b>Terminal</b> Línea de estado: el punto cian dice que está vivo; los estados, en sus funcionales.</div>
       </div>
     </div>
 
@@ -734,7 +759,7 @@
           <span class="kz-logo kz-logo--l kz-logo--compact"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span>
           <div>
             <div class="kz-bizcard__name">Ana Ejemplo</div>
-            <div class="kz-bizcard__role">Líder técnica · Proyecto Demo</div>
+            <div class="kz-bizcard__role">Líder técnica, Proyecto Demo</div>
             <div class="kz-bizcard__line">ana@ejemplo.dev · korteza.example</div>
           </div>
         </div>
@@ -742,12 +767,12 @@
           <span class="kz-logo kz-logo--l kz-logo--compact"><svg class="kz-logo__mark" aria-hidden="true"><use href="#kz-mark"/></svg><span class="kz-logo__bar"></span><span class="kz-logo__name">KORTEZA</span></span>
           <div>
             <div class="kz-bizcard__name">Ana Ejemplo</div>
-            <div class="kz-bizcard__role">Líder técnica · Proyecto Demo</div>
+            <div class="kz-bizcard__role">Líder técnica, Proyecto Demo</div>
             <div class="kz-bizcard__line">ana@ejemplo.dev · korteza.example</div>
           </div>
         </div>
       </div>
-      <footer class="kz-foot"><span>KORTEZA · Intelligence in Motion.</span><span>Organiza. Decide. Ejecuta. Aprende.</span><a href="design-system.html">Design System</a></footer>
+      <footer class="kz-foot"><span>Manual de marca e identidad, v2.0</span><span>Organiza. Decide. Ejecuta. Aprende.</span><a href="design-system.html">Design System</a></footer>
     </div>
   </section>
 

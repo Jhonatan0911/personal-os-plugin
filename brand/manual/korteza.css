@@ -141,7 +141,9 @@ body {
 img, svg, canvas { max-width: 100%; }
 h1, h2, h3, h4 { margin: 0; color: var(--kz-c-text); }
 p { margin: 0; }
-a { color: var(--kz-c-text-brand); }
+/* Los enlaces van en el color del texto y subrayados: el cian queda para la actividad */
+a { color: var(--kz-c-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
 code, kbd, pre { font-family: var(--kz-font-mono); }
 /* Sin ligaduras en la fuente de datos: «--kz-c-text» debe leerse con sus dos guiones */
 code, kbd, pre, .kz-mono, .kz-semantic__row, .kz-swatch__val, .kz-space-row, .kz-type-row__meta, .kz-health__when, .kz-commit__id, .kz-scale__step, .kz-iconset__item, .kz-doc-section__num, .kz-cover__meta, .kz-radius-box, .kz-elev-box { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
@@ -204,14 +206,16 @@ code, kbd, pre, .kz-mono, .kz-semantic__row, .kz-swatch__val, .kz-space-row, .kz
 .kz-btn--danger:hover, .kz-btn--danger.is-hover { background: var(--kz-c-danger-bg-hover); }
 .kz-btn--danger:active, .kz-btn--danger.is-pressed { background: var(--kz-c-danger-bg-pressed); }
 
-.kz-btn--link { --px: 2px; min-height: auto; padding-block: 4px; background: none; color: var(--kz-c-text-brand); border-radius: 4px; text-underline-offset: 3px; }
-.kz-btn--link:hover, .kz-btn--link.is-hover { text-decoration: underline; }
-.kz-btn--link:active, .kz-btn--link.is-pressed { color: var(--kz-c-text); }
+/* Enlace: color del texto con subrayado (como todo enlace de la marca); al pasar, el subrayado engrosa */
+.kz-btn--link { --px: 2px; min-height: auto; padding-block: 4px; background: none; color: var(--kz-c-text); border-radius: 4px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.kz-btn--link:hover, .kz-btn--link.is-hover { text-decoration-thickness: 2px; }
+.kz-btn--link:active, .kz-btn--link.is-pressed { color: var(--kz-c-text-2); }
 
 .kz-btn:disabled, .kz-btn.is-disabled, .kz-btn[aria-disabled="true"] {
   background: var(--kz-c-disabled-bg); color: var(--kz-c-text-disabled); border-color: transparent;
   cursor: not-allowed; text-decoration: none;
 }
+.kz-btn--link:disabled, .kz-btn--link.is-disabled { text-decoration: none; }
 .kz-btn--link:disabled, .kz-btn--link.is-disabled { background: none; }
 .kz-btn.is-loading { pointer-events: none; }
 .kz-btn.is-loading .kz-spinner { width: 1em; height: 1em; border-width: 2px; color: currentColor; }
@@ -425,15 +429,19 @@ code, kbd, pre, .kz-mono, .kz-semantic__row, .kz-swatch__val, .kz-space-row, .kz
 .kz-logo--stacked .kz-logo__bar { width: 1.6em; height: 1px; }
 
 /* ---- Header de la consola ---- */
-.kz-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 60px; background: var(--kz-c-surface); border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); flex-wrap: wrap; }
+.kz-header { --kz-c-mark-gap: var(--kz-c-surface); display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 60px; background: var(--kz-c-surface); border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); flex-wrap: wrap; }
+/* En celular y tableta los destinos viven tras el botón de menú y se abren como lista bajo el encabezado */
+.kz-header__menu { order: -1; margin-left: -8px; }
 .kz-header__nav { display: none; gap: 2px; margin-left: 8px; }
+.kz-header.is-open .kz-header__nav { display: grid; order: 3; flex-basis: 100%; margin: 4px 0 2px; padding-top: 8px; border-top: 1px solid var(--kz-c-border); }
+.kz-header.is-open .kz-header__link { display: flex; align-items: center; min-height: 44px; }
 .kz-header__link { padding: 8px 12px; border-radius: var(--kz-radius-sm); color: var(--kz-c-text-2); text-decoration: none; font: 600 var(--kz-fs-s)/1 var(--kz-font-ui); }
 .kz-header__link:hover { color: var(--kz-c-text); background: var(--kz-c-hover); }
 .kz-header__link[aria-current="page"] { color: var(--kz-c-text); background: var(--kz-c-hover); box-shadow: inset 0 -2px 0 var(--kz-c-text); }
 .kz-header__end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .kz-header__bell { position: relative; }
 .kz-header__bell .kz-badge { position: absolute; top: -4px; right: -4px; height: 18px; min-width: 18px; padding: 0 5px; }
-@media (min-width: 900px) { .kz-header__nav { display: flex; } }
+@media (min-width: 900px) { .kz-header__nav, .kz-header.is-open .kz-header__nav { display: flex; order: 0; flex-basis: auto; margin: 0 0 0 8px; padding: 0; border: 0; } .kz-header__menu { display: none; } }
 
 /* ---- Tarjeta de compromiso ---- */
 .kz-commit { position: relative; overflow: hidden; }
@@ -485,12 +493,16 @@ body.kz-has-modal { overflow: hidden; }
 /* ---- Red neuronal de fondo (../red-neuronal.js): la estructura toma el color del texto, lo activo el acento ---- */
 .kz-red-bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; z-index: 0; color: var(--kz-c-text); --kz-red-on: var(--kz-c-accent); }
 [data-theme="light"] .kz-red-bg { opacity: .8; }
-@media (max-width: 767px) { .kz-red-bg { opacity: .8; } }
+@media screen and (max-width: 767px) { .kz-red-bg { opacity: .8; } }
 
 /* =====================================================================
    Documentación (manual y design system): shell, secciones, especímenes
    ===================================================================== */
-.kz-doc-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 16px; background: color-mix(in srgb, var(--kz-c-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--kz-c-border); }
+.kz-doc-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 16px; background: var(--kz-c-bg); border-bottom: 1px solid var(--kz-c-border); }
+/* Enlace «Saltar al contenido»: primero en el orden del teclado, visible solo al recibir el foco */
+.kz-skip { position: fixed; z-index: 120; left: 12px; top: 8px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--kz-radius-md);
+  background: var(--kz-c-surface-raised); color: var(--kz-c-text); border: 1px solid var(--kz-c-border-strong); font: 600 var(--kz-fs-s)/1 var(--kz-font-ui); transform: translateY(-160%); }
+.kz-skip:focus { transform: none; }
 .kz-doc-top .kz-logo { font-size: var(--kz-fs-m); }
 .kz-doc-top__title { display: none; font: 500 var(--kz-fs-s)/1 var(--kz-font-ui); color: var(--kz-c-text-2); padding-left: 12px; border-left: 1px solid var(--kz-c-border); }
 .kz-doc-top__end { margin-left: auto; display: flex; gap: 6px; align-items: center; }
@@ -523,6 +535,8 @@ body.kz-has-modal { overflow: hidden; }
 .kz-doc-section__head { display: grid; gap: 14px; margin-bottom: 36px; max-width: 760px; }
 /* Código de la sección (F1, A1, M1, O1) en línea con el título, discreto y en la fuente de interfaz (O ≠ 0) */
 .kz-doc-section__num { display: inline-block; min-width: 2.4em; margin-right: 12px; font: 600 var(--kz-fs-s)/1 var(--kz-font-ui); color: var(--kz-c-text-2); vertical-align: .45em; }
+/* En celular el código va encima del título: la segunda línea del título no queda debajo del código */
+@media screen and (max-width: 767px) { .kz-doc-section__num { display: block; min-width: 0; margin: 0 0 8px; vertical-align: 0; } }
 .kz-doc-section__lead { font: var(--kz-text-body-l); color: var(--kz-c-text-2); }
 .kz-doc-sub { font: var(--kz-text-h2); margin: 48px 0 16px; }
 .kz-doc-p { color: var(--kz-c-text-2); max-width: 72ch; }
@@ -542,6 +556,8 @@ body.kz-has-modal { overflow: hidden; }
 .kz-spec__stage--grid { background-color: var(--kz-c-bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' fill='none' stroke='%238A8780' stroke-opacity='.28'/%3E%3C/svg%3E"); background-size: 24px 24px; }
 .kz-spec__cap { padding: 12px 16px; border-top: 1px solid var(--kz-c-border); font: var(--kz-text-body-s); color: var(--kz-c-text-2); }
 .kz-spec__cap b { color: var(--kz-c-text); font-weight: 600; }
+/* El primer dato de la leyenda es su título: va en su propia línea, sin separador */
+.kz-spec__cap > b:first-child { display: block; margin-bottom: 2px; }
 
 /* Bloque de componente vivo: demo + Úsalo/Evítalo + snippet */
 .kz-demo { border: 1px solid var(--kz-c-border); border-radius: var(--kz-radius-lg); background: var(--kz-c-surface); margin-bottom: 24px; min-width: 0; overflow: hidden; }
@@ -564,7 +580,7 @@ body.kz-has-modal { overflow: hidden; }
 .kz-code { position: relative; border-top: 1px solid var(--kz-c-border); background: var(--kz-c-code-bg); border-radius: 0 0 var(--kz-radius-lg) var(--kz-radius-lg); }
 .kz-code pre { margin: 0; padding: 16px 20px; padding-right: 96px; overflow-x: auto; font: 400 var(--kz-fs-xs)/1.6 var(--kz-font-mono); color: var(--kz-c-text); white-space: pre; max-height: 260px; }
 .kz-code__copy { position: absolute; top: 8px; right: 8px; }
-@media (max-width: 767px) { .kz-code pre { padding-top: 52px; padding-right: 20px; } }
+@media screen and (max-width: 767px) { .kz-code pre { padding-top: 52px; padding-right: 20px; } }
 .kz-table--wide { min-width: 640px; }
 .kz-table--wide td:first-child span { white-space: nowrap; }
 details.kz-code > summary { cursor: pointer; list-style: none; min-height: 44px; padding: 0 20px; font: 600 var(--kz-fs-s)/1 var(--kz-font-ui); color: var(--kz-c-text-2); display: flex; align-items: center; gap: 6px; }
@@ -606,6 +622,8 @@ details.kz-code .kz-code__copy { top: 52px; }
 .kz-table { width: 100%; border-collapse: collapse; font: var(--kz-text-body-s); }
 .kz-table th { text-align: left; font: 600 var(--kz-fs-xs)/1.3 var(--kz-font-ui); color: var(--kz-c-text-2); padding: 10px 12px; border-bottom: 1px solid var(--kz-c-border-strong); white-space: nowrap; }
 .kz-table td { padding: 10px 12px; border-bottom: 1px solid var(--kz-c-border); vertical-align: middle; }
+/* Las claves y cifras no se parten («DEMO-123» siempre en una línea) */
+.kz-table td.kz-mono { white-space: nowrap; }
 
 /* Sí / No: dos columnas de lista, sin cajas. La línea de color va bajo el encabezado de cada columna
    y los ítems se separan con una línea fina */
@@ -656,18 +674,27 @@ details.kz-code .kz-code__copy { top: 52px; }
 .kz-cover > :not(.kz-red-bg) { position: relative; z-index: 1; }
 .kz-cover > .kz-red-bg { inset: 0; width: 100%; }
 @media (min-width: 1100px) { .kz-cover > .kz-red-bg { inset: 0 -48px; width: calc(100% + 96px); } }
-.kz-cover__mark { width: clamp(72px, 10vw, 112px); height: clamp(72px, 10vw, 112px); }
-.kz-cover__meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font: 500 var(--kz-fs-xs)/1.4 var(--kz-font-mono); color: var(--kz-c-text-2); }
+.kz-cover__mark { width: clamp(96px, 16vw, 184px); height: clamp(96px, 16vw, 184px); max-width: none; }
+/* Portada de documento: nombre del documento en Inter 500 (caja normal), título y colofón con versión y fecha */
+.kz-cover__kicker { font: 500 var(--kz-fs-l)/1.3 var(--kz-font-ui); color: var(--kz-c-text-2); }
+.kz-cover__colophon { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, max-content)); gap: 12px 48px; margin: 16px 0 0; padding-top: 20px; border-top: 1px solid var(--kz-c-border-strong); }
+.kz-cover__colophon dt { font: var(--kz-text-caption); color: var(--kz-c-text-2); }
+.kz-cover__colophon dd { margin: 4px 0 0; font: 500 var(--kz-fs-s)/1.4 var(--kz-font-ui); color: var(--kz-c-text); }
 
 /* Banner escalado (iframe a 1344×756) */
 .kz-frame-scale { position: relative; width: 100%; overflow: hidden; border-radius: var(--kz-radius-lg); border: 1px solid var(--kz-c-border); background: var(--kz-black); }
+/* El banner embebido es un enlace: al tocarlo se abre a tamaño real (en celular se ve muy reducido) */
+.kz-frame-link { display: block; color: var(--kz-c-text); text-decoration: none; border-radius: var(--kz-radius-lg); }
+.kz-frame-link .kz-frame-scale { display: block; }
+.kz-frame-link__hint { display: inline-flex; align-items: center; min-height: 44px; font: var(--kz-text-body-s); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.kz-frame-link:hover .kz-frame-link__hint { text-decoration-thickness: 2px; }
 .kz-frame-scale iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
 
 /* Tarjeta de presentación digital */
 .kz-bizcard { aspect-ratio: 1.75 / 1; width: 100%; max-width: 440px; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; background: var(--kz-black); color: var(--kz-cloud); border: 1px solid var(--kz-line); overflow: hidden; position: relative; isolation: isolate; }
 .kz-bizcard > :not(.kz-red-bg) { position: relative; z-index: 1; }
-/* En claro lleva un filete visible (#A8A59E, 2,12:1) para separarse del fondo Cloud Dancer */
-.kz-bizcard--light { background: var(--kz-paper); color: var(--kz-ink); border-color: var(--kz-neutral-400); box-shadow: var(--kz-shadow-2); }
+/* En claro lleva un filete visible (#8A8780, 3,09:1 sobre Cloud Dancer) para separarse del fondo */
+.kz-bizcard--light { --kz-c-mark-gap: var(--kz-paper); background: var(--kz-paper); color: var(--kz-ink); border-color: var(--kz-neutral-500); box-shadow: var(--kz-shadow-2); }
 .kz-bizcard__name { font: 400 var(--kz-fs-l)/1.2 var(--kz-font-display); }
 .kz-bizcard__role { font: 500 var(--kz-fs-s)/1.4 var(--kz-font-ui); color: var(--kz-muted); }
 .kz-bizcard--light .kz-bizcard__role { color: var(--kz-muted-light); }
@@ -705,12 +732,12 @@ details.kz-code .kz-code__copy { top: 52px; }
 .kz-foot { margin-top: 64px; padding: 24px 0; border-top: 1px solid var(--kz-c-border); display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; font: var(--kz-text-body-s); color: var(--kz-c-text-2); }
 
 /* ---- Objetivos táctiles de 44 px en celular y pantallas táctiles ---- */
-@media (max-width: 767px), (pointer: coarse) {
+@media screen and (max-width: 767px), screen and (pointer: coarse) {
   .kz-btn { min-height: 44px; }
   .kz-btn.kz-btn--icon { --h: 44px; width: 44px; }
   .kz-chip { height: 44px; }
-  .kz-chip__x { position: relative; }
-  .kz-chip__x::after { content: ""; position: absolute; inset: -13px; }
+  /* La X conserva su ícono de 16 px; su área táctil crece a 44 × 44 hasta el borde de la ficha */
+  .kz-chip__x { width: 44px; height: 44px; margin: 0 -12px 0 -10px; }
   .kz-pagination__btn { min-width: 44px; height: 44px; }
   .kz-tabs__tab { min-height: 44px; }
   .kz-alert__close { min-width: 44px; min-height: 44px; margin: -12px -12px -12px 0; }
@@ -727,15 +754,33 @@ details.kz-code .kz-code__copy { top: 52px; }
 /* =====================================================================
    Impresión: A4 horizontal; cada sección empieza en página nueva y sus bloques no se parten
    ===================================================================== */
-@page { size: A4 landscape; margin: 0; }
+/* Márgenes de página reales: cada página (también las de continuación) arranca con aire arriba y lleva
+   el pie con el título del documento y el folio. El título lo pone cada página con @bottom-left. */
+@page { size: A4 landscape; margin: 10mm 0 12mm; background: #000000;
+  @bottom-right { content: counter(page) " de " counter(pages); font: 500 8pt "Inter", sans-serif; color: #A8A59E; padding-right: 14mm; }
+  @bottom-left { font: 500 8pt "Inter", sans-serif; color: #A8A59E; padding-left: 14mm; }
+}
+@page :first { @bottom-right { content: none; } @bottom-left { content: none; } }
+/* Frases que solo tienen sentido en pantalla (clic, tema, código desplegable) */
+@media screen { .kz-print-text { display: none !important; } }
 @media print {
   html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: var(--kz-c-bg) !important; }
   html { scroll-padding-top: 0; }
-  .kz-doc-top, .kz-doc-nav, .kz-doc-scrim, .kz-toast-region, .kz-code__copy, .kz-no-print { display: none !important; }
+  .kz-doc-top, .kz-doc-nav, .kz-doc-scrim, .kz-toast-region, .kz-code__copy, .kz-no-print, .kz-only-screen, .kz-skip { display: none !important; }
   .kz-doc-body { padding-left: 0 !important; }
   .kz-doc-main { max-width: none; padding: 0 14mm !important; }
-  .kz-doc-section { break-before: page; border-top: 0; padding: 10mm 0 4mm; }
-  .kz-doc-section:first-child { break-before: auto; }
+  /* Las secciones corren seguidas, separadas por un filete, para que ninguna página quede medio vacía; solo los
+     grupos (.kz-print-break) y lo que sigue a la portada empiezan página. El aire superior de las páginas de
+     continuación lo da el margen de @page */
+  .kz-doc-section { break-before: auto; border-top: 1px solid var(--kz-c-border); margin-top: 6mm; padding: 8mm 0 2mm; }
+  .kz-doc-section__head { break-inside: avoid; }
+  .kz-foot { display: none !important; }
+  .kz-doc-section.kz-print-break, .kz-cover + .kz-doc-section { break-before: page; border-top: 0; margin-top: 0; padding-top: 4mm; }
+  .kz-doc-section:first-child { break-before: auto; border-top: 0; margin-top: 0; }
+  .kz-header__menu { display: none !important; }
+  .kz-semantic__row { grid-template-columns: 16px minmax(0, 1fr) auto; }
+  .kz-semantic__row i { width: 14px !important; height: 14px !important; border-radius: 4px; }
+  .kz-semantic__col { gap: 1px !important; padding: 10px 12px !important; }
   .kz-cover { min-height: 186mm; padding: 0; }
   .kz-spec, .kz-demo__stage, .kz-demo__rules, .kz-swatch, .kz-dodont, .kz-dos, .kz-cols, .kz-card, .kz-alert, .kz-type-row, .kz-scale, .kz-semantic, .kz-table tr, .kz-matrix tr, .kz-iconset__item, .kz-hero, .kz-header, .kz-list, .kz-proportion, .kz-frame-scale, .kz-bizcard, .kz-split, .kz-print-keep { break-inside: avoid; }
   /* El pie va pegado a lo último de la sección: nunca solo en una página */
@@ -748,11 +793,18 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-contrast-sample { height: 26px; }
   .kz-semantic__row i { width: 20px; height: 20px; }
   .kz-semantic__col { gap: 3px; padding: 12px; }
-  .kz-demo { break-inside: avoid; }
+  /* Un bloque de componente puede partirse entre la demo y su Úsalo/Evítalo; cada parte se mantiene entera */
+  .kz-demo { break-inside: auto; }
+  .kz-demo__rules { break-before: avoid; }
   /* El iframe del banner no se imprime fiel: en el PDF se usa su captura (pdf/banner.png) */
   .kz-frame-scale { display: none !important; }
   .kz-print-only { display: block !important; }
-  .kz-type-row { padding: 8px 0; }
+  .kz-type-row { padding: 4px 0; }
+  .kz-alert { padding: 8px 12px; } .kz-demo__stage { padding: 14px 20px; gap: 10px; } .kz-demo__rule { padding: 8px 20px; }
+  .kz-stack { gap: 6px; } .kz-card { padding: 16px; gap: 8px; }
+  .kz-commit__points { gap: 4px; } .kz-commit__points li { padding: 4px 10px; }
+  .kz-doc-section:not(.kz-print-break):not(:first-child) { margin-top: 2mm; padding-top: 5mm; }
+  .kz-alert { padding: 6px 12px; } .kz-alert__text { margin-top: 0; } .kz-commit__meta { gap: 6px 16px; }
   .kz-doc-section .kz-doc-sub { margin-top: 20px; }
   details.kz-code { display: none; }
   .kz-code pre { max-height: none; white-space: pre-wrap; }
@@ -778,7 +830,9 @@ details.kz-code .kz-code__copy { top: 52px; }
   .kz-commit__meta { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .kz-header__nav { display: flex; }
   .kz-scale { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .kz-cover { min-height: 236mm; padding: 0; align-content: center; }
+  /* 188 mm útiles de alto (210 menos márgenes) a zoom 0,8 */
+  .kz-cover { min-height: 226mm; padding: 0; align-content: center; }
+  .kz-cover > .kz-red-bg { inset: 0 -14mm; width: calc(100% + 28mm); }
   .kz-doc-section__head { margin-bottom: 18px; }
   .kz-spec__stage { min-height: 130px; padding: 18px; }
 }
