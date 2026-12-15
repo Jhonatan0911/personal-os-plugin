@@ -1,10 +1,14 @@
-# 🧭 Personal OS — Plugin para Claude Code
+# Korteza — Plugin para Claude Code (antes Personal OS)
 
-> Un conjunto de **24 skills para Claude Code** enfocadas en **productividad, trabajo y rendimiento**,
-> con una **memoria persistente** que aprende contigo: bitácora, corteza de lecciones y un sueño semanal
-> que convierte tu semana en saber. Sobre **Jira, Outlook y Teams**.
+> **Intelligence in Motion.** Cada mañana te dice **qué vence, qué prometiste y qué se está cayendo** en
+> **Jira, Outlook y Teams**, y te avisa antes de que algo se te pase. Aprende contigo, pero solo lo que tú
+> apruebas: bitácora, corteza de lecciones y un sueño semanal que propone.
 
-No es un chat: es una red de seguridad operativa que corre sola al abrir sesión y en cada mensaje.
+No es un chat: es una red de seguridad operativa que corre al abrir sesión y en cada mensaje.
+**El código escribe el estado; el modelo propone.** Lo que entra a tu memoria, a Jira o a tu correo lo decides tú.
+
+El id técnico del plugin sigue siendo `personal-os`: los comandos de instalación no cambian.
+Landing: <https://jhonatan0911.github.io/personal-os-plugin/>
 
 ```
 > /plugin marketplace add Jhonatan0911/personal-os-plugin
@@ -13,7 +17,7 @@ No es un chat: es una red de seguridad operativa que corre sola al abrir sesión
 > brief
 ```
 
-**Versión 4.11.1** · [Novedades](CHANGELOG.md)
+**Versión <!--kz:version-->5.3.3<!--/kz:version-->** · [Novedades](CHANGELOG.md)
 
 ---
 
