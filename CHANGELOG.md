@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.1.4 · Inicio con jerarquía: los números ya no gritan más que la Prioridad #1
+
+- **Cifras de Inicio a 24 px:** las tarjetas Vence hoy, Vencidos, Nivel 3 y Todos bajan de 28-40 px a 24 px; la Prioridad #1 (20 px) vuelve a ser lo primero que se lee.
+- **«Todos» cuenta bien los proyectos:** el grupo «sin proyecto» ya no se cuenta como un proyecto («en 1 proyectos · 109 sin proyecto» pasa a «109 sin proyecto»), y el singular dice «proyecto».
+
 ## 6.1.3 · El bot de Telegram guarda notas sin negarlo y no responde por trozos
 
 - **Ya no niega que guarda notas:** las instrucciones del texto libre listan lo que sabe hacer (`nota:`, «guarda esto:», `/pc1`, `/pc2`, `/estado`, `/cancelar`, `/nueva`, `/ayuda`), y preguntas como «¿puedes guardar notas?» las contesta el propio bot sin pasar por el modelo.

@@ -1204,7 +1204,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .hoy-nums button[aria-pressed="true"]{border-color:var(--kz-c-text);background:var(--kz-c-hover)}
   .hoy-nums button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   .hoy-nums .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-  .hoy-nums .v{font:500 var(--kz-fs-xl)/1 var(--kz-font-display);margin-top:6px;font-variant-numeric:tabular-nums}
+  .hoy-nums .v{font:500 24px/1.1 var(--kz-font-display);margin-top:6px;font-variant-numeric:tabular-nums}
   .hoy-nums .note{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:5px}
   .hoy-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:4px}
   #hoy-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1990,7 +1990,8 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     document.getElementById('n-venc-note').textContent=venc.length?`el más viejo, hace ${viejo} d`:'nada vencido';
     set('n-n3',its.filter(i=>i.nivel>=3).length); set('n-todo',its.length);
     const sinP=its.filter(i=>byId[i.cli]&&byId[i.cli].scope==='both').length;
-    document.getElementById('n-todo-note').textContent=`en ${new Set(its.map(i=>i.cli)).size} proyectos`+(sinP?` · ${sinP} sin proyecto (se ven en ambos ámbitos)`:'');
+    const nPr=new Set(its.map(i=>i.cli).filter(c=>c&&!(byId[c]&&byId[c].scope==='both'))).size;
+    document.getElementById('n-todo-note').textContent=[nPr?`en ${nPr} ${nPr===1?'proyecto':'proyectos'}`:'',sinP?`${sinP} sin proyecto (se ven en ambos ámbitos)`:''].filter(Boolean).join(' · ');
     const lista=its.filter(i=>pasa(i,filtroHoy)).sort((a,b)=>peso(b)-peso(a));
     const tope=filtroHoy==='todo'?12:lista.length;
     document.getElementById('hoy-h').textContent={todo:'Lo que pide atención',hoy:'Vence hoy',vencido:'Vencidos',n3:'Nivel 3'}[filtroHoy];
