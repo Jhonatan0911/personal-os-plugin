@@ -217,6 +217,54 @@ async function main() {
   await turno(mensaje(DUENO, '/ayuda'));
   v('/ayuda: cabe en 5 líneas', tg.ultimo().split('\n').length <= 5);
 
+  // guardar en lenguaje natural, capacidades y mensajes que Telegram parte en trozos
+  const i1 = TG.intencionNota('Guarda esto: comprar café'), i2 = TG.intencionNota('guárdalo como nota'), i3 = TG.intencionNota('anota que mañana llamo a soporte');
+  v('intención: «guarda esto: …», «guárdalo como nota» y «anota que …»', i1 && i1.cuerpo === 'comprar café' && i2 && i2.cuerpo === '' && i3 && i3.cuerpo === 'mañana llamo a soporte', JSON.stringify([i1, i2, i3]));
+  v('intención (control negativo): una pregunta con «guarda» o «guardar» no es una orden', TG.intencionNota('guarda las notas en qué carpeta?') === null && TG.intencionNota('hola, ¿podemos guardar notas?') === null);
+  v('instrucciones: el modelo sabe que el chat guarda notas y manda trabajo a los PC', /nota: <texto>/.test(TG.INSTRUCCIONES) && /\/pc1/.test(TG.INSTRUCCIONES) && /nunca lo niegues/.test(TG.INSTRUCCIONES));
+  const capturas = () => fs.readdirSync(path.join(ESTADO, 'capturas')).map((f) => fs.readFileSync(path.join(ESTADO, 'capturas', f), 'utf8')).join('\n');
+  const tg5 = apiFalsa();
+  const bot5 = TG.crearBot(Object.assign({}, deps, { api: tg5.api, ventanaMs: 200 }));
+  const turno5 = async (...ms) => { tg5.cola.push(...ms); const r = await bot5.ciclo(); await r.trabajos; };
+  const nRed = redacciones.length;
+  await turno5(mensaje(DUENO, '¿puedes guardar notas en el cerebro?'));
+  v('capacidad: «¿puedes guardar notas?» responde cómo hacerlo, sin preguntarle al modelo', /nota: <texto>/.test(tg5.ultimo()) && redacciones.length === nRed, tg5.ultimo());
+  await turno5(mensaje(DUENO, 'guarda esto: comprar café para la oficina'));
+  v('guarda esto: queda la nota y se confirma, sin preguntarle al modelo', /comprar café para la oficina _\(desde Telegram\)_/.test(capturas()) && /^Anotado/.test(tg5.ultimo()) && redacciones.length === nRed, tg5.ultimo());
+  await turno5(mensaje(DUENO, `nota: la llave es sk-ant-api03-${'B'.repeat(30)}`));
+  v('nota: los secretos se tapan antes de guardar', !capturas().includes('BBBBBBBBBB') && /Tapé 1/.test(tg5.ultimo()), tg5.ultimo());
+  // texto partido en 3 trozos: los dos primeros en una consulta y el tercero en la siguiente
+  const t1 = `INICIO-TEXTO ${'uno '.repeat(1000)}`, t2 = 'dos '.repeat(1000), t3 = 'FIN-TEXTO';
+  const nEnv5 = tg5.enviados().length;
+  tg5.cola.push(mensaje(DUENO, t1), mensaje(DUENO, t2));
+  const ra = await bot5.ciclo();
+  tg5.cola.push(mensaje(DUENO, t3));
+  const rb = await bot5.ciclo();
+  await ra.trabajos; await rb.trabajos;
+  const nuevos = tg5.enviados().slice(nEnv5);
+  v('partido: 3 trozos dan una sola respuesta', nuevos.length === 1, nuevos.join(' | ').slice(0, 300));
+  v('partido: la respuesta cuenta el texto entero y ofrece guardarlo (sin preguntarle al modelo)', nuevos[0] && nuevos[0].includes(`${(t1 + t2 + t3).length} caracteres`) && /¿Lo guardo/.test(nuevos[0]) && redacciones.length === nRed, nuevos[0]);
+  await turno5(mensaje(DUENO, 'sí'));
+  v('partido: con «sí» se guarda entero, como nota aparte', capturas().includes((t1 + t2 + t3).trim()) && /nota aparte/.test(tg5.ultimo()), tg5.ultimo());
+  await turno5(mensaje(DUENO, 'sí'));
+  v('confirmar (control negativo): un «sí» sin texto pendiente va al modelo y no guarda otra vez', redacciones.length === nRed + 1);
+  // nota: partida en 2 trozos
+  const n1 = `nota: INICIO-NOTA ${'tres '.repeat(800)}`, n2 = 'FIN-NOTA';
+  const nEnv6 = tg5.enviados().length;
+  await turno5(mensaje(DUENO, n1), mensaje(DUENO, n2));
+  v('nota partida: una sola nota con el texto completo y una sola confirmación', tg5.enviados().length === nEnv6 + 1 && /^Anotado/.test(tg5.ultimo()) && capturas().includes(`INICIO-NOTA ${'tres '.repeat(800)}FIN-NOTA`), tg5.ultimo());
+  // un texto largo que no se quiere guardar
+  await turno5(mensaje(DUENO, `TEXTO-DESCARTADO ${'cuatro '.repeat(300)}`));
+  await turno5(mensaje(DUENO, 'no'));
+  v('largo + «no»: no se guarda', /no lo guardo/.test(tg5.ultimo()) && !capturas().includes('TEXTO-DESCARTADO'), tg5.ultimo());
+  // lo corto no espera la ventana
+  const tg6 = apiFalsa();
+  const bot6 = TG.crearBot(Object.assign({}, deps, { api: tg6.api, ventanaMs: 5000 }));
+  const t0 = Date.now();
+  tg6.cola.push(mensaje(DUENO, '/estado'));
+  await (await bot6.ciclo()).trabajos;
+  v('ventana (control negativo): un comando corto se atiende sin esperar la ventana', Date.now() - t0 < 1500 && /PC1: libre/.test(tg6.ultimo()), `${Date.now() - t0} ms`);
+
   // PC1
   const nAcciones = tg.llamadas.filter((l) => l.metodo === 'sendChatAction').length;
   await turno(mensaje(DUENO, '/pc1 primera tarea con tildes: acción'));

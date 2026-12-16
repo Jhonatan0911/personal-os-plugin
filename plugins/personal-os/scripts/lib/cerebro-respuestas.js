@@ -278,21 +278,49 @@ async function redactar(pregunta, notas, c = cfg(), o = {}) {
 }
 
 // ------------------------------------------------------------------ notas
-/** Agrega una línea a estado/capturas/<hoy>.md con la hora y su origen. Devuelve la ruta del archivo. */
+const NOTA_CORTA_MAX = 1000;          // hasta aquí (y en pocas líneas) la nota va como una línea de las capturas del día
+const NOTA_LARGA_MAX = 100000;
+
+/** Título de una nota larga: su primera línea con texto, sin marcas de Markdown. */
+function tituloNota(texto) {
+  const l = String(texto || '').split(/\r?\n/).map((x) => x.replace(/^[\s#>*\-+·]+/, '').replace(/[*_`]/g, '').trim()).find(Boolean) || 'Nota';
+  return l.length > 80 ? `${l.slice(0, 79)}…` : l;
+}
+
+/** Nombre de archivo a partir del título: minúsculas, sin tildes y con guiones. */
+const slugNota = (t) => plano(t).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'nota';
+
+/**
+ * Guarda una nota en estado/capturas/. Antes tapa los secretos y los números con forma de documento (filtrarSalida).
+ * Una nota corta queda como una línea de capturas/<hoy>.md con la hora y su origen. Una larga (más de 1000 caracteres
+ * o de 5 líneas) se guarda entera, con sus saltos de línea, en su propio archivo capturas/<hoy>-<hhmm>-<título>.md, y
+ * la línea del día la enlaza. Devuelve la ruta del archivo donde quedó el texto.
+ */
 function guardarNota(texto, { dir = C.stateDir(), ahora = C.ahora(), origen = 'captura rápida' } = {}) {
   if (!dir) throw new Error('no hay carpeta de estado configurada');
+  const filtrado = filtrarSalida(String(texto || '').replace(/\r\n/g, '\n')).texto.trim();
+  if (!filtrado) throw new Error('la nota llegó vacía');
   const carpeta = path.join(dir, 'capturas');
   fs.mkdirSync(carpeta, { recursive: true });
   const archivo = path.join(carpeta, `${ahora.ymd}.md`);
-  const limpio = String(texto || '').replace(/\r?\n/g, ' ').trim().slice(0, 4000);
-  if (!limpio) throw new Error('la nota llegó vacía');
+  const deOrigen = String(origen).replace(/[_\r\n]/g, ' ');
   if (!fs.existsSync(archivo)) {
     fs.writeFileSync(archivo, `---\ntipo: capturas\nfecha: ${ahora.ymd}\n---\n\n# Capturas del ${ahora.ymd}\n\n`, 'utf8');
   }
-  fs.appendFileSync(archivo, `- ${ahora.hm} · ${limpio} _(${String(origen).replace(/[_\r\n]/g, ' ')})_\n`, 'utf8');
-  return archivo;
+  if (filtrado.length <= NOTA_CORTA_MAX && filtrado.split('\n').length <= 5) {
+    fs.appendFileSync(archivo, `- ${ahora.hm} · ${filtrado.replace(/\n+/g, ' ')} _(${deOrigen})_\n`, 'utf8');
+    return archivo;
+  }
+  const titulo = tituloNota(filtrado);
+  const base = `${ahora.ymd}-${ahora.hm.replace(':', '')}-${slugNota(titulo)}`;
+  let ruta = path.join(carpeta, `${base}.md`);
+  for (let i = 2; fs.existsSync(ruta); i++) ruta = path.join(carpeta, `${base}-${i}.md`);
+  const cuerpo = filtrado.length > NOTA_LARGA_MAX ? `${filtrado.slice(0, NOTA_LARGA_MAX)}\n\n(recortada: llegaron ${filtrado.length} caracteres)` : filtrado;
+  fs.writeFileSync(ruta, `---\ntipo: captura\nfecha: ${ahora.ymd}\norigen: ${deOrigen}\ntitulo: "${titulo.replace(/"/g, "'")}"\n---\n\n# ${titulo}\n\n${cuerpo}\n`, 'utf8');
+  fs.appendFileSync(archivo, `- ${ahora.hm} · ${titulo} (nota completa en capturas/${path.basename(ruta)}) _(${deOrigen})_\n`, 'utf8');
+  return ruta;
 }
 
 module.exports = { cfg, filtrarSalida, terminoPrincipal, excluida, parsearOsBuscar, correr, leerNota, fechaNota,
-  bitacoraReciente, handoffsDelTema, buscarNotas, separarUsadas, rutaClaude, redactar, guardarNota,
+  bitacoraReciente, handoffsDelTema, buscarNotas, separarUsadas, rutaClaude, redactar, guardarNota, tituloNota,
   REGLAS_NOTAS, INSTRUCCIONES, EXCLUIR_DEFECTO };

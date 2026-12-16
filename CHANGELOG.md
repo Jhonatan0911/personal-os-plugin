@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.1.3 · El bot de Telegram guarda notas sin negarlo y no responde por trozos
+
+- **Ya no niega que guarda notas:** las instrucciones del texto libre listan lo que sabe hacer (`nota:`, «guarda esto:», `/pc1`, `/pc2`, `/estado`, `/cancelar`, `/nueva`, `/ayuda`), y preguntas como «¿puedes guardar notas?» las contesta el propio bot sin pasar por el modelo.
+- **Guardar en lenguaje natural:** «guarda esto: …», «anótalo en el cerebro: …», «anota que …» y «apunta …» guardan directo. Un texto largo pegado sin orden (1.500+ caracteres) ya no va al modelo: el bot pregunta si lo guarda como nota y espera «sí» o «no» hasta 30 min.
+- **Mensajes partidos:** los trozos en que Telegram corta un texto largo se juntan (ventana de 2,5 s, tope 15 s) y se atienden como uno solo; los mensajes cortos y los comandos no esperan.
+- **Notas largas enteras y sin secretos:** `guardarNota` tapa los secretos (y lo avisa) y una nota de más de 1.000 caracteres o 5 líneas va completa a su propio archivo en `capturas/`, enlazada desde la línea del día.
+
 ## 6.1.2 · El brief y el barrido nunca corren a la vez, y la Prioridad #1 con letra a su medida
 
 - **Candado en el servidor:** el brief no se lanza mientras corre el barrido de correo y Teams, ni el barrido mientras corre el brief, tampoco por la acción directa de la API. La respuesta dice qué está corriendo y desde qué hora (`ocupado` en el JSON). Antes solo lo frenaba el botón.

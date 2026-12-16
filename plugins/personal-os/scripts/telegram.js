@@ -46,13 +46,31 @@ const MAQUINAS = { pc1: 'PC1', pc2: 'PC2' };
 const cfg = () => Object.assign({ activo: false, tope_min: 30, avance_min: 5, modelo: 'sonnet', tope_notas: 5 }, C.config().telegram || {});
 const TIC_ESCRIBIENDO = 4000;         // Telegram borra «escribiendo…» a los 5 s: se renueva cada 4
 
+// Mensajes partidos: Telegram corta en trozos de 4096 un texto más largo. Un mensaje de 3000+ caracteres abre un grupo
+// y los que lleguen del mismo chat hasta VENTANA_MS después del último se atienden juntos, como un solo mensaje.
+const UMBRAL_TROZO = 3000;
+const VENTANA_MS = 2500;
+const TOPE_ESPERA_MS = 15000;         // un grupo nunca espera más que esto desde su primer trozo
+const TOPE_TROZOS = 40;
+const UMBRAL_LARGO = 1500;            // un texto así de largo sin orden explícita se ofrece guardar, no se pregunta al modelo
+const CANDIDATO_MS = 30 * 60000;      // cuánto espera un texto largo a que el usuario diga «sí» para guardarlo
+
 const AYUDA = [
   'Esto es lo que sé hacer:',
   '· Pregúntame lo que quieras de tu cerebro y te respondo corto.',
-  '· nota: <texto> guarda una nota en tus capturas.',
+  '· nota: <texto> o «guarda esto: <texto>» lo guarda en tu cerebro; si pegas un texto largo te pregunto si lo guardo.',
   '· /pc1 <tarea> o /pc2 <tarea> pone a trabajar a ese PC; /estado y /cancelar.',
   '· /nueva olvida la conversación y empezamos de cero.',
 ].join('\n');
+
+/** Lo que este chat sabe hacer. El modelo no lo encuentra en las notas: si no se le dice, lo niega. */
+const CAPACIDADES = [
+  'Lo que este chat sabe hacer no sale de las notas, y nunca lo niegues aunque una nota diga otra cosa:',
+  '- guardar notas en el cerebro: el usuario escribe «nota: <texto>» o «guarda esto: <texto>», y si pega un texto largo el chat le ofrece guardarlo;',
+  '- mandar trabajo al PC1 o al PC2 con /pc1 <tarea> y /pc2 <tarea>, ver cómo va con /estado y cortarlo con /cancelar;',
+  '- /nueva olvida la conversación y /ayuda lista todo esto.',
+  'Si pregunta qué puedes hacer o cómo guardar algo, respóndele con esto.',
+];
 
 const INSTRUCCIONES = [
   'Eres el asistente del cerebro personal del usuario y le respondes por Telegram, en su celular.',
@@ -61,7 +79,34 @@ const INSTRUCCIONES = [
   'La conversación previa sirve para entender a qué se refiere ahora («eso», «dame ahora las tablas»); no repitas lo que ya dijiste.',
   'No uses Markdown (ni asteriscos, ni almohadillas, ni tablas): Telegram lo muestra tal cual.',
   ...R.REGLAS_NOTAS,
+  ...CAPACIDADES,
 ].join('\n');
+
+// ------------------------------------------------------------------ pedir que se guarde algo, en lenguaje natural
+const VERBO_NOTA = /^\s*(?:(?:oye|hola|porfa|por\s+favor)[\s,!.]+)*(?:gu[aá]rd(?:a|alo|ala|ame|amelo|amela|ar)|an[oó]t(?:a|alo|ala|ame|amelo|ar)|ap[uú]nt(?:a|alo|ala|ame|ar)|registr(?:a|alo|ala|ar))(?![\p{L}\p{N}])/iu;
+const RELLENO_NOTA = /^((?:[\s,]|esto|eso|lo\s+siguiente|este\s+texto|esta\s+nota|como\s+(?:una\s+)?nota|en\s+(?:el\s+|mi\s+|tu\s+)?cerebro|en\s+(?:las\s+|mis\s+|tus\s+)?notas|por\s+favor|porfa)*)(?:[:\-–—.!]|\n|que\s|$)/iu;
+const SI = /^\s*(?:s[ií]|sip|dale|ok(?:ay)?|va|listo|claro|hazlo|de\s+una)(?:[\s,!.]+(?:s[ií]|gu[aá]rdal[oa]|porfa|por\s+favor|dale|gracias))*[\s!.]*$/iu;
+const NO = /^\s*(?:no|nop|nel|no\s+gracias|no\s+lo\s+guardes|d[eé]jalo|olv[ií]dalo|era\s+una\s+pregunta)[\s!.]*$/iu;
+const PREGUNTA_CAPACIDAD = /\b(?:puedes|puedo|podemos|podr[ií]as|se\s+pueden?|sabes|es\s+posible)\b[^?\n]{0,60}?\b(?:guardar|anotar|apuntar|notas?)\b|\bqu[eé]\s+(?:sabes|puedes)\s+hacer\b/iu;
+
+/**
+ * ¿El texto es una orden de guardar («guarda esto: …», «anótalo en el cerebro», «anota que …»)? Devuelve { cuerpo }
+ * (vacío si no trae texto: «guárdalo como nota») o null. Solo cuenta si tras el verbo vienen palabras de relleno y un
+ * separador; «guarda las notas en qué carpeta?» es una pregunta, no una orden.
+ */
+function intencionNota(texto) {
+  const t = String(texto || '');
+  const v = VERBO_NOTA.exec(t);
+  if (!v) return null;
+  const resto = t.slice(v[0].length);
+  const m = RELLENO_NOTA.exec(resto);
+  return m ? { cuerpo: resto.slice(m[0].length).trim() } : null;
+}
+
+/** Une los trozos de un mensaje que Telegram partió, en orden. Si el corte no cayó en un espacio, los separa con un salto. */
+function unirTrozos(partes) {
+  return partes.reduce((a, b) => (!a ? b : a + (/\s$/.test(a) || /^\s/.test(b) ? '' : '\n') + b), '');
+}
 
 // ------------------------------------------------------------------ estado en disco
 const dirTelegram = () => path.join(C.OS_HOME, 'telegram');
@@ -289,13 +334,16 @@ function matarArbol(pid) {
 // ------------------------------------------------------------------ el bot
 /**
  * Crea un bot con su memoria. deps (para probarlo sin red): { api, leerSecreto, log, ahoraMs, buscarNotas, redactar,
- * guardarNota, comando: (maquina) => { cmd, pre }, carpeta, carpetaPc2, alias, topeMs, timeoutSeg, desde }.
+ * guardarNota, comando: (maquina) => { cmd, pre }, carpeta, carpetaPc2, alias, topeMs, timeoutSeg, desde,
+ * ventanaMs, topeEsperaMs }.
  */
 function crearBot(deps = {}) {
   const log = deps.log || (() => {});
   const ahora = deps.ahoraMs || (() => Date.now());
   const memoria = new Map();            // chat → { turnos: [{ pregunta, respuesta }], ultimo }
   const colas = new Map();              // chat → promesa: las preguntas de un chat se atienden en orden
+  const grupos = new Map();             // chat → trozos de un mensaje largo que Telegram partió, esperando el resto
+  const candidatos = new Map();         // chat → { texto, ms }: texto largo que se ofreció guardar
   const tareas = { pc1: null, pc2: null };
   const sesiones = { pc1: null, pc2: null };
   const vivo = { desde: deps.desde || new Date(ahora()).toISOString(), consulta: null, error: '', mensajes: 0, ignorados: 0 };
@@ -541,26 +589,90 @@ function crearBot(deps = {}) {
     }
     vivo.mensajes++;
     if (!msg.text) return enviar(chat, 'Por ahora solo entiendo texto.');
+    // Un texto largo puede ser el primer trozo de varios: se espera el resto. Lo corto sin grupo abierto va directo.
+    if (grupos.has(chat) || msg.text.length >= UMBRAL_TROZO) return agrupar(chat, msg);
+    return despachar(chat, msg.text);
+  }
+
+  /**
+   * Junta los trozos de un mismo chat que llegan seguidos. Cada trozo reinicia la ventana; el grupo se atiende cuando
+   * pasa la ventana sin trozos nuevos, al llegar a TOPE_TROZOS o a TOPE_ESPERA_MS desde el primero. Todos los trozos
+   * devuelven la misma promesa: la del mensaje entero.
+   */
+  function agrupar(chat, msg) {
+    let g = grupos.get(chat);
+    if (!g) {
+      g = { partes: [], desde: ahora(), reloj: null };
+      g.promesa = new Promise((resolve) => { g.resolver = resolve; });
+      grupos.set(chat, g);
+    }
+    g.partes.push({ id: Number(msg.message_id) || 0, n: g.partes.length, texto: msg.text });
+    clearTimeout(g.reloj);
+    const cerrar = () => {
+      if (grupos.get(chat) !== g) return;
+      grupos.delete(chat);
+      const partes = g.partes.slice().sort((a, b) => a.id - b.id || a.n - b.n).map((p) => p.texto);
+      if (partes.length > 1) log(`telegram: ${partes.length} trozos de un mensaje largo atendidos como uno`);
+      g.resolver(despachar(chat, unirTrozos(partes)));
+    };
+    const ventana = deps.ventanaMs !== undefined ? deps.ventanaMs : VENTANA_MS;
+    const restante = (deps.topeEsperaMs !== undefined ? deps.topeEsperaMs : TOPE_ESPERA_MS) - (ahora() - g.desde);
+    if (g.partes.length >= TOPE_TROZOS || restante <= 0) cerrar();
+    else g.reloj = setTimeout(cerrar, Math.min(ventana, restante));
+    return g.promesa;
+  }
+
+  /** Guarda una nota (con los secretos tapados) y lo confirma en el chat. */
+  function anotar(chat, texto) {
+    const f = R.filtrarSalida(texto);
+    const ruta = (deps.guardarNota || R.guardarNota)(f.texto, { origen: 'desde Telegram' });
+    candidatos.delete(chat);
+    const larga = typeof ruta === 'string' && !/[\\/]\d{4}-\d{2}-\d{2}\.md$/.test(ruta);
+    const tapados = f.omitidos ? ` Tapé ${f.omitidos} dato(s) sensible(s) antes de guardarla.` : '';
+    return enviar(chat, larga ? `Anotado en tu cerebro como nota aparte: «${resumen(R.tituloNota(f.texto))}».${tapados}` : `Anotado en tu cerebro.${tapados}`);
+  }
+
+  /** Texto sin comando: orden de guardar, respuesta a «¿lo guardo?», pregunta sobre lo que sé hacer, texto largo o pregunta. */
+  async function textoLibre(chat, texto) {
+    const intento = intencionNota(texto);
+    const cand = candidatos.get(chat);
+    const vigente = cand && ahora() - cand.ms <= CANDIDATO_MS ? cand : null;
+    if (!vigente) candidatos.delete(chat);
+    if (intento) {
+      if (intento.cuerpo) return anotar(chat, intento.cuerpo);
+      if (vigente) return anotar(chat, vigente.texto);
+      return enviar(chat, '¿Qué guardo? Escríbelo así: nota: <texto> (o «guarda esto: <texto>»).');
+    }
+    if (vigente && SI.test(texto)) return anotar(chat, vigente.texto);
+    if (vigente && NO.test(texto)) { candidatos.delete(chat); return enviar(chat, 'Listo, no lo guardo. Si era una pregunta, escríbemela corta.'); }
+    if (texto.length < 400 && PREGUNTA_CAPACIDAD.test(texto)) return enviar(chat, AYUDA);
+    if (texto.length >= UMBRAL_LARGO) {
+      candidatos.set(chat, { texto, ms: ahora() });
+      return enviar(chat, `Me llegó un texto largo («${resumen(R.tituloNota(texto))}», ${texto.length} caracteres). ¿Lo guardo como nota en tu cerebro? Responde «sí» y lo guardo; si era una pregunta, escríbemela corta.`);
+    }
+    const previa = colas.get(chat) || Promise.resolve();
+    const sig = previa.then(() => pregunta(chat, texto)).catch((err) => log(`telegram: pregunta con error · ${err.message}`));
+    colas.set(chat, sig);
+    await sig;
+    if (colas.get(chat) === sig) colas.delete(chat);
+  }
+
+  /** Atiende el texto (entero) de un chat autorizado. Nunca lanza. */
+  async function despachar(chat, texto) {
+    const { cmd, arg } = parsear(texto);
     try {
       switch (cmd) {
-        case null: {
-          const previa = colas.get(chat) || Promise.resolve();
-          const sig = previa.then(() => pregunta(chat, arg)).catch((err) => log(`telegram: pregunta con error · ${err.message}`));
-          colas.set(chat, sig);
-          await sig;
-          if (colas.get(chat) === sig) colas.delete(chat);
-          return;
-        }
+        case null: return await textoLibre(chat, arg);
         case 'start': case 'ayuda': case 'help': return enviar(chat, AYUDA);
         case 'emparejar': return enviar(chat, 'Ya estás emparejado.');
         case 'nota': {
           if (!arg) return enviar(chat, 'Escribe la nota después de «nota:».');
-          (deps.guardarNota || R.guardarNota)(arg, { origen: 'desde Telegram' });
-          return enviar(chat, 'Anotado en tu cerebro.');
+          return anotar(chat, arg);
         }
         case 'pc1': case 'pc2': return lanzarTarea(cmd, chat, arg);
         case 'nueva': {
           memoria.delete(chat);
+          candidatos.delete(chat);
           sesiones.pc1 = null; sesiones.pc2 = null;
           return enviar(chat, 'Listo, empezamos de cero.');
         }
@@ -653,7 +765,7 @@ function main() {
 
 module.exports = { crearBot, bot, clienteTelegram, partirMensaje, topeRespuesta, parsear, leerResultado, scriptRemoto, carpetaOS,
   leerEstado, guardarEstado, codigoNuevo, emparejar, autorizado, revocar, guardarToken, estadoConsola,
-  CUENTA_TOKEN, INSTRUCCIONES, AYUDA, OFRECER, MEMORIA_MS };
+  intencionNota, unirTrozos, CUENTA_TOKEN, INSTRUCCIONES, CAPACIDADES, AYUDA, OFRECER, MEMORIA_MS, UMBRAL_TROZO, UMBRAL_LARGO };
 
 if (require.main === module) {
   try { main(); } catch (e) { console.error(`Error: ${e.message}`); process.exit(1); }
