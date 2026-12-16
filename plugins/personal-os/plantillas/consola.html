@@ -2586,8 +2586,10 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
         c2.strokeStyle=conFoco?COL.core:e.g;c2.lineWidth=conFoco?1.6:1.1;
         if(prop)c2.setLineDash([2,4]);c2.beginPath();c2.moveTo(e.a.bx,e.a.by);c2.quadraticCurveTo(mx,my,e.b.bx,e.b.by);c2.stroke();c2.setLineDash([]);
         if(e.hot>0&&!reduce){e.p+=dt*.9;if(e.p>1){e.hot-=.5;e.p=0;const dest=e.dir>0?e.b:e.a;dest.glow=Math.max(dest.glow||0,.7);}
+          // el pulso viaja por la sinapsis con el color del lóbulo de donde sale, con estela suave (como en la 3.17)
           const p=e.dir>0?e.p:1-e.p,q=1-p;const px=q*q*e.a.bx+2*q*p*mx+p*p*e.b.bx,py=q*q*e.a.by+2*q*p*my+p*p*e.b.by;
-          c2.globalAlpha=.95;c2.fillStyle=COL.core;c2.beginPath();c2.arc(px,py,2,0,7);c2.fill();c2.shadowBlur=0;}
+          const pc=TEMAS[temaDe(e.dir>0?e.a:e.b)].col;
+          c2.globalAlpha=va&&vb?.95:.15;c2.fillStyle=pc;c2.shadowBlur=10;c2.shadowColor=pc;c2.beginPath();c2.arc(px,py,2,0,7);c2.fill();c2.shadowBlur=0;}
       });
       // actividad espontánea: de vez en cuando una lección se enciende sola
       if(!reduce&&vig.length&&Math.random()<dt*1.4)fire(vig[Math.floor(Math.random()*vig.length)],.8);
@@ -2595,13 +2597,15 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       for(const n of vig){
         const t2=TEMAS[temaDe(n)];const vis=visible(n);const g=n.glow||0;n.glow=Math.max(0,g-dt*.8);
         const x=reduce?n.bx:n.bx+Math.cos(t*.6+n.by*.05)*1.2,y=reduce?n.by:n.by+Math.sin(t*.7+n.bx*.05)*1.2;n._sx=x;n._sy=y;
-        const a=vis?1:.1,r=n.r*(1+g*.5);
-        // la neurona que se enciende pasa a cian sólido; en reposo, el color del texto tenue (sin halo)
-        const nc=g>.2?COL.core:t2.col;c2.globalAlpha=g>.2?a:a*.78;
+        const a=vis?1:.1,r=n.r;
+        // la neurona siempre conserva el color de su lóbulo; al encenderse solo se aviva su halo (sin cambiar de color,
+        // sin crecer ni anillos), como en la 3.17
+        const nc=t2.col;
+        if(!reduce){const gr=c2.createRadialGradient(x,y,0,x,y,r*3.2);gr.addColorStop(0,nc+(g>.2?'99':'40'));gr.addColorStop(1,nc+'00');
+          c2.globalAlpha=a;c2.fillStyle=gr;c2.beginPath();c2.arc(x,y,r*3.2,0,7);c2.fill();}
+        c2.globalAlpha=a*(.78+g*.22);
         if(n.nivel==='criterio'){c2.strokeStyle=nc;c2.lineWidth=1.6;c2.beginPath();c2.arc(x,y,r,0,7);c2.stroke();}
-        else{c2.fillStyle=nc;c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();}
-        // encendida: anillo Cloud Dancer de 1,5 px, para que no se confunda con el color de Método
-        if(g>.2){c2.globalAlpha=a;c2.strokeStyle=COL.ink;c2.lineWidth=1.5;c2.beginPath();c2.arc(x,y,r+2.5,0,7);c2.stroke();}
+        else{c2.fillStyle=nc;if(!reduce){c2.shadowBlur=6+g*12;c2.shadowColor=nc;}c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();c2.shadowBlur=0;}
         c2.globalAlpha=a;
         if(n.versiones){const a0=reduce?0:t*.8;c2.globalAlpha=a*.5;c2.strokeStyle=t2.col;c2.lineWidth=.8;c2.beginPath();c2.arc(x,y,r+3.2,a0,a0+Math.PI*1.2);c2.stroke();}
         if(n===sel){c2.globalAlpha=1;c2.strokeStyle=COL.ink;c2.lineWidth=1.4;c2.beginPath();c2.arc(x,y,r+6,0,7);c2.stroke();}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.1.5 · La Corteza vuelve a pensar en colores
+
+- **Cada neurona conserva el color de su lóbulo:** al encenderse ya no pasa a cian sólido ni crece ni le sale un anillo blanco; solo se aviva su halo. Antes, con varias neuronas disparándose por segundo, el cerebro entero se veía azul y con destellos.
+- **La información viaja entre los nodos:** el pulso recorre cada sinapsis con el color del lóbulo de donde sale y una estela suave, como en la 3.17. Con «reducir movimiento» no hay halos ni pulsos.
+
 ## 6.1.4 · Inicio con jerarquía: los números ya no gritan más que la Prioridad #1
 
 - **Cifras de Inicio a 24 px:** las tarjetas Vence hoy, Vencidos, Nivel 3 y Todos bajan de 28-40 px a 24 px; la Prioridad #1 (20 px) vuelve a ser lo primero que se lee.
