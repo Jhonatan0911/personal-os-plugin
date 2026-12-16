@@ -87,7 +87,7 @@
     Object.keys(ICONS).forEach(function (k) { s += '<symbol id="kz-i-' + k + '" viewBox="0 0 24 24">' + ICONS[k] + '</symbol>'; });
     /* Isotipo que sigue al tema: órbita en --kz-c-mark-orbit (degradado de dos cianes cercanos, 135°) y núcleo en --kz-c-mark-dot */
     var grad = function (id, c) { return '<linearGradient id="' + id + '" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + c[0] + '"/><stop offset="1" stop-color="' + c[1] + '"/></linearGradient>'; };
-    s += '<defs>' + grad('kz-mark-og', ['#2DDCEB', '#12B3C4']) + grad('kz-mark-og-light', ['#0B6C77', '#085A63']) + '</defs>';
+    s += '<defs>' + grad('kz-mark-og', ['#00E5FF', '#00BCD4']) + grad('kz-mark-og-light', ['#0B6C77', '#085A63']) + '</defs>';
     s += '<symbol id="kz-mark" viewBox="0 0 1024 1024"><path d="' + MARK + '" fill="none" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--kz-c-mark-orbit,url(#kz-mark-og))"/>' +
       /* Anillo de 16 unidades en el color del fondo: separa el núcleo de la órbita sin depender del contraste entre los dos */
       '<circle cx="727" cy="345" r="78" style="fill:var(--kz-c-mark-gap,var(--kz-c-bg,#000))"/>' +

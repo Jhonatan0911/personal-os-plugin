@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Korteza — Plugin para Claude Code</title>
-<meta name="description" data-kz-version-attr="content" content="Korteza (antes Personal OS): plugin para Claude Code que cada mañana te dice qué vence, qué prometiste y qué se está cayendo en Jira, Outlook y Teams, y aprende contigo solo lo que tú apruebas. Versión 6.1.0.">
+<meta name="description" data-kz-version-attr="content" content="Korteza (antes Personal OS): plugin para Claude Code que cada mañana te dice qué vence, qué prometiste y qué se está cayendo en Jira, Outlook y Teams, y aprende contigo solo lo que tú apruebas. Versión 6.2.0.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://jhonatan0911.github.io/personal-os-plugin/">
 <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
@@ -20,16 +20,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Korteza — Plugin para Claude Code">
 <meta name="twitter:description" content="Cada mañana te dice qué vence, qué prometiste y qué se está cayendo, y te avisa antes de que algo se te pase.">
-<meta name="twitter:image" content="https://jhonatan0911.github.io/personal-os-plugin/brand/pdf/banner.png">
-<script>
-/* Tema antes de pintar: lo guardado (pos-tema) manda; si no hay, el del sistema. */
-(function(){var r=document.documentElement,t=null,q=/[?&]tema=(light|dark)\b/.exec(location.search);try{t=localStorage.getItem("pos-tema");}catch(e){}if(q)t=q[1];
-if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}
-r.setAttribute("data-theme",t);})();
-</script>
+<meta name="twitter:image"<meta name="twitter:image" content="https://jhonatan0911.github.io/personal-os-plugin/brand/pdf/banner.png">>
 <link rel="stylesheet" href="brand/fonts/fonts.css">
 <link rel="stylesheet" href="brand/manual/korteza.css">
-<style>
+<style><style>
 /* Landing de Korteza sobre brand/manual/korteza.css. Solo maquetación propia (prefijo ld-); todo color, tamaño,
    radio y espacio sale de las variables del sistema. Sin colores escritos a mano. */
 body{overflow-x:clip}
@@ -356,299 +350,353 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 .ld-foot .fila{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center}
 .ld-foot a{display:inline-flex;align-items:center;min-height:44px}
 .ld-foot .kz-logo{min-height:44px}
+</style></style>
+<style>
+  :root{
+    --negro:#030303; --hueso:#F0EEE9; --gris:#8E8B85; --linea:#242424;
+    --cian:#00E5FF;
+    --display:"Ubuntu","Segoe UI",system-ui,sans-serif;
+    --ui:"Ubuntu","Segoe UI",system-ui,sans-serif;
+    --mono:"JetBrains Mono",Consolas,monospace;
+    --m:clamp(16px,2.6vw,36px);
+  }
+  .cz-top *,.cz-recorrido *,.cz-sec *,.cz-barra *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--negro)}
+  .cz-top,.cz-recorrido,.cz-sec,.cz-barra{color:var(--hueso);font-family:var(--ui);-webkit-font-smoothing:antialiased}
+  body{padding-bottom:84px;overflow-x:hidden}
+  .cz-micro{font:500 11px/1.35 var(--ui);letter-spacing:.06em;text-transform:uppercase}
+  .cz-top{position:fixed;top:0;left:0;right:0;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;padding:18px var(--m) 12px;
+    background:linear-gradient(var(--negro) 60%,transparent)}
+  .cz-top>:nth-child(2){text-align:center}.cz-top>:last-child{text-align:right}
+  .cz-top .cz-logo{display:flex;align-items:center;gap:8px}.cz-top svg{width:20px;height:20px}
+
+  /* ── Recorrido: el escenario queda fijo mientras el scroll abre el cerebro ── */
+  .cz-recorrido{height:400vh;position:relative}
+  .cz-escena{position:sticky;top:0;height:100vh;overflow:hidden}
+  .cz-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+  .cz-g{position:absolute;left:var(--m);right:var(--m);font:500 clamp(60px,16.8vw,256px)/.8 var(--display);letter-spacing:-.03em;text-transform:uppercase;white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+  .cz-g1{top:clamp(64px,11vh,110px);z-index:1;color:var(--hueso)}
+  .cz-g2{bottom:clamp(110px,16vh,160px);z-index:3;color:var(--cian);text-align:right}
+  .cz-dato{position:absolute;z-index:4;left:var(--m);top:50%;max-width:230px;pointer-events:none}
+  .cz-dato b{display:block;color:var(--gris);font-weight:500}
+  .cz-dato.der{left:auto;right:var(--m);text-align:right}
+  .cz-final{position:absolute;z-index:4;left:var(--m);bottom:clamp(110px,15vh,150px);opacity:0;pointer-events:none;will-change:opacity}
+  .cz-final h2{font:500 clamp(34px,4.6vw,72px)/.9 var(--display);letter-spacing:-.025em;text-transform:uppercase}
+  .cz-final h2 em{font-style:normal;color:var(--cian)}
+  .cz-final p{margin-top:16px;color:#C9C6BF;max-width:42ch;font-size:15px;line-height:1.5}
+  .cz-bajar{position:absolute;z-index:4;left:var(--m);bottom:104px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--gris)}
+  .cz-bajar i{width:1px;height:34px;background:linear-gradient(var(--cian),transparent);animation:cz-b 1.8s ease-in-out infinite}
+  @keyframes cz-b{0%,100%{transform:scaleY(.4);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}}
+  .cz-progreso{position:absolute;z-index:4;right:var(--m);bottom:104px;font:500 11px var(--mono);color:var(--gris)}
+  /* Inicio: qué es y la acción, a la izquierda; el cerebro, a la derecha, es el protagonista */
+  .cz-intro{position:absolute;z-index:4;top:0;bottom:0;left:var(--m);right:var(--m);display:flex;flex-direction:column;justify-content:center;pointer-events:none;will-change:opacity,transform}
+  .cz-intro>*{pointer-events:auto;max-width:min(560px,44vw)}
+  .cz-kick{color:var(--gris)}
+  .cz-intro h1{font:500 clamp(56px,8vw,128px)/.86 var(--display);letter-spacing:-.03em;text-transform:uppercase;margin:16px 0 22px}
+  .cz-intro h1 em{font-style:normal;color:var(--cian)}
+  .cz-frase{color:#C9C6BF;font-size:clamp(16px,1.35vw,20px);line-height:1.5;max-width:40ch}
+  .cz-frase b{color:var(--hueso);font-weight:500}
+  .cz-acc{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .cz-otro{font:500 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--hueso);border:1px solid #444;border-radius:6px;padding:13px 20px;white-space:nowrap}
+  .cz-otro:hover{border-color:var(--cian);color:var(--cian)}
+  .cz-otro:focus-visible{outline:2px solid var(--cian);outline-offset:3px}
+  .cz-intro>*{animation:cz-entra .9s cubic-bezier(.2,.8,.2,1) both}
+  .cz-intro>:nth-child(1){animation-delay:.5s}.cz-intro>:nth-child(2){animation-delay:.8s}.cz-intro>:nth-child(3){animation-delay:1.15s}.cz-intro>:nth-child(4){animation-delay:1.45s}
+  @keyframes cz-entra{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.cz-intro>*{animation:none}}
+
+  .cz-sec{padding:clamp(64px,9vw,140px) var(--m) 0}
+  .cz-cab{display:flex;justify-content:space-between;border-top:1px solid var(--linea);padding-top:12px;margin-bottom:clamp(24px,4vw,56px)}
+  .cz-t{font:500 clamp(48px,10vw,150px)/.86 var(--display);letter-spacing:-.025em;text-transform:uppercase}
+  .cz-t em{font-style:normal;color:var(--cian)}
+  .cz-tres{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px);margin-top:clamp(28px,4vw,56px)}
+  .cz-it{border-top:2px solid var(--hueso);padding-top:18px;transition:border-color .2s}
+  .cz-it:hover{border-color:var(--cian)}
+  .cz-n{display:inline-block;font:700 12px var(--mono);border:1px solid var(--hueso);border-radius:4px;padding:3px 6px;margin-bottom:22px}
+  .cz-it h3{font:500 clamp(22px,2.4vw,34px)/1.02 var(--display);text-transform:uppercase;letter-spacing:-.015em;margin-bottom:12px}
+  .cz-it p{color:#C9C6BF;font-size:15px;line-height:1.5;max-width:34ch}
+  .cz-it dl{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;border-top:1px solid var(--linea)}
+  .cz-it dt,.cz-it dd{padding:9px 0;border-bottom:1px solid var(--linea)}
+  .cz-it dt{color:var(--gris)}.cz-it dd{text-align:right}
+
+  .cz-cmd{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--linea);border-radius:8px;padding:16px 18px;margin-top:14px;font:500 clamp(13px,1.4vw,17px) var(--mono);background:#0D0D0D}
+  .cz-cmd span{color:var(--gris)}
+  .cz-cmd button{font:500 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--hueso);background:none;border:1px solid #444;border-radius:4px;padding:7px 10px;cursor:pointer}
+  .cz-cmd button:hover{border-color:var(--cian);color:var(--cian)}
+  .cz-cmd button:focus-visible,.cz-cta:focus-visible{outline:2px solid var(--cian);outline-offset:3px}
+  .cz-pie{padding:80px var(--m) 30px;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;color:var(--gris)}
+  .cz-pie>:nth-child(2){text-align:center}.cz-pie>:last-child{text-align:right}
+
+  .cz-barra{position:fixed;left:var(--m);right:var(--m);bottom:14px;z-index:30;display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:24px;
+    background:rgba(3,3,3,.84);backdrop-filter:blur(10px);border:1px solid #333;border-radius:10px;padding:10px 10px 10px 18px}
+  .cz-marca{font:500 17px var(--display)}.cz-marca i{font-style:normal;color:var(--cian)}
+  .cz-cta{font:500 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:#000;background:var(--cian);border-radius:6px;padding:13px 20px;white-space:nowrap}
+  .cz-cta:hover{background:var(--hueso)}
+
+  @media (max-width:900px){
+    .cz-tres{grid-template-columns:1fr}
+    .cz-barra{grid-template-columns:auto 1fr auto}.cz-barra .cz-fecha{display:none}
+    .cz-dato{display:none}
+  }
+  @media (max-width:560px){
+    .cz-top{grid-template-columns:1fr 1fr}.cz-top>:nth-child(2){display:none}
+    .cz-g2{text-align:left}
+    .cz-pie{grid-template-columns:1fr}.cz-pie>*{text-align:left!important}
+    .cz-barra{grid-template-columns:1fr auto;gap:12px}.cz-barra .cz-lema{display:none}
+    .cz-progreso{display:none}
+    .cz-bajar{left:auto;right:var(--m);align-items:flex-end}
+    .cz-intro{justify-content:flex-start;padding-top:84px}.cz-intro>*{max-width:none}
+    .cz-intro h1{font-size:clamp(48px,15vw,64px);margin:12px 0 14px}
+    .cz-frase{font-size:15px}.cz-acc{margin-top:18px}
+  }
+  @media (prefers-reduced-motion:reduce){.cz-bajar i{animation:none}*{transition:none!important}}
+
+/* ── Puente: los bloques de referencia (ld-*) heredan la marca nueva: cian fuerte, Ubuntu y fondo negro ── */
+:root,[data-theme="dark"]{--kz-cyan:#00E5FF;--kz-c-accent:#00E5FF;--kz-c-accent-hover:#7FF2FF;--kz-c-bg:#030303;
+  --kz-font-ui:"Ubuntu","Segoe UI",system-ui,sans-serif;--kz-font-display:"Ubuntu","Segoe UI",system-ui,sans-serif}
+.cz-enl{color:var(--cian);text-decoration:none;border-bottom:1px solid currentColor}
+.cz-enl:hover{color:var(--hueso)}
+.cz-ref{padding-top:clamp(48px,7vw,110px)}
+.cz-ref .ld-sec{border-top:1px solid var(--linea)}
+.cz-ref h2{font:500 clamp(40px,7vw,96px)/.9 var(--display);letter-spacing:-.025em;text-transform:uppercase}
+.cz-ref .ld-ojo{font:500 11px/1.35 var(--ui);letter-spacing:.06em;text-transform:uppercase}
+.ld-foot{margin-bottom:96px}
+
+/* ── Secciones vivas: cada sección muestra el componente real del plugin, animado ── */
+.cz-sec .cz-cab{display:flex;justify-content:space-between;gap:16px;border-top:1px solid var(--linea);padding-top:12px;margin-bottom:clamp(24px,4vw,56px)}
+.cz-sec .cz-t{font-size:clamp(34px,5.6vw,88px);line-height:.92}
+.cz-lead{margin-top:clamp(18px,2.4vw,30px);color:#C9C6BF;font-size:clamp(15px,1.3vw,18px);line-height:1.55;max-width:56ch}
+.cz-lead b{color:var(--hueso);font-weight:500}
+
+/* Corteza */
+.cx2-marco{position:relative;margin-top:clamp(24px,3vw,44px);height:min(78vh,720px);min-height:420px;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.cx2-lienzo{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.cx2-tip{position:absolute;z-index:3;pointer-events:none;max-width:280px;background:rgba(3,3,3,.92);border:1px solid #333;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.4;opacity:0;transition:opacity .15s}
+.cx2-tip b{display:block;font:500 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.cx2-cifras{position:absolute;z-index:2;left:0;top:16px;display:grid;gap:14px;pointer-events:none}
+.cx2-cifras div{font:500 clamp(28px,3.4vw,48px)/1 var(--display)}
+.cx2-cifras small{display:block;margin-top:6px;color:var(--gris);font:500 11px/1.3 var(--ui);letter-spacing:.06em}
+.cx2-lob{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:18px}
+.cx2-lob button{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 12px;border:1px solid var(--linea);border-radius:999px;background:none;color:var(--hueso);font:500 12px var(--ui);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;transition:border-color .2s,background .2s}
+.cx2-lob button i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.cx2-lob button:hover,.cx2-lob button[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.cx2-lob button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
+.cx2-nota{margin-top:14px;color:var(--gris)}
+.cx2-nota a{color:var(--cian)}
+
+/* Lección */
+.ap2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-top:clamp(28px,4vw,56px)}
+.ap2-mazo{position:relative;height:360px;outline:none;perspective:900px}
+.ap2-mazo:focus-visible{outline:2px solid var(--cian);outline-offset:8px;border-radius:14px}
+.ap2-card{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:26px;border:1px solid #2E2E2E;border-radius:14px;background:linear-gradient(160deg,#121212,#070707);box-shadow:0 30px 60px rgba(0,0,0,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;touch-action:none;user-select:none}
+.ap2-card.arriba{cursor:grab}.ap2-card.arriba:active{cursor:grabbing}
+.ap2-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ap2-chip{font:500 11px var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid #3A3A3A;color:#C9C6BF}
+.ap2-chip.t{border-color:var(--c);color:var(--c)}
+.ap2-card h3{font:500 clamp(22px,2.2vw,30px)/1.08 var(--display);letter-spacing:-.01em}
+.ap2-card p{color:#C9C6BF;font-size:15px;line-height:1.5}
+.ap2-card .ap2-casos{margin-top:auto;color:var(--gris);font:500 12px var(--mono)}
+.ap2-sello{position:absolute;top:24px;font:700 18px var(--ui);letter-spacing:.12em;padding:6px 12px;border:2px solid currentColor;border-radius:8px;opacity:0;transform:rotate(-8deg)}
+.ap2-sello.y{right:22px;color:#7EE0A1}.ap2-sello.n{left:22px;color:#FF7A9A;transform:rotate(8deg)}.ap2-sello.c{left:50%;translate:-50% 0;color:var(--cian);transform:none}
+.ap2-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ap2-btns button{appearance:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid #3A3A3A;border-radius:8px;background:none;color:var(--hueso);font:500 13px var(--ui);cursor:pointer;transition:border-color .2s,color .2s}
+.ap2-btns button kbd{font:600 12px var(--mono);color:var(--gris)}
+.ap2-btns button:hover{border-color:var(--c,var(--cian));color:var(--c,var(--cian))}
+.ap2-btns button:focus-visible{outline:2px solid var(--cian);outline-offset:2px}
+.ap2-btns .y{--c:#7EE0A1}.ap2-btns .n{--c:#FF7A9A}.ap2-btns .c{--c:var(--cian)}
+.ap2-fin{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:14px;padding:26px;border:1px dashed #333;border-radius:14px}
+.ap2-fin.si{display:flex}
+.ap2-fin h3{font:500 clamp(26px,2.6vw,38px)/1 var(--display);text-transform:uppercase}
+.ap2-fin p{color:#C9C6BF}
+.ap2-cuenta{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--linea);margin-top:20px}
+.ap2-cuenta div{padding:12px 0;border-bottom:1px solid var(--linea)}
+.ap2-cuenta b{display:block;font:500 34px/1 var(--display)}
+.ap2-cuenta small{color:var(--gris)}
+
+/* Kores */
+.ko2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.6vw,24px);margin-top:clamp(28px,4vw,56px)}
+.ko2-k{appearance:none;background:none;border:0;border-top:2px solid var(--hueso);padding:18px 0 0;color:var(--hueso);text-align:left;cursor:pointer;font:inherit;transition:border-color .3s}
+.ko2-k:hover,.ko2-k.trabajando{border-color:var(--cian)}
+.ko2-k:focus-visible{outline:2px solid var(--cian);outline-offset:4px}
+.ko2-k .eq-m{width:100%;height:auto;aspect-ratio:1;max-width:150px;display:block;margin-bottom:14px}
+.ko2-k b{display:block;font:500 13px var(--mono);color:var(--hueso);overflow-wrap:anywhere}
+.ko2-k span{display:block;margin-top:6px;color:#C9C6BF;font-size:14px;line-height:1.4}
+.ko2-k em{display:block;margin-top:10px;font:500 11px var(--ui);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--gris);transition:color .3s}
+.ko2-k.trabajando em{color:var(--cian)}.ko2-k.listo em{color:#7EE0A1}
+.ko2-tuyos{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap;margin-top:clamp(28px,4vw,48px);padding-top:16px;border-top:1px solid var(--linea);color:var(--gris)}
+.ko2-tuyos .eq-m{width:52px;height:52px}
+.eq-m{appearance:none;background:none;border:0;padding:0;position:relative}
+.eq-m svg{width:100%;height:100%;overflow:visible}
+.eq-m .cu{transform-box:fill-box;transform-origin:50% 100%;animation:eq-resp 4.2s ease-in-out infinite}
+.eq-m .oj{transform-box:fill-box;transform-origin:50% 50%;animation:eq-parp 6.5s infinite}
+.eq-m .chispa{opacity:0}.eq-m .ok{opacity:0;transition:opacity .4s}
+.trabajando .eq-m .cu{animation:eq-bote .7s ease-in-out infinite}.trabajando .eq-m .oj{animation:eq-mira 1.4s ease-in-out infinite}
+.trabajando .eq-m .chispa{animation:eq-chis 1.2s ease-in-out infinite}.listo .eq-m .ok{opacity:1}
+@keyframes eq-resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.975)}}
+@keyframes eq-parp{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes eq-bote{0%,100%{transform:translateY(0) scale(1,1)}40%{transform:translateY(-6%) scale(.98,1.03)}}
+@keyframes eq-mira{0%,100%{transform:translateX(0)}30%{transform:translateX(-6%)}70%{transform:translateX(6%)}}
+@keyframes eq-chis{0%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:1}100%{opacity:0;transform:translateY(-10px) scale(1)}}
+
+/* Instalar */
+.in2{list-style:none;display:grid;gap:22px;margin-top:clamp(28px,4vw,56px)}
+.in2-n{color:var(--gris)}
+.in2 .cz-cmd{margin-top:10px;font-size:clamp(14px,1.7vw,22px);padding:20px 22px}
+.in2-nota{color:var(--gris);margin-top:16px}
+.cz-cmd code{flex:1;min-width:0;overflow-wrap:anywhere;background:none;border:0;padding:0;font:inherit;color:var(--hueso)}
+.cz-cmd code span{color:var(--gris)}
+.cz-cmd button.ok{border-color:#7EE0A1;color:#7EE0A1}
+.cz-it .cz-cmd{margin-top:18px}
+.cz-it p b{color:var(--hueso);font-weight:500}
+
+/* Plegables, listas y novedades al estilo drop: filas con filete fino, sin tarjetas */
+.cz-sec .ld-sub{color:#C9C6BF;font:400 clamp(15px,1.3vw,18px)/1.55 var(--ui);max-width:60ch;margin:clamp(18px,2.4vw,30px) 0 clamp(24px,3vw,40px)}
+.cz-sec .ld-sub b{color:var(--hueso);font-weight:500}
+.cz-sec details.ld-more{margin:0;border:0;border-top:1px solid var(--linea);border-radius:0;background:none}
+.cz-sec details.ld-more[class*="ld-t-"]{border-left:0}
+.cz-sec details.ld-more>summary{min-height:64px;padding:18px 0;gap:16px;border-radius:0;font:500 clamp(18px,1.9vw,26px)/1.1 var(--display);letter-spacing:-.01em;text-transform:uppercase;color:var(--hueso)}
+.cz-sec details.ld-more>summary:hover{background:none;color:var(--cian)}
+.cz-sec details.ld-more>summary::before{display:none}
+.cz-sec details.ld-more>summary::after{content:"+";margin-left:auto;font:300 30px/1 var(--ui);color:var(--cian);transition:transform .3s}
+.cz-sec details.ld-more[open]>summary::after{transform:rotate(45deg)}
+.cz-sec details.ld-more>summary .d{display:block;margin-top:6px;font:400 14px/1.4 var(--ui);text-transform:none;letter-spacing:0;color:var(--gris)}
+.cz-sec details.ld-more>summary .kz-badge{font:500 12px var(--mono);background:none;border:1px solid #3A3A3A;color:var(--gris);border-radius:4px;padding:2px 6px}
+.cz-sec details.ld-more>.ld-in{padding:0 0 28px}
+.cz-sec .ld-masd details.ld-more{margin:0}
+.cz-sec .ld-masd details.ld-more>summary{font-size:clamp(15px,1.4vw,19px);min-height:52px;padding:12px 0}
+.cz-sec .ld-masd{border-bottom:1px solid var(--linea)}
+.cz-sec .ld-h3{font:500 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--gris);margin:22px 0 8px}
+.cz-sec .ld-ref .row{padding:12px 0;border-top:1px solid var(--linea);font:400 15px/1.45 var(--ui);color:#C9C6BF}
+.cz-sec .ld-ref .row>code{font:500 13px var(--mono);background:none;border:0;padding:0;color:var(--cian)}
+.cz-sec .ld-prose{color:#C9C6BF}
+.cz-sec details.ld-upd{margin-top:clamp(32px,4vw,56px);border-bottom:1px solid var(--linea)}
+.cz-sec .kz-cols__item{background:none;border:0;border-top:2px solid var(--hueso);border-radius:0;padding:18px 0 0;box-shadow:none}
+.cz-sec .ld-chlog{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);column-gap:clamp(16px,3vw,48px);padding:clamp(20px,2.4vw,32px) 0;border-top:1px solid var(--linea)}
+.cz-sec .ld-chlog h3{display:contents}
+.cz-sec .ld-chlog h3 .v{grid-row:1/span 2;font:500 clamp(36px,5vw,72px)/.9 var(--display);letter-spacing:-.03em;color:var(--cian)}
+.cz-sec .ld-chlog h3{font:500 clamp(20px,2vw,28px)/1.15 var(--display);color:var(--hueso)}
+.cz-sec .ld-chlog ul{grid-column:2;margin-top:12px;color:#C9C6BF;font:400 15px/1.5 var(--ui)}
+.cz-sec .ld-chlog ul b{color:var(--hueso);font-weight:500}
+.cz-sec .ld-mas{margin-top:22px}
+.cz-sec .ld-mas .kz-btn{font:500 13px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--hueso);background:none;border:1px solid #444;border-radius:6px;padding:13px 20px}
+.cz-sec .ld-mas .kz-btn:hover{border-color:var(--cian);color:var(--cian)}
+
+@media (max-width:900px){
+  .ap2{grid-template-columns:1fr}
+  .cz-sec .ld-chlog{grid-template-columns:1fr}.cz-sec .ld-chlog h3 .v{grid-row:auto;margin-bottom:8px}.cz-sec .ld-chlog ul{grid-column:1}
+  .ko2{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cx2-cifras{display:none}
+}
+@media (max-width:560px){.cx2-marco{height:380px;min-height:0}.ko2{grid-template-columns:repeat(2,minmax(0,1fr))}.ap2-mazo{height:400px}}
+@media (prefers-reduced-motion:reduce){.eq-m *{animation:none!important}.ap2-card{transition:none}}
 </style>
 </head>
 <body>
 <a class="kz-skip" href="#inst">Ir a instalar</a>
 <p class="kz-sr-only" id="copy-status" aria-live="polite"></p>
-<div class="ld-wrap">
+
+<header class="cz-top cz-micro">
+  <span class="cz-logo"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646" fill="none" stroke="#00E5FF" stroke-width="88" stroke-linecap="round"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></svg>Korteza</span>
+  <span>Plugin para Claude Code</span>
+  <span>Versión <span data-kz-version>6.2.0</span> · <a href="demo/consola.html" class="cz-enl">Probar la consola</a></span>
+</header>
+
 <main id="contenido">
-
-  <!-- ===================== 1 · Portada ===================== -->
-  <header class="kz-cover ld-portada" id="hero">
-    <svg class="kz-red-bg" viewBox="0 0 640 480" aria-hidden="true"
-         data-kz-red data-pulse data-seed="23" data-count="18" data-region="0.08 0.02 0.98 0.9" data-fade="0.45" data-active="3" data-scale="0.9"></svg>
-    <div class="ld-top">
-      <span class="kz-logo">
-        <img class="kz-logo__mark ld-si-oscuro" src="brand/logo-symbol.svg" alt="" width="35" height="35">
-        <img class="kz-logo__mark ld-si-claro" src="brand/logo-symbol-light.svg" alt="" width="35" height="35">
-        <span class="kz-logo__name">KORTEZA</span>
-      </span>
-      <button type="button" class="kz-btn kz-btn--ghost kz-btn--icon" id="tema" aria-label="Usar el tema claro (ahora: el del sistema)"></button>
+<div class="cz-recorrido" id="recorrido">
+  <div class="cz-escena">
+    <canvas class="cz-lienzo" id="lienzo" role="img" aria-label="Un cerebro hecho de neuronas que, al bajar, se abre en sus nueve lóbulos: método, arquitectura, backend, frontend, seguridad, base de datos, pruebas, entorno y git"></canvas>
+    <div class="cz-intro" id="g1">
+      <p class="cz-micro cz-kick">Plugin para Claude Code · Drop <span data-kz-version>6.2.0</span></p>
+      <h1>Korteza<em>.</em></h1>
+      <p class="cz-frase">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams. Y aprende contigo: solo lo que tú apruebas.</p>
+      <div class="cz-acc"><a class="cz-cta" href="#inst">Instalar</a><a class="cz-otro" href="demo/consola.html?tema=oscuro">Probar la consola</a></div>
     </div>
-    <div class="ld-cuerpo">
-      <p class="kz-cover__kicker">Un plugin para Claude Code.</p>
-      <h1 class="ld-h1"><span class="kz-display">Korteza</span><span class="kz-sr-only">: </span><span class="ld-h1-lema">Intelligence in&nbsp;Motion.</span></h1>
-      <p class="kz-body-l kz-muted ld-lead">Cada mañana te dice <b>qué vence, qué prometiste y qué se está cayendo</b> en Jira, Outlook y Teams, y te avisa antes de que algo se te pase. Aprende contigo, pero solo lo que tú apruebas.</p>
-      <div class="kz-hero__actions">
-        <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar</a>
-        <a class="kz-btn kz-btn--secondary kz-btn--l" href="#consola">Probar la consola</a>
+    <div class="cz-final" id="final">
+      <h2>Una corteza.<br><em>Nueve lóbulos.</em></h2>
+      <p>Cada lección cae en su lóbulo y te sirve en todos tus proyectos. Lo de la empresa no te sigue a casa.</p>
+    </div>
+    <div class="cz-bajar cz-micro" id="bajar">Baja para abrirlo<i></i></div>
+    <div class="cz-progreso" id="prog">00 / 09</div>
+  </div>
+</div>
+
+<section class="cz-sec" id="corteza" aria-labelledby="t-cx">
+  <div class="cz-cab cz-micro"><span>02 · La Corteza</span><span>Tu memoria, por lóbulos</span></div>
+  <h2 class="cz-t" id="t-cx">Lo que sabes, <em>vivo.</em></h2>
+  <p class="cz-lead">Cada punto es una lección que aprobaste; cada línea, una relación entre dos. Los pulsos son Korteza consultándolas mientras trabajas. Pasa el cursor por una neurona para leerla. <b>Las que parpadean son propuestas</b> que esperan tu decisión.</p>
+  <div class="cx2-marco">
+    <canvas class="cx2-lienzo" id="cx2" role="img" aria-label="Mapa de la Corteza: lecciones de ejemplo agrupadas en nueve lóbulos de color, conectadas entre sí, con pulsos que viajan por las conexiones."></canvas>
+    <div class="cx2-cifras cz-micro" aria-hidden="true"><div><span id="cx2-n">45</span><small>lecciones vigentes</small></div><div><span id="cx2-p">3</span><small>propuestas</small></div><div>9<small>lóbulos</small></div></div>
+    <div class="cx2-tip" id="cx2-tip" role="status"></div>
+  </div>
+  <div class="cx2-lob" id="cx2-lob" aria-label="Lóbulos: pulsa uno para encenderlo"></div>
+  <p class="cx2-nota cz-micro">Datos de ejemplo · <a href="demo/consola.html?tema=oscuro#corteza">Ábrela completa en la consola de demostración</a></p>
+</section>
+
+<section class="cz-sec" id="como-aprende" aria-labelledby="t1">
+  <div class="cz-cab cz-micro"><span>03 · Cómo aprende</span><span>Cada semana</span></div>
+  <h2 class="cz-t" id="t1">Anota. Sueña.<br><em>Tú decides.</em></h2>
+  <div class="cz-tres">
+    <article class="cz-it"><span class="cz-n">01</span><h3>Anota</h3><p>Cada sesión deja su rastro en la bitácora: qué pediste, qué se decidió, qué falló.</p></article>
+    <article class="cz-it"><span class="cz-n">02</span><h3>Sueña</h3><p>Una vez por semana repasa lo anotado y propone lecciones nuevas o ajustes.</p></article>
+    <article class="cz-it"><span class="cz-n">03</span><h3>Tú decides</h3><p>La apruebas, la vuelves criterio o la descartas. Solo lo aprobado llega a tus sesiones.</p></article>
+  </div>
+</section>
+
+<section class="cz-sec" id="leccion" aria-labelledby="t-ap">
+  <div class="cz-cab cz-micro"><span>04 · La lección</span><span>Pruébala aquí</span></div>
+  <h2 class="cz-t" id="t-ap">El sueño propone. <em>Tú decides.</em></h2>
+  <div class="ap2">
+    <div>
+      <p class="cz-lead">Una vez por semana, Korteza repasa tu bitácora y te trae lo que cree haber aprendido. Respondes una por una, como en una baraja: <b>la apruebas, la vuelves criterio o la descartas.</b> Solo lo aprobado entra a tu Corteza.</p>
+      <div class="ap2-btns" id="ap2-btns">
+        <button type="button" class="n" data-r="descartar"><kbd>←</kbd>Descartar</button>
+        <button type="button" class="c" data-r="criterio"><kbd>↑</kbd>Criterio</button>
+        <button type="button" class="y" data-r="aprender"><kbd>→</kbd>Aprender</button>
+        <button type="button" data-r="omitir"><kbd>↓</kbd>Omitir</button>
+        <button type="button" data-r="deshacer"><kbd>Ctrl Z</kbd>Deshacer</button>
       </div>
+      <div class="ap2-cuenta cz-micro" aria-live="polite"><div><b id="ap2-y">0</b><small>Aprendidas</small></div><div><b id="ap2-c">0</b><small>Criterio</small></div><div><b id="ap2-n">0</b><small>Descartadas</small></div></div>
     </div>
-    <dl class="kz-cover__colophon ld-colofon">
-      <div><dt>Versión</dt><dd><span data-kz-version>6.1.0</span></dd></div>
-      <div><dt>Para</dt><dd>Líderes técnicos y desarrolladores que trabajan con Claude Code</dd></div>
-      <div><dt>Necesita</dt><dd>Node.js. Para cruzar Jira, Outlook y Teams, sus conectores; sin ellos funciona la parte local.</dd></div>
-      <div><dt>Nuevo en la 6.0</dt><dd><a href="#experiencias">Todo ordenado en 4 experiencias y una consola nueva</a></dd></div>
-    </dl>
-  </header>
-
-  <nav aria-label="Secciones" class="ld-toc">
-    <ul>
-      <li><a class="ld-t-seguridad" href="#principio">Principio</a></li>
-      <li><a href="#experiencias">Experiencias</a></li>
-      <li><a class="ld-t-consola" href="#consola">Consola</a></li>
-      <li><a class="ld-t-saber" href="#como-aprende">Aprende</a></li>
-      <li><a class="ld-t-kores" href="#sec-equipo">Kores</a></li>
-      <li><a class="ld-t-operacion" href="#why">Por qué</a></li>
-      <li><a class="ld-t-seguridad" href="#privacidad">Privacidad</a></li>
-      <li><a class="ld-t-ajustes" href="#inst">Instalar</a></li>
-      <li><a href="#cmds">Qué se instala</a></li>
-      <li><a class="ld-t-novedades" href="#novedades">Novedades</a></li>
-    </ul>
-  </nav>
-
-  <!-- ===================== 2 · Principio y garantías ===================== -->
-  <section class="ld-sec ld-t-seguridad" id="principio" aria-labelledby="principio-t">
-    <p class="ld-ojo"><span class="n">01</span>Principio</p>
-    <h2 id="principio-t">El código escribe el estado; el modelo propone.</h2>
-    <p class="ld-sub">No es un chat: es una red de seguridad que corre al abrir sesión y cada vez que le escribes. Lo escrito lo escriben programas con reglas verificables; el modelo lee, cruza y <b>propone</b>.</p>
-    <div class="ld-principio ld-filete">
-      <p>Lo que entra a tu memoria, a Jira o a tu correo lo decides tú.</p>
-      <p>Los Kores redactan y revisan, pero no envían ni publican. El status de Jira es la evidencia; el comentario de alguien no lo es.</p>
+    <div class="ap2-mazo" id="ap2-mazo" tabindex="0" aria-label="Propuestas de la semana. Usa las flechas: derecha aprende, izquierda descarta, arriba criterio, abajo omite.">
+      <div class="ap2-fin" id="ap2-fin"><span class="cz-micro" style="color:var(--gris)">Lección terminada</span><h3>Tu Corteza creció.</h3><p id="ap2-res"></p><div class="ap2-btns" style="margin-top:6px"><button type="button" id="ap2-otra">Repetir la lección</button></div></div>
     </div>
-    <div class="kz-cols kz-cols--3">
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Aprobación explícita</h3><p class="kz-cols__text">Nada entra a tu corteza sin pasar por la pestaña Aprendizaje. Las escrituras en Jira, correo y bases de datos se confirman antes.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Un guardia de producción como red de prevención</h3><p class="kz-cols__text">Un guardia que corre fuera del modelo frena los comandos contra producción, las ramas protegidas y las escrituras en bases de datos, según tus reglas. Es una red, no un muro: la protección de fondo son los permisos reales de tus bases.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Tu estado vive en tus archivos</h3><p class="kz-cols__text">Notas de texto en tu carpeta: una por riesgo, compromiso, decisión, alcance y persona. Las lees en cualquier editor, y se validan cada vez que se escriben.</p></article>
-    </div>
-  </section>
+  </div>
+</section>
 
-  <!-- ===================== 3 · Las 4 experiencias ===================== -->
-  <section class="ld-sec" id="experiencias" aria-labelledby="experiencias-t">
-    <span class="ld-ancla" id="que"></span>
-    <p class="ld-ojo"><span class="n">02</span>Experiencias</p>
-    <h2 id="experiencias-t">Cuatro experiencias, no una lista de skills</h2>
-    <p class="ld-sub">Ordenado por lo que quieres hacer, igual que la consola. La lista completa está en <a class="ld-tap" href="#cmds">Qué se instala</a>.</p>
-    <div class="kz-cols kz-cols--2 ld-exps">
-      <article class="kz-cols__item ld-exp ld-t-operacion" id="exp-operacion">
-        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v3l2 1.2"/></svg></span><span class="ld-exp-k">Experiencia 1</span></div>
-        <h3 class="kz-cols__title">Operación diaria</h3>
-        <p class="kz-cols__text">Lo que vence, lo que prometiste y lo que hiciste hoy.</p>
-        <ul class="ld-lista">
-          <li><b>Vigila tus entregas:</b> al abrir sesión revisa punto por punto cada entrega prometida contra Jira y te avisa lo que va a fallar antes del día de la entrega.</li>
-          <li><b>Te recuerda las fechas:</b> cada vez que le escribes, te pone enfrente lo que vence hoy, mañana o ya venció con el cliente.</li>
-          <li><b>Te resume el día:</b> cruza Jira, Outlook y Teams sin escribir en ellos y te deja un tablero para mirar o compartir.</li>
-          <li><b>Lleva tu bitácora y tus horas:</b> anota lo que haces con su hora y su tarea, y de ahí arma el borrador de tu registro de horas para que lo revises.</li>
-        </ul>
-      </article>
-      <article class="kz-cols__item ld-exp ld-t-ingenieria" id="exp-ingenieria">
-        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg></span><span class="ld-exp-k">Experiencia 2</span></div>
-        <h3 class="kz-cols__title">Ingeniería</h3>
-        <p class="kz-cols__text">Tus herramientas de líder técnico y tu equipo.</p>
-        <ul class="ld-lista">
-          <li><b>Planea el sprint:</b> revisa el código antes de estimar, usa tu tabla de tiempos y pasa un revisor que busca lo sobreestimado. Nada se escribe en Jira sin tu OK.</li>
-          <li><b>Entrega con evidencia:</b> revisa cada cambio contra sus criterios de aceptación, certifica las pruebas y arma el paquete para salir a producción.</li>
-          <li><b>Mira a tu equipo:</b> quién sabe de qué, quién está libre y el cronograma de todos en días hábiles.</li>
-          <li><b>Ordena los repositorios:</b> arma mesas de trabajo con varios a la vez, migra ramas y escribe el informe de un sistema para cualquier lector.</li>
-        </ul>
-      </article>
-      <article class="kz-cols__item ld-exp ld-t-saber" id="exp-saber">
-        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="6" r="1.6"/><circle cx="12" cy="20" r="1.6"/><path d="M6.3 7.1l3.4 3M17.7 7.1l-3.4 3M12 15v3.4"/></svg></span><span class="ld-exp-k">Experiencia 3</span></div>
-        <h3 class="kz-cols__title">Saber</h3>
-        <p class="kz-cols__text">Lo que sabes, lo que aprendes y cómo lo encuentras.</p>
-        <ul class="ld-lista">
-          <li><b>Guarda tus lecciones:</b> notas cortas con su porqué que Claude tiene presentes en cualquier proyecto, justo cuando tocas el tipo de archivo al que aplican.</li>
-          <li><b>Aprende contigo:</b> cada semana propone lecciones a partir de tu bitácora y tú decides cuáles entran.</li>
-          <li><b>Busca por significado:</b> encuentra en tus notas lo que ya sabes antes de abrir el código, y nunca dice «no existe» sin haber buscado en todas partes.</li>
-          <li><b>Te deja retomar:</b> cierras un tramo de trabajo y mañana vuelves al mismo punto, aunque tengas varios frentes abiertos. Si lo enciendes, le preguntas desde el celular por Telegram.</li>
-        </ul>
-      </article>
-      <article class="kz-cols__item ld-exp ld-t-ajustes" id="exp-ajustes">
-        <div class="ld-exp-cab"><span class="ld-exp-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span><span class="ld-exp-k">Experiencia 4</span></div>
-        <h3 class="kz-cols__title">Ajustes</h3>
-        <p class="kz-cols__text">Que el sistema esté sano, cueste lo justo y se vea como tu marca.</p>
-        <ul class="ld-lista">
-          <li><b>Te dice si algo se cayó:</b> qué dejó de funcionar, desde cuándo y qué hacer.</li>
-          <li><b>Se enciende y se pausa</b> en todas tus sesiones, y tú eliges cuánto aprieta: de «fácil» a «cuartel».</li>
-          <li><b>Mide cuánto gastas:</b> tokens por día y por semana, lo laboral frente a lo personal, cuánto pesa el propio plugin y cuánto te queda del límite de tu plan.</li>
-          <li><b>Lleva tu marca:</b> tus colores en todo lo que genera y en tu terminal, y las reglas de tu organización con su guardia.</li>
-        </ul>
-      </article>
-    </div>
-  </section>
+<section class="cz-sec" id="kores" aria-labelledby="t-ko">
+  <div class="cz-cab cz-micro"><span>05 · Kores</span><span><span data-kz-conteo="agentes">6</span> agentes incluidos</span></div>
+  <h2 class="cz-t" id="t-ko">Seis Kores <em>trabajan</em> por ti.</h2>
+  <p class="cz-lead">Los agentes de Korteza. Exploran tus fuentes en solo lectura, redactan sin enviar y revisan tus planes como adversarios. Tócalos para ponerlos a trabajar.</p>
+  <div class="ko2" id="ko2"></div>
+  <div class="ko2-tuyos cz-micro" id="ko2-tuyos"><span>Y los tuyos: cada agente que crees tiene su propia cara, salida de su nombre</span></div>
+</section>
 
-  <!-- ===================== 4 · La consola, en vivo ===================== -->
-  <section class="ld-sec ld-t-consola" id="consola" aria-labelledby="consola-t">
-    <span class="ld-ancla" id="cerebro"></span>
-    <p class="ld-ojo"><span class="n">03</span>Consola</p>
-    <h2 id="consola-t">La consola, en vivo</h2>
-    <p class="ld-sub">Tu estado en una sola vista local: lo que vence, tu bitácora, tu corteza y tu aprendizaje. Lo que aprendes te sirve en todos tus proyectos; las alarmas de la empresa no te siguen a casa.</p>
-    <div class="ld-live ld-live--ancha" role="region" aria-label="Consola real con datos de ejemplo">
-      <div class="chrome"><i></i><i></i><i></i><span>/consola, demostración<span class="ld-solo-esc-t">: tócala</span></span>
-        <a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc" href="#como-aprende">Saltar la demostración</a><a class="kz-btn kz-btn--ghost kz-btn--s ld-solo-esc ld-ext" data-consola href="demo/consola.html?tema=oscuro#corteza" target="_blank" rel="noopener">Pantalla completa<svg class="kz-icon" viewBox="0 0 24 24" role="img" aria-label="(abre en otra pestaña)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></div>
-      <a class="ld-live-shot" data-consola href="demo/consola.html?tema=oscuro#corteza" target="_blank" rel="noopener">
-        <img src="assets/consola-corteza.jpg" alt="La vista Corteza de la consola: lóbulos de lecciones por tema, el arco de control y el sueño" loading="lazy" width="1180" height="720">
-        <span class="ld-ext">Abrir la consola en pantalla completa<svg class="kz-icon" viewBox="0 0 24 24" role="img" aria-label="(abre en otra pestaña)"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span>
-      </a>
-      <iframe id="consola-demo" data-consola data-src="demo/consola.html?tema=oscuro#corteza" title="Consola de Korteza con datos de ejemplo" loading="lazy"></iframe>
-    </div>
-    <p class="ld-cap">Es la consola de verdad, la que abre <code>/consola</code>, con datos ficticios. <span class="ld-solo-esc-t">Toca una neurona, busca una lección y cambia el ámbito a Personal.</span><span class="ld-solo-m">Ábrela en pantalla completa para tocar las neuronas, buscar una lección y cambiar el ámbito.</span> La tuya es una vista local, igual que el tablero: se genera desde tu estado y <b>nunca se publica</b>.</p>
-    <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/consola</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /consola" type="button" data-copy="/consola">Copiar</button></div>
-  </section>
+<section class="cz-sec" id="privacidad" aria-labelledby="t-pr">
+  <div class="cz-cab cz-micro"><span>06 · Privacidad</span><span>Qué queda, qué sale, qué no promete</span></div>
+  <h2 class="cz-t" id="t-pr">Tus datos, <em>en tu equipo.</em></h2>
+  <div class="cz-tres">
+    <article class="cz-it"><span class="cz-n">01</span><h3>Lo que queda en tu equipo</h3><p>Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y Kores) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
+    <article class="cz-it"><span class="cz-n">02</span><h3>Lo que sale si lo enciendes</h3><p>La copia en Supabase: el contenido de las notas se cifra en tu equipo antes de subir; los vectores de búsqueda, la ruta y el título viajan legibles. El bot de Telegram: los mensajes pasan por los servidores de Telegram, sin cifrado de extremo a extremo. La pasada nocturna viene apagada; si la enciendes, destila hechos de la bitácora del día sin pasar por Aprendizaje.</p></article>
+    <article class="cz-it"><span class="cz-n">03</span><h3>Lo que no promete</h3><p>No evita todos los errores ni reemplaza tu criterio: avisa con lo que hay en tus fuentes. Si un conector se cae, el brief queda incompleto y la consola lo dice. El guardia es una red de prevención: si él mismo falla, deja pasar; la protección de fondo son los permisos reales de tus bases.</p></article>
+  </div>
+</section>
 
-  <!-- ===================== 5 · Cómo aprende ===================== -->
-  <section class="ld-sec ld-t-saber" id="como-aprende" aria-labelledby="como-aprende-t">
-    <p class="ld-ojo"><span class="n">04</span>Saber · Cómo aprende</p>
-    <h2 id="como-aprende-t">Cómo aprende</h2>
-    <p class="ld-sub">Un cerebro real no separa lo que <em>sabe</em> según dónde está: separa cómo se <em>controla</em>. Korteza hace lo mismo, y nada entra a lo que sabe sin tu aprobación.</p>
-
-    <div class="ld-vgrupo" id="videos-aprende">
-    <div class="ld-vtabs" role="tablist" aria-label="Videos de cómo aprende" hidden>
-      <button type="button" role="tab" id="tab-aprende" aria-controls="sec-aprende" aria-selected="true">Ahora aprende</button>
-      <button type="button" role="tab" id="tab-suena" aria-controls="sec-suena" aria-selected="false" tabindex="-1">Ahora sueña</button>
-    </div>
-    <div class="ld-vid" id="sec-aprende">
-      <div class="ld-vid-txt">
-        <h3 id="aprende">Ahora aprende.</h3>
-        <div class="ld-vid-col">
-        <p class="ld-prose">Lo que le dices queda en una nota, la nota se parte en trozos y un modelo que corre en tu PC convierte cada trozo en su significado. La próxima vez que preguntes, aunque sea con otras palabras, busca por significado en tus notas antes de abrir el código.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">Preguntas «¿Con qué se factura?». Sin conocimiento, Claude clona el proyecto, busca en todo el repositorio y lee varios archivos hasta responder «Usa APIFacturacion», gastando tiempo y tokens. Se lo dices una vez: «Para facturar usa APIFacturacion». Eso queda como una nota .md (un hecho), que se parte en trozos de unos 900 caracteres más las preguntas que la nota responde. Cada trozo pasa por un modelo local de embeddings y se vuelve una fila de números: su significado. La próxima vez escribes «Factura la cita de hoy»: la frase pasa por el mismo modelo, se compara con los trozos y se encienden los más parecidos. Cierra con «Aprende una vez. Responde directo.». El ejemplo es ilustrativo.</p></div></details>
-        </div>
-      </div>
-      <figure class="ld-reel">
-        <video src="assets/como-aprende.mp4" poster="assets/como-aprende.jpg" autoplay muted loop playsinline preload="metadata"
-          aria-label="Video: la primera vez Claude clona y busca en el código; le enseñas que para facturar se usa APIFacturacion; la próxima vez lo encuentra en sus notas"></video>
-        <button type="button" class="ld-reel-abrir" data-video="assets/como-aprende.mp4" aria-label="Ver «Ahora aprende» completo y con sonido"></button>
-        <button type="button" class="ld-reel-pausa" data-nombre="Ahora aprende" aria-label="Pausar el video «Ahora aprende»"><svg class="ic-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
-      </figure>
-      <p class="ld-cap ld-reel-pista">Toca el video para verlo en grande y con sonido.</p>
-    </div>
-
-    <div class="ld-vid" id="sec-suena">
-      <div class="ld-vid-txt">
-        <h3 id="suena">Ahora sueña.</h3>
-        <div class="ld-vid-col">
-        <p class="ld-prose">Cada viernes repasa tu semana, junta los errores que se repiten y te propone la lección. Si la apruebas, entra a tu corteza y te acompaña en <b>todos</b> tus proyectos: los de la empresa y los tuyos.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">El viernes a las 17:30 la bitácora de la semana muestra cinco veces el mismo error en proyectos de la empresa y personales. El sistema se va a dormir, junta esos casos y propone una lección: «Lo que el código puede calcular no se le pregunta al modelo». Tú la apruebas, entra a la corteza y queda disponible en todos tus proyectos. Al cambiar a una sesión personal se apaga el control de la empresa; el saber no. Cierra con «Ahora sueña» y el comando /consola.</p></div></details>
-        </div>
-      </div>
-      <figure class="ld-reel">
-        <video src="assets/ahora-suena.mp4" poster="assets/ahora-suena.jpg" autoplay muted loop playsinline preload="metadata"
-          aria-label="Video: la bitácora de la semana se vuelve una lección propuesta mientras el sistema duerme"></video>
-        <button type="button" class="ld-reel-abrir" data-video="assets/ahora-suena.mp4" aria-label="Ver «Ahora sueña» completo y con sonido"></button>
-        <button type="button" class="ld-reel-pausa" data-nombre="Ahora sueña" aria-label="Pausar el video «Ahora sueña»"><svg class="ic-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
-      </figure>
-      <p class="ld-cap ld-reel-pista">Toca el video para verlo en grande y con sonido.</p>
-    </div>
-    </div>
-
-    <div class="kz-cols kz-cols--2 ld-cols-sep">
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Corteza: saber común</h3><p class="kz-cols__text">Tu banco de lecciones técnicas, una nota atómica cada una: el título es la regla, con su porqué, el caso donde nació y cuándo no aplica. Entran a Claude Code <b>por tipo de archivo</b>, en cualquier proyecto, de la empresa o tuyo.</p></article>
-      <article class="kz-cols__item" id="tres-casos"><h3 class="kz-cols__title">El sueño semanal</h3><p class="kz-cols__text">Cada viernes un proceso de solo lectura repasa la semana de bitácora y <b>propone</b> lecciones nuevas o ajustes. Nada entra a tu corteza sin que lo apruebes en Aprendizaje. Cuando un ajuste junta tres casos o más, el sueño propone subir la lección a regla dura, pero solo sube si tú la apruebas con «aprender»; con «como criterio» queda como consideración. Los casos son la evidencia para proponerla; no la aprueban.</p></article>
-    </div>
-    <details class="ld-more"><summary>Cómo cuida lo que sabe y de dónde sale la idea</summary><div class="ld-in">
-      <div class="kz-cols kz-cols--3">
-        <article class="kz-cols__item"><h3 class="kz-cols__title">Aprendizaje: tu lección</h3><p class="kz-cols__text">Las propuestas se responden en la pestaña Aprendizaje, una tarjeta a la vez: «aprender» (entra como regla), «como criterio», «descartar» u «omitir». Nada se escribe hasta «Finalizar lección», nada se borra y al final ves las conexiones nuevas en tu corteza.</p></article>
-        <article class="kz-cols__item"><h3 class="kz-cols__title">Control por ámbito</h3><p class="kz-cols__text">El ámbito (empresa, personal, universidad…) sale de la <b>carpeta</b> donde abres la sesión. En lo personal se callan los avisos de correo, de reglas y de la empresa. El guardia de producción sigue activo.</p></article>
-        <article class="kz-cols__item"><h3 class="kz-cols__title">Olvidar archivando</h3><p class="kz-cols__text">Nada se borra. Un diario se archiva solo cuando su semana ya está consolidada, y cada ajuste de una lección deja su versión anterior en el historial.</p></article>
-        <article class="kz-cols__item"><h3 class="kz-cols__title">Integridad contextual</h3><p class="kz-cols__text">Lo que cruza de contexto es la lección <b>abstraída</b>. Una lista de términos confidenciales (clientes, servidores, personas) bloquea las lecciones de la corteza que los nombren.</p></article>
-        <article class="kz-cols__item"><h3 class="kz-cols__title">Tu criterio primero</h3><p class="kz-cols__text">Antes de proponer una arquitectura, Claude te pregunta qué harías tú y después contrasta. En lo operativo propone directo.</p></article>
-      </div>
-      <p class="ld-prose">Corteza prefrontal y neocórtex: el control depende del contexto, el saber no. La consolidación durante el sueño (sistemas de aprendizaje complementarios) y las memorias de razonamiento de los agentes de 2025 (ReasoningBank, ACE) inspiran el sueño semanal. La integridad contextual de Nissenbaum define qué puede cruzar de un contexto a otro.</p></div></details>
-  </section>
-
-  <!-- ===================== 6 · Tiene equipo ===================== -->
-  <section class="ld-sec ld-t-kores" id="sec-equipo" aria-labelledby="equipo">
-    <p class="ld-ojo"><span class="n">05</span>Kores</p>
-    <h2 id="equipo">Tiene equipo: los Kores.</h2>
-    <div class="ld-vid">
-      <div class="ld-vid-txt ld-vid-txt--solo">
-        <p class="ld-prose">Un <b>Kore</b> es un subagente de Claude Code con cara, oficio y memoria: su mascota, su ficha (oficio, objetivo, meta de cierre y límites) y una <b>memoria</b> que crece con cada trabajo. Lo que debe saber lo escribes tú y lo que aprendió lo anota él al terminar. Tus Kores se crean y editan en la consola, donde los ves trabajar; en la oficina 3D tienen escritorio.</p>
-        <details class="ld-more ld-tx"><summary>Leer lo que cuenta el video</summary><div class="ld-in"><p class="ld-prose">En la terminal de Claude Code alguien pide revisar un cambio del login con el Kore revisor-de-codigo. Su mascota despierta en la consola y pasa a «trabajando». La cámara entra a su ficha: «Revisor de código», el lema «Leo el diff antes que el título» y sus límites. Lee su conocimiento («Criterios de revisión del equipo») y al terminar escribe una experiencia nueva («Validaciones que no se pueden borrar»). Luego vuelve a su escritorio en la oficina 3D. Cierra con «Ahora tiene equipo» y el comando /consola.</p></div></details>
-      </div>
-      <figure class="ld-reel">
-        <video src="assets/tiene-equipo.mp4" poster="assets/tiene-equipo.jpg" autoplay muted loop playsinline preload="metadata"
-          aria-label="Video: un Kore revisor recibe un pedido, lee su memoria, aprende algo nuevo y vuelve a su escritorio en la oficina 3D"></video>
-        <button type="button" class="ld-reel-abrir" data-video="assets/tiene-equipo.mp4" aria-label="Ver «Ahora tiene equipo» completo y con sonido"></button>
-        <button type="button" class="ld-reel-pausa" data-nombre="Ahora tiene equipo" aria-label="Pausar el video «Ahora tiene equipo»"><svg class="ic-pausa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
-      </figure>
-      <p class="ld-cap ld-reel-pista">Toca el video para verlo en grande y con sonido.</p>
-    </div>
-
-    <div class="eq-escena" aria-labelledby="eq-fam-t">
-      <h3 class="eq-k" id="eq-fam-t">Cada familia se reconoce de un vistazo</h3>
-      <div class="eq-fams" id="eq-fams"></div>
-      <p class="eq-pista">Toca o pasa el cursor sobre una mascota: se pone a trabajar. En la consola lo hacen solas, cuando el Kore trabaja de verdad.</p>
-    </div>
-    <details class="ld-more" id="rasgos"><summary>De dónde sale cada rasgo, y la oficina 3D</summary><div class="ld-in">
-        <div class="eq-anat">
-          <div id="eq-anat-m" aria-hidden="true"></div>
-          <ul class="eq-reglas">
-            <li><b>Su nombre</b> le da la cara: ojos, boca y un matiz del color. Siempre la misma, sin dibujar nada.</li>
-            <li><b>Su oficio</b> le pone el accesorio: lupa para el que revisa, gafas para el arquitecto, pluma para el que redacta.</li>
-            <li><b>Su familia</b> le da el cuerpo, el color base y el emblema del pecho; el color es el que le das en Claude Code.</li>
-            <li><b>Su estado es real</b>: Korteza anota cuándo empieza y termina cada Kore, y la mascota rebota mientras trabaja.</li>
-          </ul>
-        </div>
-      <figure class="ld-live eq-ofi">
-        <div class="chrome"><i></i><i></i><i></i><span>Oficina 3D, en la consola</span></div>
-        <a class="marco" href="assets/oficina-agentes.png" target="_blank" rel="noopener" aria-label="Ver la oficina 3D en tamaño real (abre en otra pestaña)"><img src="assets/oficina-agentes.png" alt="Oficina 3D: escritorios con las mascotas de los Kores residentes, cada una con el color y el accesorio de su familia" loading="lazy" width="1920" height="1080"></a>
-        <figcaption>Tus Kores y los de Korteza tienen escritorio fijo; los demás entran de visita solo mientras trabajan. Se apaga con un botón si quieres aliviar la carga del equipo. Toca la imagen para verla en tamaño real.</figcaption>
-      </figure>
-    </div></details>
-  </section>
-
-  <!-- ===================== 7 · Por qué importa ===================== -->
-  <section class="ld-sec ld-t-operacion" aria-labelledby="why">
-    <p class="ld-ojo"><span class="n">06</span>Operación diaria · Por qué importa</p>
-    <h2 id="why">Por qué importa</h2>
-    <p class="ld-sub">Todos derivamos bajo presión. Korteza no te juzga: nombra la señal y te devuelve al foco.</p>
-    <table class="ld-por">
-      <thead><tr><th scope="col">Tu tendencia</th><th scope="col">Lo que te dice Korteza</th></tr></thead>
-      <tbody>
-        <tr><td>Llevas la mañana puliendo un detalle que ya cumple. Se siente productivo.</td><td><p class="ld-filete">«Eso ya cumple el objetivo. Tu prioridad #1 vence en 6 días y hoy no avanzó: el costo de seguir puliendo es real.»</p></td></tr>
-        <tr><td>Entra un correo con «URGENTE» y lo tomas de inmediato.</td><td><p class="ld-filete">«Esa incidencia ya tiene dueño y no es tu punto. Toca la ventana de tu entrega: quédate en lo #1.»</p></td></tr>
-        <tr><td>Le prometes una fecha al cliente sobre la marcha.</td><td><p class="ld-filete">«Estimaste para 2 personas y vas con 1. Valida el esfuerzo antes de aceptar, y avisa hoy, no el día de la entrega.»</p></td></tr>
-        <tr><td>El desarrollador dice que el punto 4 «ya quedó». Lo das por hecho.</td><td><p class="ld-filete">«En Jira, PROY-151 sigue en <i>Por hacer</i>. El status es la evidencia; el comentario no. El día de la entrega, quien mire Jira solo verá el campo.»</p></td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <!-- ===================== 9 · Privacidad y límites ===================== -->
-  <section class="ld-sec ld-t-seguridad" id="privacidad" aria-labelledby="privacidad-t">
-    <p class="ld-ojo"><span class="n">07</span>Privacidad</p>
-    <h2 id="privacidad-t">Privacidad y límites</h2>
-    <p class="ld-sub">Qué queda en tu equipo, qué sale solo si lo enciendes y qué no promete.</p>
-    <div class="kz-cols kz-cols--3">
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que queda en tu equipo</h3><p class="kz-cols__text">Tu carpeta de estado (notas, bitácora, timesheet), la consola y el tablero. El plugin solo reparte comportamiento (núcleo, hooks, skills, comandos y Kores) y <b>no trae datos de nadie</b>: las plantillas usan ejemplos ficticios.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que sale solo si lo enciendes</h3><p class="kz-cols__text">La copia en Supabase: el contenido de las notas se cifra en tu equipo antes de subir; los vectores de búsqueda, la ruta y el título viajan legibles. El bot de Telegram: los mensajes pasan por los servidores de Telegram, sin cifrado de extremo a extremo; es un riesgo que aceptas al encenderlo. La pasada nocturna: viene apagada; si la enciendes, destila hechos de la bitácora del día y los escribe sin pasar por Aprendizaje.</p></article>
-      <article class="kz-cols__item"><h3 class="kz-cols__title">Lo que no promete</h3><p class="kz-cols__text">No evita todos los errores ni reemplaza tu criterio: avisa con lo que hay en tus fuentes. Si un conector se cae, el brief queda incompleto y la consola lo dice. El guardia es una red de prevención: si él mismo falla, deja pasar; la protección de fondo son los permisos reales de tus bases.</p></article>
-    </div>
-  </section>
-
-  <!-- ===================== 10 · Instalar · Qué se instala · Actualizar ===================== -->
-  <section class="ld-sec ld-t-ajustes" aria-labelledby="inst">
-    <p class="ld-ojo"><span class="n">08</span>Instalar</p>
-    <h2 id="inst">Instalar y arrancar</h2>
-    <p class="ld-sub">Seis pasos, escritos <b>dentro de Claude Code</b> (no en la terminal). Los tres primeros son la instalación; el resto, tu puesta a punto.</p>
-    <ol class="kz-cols kz-cols--2 ld-steps">
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">1</span>Registra el marketplace</h3><p class="kz-cols__text">Le dice a Claude Code <em>dónde</em> viven los plugins. No instala nada todavía.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin marketplace add</span> <span class="arg">Jhonatan0911/<wbr><span class="nw">personal-os-plugin</span></span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin marketplace add Jhonatan0911/personal-os-plugin" type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin">Copiar</button></div></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">2</span>Instala el plugin</h3><p class="kz-cols__text">Formato <code>plugin@marketplace</code>. El id técnico sigue siendo <code>personal-os</code>.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin install</span> <span class="arg"><span class="nw">personal-os</span>@<wbr><span class="nw">everest-personal-os</span></span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin install personal-os@everest-personal-os" type="button" data-copy="/plugin install personal-os@everest-personal-os">Copiar</button></div></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">3</span>Reinicia Claude Code</h3><p class="kz-cols__text">Así se cargan las automatizaciones que corren al abrir sesión, en cada mensaje y al cerrar cada turno. Después, <code>/plugin</code> debe listar <code>personal-os</code>:</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/plugin</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /plugin" type="button" data-copy="/plugin">Copiar</button></div>
-        <p class="ld-note ld-filete">Si no aparece, revisa que Node.js esté instalado y reinicia otra vez.</p></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">4</span>Siembra tu estado</h3><p class="kz-cols__text">Crea tu carpeta de estado <b>privada</b> y tu configuración. Puedes correrlo otra vez: nunca pisa nada.</p>
-        <details class="ld-more"><summary>Qué crea</summary><div class="ld-in"><p class="ld-prose">Las carpetas <code>riesgos/</code>, <code>compromisos/</code>, <code>decisiones/</code>, <code>alcances/</code>, <code>personas/</code>, <code>bitacora/</code>, <code>proyectos/</code>, <code>_datos/</code>, <code>handoff/</code> y <code>timesheet/</code>; <code>config/fuentes.yaml</code> con espacios para llenar (el ID de tu sitio de Jira y el de tu cuenta, tus proyectos y tu equipo), y <code>~/.claude/personal-os/config.json</code> con tu zona horaria, los festivos de tu país y la jornada del timesheet.</p></div></details>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/os-setup</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /os-setup" type="button" data-copy="/os-setup">Copiar</button></div></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">5</span>Conecta tus fuentes</h3><p class="kz-cols__text">Activa en Claude Code los conectores de Atlassian (Jira) y Microsoft&nbsp;365 (Outlook y Teams), y completa los espacios de tu archivo de fuentes, el que creó el paso anterior.</p>
-        <p class="ld-note ld-filete">Sin estos conectores funciona la parte local (bitácora, notas, vigía), pero <b>el brief no puede leer</b> Jira, Outlook ni Teams.</p></li>
-      <li class="kz-cols__item ld-step"><h3 class="kz-cols__title"><span class="ld-num">6</span>Arranca el día</h3><p class="kz-cols__text">Pide el brief: lee tu estado, cruza tus fuentes y te pone enfrente tu prioridad número uno (la #1), lo vencido y los riesgos.</p>
-        <div class="ld-cmd"><span class="pr" aria-hidden="true">&gt;</span><code><span class="cm">/brief</span></code><button class="kz-btn kz-btn--secondary kz-btn--s" aria-label="Copiar: /brief" type="button" data-copy="/brief">Copiar</button></div></li>
-    </ol>
-    <details class="ld-more ld-upd" id="upd"><summary>¿Ya lo tienes? Así se actualiza</summary><div class="ld-in">
+<section class="cz-sec" id="inst" aria-labelledby="t-in">
+  <div class="cz-cab cz-micro"><span>07 · Instalar</span><span>Dentro de Claude Code, no en la terminal</span></div>
+  <h2 class="cz-t" id="t-in">Tres líneas. <em>Listo.</em></h2>
+  <ol class="in2">
+    <li><span class="in2-n cz-micro">01 · Registra el marketplace</span><div class="cz-cmd"><code><span>/plugin marketplace add</span> Jhonatan0911/personal-os-plugin</code><button type="button" data-copy="/plugin marketplace add Jhonatan0911/personal-os-plugin" aria-label="Copiar: /plugin marketplace add Jhonatan0911/personal-os-plugin">Copiar</button></div></li>
+    <li><span class="in2-n cz-micro">02 · Instala el plugin</span><div class="cz-cmd"><code><span>/plugin install</span> personal-os@everest-personal-os</code><button type="button" data-copy="/plugin install personal-os@everest-personal-os" aria-label="Copiar: /plugin install personal-os@everest-personal-os">Copiar</button></div></li>
+    <li><span class="in2-n cz-micro">03 · Reinicia Claude Code y comprueba que aparece personal-os</span><div class="cz-cmd"><code><span>/plugin</span></code><button type="button" data-copy="/plugin" aria-label="Copiar: /plugin">Copiar</button></div></li>
+  </ol>
+  <p class="in2-nota cz-micro">Si no aparece, revisa que Node.js esté instalado y reinicia otra vez.</p>
+  <div class="cz-tres">
+    <article class="cz-it"><span class="cz-n">04</span><h3>Siembra tu estado</h3><p>Crea tu carpeta de estado privada y tu configuración: zona horaria, festivos y jornada. Puedes correrlo otra vez; nunca pisa nada.</p><div class="cz-cmd"><code><span>/os-setup</span></code><button type="button" data-copy="/os-setup" aria-label="Copiar: /os-setup">Copiar</button></div></article>
+    <article class="cz-it"><span class="cz-n">05</span><h3>Conecta tus fuentes</h3><p>Activa los conectores de Atlassian (Jira) y Microsoft 365 (Outlook y Teams) en Claude Code. Sin ellos funciona la parte local, pero el brief no puede leer tus fuentes.</p></article>
+    <article class="cz-it"><span class="cz-n">06</span><h3>Arranca el día</h3><p>Pide el brief: lee tu estado, cruza tus fuentes y te pone enfrente tu prioridad número uno, lo vencido y los riesgos.</p><div class="cz-cmd"><code><span>/brief</span></code><button type="button" data-copy="/brief" aria-label="Copiar: /brief">Copiar</button></div></article>
+  </div>
+  <details class="ld-more ld-upd" id="upd"><summary>¿Ya lo tienes? Así se actualiza</summary><div class="ld-in">
     <div class="kz-cols kz-cols--2">
       <article class="kz-cols__item"><span class="kz-tag kz-tag--neutral">Como usuario</span><h3 class="kz-cols__title">Traer la última versión</h3>
         <ol class="ld-lista">
@@ -668,12 +716,12 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
         <li>Confirma con <code>git commit</code> y publica con <code>git push</code>; tus usuarios corren <em>marketplace update</em>.</li>
       </ol>
     </div></details>
-  </section>
+</section>
 
-  <section class="ld-sec" aria-labelledby="cmds">
-    <p class="ld-ojo"><span class="n">09</span>Qué se instala</p>
-    <h2 id="cmds">Qué se instala</h2>
-    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.1.0</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> Kores y <span data-kz-conteo="hooks">9</span> hooks. Ábrelo cuando lo necesites; los ejemplos usan datos ficticios.</p>
+<section class="cz-sec" id="que-trae" aria-labelledby="cmds">
+  <div class="cz-cab cz-micro"><span>08 · Qué se instala</span><span>La lista completa</span></div>
+  <h2 class="cz-t" id="cmds">Todo lo que <em>trae.</em></h2>
+    <p class="ld-sub">Todo lo que trae la <span data-kz-version>6.2.0</span>: <span data-kz-conteo="comandos">14</span> comandos, <span data-kz-conteo="skills">24</span> skills, <span data-kz-conteo="agentes">6</span> Kores y <span data-kz-conteo="hooks">9</span> hooks. Ábrelo cuando lo necesites; los ejemplos usan datos ficticios.</p>
 
     <details class="ld-more ld-big" id="todo"><summary><span>Comandos, skills, Kores y hooks<span class="d">La lista completa, agrupada por experiencia, con lo que hace cada uno</span></span></summary><div class="ld-in">
     <h3 class="ld-h3">Comandos</h3>
@@ -997,46 +1045,34 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
     </div></details>
   </section>
 
-  <!-- ===================== 11 · Novedades (generadas desde CHANGELOG.md) ===================== -->
-  <section class="ld-sec ld-t-novedades" aria-labelledby="novedades">
-    <p class="ld-ojo"><span class="n">10</span>Novedades</p>
-    <h2 id="novedades">Novedades</h2>
+<section class="cz-sec" id="nuevo" aria-labelledby="novedades">
+  <div class="cz-cab cz-micro"><span>09 · Novedades</span><span>Desde el CHANGELOG</span></div>
+  <h2 class="cz-t" id="novedades">Lo <em>nuevo.</em></h2>
     <p class="ld-sub">Lo último, en pocas palabras; el detalle, en el CHANGELOG.</p>
 <!--kz:novedades:inicio-->
     <!-- Generado por scripts/generar-novedades.js desde CHANGELOG.md. No se edita a mano. -->
     <article class="ld-chlog">
-      <h3><span class="v">6.1.0</span> Telegram responde al instante y el celular queda solo en Telegram</h3>
+      <h3><span class="v">6.2.0</span> Landing nueva y la consola con la paleta de la landing</h3>
       <ul>
-        <li>Desde el celular, Korteza se usa con el bot de Telegram.</li>
-        <li><b>El bot acusa recibo enseguida:</b> cuando le mandas trabajo a uno de tus PC contesta al momento, en el chat se ve que está escribiendo mientras el PC trabaja y cada 5 minutos avisa que sigue trabajando.</li>
-        <li><b>Se retira «Mi cerebro» en el celular:</b> la página del celular, su conexión por QR y su trabajador en el PC ya no vienen en el plugin; tampoco sus rutas en el servidor.</li>
-        <li>Las respuestas del bot salen de un módulo propio: busca en tu cerebro local y redacta con tu Claude, como antes.</li>
+        <li><b>Landing de una sola página:</b> al cargar, las neuronas se juntan en un cerebro que se abre en sus nueve lóbulos mientras bajas.</li>
+        <li>Un solo acento en la consola.</li>
+        <li><b>Ubuntu en toda la interfaz:</b> los textos de la consola pasan de Inter a Ubuntu, la misma letra de los títulos.</li>
+        <li>El logo y el favicon pasan al cian nuevo.</li>
       </ul>
     </article>
     <article class="ld-chlog">
-      <h3><span class="v">6.0.3</span> El Mapa a la vista y títulos con más cuerpo</h3>
+      <h3><span class="v">6.1.5</span> La Corteza vuelve a pensar en colores</h3>
       <ul>
-        <li><b>El Mapa tiene su propia pestaña:</b> es la primera de Operación diaria (Mapa · Pendientes · Bitácora · Timesheet · Acciones) y es lo que se abre al entrar.</li>
-        <li><b>Títulos y cifras grandes en Ubuntu Medium (500):</b> la Prioridad #1, las cifras de Inicio, Salud, Uso de IA y Aprendizaje, y los titulares de la landing dejan el Light 300, que a ese tamaño se veía muy delgado.</li>
-        <li>La consola instalada se pone al día de verdad.</li>
-        <li>El aviso de prioridad sin fijar dice «arriba en Inicio».</li>
+        <li><b>Cada neurona conserva el color de su lóbulo:</b> al encenderse ya no pasa a cian sólido ni crece ni le sale un anillo blanco; solo se aviva su halo.</li>
+        <li><b>La información viaja entre los nodos:</b> el pulso recorre cada sinapsis con el color del lóbulo de donde sale y una estela suave, como en la 3.17.</li>
       </ul>
     </article>
     <p class="ld-mas"><a class="kz-btn kz-btn--secondary" href="https://github.com/Jhonatan0911/personal-os-plugin/blob/main/CHANGELOG.md">Ver todas las versiones en el CHANGELOG</a></p>
 <!--kz:novedades:fin-->
   </section>
-
-  <div class="ld-cierre">
-    <svg class="kz-red-bg" viewBox="0 0 520 390" aria-hidden="true"
-         data-kz-red data-seed="5" data-count="12" data-region="0.15 0.02 0.98 0.9" data-fade="0.5" data-active="1" data-scale="0.85"></svg>
-    <p>Organiza. Decide. Ejecuta. Aprende.</p>
-    <div class="kz-hero__actions">
-      <a class="kz-btn kz-btn--primary kz-btn--l" href="#inst">Instalar</a>
-      <a class="kz-btn kz-btn--secondary kz-btn--l" href="https://github.com/Jhonatan0911/personal-os-plugin">Ver en GitHub</a>
-    </div>
-  </div>
 </main>
 
+<div class="ld-wrap">
 <footer class="ld-foot">
   <div class="fila">
     <span class="kz-logo kz-logo--m">
@@ -1044,7 +1080,7 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
       <img class="kz-logo__mark ld-si-claro" src="brand/logo-symbol-light.svg" alt="" width="25" height="25">
       <span class="kz-logo__name">KORTEZA</span>
     </span>
-    <span>Versión <span data-kz-version>6.1.0</span></span>
+    <span>Versión <span data-kz-version>6.2.0</span></span>
     <span>Antes Personal OS</span>
     <span>Licencia MIT</span>
     <a href="https://github.com/Jhonatan0911/personal-os-plugin">github.com/Jhonatan0911/personal-os-plugin</a>
@@ -1054,58 +1090,473 @@ dialog.ld-visor video{display:block;width:100%;max-height:84vh;aspect-ratio:16/9
 </footer>
 </div>
 
-<dialog class="ld-visor" id="rvis" aria-label="Video completo" data-theme="dark">
-  <button class="kz-btn kz-btn--secondary kz-btn--icon ld-visor-cerrar" type="button" id="rvis-cerrar" aria-label="Cerrar el video"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <video id="rvis-v" controls playsinline preload="none"></video>
-</dialog>
+<div class="cz-barra" role="region" aria-label="Versión e instalación">
+  <span class="cz-marca">KOR<i>/</i>TEZA</span>
+  <span class="cz-micro cz-lema">Intelligence in Motion.</span>
+  <span class="cz-micro cz-fecha">Drop <span data-kz-version>6.2.0</span> · <span data-kz-conteo="skills">24</span> skills · <span data-kz-conteo="agentes">6</span> Kores</span>
+  <a class="cz-cta" href="#inst">[ Instalar ]</a>
+</div>
 
+<script>
+/* Cerebro de neuronas en 3D con proyección propia (sin librerías).
+   Al inicio es una sola red en cian; con el scroll cada lóbulo se separa hacia afuera, toma su color
+   y muestra su etiqueta con línea guía. Las lecciones de las etiquetas son ilustrativas. */
+const CIAN = [0, 229, 255];
+const LOB = [
+  ['Método', '#35E0D0', 'Lo que existe se lee, no se copia'],
+  ['Arquitectura', '#7CC4FF', 'Primero tu criterio, luego el diseño'],
+  ['Backend', '#4C9BFF', 'Una acción costosa se protege del doble clic'],
+  ['Frontend', '#A97BFF', 'Nada se guarda hasta el botón Guardar'],
+  ['Seguridad', '#FF7A9A', 'Los secretos nunca van en el código'],
+  ['Base de datos', '#F6C760', 'Instante con su zona horaria'],
+  ['Pruebas', '#7EE0A1', 'El dato de prueba se fabrica'],
+  ['Entorno', '#FF9A52', 'Lo ajeno se audita antes de correrlo'],
+  ['Git', '#C4A7FF', 'Antes de negar una rama, fetch'],
+].map(([n, h, l]) => ({ n, l, rgb: [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) }));
+
+const cv = document.getElementById('lienzo'), cx = cv.getContext('2d');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W, H, S, movil, P = [], E = [], C = [], pulsos = [];
+
+function rnd(s) { return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// Lóbulo por posición: x izquierda/derecha, y arriba/abajo, z adelante/atrás.
+function lobulo(x, y, z, cereb) {
+  if (cereb) return 8;
+  const d = x < 0 ? 0 : 1;
+  if (z > .3) return 0 + d;           // frontal
+  if (z < -.52) return 6 + d;         // occipital
+  return y > -.05 ? 2 + d : 4 + d;    // parietal / temporal
+}
+function construir() {
+  const R = rnd(23); P = []; E = [];
+  const total = movil ? 520 : 1100;
+  while (P.length < total) {
+    const cereb = R() < .09;
+    let x, y, z;
+    if (cereb) { x = (R() * 2 - 1) * .62; y = -.58 + (R() * 2 - 1) * .2; z = -.62 + (R() * 2 - 1) * .3;
+      if ((x / .62) ** 2 + ((y + .58) / .2) ** 2 + ((z + .62) / .3) ** 2 > 1) continue; }
+    else {
+      // superficie de cada hemisferio: domo alto atrás, frente redondeada, base plana y lóbulo temporal colgando
+      const h = R() < .5 ? -1 : 1, th = R() * Math.PI * 2, ph = Math.acos(2 * R() - 1);
+      let ux = Math.sin(ph) * Math.cos(th), uy = Math.cos(ph), uz = Math.sin(ph) * Math.sin(th);
+      const capa = .82 + R() * .18;                                  // casi en la superficie
+      const pliegue = 1 + .055 * Math.sin(uz * 13 + uy * 7) * Math.cos(uy * 11 - ux * 5);
+      x = h * .38 + ux * .36 * capa * pliegue;
+      if (h * x < .05) continue;                                     // cisura entre hemisferios
+      z = uz * 1.0 * capa * pliegue;
+      y = uy * .66 * capa * pliegue + .1;
+      if (y < -.28) { if (z > .15 || z < -.75) continue; y = Math.max(y, -.52 + Math.abs(z + .3) * .2); }  // base y temporal
+      y -= Math.max(0, z - .5) * .25;                                // la frente baja un poco
+    }
+    // cada neurona trae su dirección de escape (para desarmarse) y su fuerza
+    const ex = R() * 2 - 1, ey = R() * 2 - 1, ez = R() * 2 - 1, el = Math.hypot(ex, ey, ez) || 1;
+    P.push({ x, y, z, l: lobulo(x, y, z, cereb), r: .7 + R() * 1.6, f: 0, e: [ex / el, ey / el, ez / el], s: .25 + R() * R() * 1.6, v: 1.6 + R() * 2.6, dl: R() * .35 });
+  }
+  // centroides y dirección de apertura por lóbulo
+  C = LOB.map((_, i) => { const m = P.filter(p => p.l === i), n = m.length || 1;
+    const c = m.reduce((a, p) => [a[0] + p.x, a[1] + p.y, a[2] + p.z], [0, 0, 0]).map(v => v / n);
+    const len = Math.hypot(...c) || 1; return { c, d: c.map(v => v / len) }; });
+  // sinapsis: cada neurona con sus 2 vecinas más cercanas del mismo lóbulo
+  const porL = LOB.map((_, i) => P.map((p, j) => j).filter(j => P[j].l === i));
+  porL.forEach(ids => ids.forEach(i => {
+    const a = P[i]; const v = ids.filter(j => j !== i).map(j => [j, (a.x - P[j].x) ** 2 + (a.y - P[j].y) ** 2 + (a.z - P[j].z) ** 2]).sort((u, w) => u[1] - w[1]).slice(0, 2);
+    v.forEach(([j, d]) => { if (i < j && d < .05) E.push([i, j]); });
+  }));
+  // conexiones nuevas: enlaces largos entre lóbulos distintos que nacen a medida que se baja (cada uno con su umbral)
+  N2 = [];
+  const R2 = rnd(77), quiero = movil ? 160 : 380;
+  let intentos = 0;
+  while (N2.length < quiero && intentos++ < quiero * 40) {
+    const i = (R2() * P.length) | 0, j = (R2() * P.length) | 0;
+    if (P[i].l === P[j].l) continue;
+    const d = (P[i].x - P[j].x) ** 2 + (P[i].y - P[j].y) ** 2 + (P[i].z - P[j].z) ** 2;
+    if (d > .7) continue;
+    N2.push([i, j, .22 + R2() * .62]);
+  }
+}
+let N2 = [];
+function medir() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const nuevoMovil = W < 700; S = Math.min(W * (nuevoMovil ? .46 : .34), H * .46);
+  if (nuevoMovil !== movil || !P.length) { movil = nuevoMovil; construir(); }
+}
+
+// Vista casi lateral (la silueta clásica del cerebro), con un vaivén suave en vez de un giro completo.
+let t0 = 0, avance = 0, suave = 0, cxCentro = 0, cyCentro = 0, esc = 1;
+function proyectar(x, y, z, a) {
+  const ca = Math.cos(a), sa = Math.sin(a), tx = -.18, ct = Math.cos(tx), st = Math.sin(tx);
+  let X = x * ca + z * sa, Z = -x * sa + z * ca, Y = y;
+  const Y2 = Y * ct - Z * st, Z2 = Y * st + Z * ct;
+  const k = 3.4 / Math.max(.6, 3.4 + Z2);   // al llegar desde lejos, ninguna neurona pasa detrás de la cámara
+  return [cxCentro + X * S * esc * k, cyCentro - Y2 * S * esc * k, Z2, k];
+}
+function mezcla(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)); }
+function rgba(c, a) { return `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`; }
+
+// Arranque: las neuronas llegan dispersas desde lejos y se juntan en el cerebro (cada una con su retraso)
+const t00 = performance.now(), DUR = quieto ? 1 : 3200;
+function cuadro() {
+  const arma = Math.min(1, (performance.now() - t00) / DUR);
+  suave += (avance - suave) * .16;
+  const p = suave, abre = Math.min(1, Math.max(0, (p - .08) / .6)), ease = abre * abre * (3 - 2 * abre);
+  const color = Math.min(1, Math.max(0, (p - .05) / .45));
+  if (!quieto) t0 += .008;
+  const a = -1.22 + Math.sin(t0) * .3 + p * .75;
+  // al final el cerebro se corre a la derecha para dejarle el lado izquierdo al titular
+  const fin01 = Math.min(1, Math.max(0, (p - .62) / .25));
+  // desde el inicio el cerebro ocupa la derecha (la izquierda es del texto); en celular, la mitad de abajo
+  cxCentro = W / 2 + (movil ? 0 : W * (.19 * (1 - ease) + .2 * fin01));
+  cyCentro = movil ? H * (.68 - ease * .16) : H * .5;
+  esc = movil ? .86 - ease * .1 : .84 - ease * .2 - fin01 * .08;
+  cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = 'lighter';
+  // desarme: crece al empezar a bajar, llega al máximo a mitad del recorrido y se recoge al final
+  const des = Math.sin(Math.PI * Math.min(1, p / .8)) * (movil ? .28 : .34);
+  const off = C.map(o => o.d.map(v => v * ease * (movil ? .24 : .3)));
+  const pr = P.map(q => { const o = off[q.l], u = Math.min(1, Math.max(0, (arma - q.dl) / (1 - q.dl))), lleg = 1 - Math.pow(1 - u, 3), d = des * q.s + (1 - lleg) * q.v;
+    return proyectar(q.x + o[0] + q.e[0] * d, q.y + o[1] + q.e[1] * d, q.z + o[2] + q.e[2] * d, a); });
+  // conexiones nuevas entre lóbulos: cada una aparece al pasar su umbral y queda
+  for (const [i, j, th] of N2) {
+    const v = Math.min(1, Math.max(0, (p - th) / .08)); if (!v) continue;
+    const A = pr[i], B = pr[j], c1 = LOB[P[i].l].rgb, c2 = LOB[P[j].l].rgb;
+    const g = cx.createLinearGradient(A[0], A[1], B[0], B[1]);
+    g.addColorStop(0, rgba(c1, .32 * v)); g.addColorStop(1, rgba(c2, .32 * v));
+    // la línea se dibuja de A hacia B mientras nace
+    cx.strokeStyle = g; cx.lineWidth = .8; cx.beginPath(); cx.moveTo(A[0], A[1]);
+    cx.lineTo(A[0] + (B[0] - A[0]) * v, A[1] + (B[1] - A[1]) * v); cx.stroke();
+    if (v < 1) { cx.fillStyle = rgba(c2, .9); cx.beginPath(); cx.arc(A[0] + (B[0] - A[0]) * v, A[1] + (B[1] - A[1]) * v, 2, 0, 7); cx.fill(); }
+  }
+  // sinapsis
+  cx.lineWidth = 1;
+  for (const [i, j] of E) {
+    const A = pr[i], B = pr[j], l = P[i].l, prof = (1.2 - (A[2] + B[2]) / 2) / 2.4;
+    cx.strokeStyle = rgba(mezcla(CIAN, LOB[l].rgb, color), (.1 + prof * .22) * Math.max(.12, 1 - des * 1.4) * arma * arma);
+    cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(B[0], B[1]); cx.stroke();
+  }
+  // neuronas
+  for (let i = 0; i < P.length; i++) {
+    const q = P[i], A = pr[i], prof = (1.2 - A[2]) / 2.4, c = mezcla(CIAN, LOB[q.l].rgb, color);
+    const r = q.r * A[3] * (movil ? .9 : 1.15) * (1 + q.f * 1.6);
+    if (q.f > .05) { const g = cx.createRadialGradient(A[0], A[1], 0, A[0], A[1], r * 7); g.addColorStop(0, rgba(c, .5 * q.f)); g.addColorStop(1, rgba(c, 0));
+      cx.fillStyle = g; cx.beginPath(); cx.arc(A[0], A[1], r * 7, 0, 7); cx.fill(); }
+    cx.fillStyle = rgba(c, .35 + prof * .6); cx.beginPath(); cx.arc(A[0], A[1], r, 0, 7); cx.fill();
+    q.f *= .93;
+  }
+  // pulsos que viajan por las sinapsis
+  if (!quieto && E.length && Math.random() < .35 + p * .6) pulsos.push({ e: E[(Math.random() * E.length) | 0], t: 0 });
+  for (const u of pulsos) {
+    u.t += .06; const A = pr[u.e[0]], B = pr[u.e[1]], c = mezcla(CIAN, LOB[P[u.e[0]].l].rgb, color);
+    cx.fillStyle = rgba(c, .95); cx.beginPath(); cx.arc(A[0] + (B[0] - A[0]) * u.t, A[1] + (B[1] - A[1]) * u.t, 1.6, 0, 7); cx.fill();
+    if (u.t >= 1) P[u.e[1]].f = 1;
+  }
+  pulsos = pulsos.filter(u => u.t < 1);
+  cx.globalCompositeOperation = 'source-over';
+
+  // etiquetas con línea guía (como una vista explotada)
+  const et = Math.min(1, Math.max(0, (p - .5) / .2));
+  let visibles = 0;
+  if (et > 0) {
+    cx.font = `500 ${movil ? 10 : 11}px Ubuntu, Segoe UI, sans-serif`;
+    // 1) posición de cada etiqueta: hacia afuera del cerebro; si no cabe en la pantalla, se voltea
+    const ancho = movil ? 110 : 290, alto = movil ? 18 : 40, arriba = 70, abajo = H - 120;
+    const ets = LOB.map((L, i) => {
+      const o = off[i], cc = C[i].c, A = proyectar(cc[0] + o[0], cc[1] + o[1], cc[2] + o[2], a);
+      const dx = A[0] - cxCentro, dy = A[1] - cyCentro, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      const ext = movil ? 22 : 50, bx = A[0] + ux * ext;
+      let lado = ux >= 0 ? 1 : -1;
+      if (lado > 0 && bx + 40 + ancho > W - 8) lado = -1; else if (lado < 0 && bx - 40 - ancho < 8) lado = 1;
+      return { L, i, A, bx, by: A[1] + uy * ext, lado };
+    });
+    // 2) en cada lado, se ordenan de arriba abajo y se separan para que no se monten
+    [-1, 1].forEach(s => {
+      const g = ets.filter(e => e.lado === s).sort((u, w) => u.by - w.by);
+      g.forEach((e, k) => { e.by = Math.max(e.by, arriba, k ? g[k - 1].by + alto : arriba); });
+      for (let k = g.length - 1; k >= 0; k--) g[k].by = Math.min(g[k].by, k < g.length - 1 ? g[k + 1].by - alto : abajo);
+    });
+    ets.forEach(({ L, i, A, bx, by, lado }) => {
+      // con el ancho real del texto: si se saldría de la pantalla, la etiqueta va al otro lado
+      const rotulo = `${String(i + 1).padStart(2, '0')} · ${L.n.toUpperCase()}`;
+      cx.font = '400 12px Ubuntu, Segoe UI, sans-serif';
+      const anchoLec = movil ? 0 : cx.measureText(`«${L.l}»`).width;
+      cx.font = `500 ${movil ? 10 : 11}px Ubuntu, Segoe UI, sans-serif`;
+      const anchoTxt = Math.max(cx.measureText(rotulo).width, anchoLec) + 6 + (movil ? 12 : 28);
+      if (lado > 0 && bx + anchoTxt > W - 6) lado = -1; else if (lado < 0 && bx - anchoTxt < 6) lado = 1;
+      const ex = bx + lado * (movil ? 12 : 28);
+      const al = et * (A[2] < .55 ? 1 : .45) * (1 - fin01 * (movil ? .7 : (lado < 0 && by > H * .58 && bx - anchoTxt < W * .44 ? 1 : 0)));
+      cx.strokeStyle = rgba(L.rgb, .8 * al); cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(A[0], A[1]); cx.lineTo(bx, by); cx.lineTo(ex, by); cx.stroke();
+      cx.fillStyle = rgba(L.rgb, al); cx.beginPath(); cx.arc(A[0], A[1], 2.5, 0, 7); cx.fill();
+      cx.textAlign = lado > 0 ? 'left' : 'right';
+      // tope final: el texto nunca pasa del borde de la pantalla
+      const tw = anchoTxt - 6 - (movil ? 12 : 28);
+      let tx = ex + lado * 6;
+      if (lado > 0 && tx + tw > W - 6) tx = W - 6 - tw;
+      if (lado < 0 && tx - tw < 6) tx = 6 + tw;
+      if (lado < 0 && tx > W - 6) tx = W - 6;          // el lóbulo quedó fuera por la derecha
+      if (lado > 0 && tx < 6) tx = 6;                  // o por la izquierda
+      cx.fillStyle = rgba([240, 238, 233], al);
+      cx.fillText(rotulo, tx, by + 4);
+      if (!movil) { cx.fillStyle = rgba([168, 165, 158], al * .9); cx.font = '400 12px Ubuntu, Segoe UI, sans-serif';
+        cx.fillText(`«${L.l}»`, tx, by + 20); cx.font = '500 11px Ubuntu, Segoe UI, sans-serif'; }
+      visibles++;
+    });
+  }
+  // texto que acompaña el recorrido
+  const sale = Math.min(1, p / .2);
+  g1.style.opacity = 1 - sale; g1.style.transform = `translateY(${-sale * 40}px)`; g1.style.visibility = sale >= 1 ? 'hidden' : '';
+  bajar.style.opacity = 1 - Math.min(1, p / .08);
+  fin.style.opacity = Math.min(1, Math.max(0, (p - .72) / .18));
+  prog.textContent = `${String(Math.round(et * 9)).padStart(2, '0')} / 09`;
+  requestAnimationFrame(cuadro);
+}
+const rec = document.getElementById('recorrido'), g1 = document.getElementById('g1'), bajar = document.getElementById('bajar'),
+  fin = document.getElementById('final'), prog = document.getElementById('prog');
+function leerScroll() { const r = rec.getBoundingClientRect(), tramo = rec.offsetHeight - innerHeight; avance = Math.min(1, Math.max(0, -r.top / tramo) / .7); }   // todo termina al 70 % del recorrido; el resto se queda quieto en el final
+addEventListener('scroll', leerScroll, { passive: true });
+addEventListener('resize', () => { medir(); leerScroll(); });
+medir(); leerScroll(); suave = avance; cuadro();
+</script>
+<script src="demo/_datos/datos.js"></script>
 <script src="plugins/personal-os/plantillas/identidad-agente.js"></script>
 <script>
 (function(){
-  /* Galería de familias: el MISMO módulo que usa la consola del plugin (plugins/personal-os/plantillas/identidad-agente.js). */
-  var IA = window.IdentidadAgente; if(!IA) return;
-  var FAMS = [
-    { t:'Tuyos', d:'Libres: forma, color y cara salen de su nombre y su ficha.', a:[
-      {nombre:'revisor-de-codigo',grupo:'mios',oficio:'Revisor de código',color:'blue',accesorio:'lupa'},
-      {nombre:'master-frontend',grupo:'mios',oficio:'Arquitecto frontend',color:'cyan'},
-      {nombre:'redactor-de-actas',grupo:'mios',oficio:'Redactor',color:'pink'},
-      {nombre:'guardian-de-secretos',grupo:'mios',oficio:'Seguridad',color:'green'}]},
-    { t:'Korteza', d:'Osito turquesa con la sinapsis en el pecho.', a:['brief-jira','brief-outlook','brief-teams','redactor-correos','refutador-requerimiento','revisor-estimacion']
-      .map(function(n){ return {nombre:n,grupo:'propios',descripcion:n}; })},
-    { t:'Claude Code', d:'Los integrados: gota terracota con la estrella.', a:['general-purpose','Explore','Plan','claude-code-guide']
-      .map(function(n){ return {nombre:n,grupo:'integrados',descripcion:n}; })},
-    { t:'Otros marcos', d:'Cada marco instalado es una familia; la de GSD, cápsula amarilla con su insignia.', a:['gsd-planner','gsd-executor','gsd-debugger','gsd-verifier','gsd-code-reviewer']
-      .map(function(n){ return {nombre:n,grupo:'terceros',descripcion:n}; })}
-  ];
-  function mascota(a, grande){
-    var b = document.createElement(grande ? 'div' : 'button');
-    if(!grande){ b.type = 'button'; b.setAttribute('aria-label', a.nombre + ': pulsa para ponerlo a trabajar'); }
-    b.className = 'eq-m';
-    var r = IA.svg(a);
-    b.innerHTML = r.svg + (grande ? '' : '<span class="nm">' + a.nombre + '</span>');
-    b.querySelectorAll('.cu,.oj').forEach(function(g){ g.style.animationDelay = '-' + ((r.semilla % 4000) / 1000) + 's'; });
-    if(!grande){
-      var t = null;
-      var trabajar = function(){ clearTimeout(t); b.classList.remove('listo'); b.classList.add('trabajando');
-        t = setTimeout(function(){ b.classList.remove('trabajando'); b.classList.add('listo'); t = setTimeout(function(){ b.classList.remove('listo'); }, 2200); }, 2600); };
-      b.addEventListener('mouseenter', trabajar); b.addEventListener('click', trabajar); b.addEventListener('focus', trabajar);
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var LOBS = [['metodo','Método','#35E0D0',-.55,-.32],['arquitectura','Arquitectura','#7CC4FF',-.18,-.58],['backend','Backend','#4C9BFF',.24,-.52],
+    ['frontend','Frontend','#A97BFF',.6,-.18],['seguridad','Seguridad','#FF7A9A',.52,.3],['bd','Bases de datos','#F6C760',.12,.48],
+    ['pruebas','Pruebas','#7EE0A1',-.3,.42],['entorno','Entorno','#FF9A52',-.66,.12],['git','Git','#C4A7FF',.02,-.02]];
+  var LI = {}; LOBS.forEach(function(l, i){ LI[l[0]] = i; });
+  var vista = function(el, fn){ if(!('IntersectionObserver' in window)){ fn(true); return; }
+    new IntersectionObserver(function(es){ es.forEach(function(e){ fn(e.isIntersecting); }); }, { rootMargin:'120px' }).observe(el); };
+
+  /* ───────── 1 · Corteza: la misma geometría de la consola (óvalo, lóbulos fijos, espiral dorada) ───────── */
+  (function(){
+    var cv = document.getElementById('cx2'); if(!cv) return;
+    var E = (window.ESTADO && window.ESTADO.CORTEZA) || { notas:[], propuestas:[] };
+    var ctx = cv.getContext('2d'), tip = document.getElementById('cx2-tip');
+    // Posición de cada lóbulo dentro del óvalo, igual que en la consola (x, y de -1 a 1)
+    var TEMAS = { metodo:[0,-.04], arquitectura:[-.56,-.34], backend:[.02,-.6], frontend:[.56,-.32], seguridad:[-.64,.24],
+      bd:[.64,.22], pruebas:[-.34,.6], entorno:[.02,.64], git:[.38,.58] };
+    var temaDe = function(n){ return TEMAS[n.tema] ? n.tema : 'metodo'; };
+    var colDe = function(k){ return LOBS[LI[k]][2]; }, nomDe = function(k){ return LOBS[LI[k]][1]; };
+    var NOTAS = E.notas.filter(function(n){ return n.estado !== 'archivada'; }), PROP = E.propuestas || [];
+    var vig = NOTAS.filter(function(n){ return n.estado === 'vigente'; });
+    document.getElementById('cx2-n').textContent = vig.length; document.getElementById('cx2-p').textContent = PROP.length;
+    var porId = {}; NOTAS.concat(PROP).forEach(function(n){ porId[n.id] = n; });
+    var EDGES = [], vistos = {}, grado = {};
+    NOTAS.concat(PROP).forEach(function(n){ (n.enlaces || []).forEach(function(id){
+      if(!porId[id]) return; var k = [n.id, id].sort().join('|'); if(vistos[k]) return; vistos[k] = 1;
+      EDGES.push({ a:n, b:porId[id], hot:0, p:0, dir:1 }); grado[n.id] = (grado[n.id] || 0) + 1; grado[id] = (grado[id] || 0) + 1; }); });
+    var conteo = {}; vig.forEach(function(n){ var k = temaDe(n); conteo[k] = (conteo[k] || 0) + 1; });
+    var W = 0, H = 0, G = null, foco = null, hover = null, visible = false, entra = 0, last = 0, chips = [];
+
+    function medir(){
+      var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; if(!W || !H) return;
+      cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+      var arriba = 44, abajo = PROP.length ? 74 : 24, libre = H - arriba - abajo;
+      var ry = Math.max(80, libre / 2 - 10), rx = Math.min(W * (W < 560 ? .42 : .36), ry * 1.9); ry = Math.min(ry, rx * .74);
+      var cx = W > 900 ? W * .57 : W / 2, cy = arriba + libre / 2, s = Math.max(.7, Math.min(1.5, rx / 300));
+      G = { cx:cx, cy:cy, rx:rx, ry:ry, s:s, borde:null, rad:{}, hy:cy + ry + 32 };
+      var grupos = {};
+      vig.concat(NOTAS.filter(function(n){ return n.estado !== 'vigente'; })).forEach(function(n){ (grupos[temaDe(n)] = grupos[temaDe(n)] || []).push(n); });
+      Object.keys(TEMAS).forEach(function(k){ var lx = cx + TEMAS[k][0] * rx, ly = cy + TEMAS[k][1] * ry, ns = grupos[k] || [];
+        ns.sort(function(a, b){ return (grado[b.id] || 0) - (grado[a.id] || 0); });
+        ns.forEach(function(n, i){ var a = i * 2.39996, dd = 10.5 * s * Math.sqrt(i + .6);
+          n.bx = lx + Math.cos(a) * dd; n.by = ly + Math.sin(a) * dd * .86; n.r = (2.6 + Math.min(n.casos || 1, 8) * .42 + (grado[n.id] || 0) * .25) * s; });
+        G.rad[k] = { x:lx, y:ly, r:10.5 * s * Math.sqrt(ns.length + .6) + 8 }; });
+      // El sueño: las propuestas en un arco bajo el cerebro
+      PROP.forEach(function(n, i){ var m = PROP.length, f = m === 1 ? .5 : i / (m - 1);
+        n.bx = cx + (f - .5) * Math.min(rx * 1.3, 26 * m); n.by = G.hy - Math.sin(f * Math.PI) * 10; n.r = 3.2 * s; });
+      EDGES.forEach(function(e){ e.g = null; });
     }
-    return b;
-  }
-  var caja = document.getElementById('eq-fams');
-  if(caja) FAMS.forEach(function(f){
-    var fila = document.createElement('div'); fila.className = 'eq-fila';
-    f.a.forEach(function(a){ fila.appendChild(mascota(a)); });
-    var fam = document.createElement('div'); fam.className = 'eq-fam';
-    var tt = document.createElement('div'); tt.innerHTML = '<span class="eq-fam-t"></span><small></small>';
-    tt.querySelector('.eq-fam-t').textContent = f.t; tt.querySelector('small').textContent = f.d;
-    fam.appendChild(tt); fam.appendChild(fila); caja.appendChild(fam);
-  });
-  var an = document.getElementById('eq-anat-m');
-  if(an) an.appendChild(mascota({nombre:'revisor-de-codigo',grupo:'mios',oficio:'Revisor de código',color:'blue',accesorio:'lupa'}, true));
+    function fire(n, f){ n.glow = Math.max(n.glow || 0, f);
+      EDGES.forEach(function(e){ if(e.a === n || e.b === n){ e.hot = 1; e.dir = e.a === n ? 1 : -1; e.p = 0; } }); }
+    function chip(x, y, txt, c, alpha){
+      ctx.font = '500 12px Ubuntu, "Segoe UI", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var w = ctx.measureText(txt).width + 18, h = 22;
+      var choca = function(yy){ return chips.some(function(o){ return Math.abs(o.x - x) < (o.w + w) / 2 + 4 && Math.abs(o.y - yy) < (o.h + h) / 2 + 4; }); };
+      var fuera = function(yy){ return x - w / 2 < 4 || x + w / 2 > W - 4 || yy - h / 2 < 4 || yy + h / 2 > H - 4; };
+      if(choca(y) || fuera(y)){ var a = y - h - 4, b = y + h + 4; if(!choca(a) && !fuera(a)) y = a; else if(!choca(b) && !fuera(b)) y = b; else return; }
+      chips.push({ x:x, y:y, w:w, h:h }); ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#0D0D0D'; ctx.strokeStyle = c + '66'; ctx.lineWidth = 1; ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2); else ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c; ctx.fillText(txt, x, y + .5); ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = 1;
+    }
+    var vis = function(n){ return !foco || temaDe(n) === foco; };
+    function cuadro(ts){
+      requestAnimationFrame(cuadro);
+      if(!visible || !G) return;
+      var t = ts * .001, dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts;
+      entra = Math.min(1, entra + (reduce ? 1 : dt * .7)); var e = 1 - Math.pow(1 - entra, 3);
+      var X = G.cx, Y = G.cy, rx = G.rx, ry = G.ry; chips = [];
+      ctx.clearRect(0, 0, W, H);
+      var sx = function(n){ return X + (n.bx - X) * e; }, sy = function(n){ return Y + (n.by - Y) * e; };
+      // Silueta: el contorno toma el color de cada lóbulo según su lado; dentro, las circunvoluciones y la cisura
+      if(!G.borde && ctx.createConicGradient){
+        var par = Object.keys(TEMAS).filter(function(k){ return Math.hypot(TEMAS[k][0], TEMAS[k][1]) > .2; })
+          .map(function(k){ return { a:((Math.atan2(TEMAS[k][1] * ry, TEMAS[k][0] * rx) / (Math.PI * 2)) + 1) % 1, c:colDe(k) }; }).sort(function(p, q){ return p.a - q.a; });
+        var a0 = par[0].a, g = ctx.createConicGradient(a0 * Math.PI * 2, X, Y);
+        par.forEach(function(p){ g.addColorStop(p.a - a0, p.c); }); g.addColorStop(1, par[0].c); G.borde = g;
+      }
+      ctx.globalAlpha = .6; ctx.strokeStyle = G.borde || '#00E5FF'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(X, Y, rx, ry, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * e); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(240,238,233,' + (.11 * e) + ')'; ctx.lineWidth = 1;
+      for(var k = 1; k <= 4; k++){ ctx.beginPath();
+        for(var a = 0; a <= Math.PI * 2 + .01; a += .05){ var w = 1 + Math.sin(a * 9 + k * 1.7 + (reduce ? 0 : t * .15)) * .035, px = X + Math.cos(a) * rx * (k / 5) * w, py = Y + Math.sin(a) * ry * (k / 5) * w; a === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py); }
+        ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(240,238,233,' + (.1 * e) + ')'; ctx.beginPath(); ctx.moveTo(X, Y - ry); ctx.bezierCurveTo(X - 8, Y - ry * .3, X + 8, Y + ry * .3, X, Y + ry); ctx.stroke();
+      // Sinapsis: curvas, con el color de sus lóbulos; los pulsos viajan con el color de donde salen
+      var fn = hover;
+      EDGES.forEach(function(ed){
+        var ax = sx(ed.a), ay = sy(ed.a), bx = sx(ed.b), by = sy(ed.b);
+        var mx = (ax + bx) / 2 + (Y - (ay + by) / 2) * .12, my = (ay + by) / 2 + ((ax + bx) / 2 - X) * .12;
+        var prop = ed.a.estado === 'propuesta' || ed.b.estado === 'propuesta', va = vis(ed.a) && vis(ed.b), con = fn && (ed.a === fn || ed.b === fn);
+        if(!ed.g || entra < 1){ var ca = colDe(temaDe(ed.a)), cb = colDe(temaDe(ed.b));
+          if(ca === cb) ed.g = ca; else { ed.g = ctx.createLinearGradient(ax, ay, bx, by); ed.g.addColorStop(0, ca); ed.g.addColorStop(1, cb); } }
+        ctx.globalAlpha = (con ? .9 : (va ? (prop ? .2 : .38) : .05)) * e; ctx.strokeStyle = con ? '#00E5FF' : ed.g; ctx.lineWidth = con ? 1.6 : 1.1;
+        if(prop) ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke(); ctx.setLineDash([]);
+        if(ed.hot > 0 && !reduce){ ed.p += dt * .9; if(ed.p > 1){ ed.hot -= .5; ed.p = 0; var dest = ed.dir > 0 ? ed.b : ed.a; dest.glow = Math.max(dest.glow || 0, .7); }
+          var p = ed.dir > 0 ? ed.p : 1 - ed.p, q = 1 - p, ppx = q * q * ax + 2 * q * p * mx + p * p * bx, ppy = q * q * ay + 2 * q * p * my + p * p * by, pc = colDe(temaDe(ed.dir > 0 ? ed.a : ed.b));
+          ctx.globalAlpha = va ? .95 : .15; ctx.fillStyle = pc; ctx.shadowBlur = 10; ctx.shadowColor = pc; ctx.beginPath(); ctx.arc(ppx, ppy, 2, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+      });
+      // Actividad espontánea: de vez en cuando una lección se enciende sola
+      if(!reduce && vig.length && Math.random() < dt * 1.6){ var cand = foco ? vig.filter(vis) : vig; if(cand.length) fire(cand[Math.floor(Math.random() * cand.length)], .8); }
+      // Neuronas: siempre con el color de su lóbulo; al encenderse se aviva su halo
+      vig.forEach(function(n){
+        var c = colDe(temaDe(n)), gl = n.glow || 0; n.glow = Math.max(0, gl - dt * .8);
+        var x = sx(n) + (reduce ? 0 : Math.cos(t * .6 + n.by * .05) * 1.2), y = sy(n) + (reduce ? 0 : Math.sin(t * .7 + n.bx * .05) * 1.2); n._sx = x; n._sy = y;
+        var al = (vis(n) ? 1 : .1) * e, r = n.r * (n === hover ? 1.4 : 1);
+        var gr = ctx.createRadialGradient(x, y, 0, x, y, r * 3.2); gr.addColorStop(0, c + (gl > .2 || n === hover ? '99' : '40')); gr.addColorStop(1, c + '00');
+        ctx.globalAlpha = al; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r * 3.2, 0, 7); ctx.fill();
+        ctx.globalAlpha = al * (.78 + gl * .22);
+        if(n.nivel === 'criterio'){ ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); }
+        else { ctx.fillStyle = c; if(!reduce){ ctx.shadowBlur = 6 + gl * 12; ctx.shadowColor = c; } ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+      });
+      ctx.globalAlpha = 1;
+      // Rótulo de cada lóbulo sobre su racimo
+      if(entra > .6) Object.keys(TEMAS).forEach(function(k){ var R = G.rad[k], n = conteo[k] || 0; if(!n) return;
+        chip(R.x, R.y - R.r - 4, W < 560 ? nomDe(k).split(' ')[0] : nomDe(k) + ' ' + n, colDe(k), (foco && foco !== k ? .5 : .92) * Math.min(1, (entra - .6) / .3)); });
+      // El sueño: propuestas que parpadean, con una línea punteada hacia el lóbulo donde caerían
+      if(PROP.length && entra > .6){
+        chip(X, G.hy + 26, PROP.length === 1 ? '1 lección por aprobar' : PROP.length + ' lecciones por aprobar', '#F0EEE9', .9);
+        PROP.forEach(function(n, i){ var R = G.rad[temaDe(n)], fl = .45 + .4 * Math.sin(t * 2.2 + i * 1.3), v = vis(n), c = colDe(temaDe(n));
+          ctx.globalAlpha = v ? .25 : .05; ctx.strokeStyle = c; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(n.bx, n.by); ctx.lineTo(R.x, R.y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.globalAlpha = v ? (reduce ? .8 : fl) : .1; ctx.strokeStyle = '#F0EEE9'; ctx.lineWidth = 1.4; ctx.setLineDash([2, 2]);
+          ctx.beginPath(); ctx.arc(n.bx, n.by, n.r + 2, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = c; ctx.beginPath(); ctx.arc(n.bx, n.by, n.r * .7, 0, 7); ctx.fill(); n._sx = n.bx; n._sy = n.by; });
+        ctx.globalAlpha = 1;
+      }
+    }
+    cv.addEventListener('pointermove', function(ev){ var r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, m = null, d = 16;
+      vig.concat(PROP).forEach(function(o){ if(o._sx == null) return; var k = Math.hypot(o._sx - x, o._sy - y); if(k < d){ d = k; m = o; } });
+      if(m !== hover && m && m.estado === 'vigente') fire(m, 1);
+      hover = m; if(!m){ tip.style.opacity = 0; return; }
+      var k = temaDe(m); tip.innerHTML = '<b style="color:' + colDe(k) + '">' + nomDe(k) + (m.estado === 'propuesta' ? ' · propuesta' : (m.nivel === 'criterio' ? ' · criterio' : '')) + '</b>';
+      tip.appendChild(document.createTextNode(m.titulo));
+      tip.style.left = Math.max(0, Math.min(W - 290, x + 14)) + 'px'; tip.style.top = Math.max(0, y - 20) + 'px'; tip.style.opacity = 1; });
+    cv.addEventListener('pointerleave', function(){ hover = null; tip.style.opacity = 0; });
+    var caja = document.getElementById('cx2-lob');
+    Object.keys(TEMAS).forEach(function(k){ var b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', colDe(k));
+      b.innerHTML = '<i aria-hidden="true"></i>'; b.appendChild(document.createTextNode(nomDe(k) + ' · ' + (conteo[k] || 0))); b.setAttribute('aria-pressed', 'false'); b.dataset.k = k;
+      b.addEventListener('click', function(){ foco = foco === k ? null : k;
+        [].forEach.call(caja.children, function(x){ x.setAttribute('aria-pressed', foco === x.dataset.k ? 'true' : 'false'); });
+        vig.forEach(function(n){ if(temaDe(n) === k) fire(n, 1); }); });
+      caja.appendChild(b); });
+    medir(); addEventListener('resize', medir);
+    vista(cv, function(v){ visible = v; if(v && !G) medir(); }); requestAnimationFrame(cuadro);
+  })();
+
+  /* ───────── 2 · Lección: la baraja de propuestas, como en la consola ───────── */
+  (function(){
+    var mazo = document.getElementById('ap2-mazo'); if(!mazo) return;
+    var CARTAS = [
+      ['seguridad', 'Un secreto nunca viaja en la URL', 'Tokens y llaves van en cabeceras o en el cuerpo: la URL queda en logs, historiales y proxies.', 4],
+      ['pruebas', 'El dato de prueba se fabrica al momento', 'No se espera a que el caso ocurra en la realidad: se crea con un script y se borra al terminar.', 3],
+      ['git', 'Con varias sesiones, se agrega por nombre', 'git add de archivos con su ruta, nunca «todo»: otra sesión puede tener cambios a medias.', 5],
+      ['bd', 'Toda escritura lleva su rollback', 'Sin el script que la deshace, la escritura no corre: se prueba primero en una base de pruebas.', 6],
+      ['frontend', 'Nada se guarda hasta el botón Guardar', 'Cada cambio queda como borrador visible y se puede descartar; persistir exige una acción explícita.', 2]
+    ];
+    var pila = [], hist = [], cuenta = { aprender:0, criterio:0, descartar:0 };
+    var SALE = { aprender:'translate(140%,40px) rotate(25deg)', descartar:'translate(-140%,40px) rotate(-25deg)', criterio:'translateY(-140%)', omitir:'translateY(140%)' };
+    var fin = document.getElementById('ap2-fin');
+    function armar(){
+      [].slice.call(mazo.querySelectorAll('.ap2-card')).forEach(function(c){ c.remove(); });
+      pila = CARTAS.map(function(d){ var L = LOBS[LI[d[0]]], c = document.createElement('article'); c.className = 'ap2-card'; c.style.setProperty('--c', L[2]);
+        c.innerHTML = '<div class="ap2-chips"><span class="ap2-chip t"></span><span class="ap2-chip">Nueva</span></div><h3></h3><p></p><span class="ap2-casos"></span>' +
+          '<span class="ap2-sello y" aria-hidden="true">APRENDER</span><span class="ap2-sello n" aria-hidden="true">DESCARTAR</span><span class="ap2-sello c" aria-hidden="true">CRITERIO</span>';
+        c.querySelector('.t').textContent = L[1]; c.querySelector('h3').textContent = d[1]; c.querySelector('p').textContent = d[2];
+        c.querySelector('.ap2-casos').textContent = d[3] + ' casos en tu bitácora'; mazo.appendChild(c); return c; }).reverse();
+      hist = []; cuenta = { aprender:0, criterio:0, descartar:0 }; fin.classList.remove('si'); pintar();
+    }
+    function pintar(){
+      pila.forEach(function(c, i){ var prof = pila.length - 1 - i; c.classList.toggle('arriba', prof === 0);
+        c.style.zIndex = 10 - prof; c.style.transform = 'translateY(' + (-prof * 12) + 'px) scale(' + (1 - prof * .05) + ')'; c.style.opacity = prof > 2 ? 0 : 1;
+        c.querySelectorAll('.ap2-sello').forEach(function(s){ s.style.opacity = 0; }); });
+      document.getElementById('ap2-y').textContent = cuenta.aprender; document.getElementById('ap2-c').textContent = cuenta.criterio; document.getElementById('ap2-n').textContent = cuenta.descartar;
+      if(!pila.length){ fin.classList.add('si');
+        document.getElementById('ap2-res').textContent = cuenta.aprender + ' aprendidas, ' + cuenta.criterio + ' como criterio y ' + cuenta.descartar + ' descartadas. En tu equipo, Finalizar lección las escribe en tu Corteza.'; }
+    }
+    function responder(r){
+      if(r === 'deshacer'){ var h = hist.pop(); if(!h) return; if(cuenta[h.r] != null) cuenta[h.r]--; pila.push(h.c); h.c.style.transition = 'none'; h.c.style.transform = SALE[h.r];
+        requestAnimationFrame(function(){ h.c.style.transition = ''; fin.classList.remove('si'); pintar(); }); return; }
+      var c = pila.pop(); if(!c) return;
+      c.style.transform = SALE[r]; c.style.opacity = 0; hist.push({ c:c, r:r }); if(cuenta[r] != null) cuenta[r]++;
+      pintar();
+    }
+    document.getElementById('ap2-btns').addEventListener('click', function(e){ var b = e.target.closest('button'); if(b) responder(b.getAttribute('data-r')); });
+    document.getElementById('ap2-otra').addEventListener('click', armar);
+    mazo.addEventListener('keydown', function(e){ var m = { ArrowRight:'aprender', ArrowLeft:'descartar', ArrowUp:'criterio', ArrowDown:'omitir' }[e.key];
+      if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') m = 'deshacer'; if(m){ e.preventDefault(); responder(m); } });
+    // Arrastre: a la derecha aprende, a la izquierda descarta, hacia arriba criterio (umbral 110 px)
+    var arr = null;
+    mazo.addEventListener('pointerdown', function(e){ var c = pila[pila.length - 1]; if(!c || !c.contains(e.target)) return;
+      arr = { c:c, x:e.clientX, y:e.clientY }; c.setPointerCapture(e.pointerId); c.style.transition = 'none'; });
+    mazo.addEventListener('pointermove', function(e){ if(!arr) return; var dx = e.clientX - arr.x, dy = e.clientY - arr.y;
+      arr.c.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + dx / 18 + 'deg)';
+      arr.c.querySelector('.y').style.opacity = Math.max(0, dx / 110); arr.c.querySelector('.n').style.opacity = Math.max(0, -dx / 110);
+      arr.c.querySelector('.c').style.opacity = Math.max(0, -dy / 110 - Math.abs(dx) / 220); });
+    mazo.addEventListener('pointerup', function(e){ if(!arr) return; var dx = e.clientX - arr.x, dy = e.clientY - arr.y, c = arr.c; arr = null; c.style.transition = '';
+      if(dx > 110) responder('aprender'); else if(dx < -110) responder('descartar'); else if(dy < -110) responder('criterio'); else pintar(); });
+    armar();
+  })();
+
+  /* Copiar los comandos de Instalar, con aviso para lectores de pantalla */
+  var estado = document.getElementById('copy-status');
+  document.querySelectorAll('.cz-cmd button[data-copy]').forEach(function(b){
+    b.addEventListener('click', function(){ var txt = b.getAttribute('data-copy'), o = b.textContent;
+      var marca = function(ok){ b.textContent = ok ? 'Copiado' : 'Selecciónalo'; b.classList.toggle('ok', ok);
+        if(estado) estado.textContent = ok ? 'Copiado: ' + txt : 'No se pudo copiar; selecciona el comando a mano.';
+        setTimeout(function(){ b.textContent = o; b.classList.remove('ok'); }, 1600); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function(){ marca(true); }, function(){ marca(false); }); else marca(false); }); });
+
+  /* ───────── 3 · Kores: el mismo módulo de identidad que usa la consola ───────── */
+  (function(){
+    var IA = window.IdentidadAgente, caja = document.getElementById('ko2'); if(!IA || !caja) return;
+    var KORES = [['brief-jira','Explora Jira en solo lectura'],['brief-outlook','Revisa Outlook en solo lectura'],['brief-teams','Busca en Teams lo que espera respuesta'],
+      ['redactor-correos','Redacta en tu voz; nunca envía'],['revisor-estimacion','Revisa tu plan como adversario'],['refutador-requerimiento','Refuta lo que va contra norma']];
+    var botones = KORES.map(function(k){
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'ko2-k'; b.setAttribute('aria-label', k[0] + ': ' + k[1] + '. Pulsa para ponerlo a trabajar');
+      var r = IA.svg({ nombre:k[0], grupo:'propios', descripcion:k[0] });
+      b.innerHTML = '<div class="eq-m" aria-hidden="true">' + r.svg + '</div><b></b><span></span><em>En espera</em>';
+      b.querySelector('b').textContent = k[0]; b.querySelector('span').textContent = k[1];
+      b.querySelectorAll('.cu,.oj').forEach(function(g){ g.style.animationDelay = '-' + ((r.semilla % 4000) / 1000) + 's'; });
+      var t = null, est = b.querySelector('em');
+      b.trabajar = function(){ clearTimeout(t); b.classList.remove('listo'); b.classList.add('trabajando'); est.textContent = 'Trabajando';
+        t = setTimeout(function(){ b.classList.remove('trabajando'); b.classList.add('listo'); est.textContent = 'Listo';
+          t = setTimeout(function(){ b.classList.remove('listo'); est.textContent = 'En espera'; }, 2200); }, 2600); };
+      b.addEventListener('click', b.trabajar); b.addEventListener('mouseenter', b.trabajar);
+      caja.appendChild(b); return b; });
+    var tuyos = document.getElementById('ko2-tuyos');
+    [['revisor-de-codigo','blue','lupa'],['master-frontend','cyan'],['redactor-de-actas','pink'],['guardian-de-secretos','green']].forEach(function(a){
+      var d = document.createElement('div'); d.className = 'eq-m'; d.title = a[0]; d.innerHTML = IA.svg({ nombre:a[0], grupo:'mios', color:a[1], accesorio:a[2] }).svg; tuyos.insertBefore(d, tuyos.firstChild); });
+    // Mientras la sección está a la vista, un Kore distinto se pone a trabajar cada pocos segundos.
+    var vivo = null;
+    if(!reduce) vista(caja, function(v){ clearInterval(vivo); if(v){ vivo = setInterval(function(){
+      var libres = botones.filter(function(b){ return !b.classList.contains('trabajando'); }); if(libres.length) libres[Math.floor(Math.random() * libres.length)].trabajar(); }, 1800); } });
+  })();
 })();
 </script>
-<script src="brand/red-neuronal.js"></script>
 <script>
 (function(){
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;

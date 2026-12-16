@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <defs><linearGradient id="kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs>
+  <defs><linearGradient id="kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#00BCD4"/></linearGradient></defs>
   <rect width="1024" height="1024" rx="224" fill="#000000"/>
   <!-- Versión para 16-32 px: trazo más grueso y espiral interior más abierta. Órbita en degradado de cian a cian, núcleo Cloud Dancer -->
   <path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615"

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="comando-build" content="/consola">
 <title>Korteza — Consola (demostración)</title>
-<!--kz-marca:favicon--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E %3Cdefs%3E%3ClinearGradient id='kz-o' x1='180' y1='260' x2='860' y2='840' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232DDCEB'/%3E%3Cstop offset='1' stop-color='%2312B3C4'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='1024' height='1024' rx='224' fill='%23000000'/%3E %3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615' fill='none' stroke='url(%23kz-o)' stroke-width='112' stroke-linecap='round'/%3E %3Ccircle cx='727' cy='345' r='76' fill='%23F0EEE9'/%3E %3C/svg%3E"><!--/kz-marca:favicon-->
+<!--kz-marca:favicon--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E %3Cdefs%3E%3ClinearGradient id='kz-o' x1='180' y1='260' x2='860' y2='840' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2300E5FF'/%3E%3Cstop offset='1' stop-color='%2300BCD4'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='1024' height='1024' rx='224' fill='%23000000'/%3E %3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615' fill='none' stroke='url(%23kz-o)' stroke-width='112' stroke-linecap='round'/%3E %3Ccircle cx='727' cy='345' r='76' fill='%23F0EEE9'/%3E %3C/svg%3E"><!--/kz-marca:favicon-->
 <!-- Tema antes de pintar. Prioridad: ?tema=claro|oscuro en la dirección (no se guarda; lo usa la landing en su iframe)
      > la elección guardada con el interruptor (kz-consola-tema) > la preferencia del sistema (prefers-color-scheme). -->
 <script>(function(){var d=document.documentElement,q=/[?&]tema=(claro|oscuro|light|dark)\b/.exec(location.search),g=null;try{g=localStorage.getItem('kz-consola-tema');}catch(_){}if(g!=='light'&&g!=='dark')g=null;var t=q?(/^(claro|light)$/.test(q[1])?'light':'dark'):g?g:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light')d.setAttribute('data-theme','light');d.setAttribute('data-kz-tema-origen',q?'url':g?'guardado':'sistema');})();</script>
@@ -47,7 +47,7 @@
   --kz-line: #262628;         /* bordes y divisores */
   --kz-cloud: #F0EEE9;        /* texto · Cloud Dancer (PANTONE 11-4201), nunca blanco puro */
   --kz-muted: #A8A59E;        /* texto secundario */
-  --kz-cyan: #2DDCEB;         /* el único color de actividad: lo que se enciende, la acción principal, el foco */
+  --kz-cyan: #00E5FF;         /* el único color de actividad: lo que se enciende, la acción principal, el foco */
   --kz-on-cyan: #000000;      /* texto sobre el cian: siempre negro */
 
   /* Base · modo claro */
@@ -61,7 +61,7 @@
 
   /* Degradado del logo: SOLO en la órbita del isotipo, dos paradas cercanas de cian (nunca hacia azul ni violeta).
      Botones, texto, fondos, bordes y la red van en cian sólido. */
-  --kz-logo-gradient: linear-gradient(135deg, #2DDCEB 0%, #12B3C4 100%);        /* 12,55:1 a 8,27:1 sobre negro */
+  --kz-logo-gradient: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%);        /* 13,1:1 a 9,4:1 sobre negro */
   --kz-logo-gradient-light: linear-gradient(135deg, #0B6C77 0%, #085A63 100%);  /* 5,29:1 a 6,83:1 sobre Cloud Dancer */
 
   /* Funcionales · oscuro */
@@ -103,7 +103,7 @@
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
-  --kz-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --kz-font-ui: "Ubuntu", "Segoe UI", system-ui, sans-serif;
   --kz-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 }
 
@@ -120,7 +120,7 @@
 
 :root {
   /* ---- Escalas de color (400 = token oscuro, 700 = token claro) ---- */
-  --kz-cyan-50: #EAFCFD; --kz-cyan-100: #D1F7FB; --kz-cyan-200: #A7F0F7; --kz-cyan-300: #6CE6F1; --kz-cyan-400: #2DDCEB;
+  --kz-cyan-50: #EAFCFD; --kz-cyan-100: #D1F7FB; --kz-cyan-200: #A7F0F7; --kz-cyan-300: #66EFFF; --kz-cyan-400: #00E5FF;
   --kz-cyan-500: #22B7C4; --kz-cyan-600: #16919E; --kz-cyan-700: #0B6C77; --kz-cyan-800: #084E56; --kz-cyan-900: #053439;
   --kz-neutral-50: #F7F6F3; --kz-neutral-100: #F0EEE9; --kz-neutral-200: #DDD8CD; --kz-neutral-300: #C4C0B7; --kz-neutral-400: #A8A59E;
   --kz-neutral-500: #8A8780; --kz-neutral-600: #6E6B65; --kz-neutral-700: #55524C; --kz-neutral-800: #262628; --kz-neutral-900: #0E0E0F;
@@ -184,7 +184,7 @@
   --kz-c-accent: var(--kz-cyan);
   --kz-c-accent-hover: var(--kz-cyan-300);       /* al pasar: el cian se aclara (texto negro 14,23:1) */
   --kz-c-accent-pressed: var(--kz-cyan-500);
-  --kz-c-brand-subtle: rgba(45, 220, 235, .12);
+  --kz-c-brand-subtle: rgba(0, 229, 255, .12);
   --kz-c-mark-orbit: url(#kz-mark-og);          /* degradado del logo (lo define korteza.js) */
   --kz-c-mark-dot: var(--kz-cloud);
   --kz-c-success: var(--kz-success); --kz-c-success-subtle: rgba(95, 212, 154, .12); --kz-c-success-text: var(--kz-success);
@@ -194,15 +194,16 @@
   --kz-c-focus: var(--kz-cyan);
   /* Color por tema: identidad de cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete, numeral).
      Nunca acción, enlace, foco ni estado. */
-  --kz-c-tema-operacion: var(--kz-lobe-entorno);       /* naranja */
-  --kz-c-tema-ingenieria: var(--kz-lobe-backend);      /* azul */
-  --kz-c-tema-saber: var(--kz-lobe-frontend);          /* violeta */
-  --kz-c-tema-ajustes: var(--kz-lobe-pruebas);         /* verde */
-  --kz-c-tema-seguridad: var(--kz-lobe-seguridad);     /* rosa: principio, guardia y privacidad */
-  --kz-c-tema-consola: var(--kz-lobe-arquitectura);    /* celeste */
-  --kz-c-tema-kores: var(--kz-lobe-bd);                /* amarillo: el equipo de Kores */
-  --kz-c-tema-novedades: var(--kz-lobe-git);           /* lila */
-  --kz-c-tema-corteza: var(--kz-lobe-metodo);          /* turquesa: la familia Korteza de Kores y Método */
+  /* Un solo acento: toda sección usa el cian. Los colores de lóbulo quedan solo en la Corteza. */
+  --kz-c-tema-operacion: var(--kz-cyan);
+  --kz-c-tema-ingenieria: var(--kz-cyan);
+  --kz-c-tema-saber: var(--kz-cyan);
+  --kz-c-tema-ajustes: var(--kz-cyan);
+  --kz-c-tema-seguridad: var(--kz-cyan);
+  --kz-c-tema-consola: var(--kz-cyan);
+  --kz-c-tema-kores: var(--kz-cyan);
+  --kz-c-tema-novedades: var(--kz-cyan);
+  --kz-c-tema-corteza: var(--kz-cyan);
   --kz-c-danger-bg: var(--kz-critical-700); --kz-c-danger-bg-hover: var(--kz-critical-800); --kz-c-danger-bg-pressed: var(--kz-critical-900);
   --kz-c-disabled-bg: #1A1A1B;
   --kz-c-code-bg: #0A0A0B;
@@ -240,15 +241,15 @@
   --kz-c-info: var(--kz-info-deep); --kz-c-info-subtle: var(--kz-info-50); --kz-c-info-text: var(--kz-info-deep);
   --kz-c-focus: var(--kz-cyan-deep);
   /* Color por tema en claro: la versión profunda de cada tono, AA como texto sobre Cloud Dancer y sobre blanco */
-  --kz-c-tema-operacion: var(--kz-lobe-entorno-deep);
-  --kz-c-tema-ingenieria: var(--kz-lobe-backend-deep);
-  --kz-c-tema-saber: var(--kz-lobe-frontend-deep);
-  --kz-c-tema-ajustes: var(--kz-lobe-pruebas-deep);
-  --kz-c-tema-seguridad: var(--kz-lobe-seguridad-deep);
-  --kz-c-tema-consola: var(--kz-lobe-arquitectura-deep);
-  --kz-c-tema-kores: var(--kz-lobe-bd-deep);
-  --kz-c-tema-novedades: var(--kz-lobe-git-deep);
-  --kz-c-tema-corteza: var(--kz-lobe-metodo-deep);
+  --kz-c-tema-operacion: var(--kz-cyan-deep);
+  --kz-c-tema-ingenieria: var(--kz-cyan-deep);
+  --kz-c-tema-saber: var(--kz-cyan-deep);
+  --kz-c-tema-ajustes: var(--kz-cyan-deep);
+  --kz-c-tema-seguridad: var(--kz-cyan-deep);
+  --kz-c-tema-consola: var(--kz-cyan-deep);
+  --kz-c-tema-kores: var(--kz-cyan-deep);
+  --kz-c-tema-novedades: var(--kz-cyan-deep);
+  --kz-c-tema-corteza: var(--kz-cyan-deep);
   --kz-c-disabled-bg: #E6E2D9;
   --kz-c-code-bg: var(--kz-neutral-50);
   --kz-shadow-1: none;
@@ -1184,7 +1185,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .hoy-prio>:not(.kz-red-bg){position:relative;z-index:1;max-width:min(62ch,64%)}
   .hoy-prio.vieja{border-color:color-mix(in srgb,var(--kz-c-warning) 45%,transparent)}
   .hoy-prio .k{font:var(--kz-text-caption);color:var(--kz-c-text-2)}
-  .hoy-prio .v{font:500 var(--kz-fs-xl)/1.15 var(--kz-font-display);margin-top:8px}
+  .hoy-prio .v{font:500 var(--kz-fs-l)/1.35 var(--kz-font-display);margin-top:8px}
   @media (max-width:700px){ .hoy-prio>:not(.kz-red-bg){max-width:none} .hoy-prio .hoy-red{opacity:.45} }
   .hoy-prio .note{font-size:var(--kz-fs-s);color:var(--kz-c-text-2);margin-top:6px;line-height:1.5}
   .hoy-prio.vieja .note{color:var(--kz-c-warning-text)}
@@ -1204,7 +1205,7 @@ details.kz-code .kz-code__copy { top: 52px; }
   .hoy-nums button[aria-pressed="true"]{border-color:var(--kz-c-text);background:var(--kz-c-hover)}
   .hoy-nums button:focus-visible{outline:2px solid var(--kz-c-focus);outline-offset:2px}
   .hoy-nums .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-  .hoy-nums .v{font:500 var(--kz-fs-xl)/1 var(--kz-font-display);margin-top:6px;font-variant-numeric:tabular-nums}
+  .hoy-nums .v{font:500 24px/1.1 var(--kz-font-display);margin-top:6px;font-variant-numeric:tabular-nums}
   .hoy-nums .note{font-size:var(--kz-fs-xs);color:var(--kz-c-text-2);margin-top:5px}
   .hoy-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-top:4px}
   #hoy-c{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1567,7 +1568,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 </style>
 </head>
 <body>
-<!--kz-marca:isotipo--><svg class="kz-iso-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="kz-iso-oscuro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-oscuro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-oscuro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></symbol><symbol id="kz-iso-claro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-claro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B6C77"/><stop offset="1" stop-color="#085A63"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-claro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#F0EEE9"/><circle cx="727" cy="345" r="62" fill="#121212"/></symbol></svg><!--/kz-marca:isotipo-->
+<!--kz-marca:isotipo--><svg class="kz-iso-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="kz-iso-oscuro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-oscuro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#00BCD4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-oscuro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></symbol><symbol id="kz-iso-claro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-claro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B6C77"/><stop offset="1" stop-color="#085A63"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-claro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#F0EEE9"/><circle cx="727" cy="345" r="62" fill="#121212"/></symbol></svg><!--/kz-marca:isotipo-->
 <!--kz-marca:red--><script>/* Copia de brand/red-neuronal.js: se regenera con scripts/sincronizar-marca.js */
 /* KORTEZA · red-neuronal.js — motivo de fondo de la marca, sin dependencias.
    Dibuja en un <svg data-kz-red> una red de neuronas sobria y determinista (semilla fija): núcleos pequeños
@@ -1731,7 +1732,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 
     /* 4) Actividad: unas pocas sinapsis cercanas en cian sólido, sin resplandor */
     var cand = drawn.filter(function (o) { return o.ax.a.z > 0.42 && o.ax.b.z > 0.35; });
-    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#2DDCEB)' });
+    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#00E5FF)' });
     svg.appendChild(on);
     var lit = [];
     for (var q = 0; q < nActive && cand.length; q++) {
@@ -1739,7 +1740,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       var w2 = (0.5 + 0.6 * s.z) * Math.min(1, scale);
       on.appendChild(el('path', { d: pick.p.d, 'stroke-width': f(w2 * 100) / 100, 'stroke-opacity': '.28' }));
       on.appendChild(el('circle', { cx: f(pick.p.ex), cy: f(pick.p.ey), r: f(Math.max(1.2, (0.9 + 1.5 * B.z) * scale * 0.9) * 10) / 10, stroke: 'none',
-        style: 'fill:var(--kz-red-on,#2DDCEB)' }));
+        style: 'fill:var(--kz-red-on,#00E5FF)' }));
       lit.push({ p: pick.p, w: w2 });
     }
     /* 5) Un solo pulso lento por el axón encendido más largo (solo con data-pulse) */
@@ -1990,7 +1991,8 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     document.getElementById('n-venc-note').textContent=venc.length?`el más viejo, hace ${viejo} d`:'nada vencido';
     set('n-n3',its.filter(i=>i.nivel>=3).length); set('n-todo',its.length);
     const sinP=its.filter(i=>byId[i.cli]&&byId[i.cli].scope==='both').length;
-    document.getElementById('n-todo-note').textContent=`en ${new Set(its.map(i=>i.cli)).size} proyectos`+(sinP?` · ${sinP} sin proyecto (se ven en ambos ámbitos)`:'');
+    const nPr=new Set(its.map(i=>i.cli).filter(c=>c&&!(byId[c]&&byId[c].scope==='both'))).size;
+    document.getElementById('n-todo-note').textContent=[nPr?`en ${nPr} ${nPr===1?'proyecto':'proyectos'}`:'',sinP?`${sinP} sin proyecto (se ven en ambos ámbitos)`:''].filter(Boolean).join(' · ');
     const lista=its.filter(i=>pasa(i,filtroHoy)).sort((a,b)=>peso(b)-peso(a));
     const tope=filtroHoy==='todo'?12:lista.length;
     document.getElementById('hoy-h').textContent={todo:'Lo que pide atención',hoy:'Vence hoy',vencido:'Vencidos',n3:'Nivel 3'}[filtroHoy];
@@ -2543,9 +2545,21 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       const t=ts*.001,dt=Math.min(.05,(ts-last)/1000||0);last=ts;
       c2.clearRect(0,0,W,H);chips2=[];
       const {cx:X,cy:Y,rx,ry}=G;
-      // silueta: dos hemisferios + circunvoluciones, en líneas finas del color del texto (sin halo)
-      c2.strokeStyle=COL.ink+'29';c2.lineWidth=1.2;c2.beginPath();c2.ellipse(X,Y,rx,ry,0,0,7);c2.stroke();
-      c2.strokeStyle=COL.ink+'0F';c2.lineWidth=1;
+      // silueta: el contorno toma el color de cada lóbulo según su lado (degradado cónico); las circunvoluciones,
+      // líneas finas del color del texto (sin halo)
+      if(!G.borde){
+        let g=null;
+        if(c2.createConicGradient){
+          const paradas=Object.values(TEMAS).filter(tm=>Math.hypot(tm.x,tm.y)>.2)
+            .map(tm=>({a:((Math.atan2(tm.y*ry,tm.x*rx)/(Math.PI*2))+1)%1,col:tm.col})).sort((p,q)=>p.a-q.a);
+          // el degradado arranca en el primer lóbulo y cierra en él, para que no haya salto al dar la vuelta
+          if(paradas.length>1){const a0=paradas[0].a;g=c2.createConicGradient(a0*Math.PI*2,X,Y);
+            paradas.forEach(p=>g.addColorStop(p.a-a0,p.col));g.addColorStop(1,paradas[0].col);}
+        }
+        G.borde=g||COL.core;
+      }
+      c2.globalAlpha=.6;c2.strokeStyle=G.borde;c2.lineWidth=1.6;c2.beginPath();c2.ellipse(X,Y,rx,ry,0,0,7);c2.stroke();c2.globalAlpha=1;
+      c2.strokeStyle=COL.ink+'1C';c2.lineWidth=1;
       for(let k=1;k<=4;k++){c2.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.05){const w=1+Math.sin(a*9+k*1.7)*.035;const px=X+Math.cos(a)*rx*(k/5)*w,py=Y+Math.sin(a)*ry*(k/5)*w;a===0?c2.moveTo(px,py):c2.lineTo(px,py);}c2.stroke();}
       c2.strokeStyle=COL.ink+'1A';c2.beginPath();c2.moveTo(X,Y-ry);c2.bezierCurveTo(X-8,Y-ry*.3,X+8,Y+ry*.3,X,Y+ry);c2.stroke();
       // onda al cambiar de ámbito
@@ -2566,12 +2580,17 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
         const va=visible(e.a),vb=visible(e.b);const conFoco=foco&&(e.a===foco||e.b===foco);
         const mx=(e.a.bx+e.b.bx)/2+(Y-(e.a.by+e.b.by)/2)*.12,my=(e.a.by+e.b.by)/2+((e.a.bx+e.b.bx)/2-X)*.12;
         const prop=e.a.estado==='propuesta'||e.b.estado==='propuesta';
-        c2.globalAlpha=conFoco?.75:(va&&vb?(prop?.07:.14):.03);
-        c2.strokeStyle=conFoco?COL.core:COL.personal;c2.lineWidth=conFoco?1.4:1;
+        // cada sinapsis lleva el color de sus lóbulos (degradado si une dos); con foco, cian
+        if(!e.g||e.gG!==G){const ca=TEMAS[temaDe(e.a)].col,cb=TEMAS[temaDe(e.b)].col;
+          if(ca===cb)e.g=ca;else{e.g=c2.createLinearGradient(e.a.bx,e.a.by,e.b.bx,e.b.by);e.g.addColorStop(0,ca);e.g.addColorStop(1,cb);}e.gG=G;}
+        c2.globalAlpha=conFoco?.9:(va&&vb?(prop?.2:.38):.05);
+        c2.strokeStyle=conFoco?COL.core:e.g;c2.lineWidth=conFoco?1.6:1.1;
         if(prop)c2.setLineDash([2,4]);c2.beginPath();c2.moveTo(e.a.bx,e.a.by);c2.quadraticCurveTo(mx,my,e.b.bx,e.b.by);c2.stroke();c2.setLineDash([]);
         if(e.hot>0&&!reduce){e.p+=dt*.9;if(e.p>1){e.hot-=.5;e.p=0;const dest=e.dir>0?e.b:e.a;dest.glow=Math.max(dest.glow||0,.7);}
+          // el pulso viaja por la sinapsis con el color del lóbulo de donde sale, con estela suave (como en la 3.17)
           const p=e.dir>0?e.p:1-e.p,q=1-p;const px=q*q*e.a.bx+2*q*p*mx+p*p*e.b.bx,py=q*q*e.a.by+2*q*p*my+p*p*e.b.by;
-          c2.globalAlpha=.95;c2.fillStyle=COL.core;c2.beginPath();c2.arc(px,py,2,0,7);c2.fill();c2.shadowBlur=0;}
+          const pc=TEMAS[temaDe(e.dir>0?e.a:e.b)].col;
+          c2.globalAlpha=va&&vb?.95:.15;c2.fillStyle=pc;c2.shadowBlur=10;c2.shadowColor=pc;c2.beginPath();c2.arc(px,py,2,0,7);c2.fill();c2.shadowBlur=0;}
       });
       // actividad espontánea: de vez en cuando una lección se enciende sola
       if(!reduce&&vig.length&&Math.random()<dt*1.4)fire(vig[Math.floor(Math.random()*vig.length)],.8);
@@ -2579,13 +2598,15 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       for(const n of vig){
         const t2=TEMAS[temaDe(n)];const vis=visible(n);const g=n.glow||0;n.glow=Math.max(0,g-dt*.8);
         const x=reduce?n.bx:n.bx+Math.cos(t*.6+n.by*.05)*1.2,y=reduce?n.by:n.by+Math.sin(t*.7+n.bx*.05)*1.2;n._sx=x;n._sy=y;
-        const a=vis?1:.1,r=n.r*(1+g*.5);
-        // la neurona que se enciende pasa a cian sólido; en reposo, el color del texto tenue (sin halo)
-        const nc=g>.2?COL.core:t2.col;c2.globalAlpha=g>.2?a:a*.78;
+        const a=vis?1:.1,r=n.r;
+        // la neurona siempre conserva el color de su lóbulo; al encenderse solo se aviva su halo (sin cambiar de color,
+        // sin crecer ni anillos), como en la 3.17
+        const nc=t2.col;
+        if(!reduce){const gr=c2.createRadialGradient(x,y,0,x,y,r*3.2);gr.addColorStop(0,nc+(g>.2?'99':'40'));gr.addColorStop(1,nc+'00');
+          c2.globalAlpha=a;c2.fillStyle=gr;c2.beginPath();c2.arc(x,y,r*3.2,0,7);c2.fill();}
+        c2.globalAlpha=a*(.78+g*.22);
         if(n.nivel==='criterio'){c2.strokeStyle=nc;c2.lineWidth=1.6;c2.beginPath();c2.arc(x,y,r,0,7);c2.stroke();}
-        else{c2.fillStyle=nc;c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();}
-        // encendida: anillo Cloud Dancer de 1,5 px, para que no se confunda con el color de Método
-        if(g>.2){c2.globalAlpha=a;c2.strokeStyle=COL.ink;c2.lineWidth=1.5;c2.beginPath();c2.arc(x,y,r+2.5,0,7);c2.stroke();}
+        else{c2.fillStyle=nc;if(!reduce){c2.shadowBlur=6+g*12;c2.shadowColor=nc;}c2.beginPath();c2.arc(x,y,r,0,7);c2.fill();c2.shadowBlur=0;}
         c2.globalAlpha=a;
         if(n.versiones){const a0=reduce?0:t*.8;c2.globalAlpha=a*.5;c2.strokeStyle=t2.col;c2.lineWidth=.8;c2.beginPath();c2.arc(x,y,r+3.2,a0,a0+Math.PI*1.2);c2.stroke();}
         if(n===sel){c2.globalAlpha=1;c2.strokeStyle=COL.ink;c2.lineWidth=1.4;c2.beginPath();c2.arc(x,y,r+6,0,7);c2.stroke();}

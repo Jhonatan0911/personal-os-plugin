@@ -1,7 +1,7 @@
 {
   "name": "personal-os",
   "displayName": "Korteza — Chief of Staff",
-  "version": "6.1.5",
+  "version": "6.2.0",
   "description": "Korteza (antes Personal OS): 24 skills para Claude Code enfocadas en productividad, trabajo y rendimiento, con memoria persistente que aprende contigo (bitácora, corteza de lecciones y sueño semanal). Brief diario, compromisos punto por punto, sprints, PRs, horas trazables y status del equipo sobre Jira, Outlook y Teams.",
   "author": {
     "name": "Jhonatan Piña"

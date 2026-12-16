@@ -160,7 +160,7 @@
 
     /* 4) Actividad: unas pocas sinapsis cercanas en cian sólido, sin resplandor */
     var cand = drawn.filter(function (o) { return o.ax.a.z > 0.42 && o.ax.b.z > 0.35; });
-    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#2DDCEB)' });
+    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#00E5FF)' });
     svg.appendChild(on);
     var lit = [];
     for (var q = 0; q < nActive && cand.length; q++) {
@@ -168,7 +168,7 @@
       var w2 = (0.5 + 0.6 * s.z) * Math.min(1, scale);
       on.appendChild(el('path', { d: pick.p.d, 'stroke-width': f(w2 * 100) / 100, 'stroke-opacity': '.28' }));
       on.appendChild(el('circle', { cx: f(pick.p.ex), cy: f(pick.p.ey), r: f(Math.max(1.2, (0.9 + 1.5 * B.z) * scale * 0.9) * 10) / 10, stroke: 'none',
-        style: 'fill:var(--kz-red-on,#2DDCEB)' }));
+        style: 'fill:var(--kz-red-on,#00E5FF)' }));
       lit.push({ p: pick.p, w: w2 });
     }
     /* 5) Un solo pulso lento por el axón encendido más largo (solo con data-pulse) */

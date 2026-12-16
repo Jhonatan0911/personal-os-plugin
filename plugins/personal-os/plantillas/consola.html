@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="comando-build" content="__COMANDO_BUILD__">
 <title>Korteza — Consola</title>
-<!--kz-marca:favicon--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E %3Cdefs%3E%3ClinearGradient id='kz-o' x1='180' y1='260' x2='860' y2='840' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232DDCEB'/%3E%3Cstop offset='1' stop-color='%2312B3C4'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='1024' height='1024' rx='224' fill='%23000000'/%3E %3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615' fill='none' stroke='url(%23kz-o)' stroke-width='112' stroke-linecap='round'/%3E %3Ccircle cx='727' cy='345' r='76' fill='%23F0EEE9'/%3E %3C/svg%3E"><!--/kz-marca:favicon-->
+<!--kz-marca:favicon--><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E %3Cdefs%3E%3ClinearGradient id='kz-o' x1='180' y1='260' x2='860' y2='840' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2300E5FF'/%3E%3Cstop offset='1' stop-color='%2300BCD4'/%3E%3C/linearGradient%3E%3C/defs%3E %3Crect width='1024' height='1024' rx='224' fill='%23000000'/%3E %3Cpath d='M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 530 380 470 470 475 C560 480 610 545 585 615' fill='none' stroke='url(%23kz-o)' stroke-width='112' stroke-linecap='round'/%3E %3Ccircle cx='727' cy='345' r='76' fill='%23F0EEE9'/%3E %3C/svg%3E"><!--/kz-marca:favicon-->
 <!-- Tema antes de pintar. Prioridad: ?tema=claro|oscuro en la dirección (no se guarda; lo usa la landing en su iframe)
      > la elección guardada con el interruptor (kz-consola-tema) > la preferencia del sistema (prefers-color-scheme). -->
 <script>(function(){var d=document.documentElement,q=/[?&]tema=(claro|oscuro|light|dark)\b/.exec(location.search),g=null;try{g=localStorage.getItem('kz-consola-tema');}catch(_){}if(g!=='light'&&g!=='dark')g=null;var t=q?(/^(claro|light)$/.test(q[1])?'light':'dark'):g?g:(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');if(t==='light')d.setAttribute('data-theme','light');d.setAttribute('data-kz-tema-origen',q?'url':g?'guardado':'sistema');})();</script>
@@ -47,7 +47,7 @@
   --kz-line: #262628;         /* bordes y divisores */
   --kz-cloud: #F0EEE9;        /* texto · Cloud Dancer (PANTONE 11-4201), nunca blanco puro */
   --kz-muted: #A8A59E;        /* texto secundario */
-  --kz-cyan: #2DDCEB;         /* el único color de actividad: lo que se enciende, la acción principal, el foco */
+  --kz-cyan: #00E5FF;         /* el único color de actividad: lo que se enciende, la acción principal, el foco */
   --kz-on-cyan: #000000;      /* texto sobre el cian: siempre negro */
 
   /* Base · modo claro */
@@ -61,7 +61,7 @@
 
   /* Degradado del logo: SOLO en la órbita del isotipo, dos paradas cercanas de cian (nunca hacia azul ni violeta).
      Botones, texto, fondos, bordes y la red van en cian sólido. */
-  --kz-logo-gradient: linear-gradient(135deg, #2DDCEB 0%, #12B3C4 100%);        /* 12,55:1 a 8,27:1 sobre negro */
+  --kz-logo-gradient: linear-gradient(135deg, #00E5FF 0%, #00BCD4 100%);        /* 13,1:1 a 9,4:1 sobre negro */
   --kz-logo-gradient-light: linear-gradient(135deg, #0B6C77 0%, #085A63 100%);  /* 5,29:1 a 6,83:1 sobre Cloud Dancer */
 
   /* Funcionales · oscuro */
@@ -103,7 +103,7 @@
   /* Tipografía: Ubuntu (títulos y logotipo, 300/400/500/700), Inter (interfaz), JetBrains Mono (datos y código).
      Los archivos van empaquetados en fonts/fonts.css, sin red. */
   --kz-font-display: "Ubuntu", "Segoe UI", system-ui, sans-serif;
-  --kz-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --kz-font-ui: "Ubuntu", "Segoe UI", system-ui, sans-serif;
   --kz-font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 }
 
@@ -120,7 +120,7 @@
 
 :root {
   /* ---- Escalas de color (400 = token oscuro, 700 = token claro) ---- */
-  --kz-cyan-50: #EAFCFD; --kz-cyan-100: #D1F7FB; --kz-cyan-200: #A7F0F7; --kz-cyan-300: #6CE6F1; --kz-cyan-400: #2DDCEB;
+  --kz-cyan-50: #EAFCFD; --kz-cyan-100: #D1F7FB; --kz-cyan-200: #A7F0F7; --kz-cyan-300: #66EFFF; --kz-cyan-400: #00E5FF;
   --kz-cyan-500: #22B7C4; --kz-cyan-600: #16919E; --kz-cyan-700: #0B6C77; --kz-cyan-800: #084E56; --kz-cyan-900: #053439;
   --kz-neutral-50: #F7F6F3; --kz-neutral-100: #F0EEE9; --kz-neutral-200: #DDD8CD; --kz-neutral-300: #C4C0B7; --kz-neutral-400: #A8A59E;
   --kz-neutral-500: #8A8780; --kz-neutral-600: #6E6B65; --kz-neutral-700: #55524C; --kz-neutral-800: #262628; --kz-neutral-900: #0E0E0F;
@@ -184,7 +184,7 @@
   --kz-c-accent: var(--kz-cyan);
   --kz-c-accent-hover: var(--kz-cyan-300);       /* al pasar: el cian se aclara (texto negro 14,23:1) */
   --kz-c-accent-pressed: var(--kz-cyan-500);
-  --kz-c-brand-subtle: rgba(45, 220, 235, .12);
+  --kz-c-brand-subtle: rgba(0, 229, 255, .12);
   --kz-c-mark-orbit: url(#kz-mark-og);          /* degradado del logo (lo define korteza.js) */
   --kz-c-mark-dot: var(--kz-cloud);
   --kz-c-success: var(--kz-success); --kz-c-success-subtle: rgba(95, 212, 154, .12); --kz-c-success-text: var(--kz-success);
@@ -194,15 +194,16 @@
   --kz-c-focus: var(--kz-cyan);
   /* Color por tema: identidad de cada experiencia y sección (ícono, antetítulo, barra, viñeta, filete, numeral).
      Nunca acción, enlace, foco ni estado. */
-  --kz-c-tema-operacion: var(--kz-lobe-entorno);       /* naranja */
-  --kz-c-tema-ingenieria: var(--kz-lobe-backend);      /* azul */
-  --kz-c-tema-saber: var(--kz-lobe-frontend);          /* violeta */
-  --kz-c-tema-ajustes: var(--kz-lobe-pruebas);         /* verde */
-  --kz-c-tema-seguridad: var(--kz-lobe-seguridad);     /* rosa: principio, guardia y privacidad */
-  --kz-c-tema-consola: var(--kz-lobe-arquitectura);    /* celeste */
-  --kz-c-tema-kores: var(--kz-lobe-bd);                /* amarillo: el equipo de Kores */
-  --kz-c-tema-novedades: var(--kz-lobe-git);           /* lila */
-  --kz-c-tema-corteza: var(--kz-lobe-metodo);          /* turquesa: la familia Korteza de Kores y Método */
+  /* Un solo acento: toda sección usa el cian. Los colores de lóbulo quedan solo en la Corteza. */
+  --kz-c-tema-operacion: var(--kz-cyan);
+  --kz-c-tema-ingenieria: var(--kz-cyan);
+  --kz-c-tema-saber: var(--kz-cyan);
+  --kz-c-tema-ajustes: var(--kz-cyan);
+  --kz-c-tema-seguridad: var(--kz-cyan);
+  --kz-c-tema-consola: var(--kz-cyan);
+  --kz-c-tema-kores: var(--kz-cyan);
+  --kz-c-tema-novedades: var(--kz-cyan);
+  --kz-c-tema-corteza: var(--kz-cyan);
   --kz-c-danger-bg: var(--kz-critical-700); --kz-c-danger-bg-hover: var(--kz-critical-800); --kz-c-danger-bg-pressed: var(--kz-critical-900);
   --kz-c-disabled-bg: #1A1A1B;
   --kz-c-code-bg: #0A0A0B;
@@ -240,15 +241,15 @@
   --kz-c-info: var(--kz-info-deep); --kz-c-info-subtle: var(--kz-info-50); --kz-c-info-text: var(--kz-info-deep);
   --kz-c-focus: var(--kz-cyan-deep);
   /* Color por tema en claro: la versión profunda de cada tono, AA como texto sobre Cloud Dancer y sobre blanco */
-  --kz-c-tema-operacion: var(--kz-lobe-entorno-deep);
-  --kz-c-tema-ingenieria: var(--kz-lobe-backend-deep);
-  --kz-c-tema-saber: var(--kz-lobe-frontend-deep);
-  --kz-c-tema-ajustes: var(--kz-lobe-pruebas-deep);
-  --kz-c-tema-seguridad: var(--kz-lobe-seguridad-deep);
-  --kz-c-tema-consola: var(--kz-lobe-arquitectura-deep);
-  --kz-c-tema-kores: var(--kz-lobe-bd-deep);
-  --kz-c-tema-novedades: var(--kz-lobe-git-deep);
-  --kz-c-tema-corteza: var(--kz-lobe-metodo-deep);
+  --kz-c-tema-operacion: var(--kz-cyan-deep);
+  --kz-c-tema-ingenieria: var(--kz-cyan-deep);
+  --kz-c-tema-saber: var(--kz-cyan-deep);
+  --kz-c-tema-ajustes: var(--kz-cyan-deep);
+  --kz-c-tema-seguridad: var(--kz-cyan-deep);
+  --kz-c-tema-consola: var(--kz-cyan-deep);
+  --kz-c-tema-kores: var(--kz-cyan-deep);
+  --kz-c-tema-novedades: var(--kz-cyan-deep);
+  --kz-c-tema-corteza: var(--kz-cyan-deep);
   --kz-c-disabled-bg: #E6E2D9;
   --kz-c-code-bg: var(--kz-neutral-50);
   --kz-shadow-1: none;
@@ -1567,7 +1568,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 </style>
 </head>
 <body>
-<!--kz-marca:isotipo--><svg class="kz-iso-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="kz-iso-oscuro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-oscuro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2DDCEB"/><stop offset="1" stop-color="#12B3C4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-oscuro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></symbol><symbol id="kz-iso-claro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-claro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B6C77"/><stop offset="1" stop-color="#085A63"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-claro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#F0EEE9"/><circle cx="727" cy="345" r="62" fill="#121212"/></symbol></svg><!--/kz-marca:isotipo-->
+<!--kz-marca:isotipo--><svg class="kz-iso-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="kz-iso-oscuro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-oscuro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00E5FF"/><stop offset="1" stop-color="#00BCD4"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-oscuro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#000000"/><circle cx="727" cy="345" r="62" fill="#F0EEE9"/></symbol><symbol id="kz-iso-claro" viewBox="0 0 1024 1024"><defs><linearGradient id="kz-iso-claro-kz-o" x1="180" y1="260" x2="860" y2="840" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0B6C77"/><stop offset="1" stop-color="#085A63"/></linearGradient></defs><path d="M205 660 C196 440 370 285 555 284 C690 283 790 350 830 450 C880 590 800 760 625 800 C455 840 300 760 292 630 C285 515 385 438 478 440 C575 442 640 525 602 612 L582 646"fill="none" stroke="url(#kz-iso-claro-kz-o)" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="727" cy="345" r="78" fill="#F0EEE9"/><circle cx="727" cy="345" r="62" fill="#121212"/></symbol></svg><!--/kz-marca:isotipo-->
 <!--kz-marca:red--><script>/* Copia de brand/red-neuronal.js: se regenera con scripts/sincronizar-marca.js */
 /* KORTEZA · red-neuronal.js — motivo de fondo de la marca, sin dependencias.
    Dibuja en un <svg data-kz-red> una red de neuronas sobria y determinista (semilla fija): núcleos pequeños
@@ -1731,7 +1732,7 @@ details.kz-code .kz-code__copy { top: 52px; }
 
     /* 4) Actividad: unas pocas sinapsis cercanas en cian sólido, sin resplandor */
     var cand = drawn.filter(function (o) { return o.ax.a.z > 0.42 && o.ax.b.z > 0.35; });
-    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#2DDCEB)' });
+    var on = el('g', { fill: 'none', 'stroke-linecap': 'round', style: 'stroke:var(--kz-red-on,#00E5FF)' });
     svg.appendChild(on);
     var lit = [];
     for (var q = 0; q < nActive && cand.length; q++) {
@@ -1739,7 +1740,7 @@ details.kz-code .kz-code__copy { top: 52px; }
       var w2 = (0.5 + 0.6 * s.z) * Math.min(1, scale);
       on.appendChild(el('path', { d: pick.p.d, 'stroke-width': f(w2 * 100) / 100, 'stroke-opacity': '.28' }));
       on.appendChild(el('circle', { cx: f(pick.p.ex), cy: f(pick.p.ey), r: f(Math.max(1.2, (0.9 + 1.5 * B.z) * scale * 0.9) * 10) / 10, stroke: 'none',
-        style: 'fill:var(--kz-red-on,#2DDCEB)' }));
+        style: 'fill:var(--kz-red-on,#00E5FF)' }));
       lit.push({ p: pick.p, w: w2 });
     }
     /* 5) Un solo pulso lento por el axón encendido más largo (solo con data-pulse) */

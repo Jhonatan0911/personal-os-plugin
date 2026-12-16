@@ -1,5 +1,11 @@
 # Changelog
 
+## 6.2.0 · Landing nueva y la consola con la paleta de la landing
+
+- **Landing de una sola página:** al cargar, las neuronas se juntan en un cerebro que se abre en sus nueve lóbulos mientras bajas. Debajo vienen la Corteza real con lecciones de ejemplo, la lección para responder con flechas o arrastrando y los seis Kores animados. Ya no tiene videos.
+- **Un solo acento en la consola:** el cian sube a `#00E5FF` y es el único color de las secciones; el rosado y los demás colores por experiencia desaparecen de bordes, cifras y la Prioridad #1. Los nueve colores de lóbulo quedan solo en la Corteza, y vencido, nivel 3 y avisos conservan su rojo y su ámbar.
+- **Ubuntu en toda la interfaz:** los textos de la consola pasan de Inter a Ubuntu, la misma letra de los títulos.
+- El logo y el favicon pasan al cian nuevo.
 ## 6.1.5 · La Corteza vuelve a pensar en colores
 
 - **Cada neurona conserva el color de su lóbulo:** al encenderse ya no pasa a cian sólido ni crece ni le sale un anillo blanco; solo se aviva su halo. Antes, con varias neuronas disparándose por segundo, el cerebro entero se veía azul y con destellos.
