@@ -3,7 +3,9 @@
  *
  * Lo inyecta os-servidor.js al servir la consola. Suma dos piezas, con clases propias obr- (CO-099):
  *  1. Arriba de HOY (solo en esa pestaña), una barra con el estado del brief y «Generar brief»: lanza la acción `brief` del servidor (Claude en headless, solo lectura
- *     externa), muestra el avance y recarga la consola al terminar. Un brief a la vez (CO-104).
+ *     externa), muestra el avance y recarga la consola al terminar. Un brief a la vez (CO-104). Brief y barrido de
+ *     correo no corren juntos: si el barrido está corriendo, el clic deja el brief en cola, lo dice en la barra y lo
+ *     lanza solo al terminar el barrido. El botón nunca queda deshabilitado sin decir por qué.
  *  2. En HOY, debajo de la prioridad, la pregunta del brief: «¿Cuál va a ser tu prioridad #1 hoy?», con las opciones
  *     que el brief dejó en `_datos/prioridad-propuesta.json` (la recomendada primero) más «Otra». Nada se guarda
  *     hasta el botón Guardar (CO-045). Sin servidor (la consola abierta como archivo) no aparece nada.
@@ -26,8 +28,11 @@
 .obr-gen[aria-busy=true]{background:var(--kz-c-surface-raised);color:var(--kz-c-accent);cursor:progress}
 .obr-gen[aria-busy=true] .obr-ico{animation:obr-gira 1.1s linear infinite}
 .obr-gen .obr-ico{width:14px;height:14px;flex:none}
+.obr-gen:disabled:not([aria-busy=true]){background:var(--kz-c-surface-raised);color:var(--kz-c-accent);cursor:not-allowed}
+.obr-gen.obr-cola{background:var(--kz-c-surface-raised);color:var(--kz-c-accent)}
+.obr-gen.obr-cola .obr-ico{animation:obr-gira 2.4s linear infinite}
 @keyframes obr-gira{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.obr-gen[aria-busy=true] .obr-ico{animation:none}}
+@media (prefers-reduced-motion:reduce){.obr-gen[aria-busy=true] .obr-ico,.obr-gen.obr-cola .obr-ico{animation:none}}
 .obr-barra{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:12px;padding:10px 12px 10px 14px;border:1px solid var(--kz-c-border);background:var(--kz-c-surface)}
 .obr-barra .obr-estado{flex:1 1 260px;font-size:var(--kz-fs-s);line-height:1.5;color:var(--kz-c-text-2)}
 .obr-barra.trab{border-color:color-mix(in srgb,var(--kz-c-accent) 55%,transparent);box-shadow:none}
@@ -67,17 +72,17 @@
   const ICO = '<svg class="obr-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg>';
   const btn = el("button", { type: "button", className: "obr-gen", title: "Corre el brief del día: lee Jira, Outlook y Teams en solo lectura, regenera el tablero y te pregunta la prioridad #1" });
   btn.innerHTML = ICO; const txt = el("span", { className: "obr-txt", textContent: "Generar brief" }); btn.append(txt);
-  btn.dataset.trabajo = "brief";   // salud.js lo deshabilita también mientras corre el barrido (uno a la vez)
+  // Sin data-trabajo: el candado genérico de salud.js lo deshabilitaba en silencio mientras corría el barrido y el
+  // clic no hacía nada visible. Este botón lleva su propio candado con la cola de abajo.
   btn.setAttribute("aria-label", "Generar o recargar el brief y las prioridades del día");
   const estadoTxt = el("div", { className: "obr-estado", role: "status", textContent: "Brief del día: aún no se ha generado desde la consola." });
   estadoTxt.setAttribute("aria-live", "polite");
   const barra = el("div", { className: "obr-barra" }, estadoTxt, btn, el("div", { className: "obr-prog", ariaHidden: "true" }));
   col.prepend(barra);
-  // `aviso` es la misma línea de estado de la barra: los mensajes de error y de avance salen ahí.
-  const aviso = { set className(c) { barra.className = "obr-barra " + c.replace("obr-estado", "").trim(); }, set textContent(t) { estadoTxt.textContent = t; }, set hidden(_) { /* siempre visible */ } };
 
-  let reloj = null, tic = null;
+  let reloj = null, tic = null, enCola = false, relojCola = null, fallos = 0, ultimoAviso = "";
   function pintarCorriendo(desde) {
+    enCola = false; clearTimeout(relojCola); btn.classList.remove("obr-cola");
     btn.setAttribute("aria-busy", "true"); btn.disabled = true;
     const t0 = new Date(desde).getTime();
     clearInterval(tic);
@@ -88,40 +93,89 @@
     };
     barra.className = "obr-barra trab"; pinta(); tic = setInterval(pinta, 1000);
   }
-  function pintarQuieto() { btn.removeAttribute("aria-busy"); btn.disabled = false; clearInterval(tic); txt.textContent = "Generar brief"; }
+  function pintarQuieto() {
+    enCola = false; clearTimeout(relojCola); btn.classList.remove("obr-cola");
+    btn.removeAttribute("aria-busy"); btn.disabled = false; clearInterval(tic); txt.textContent = "Generar brief";
+  }
+  function pintarError(texto) { pintarQuieto(); barra.className = "obr-barra error"; estadoTxt.textContent = texto; }
 
-  async function estadoBrief() { const r = await fetch("/api/brief/estado", { cache: "no-store" }); return r.json(); }
+  const getJ = async (ruta) => { const r = await fetch(ruta, { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+  const estadoBrief = () => getJ("/api/brief/estado");
+  const estadoBarrido = () => getJ("/api/barrido/estado").catch(() => ({}));
+
+  // Sigue el brief que corre hasta que termina; si el servidor deja de responder lo dice, sin dejar de intentarlo.
   function seguir() {
     clearTimeout(reloj);
     reloj = setTimeout(async () => {
-      let e; try { e = await estadoBrief(); } catch (_) { return seguir(); }
+      let e;
+      try { e = await estadoBrief(); fallos = 0; }
+      catch (_) {
+        if (++fallos >= 3) estadoTxt.textContent = "El servidor local de la consola no responde; sigo intentando. Si se reinició, el brief se cortó: recarga la página (Ctrl+R).";
+        return seguir();
+      }
       if (e.en_curso) return seguir();
-      pintarQuieto();
-      if (e.ok) { aviso.className = "ok"; aviso.textContent = "✓ Brief listo: recargando la consola…"; setTimeout(() => location.reload(), 900); }
-      else { aviso.className = "obr-estado error"; aviso.textContent = `El brief no terminó: ${e.mensaje || "sin detalle"}. El registro está en automation/last_brief_matutino.log.`; }
+      if (e.ok) { pintarQuieto(); btn.disabled = true; barra.className = "obr-barra ok"; estadoTxt.textContent = "✓ Brief listo: recargando la consola…"; setTimeout(() => location.reload(), 900); }
+      else pintarError(`El brief no terminó: ${e.mensaje || "sin detalle"}. El registro está en automation/last_brief_matutino.log.`);
     }, 4000);
   }
-  btn.addEventListener("click", async () => {
-    if (btn.disabled) return;
-    btn.disabled = true;
+
+  // Cola: brief y barrido no corren juntos (el brief también barre el correo). El clic durante el barrido no se pierde.
+  function pintarCola(desdeBarrido) {
+    enCola = true; clearInterval(tic);
+    btn.removeAttribute("aria-busy"); btn.disabled = false; btn.classList.add("obr-cola");
+    txt.textContent = "En cola · cancelar";
+    barra.className = "obr-barra trab";
+    estadoTxt.textContent = `Brief en cola: el barrido de correo y Teams está corriendo${desdeBarrido ? " desde las " + horaDe(desdeBarrido) : ""} (tarda unos minutos). El brief se lanza solo cuando termine; pulsa el botón para cancelar la espera.`;
+  }
+  function esperarBarrido() {
+    clearTimeout(relojCola);
+    relojCola = setTimeout(async () => {
+      if (!enCola) return;
+      const b = await estadoBarrido();
+      if (!enCola) return;
+      if (b.en_curso) return esperarBarrido();
+      lanzar();
+    }, 4000);
+  }
+
+  async function lanzar() {
+    enCola = false; clearTimeout(relojCola); btn.classList.remove("obr-cola");
+    btn.setAttribute("aria-busy", "true"); btn.disabled = true; txt.textContent = "Lanzando…";
+    barra.className = "obr-barra trab"; estadoTxt.textContent = "Lanzando el brief…";
     try {
       const r = await fetch("/api/accion/brief-consola", { method: "POST", headers: { "Content-Type": "application/json", "X-OS-Token": TOKEN }, body: "{}" });
-      const j = await r.json().catch(() => ({ ok: false, mensaje: window.KZ && KZ.mensajeHttp ? KZ.mensajeHttp(r.status) : "el servidor local tuvo un error" }));
-      if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R)";
+      const j = await r.json().catch(() => ({ ok: false, mensaje: window.KZ && KZ.mensajeHttp ? KZ.mensajeHttp(r.status) : `el servidor local respondió ${r.status}` }));
+      if (r.status === 403) j.mensaje = "el servidor se reinició: recarga la página (Ctrl+R) y vuelve a pulsar";
       if (j.en_curso) j.ok = true;   // si el servidor dice que corre, corre (un servidor viejo devolvía ok:null aquí)
-      if (!j.ok) { pintarQuieto(); aviso.hidden = false; aviso.className = "obr-estado error"; aviso.textContent = `No se pudo lanzar el brief: ${j.mensaje}`; return; }
+      if (!j.ok) return pintarError(`No se pudo lanzar el brief: ${j.mensaje || "sin detalle"}`);
       pintarCorriendo(j.desde || new Date().toISOString()); seguir();
-    } catch (e) { pintarQuieto(); aviso.hidden = false; aviso.className = "obr-estado error"; aviso.textContent = `No se pudo lanzar el brief: ${humanoE(e)}`; }
+      if (window.KZ && KZ.vigilarTrabajos) KZ.vigilarTrabajos();   // el resto de la consola bloquea el barrido manual
+    } catch (e) { pintarError(`No se pudo lanzar el brief: ${humanoE(e)}`); }
+  }
+
+  btn.addEventListener("click", async () => {
+    if (enCola) { pintarQuieto(); barra.className = "obr-barra"; estadoTxt.textContent = ultimoAviso || "Espera cancelada: el brief no se lanzó."; return; }
+    if (btn.disabled) return;
+    btn.setAttribute("aria-busy", "true"); btn.disabled = true; txt.textContent = "Comprobando…";
+    // primero se mira el brief y el barrido en vivo: el estado de la página puede tener un minuto de viejo
+    let e = {}, b = {};
+    try { [e, b] = await Promise.all([estadoBrief(), estadoBarrido()]); }
+    catch (err) { return pintarError(`No se pudo lanzar el brief: la consola no logra hablar con su servidor local (${humanoE(err)}). Vuelve a abrirla con /consola.`); }
+    if (e.en_curso) { pintarCorriendo(e.desde || new Date().toISOString()); seguir(); return; }
+    if (b.en_curso) { pintarCola(b.desde); esperarBarrido(); return; }
+    lanzar();
   });
-  Promise.all([estadoBrief(), fetch("/api/estado", { cache: "no-store" }).then((r) => r.json()).catch(() => null)]).then(([e, est]) => {
+
+  Promise.all([estadoBrief(), getJ("/api/estado").catch(() => null), estadoBarrido()]).then(([e, est, b]) => {
     if (!e.disponible) { barra.hidden = true; return; }
     if (e.en_curso) { pintarCorriendo(e.desde); seguir(); return; }
     if (e.termino && e.ok === false) { barra.className = "obr-barra error"; estadoTxt.textContent = `El último brief (${horaDe(e.termino)}) no terminó: ${e.mensaje || "sin detalle"}.`; return; }
     const t = est && est.tablero && est.tablero.md ? new Date(est.tablero.md) : null;
     if (!t) return;
     const deHoy = t.toDateString() === new Date().toDateString();
-    estadoTxt.textContent = deHoy ? `Brief de hoy generado a las ${horaDe(t)} · recárgalo si cambió algo.`
+    ultimoAviso = deHoy ? `Brief de hoy generado a las ${horaDe(t)} · recárgalo si cambió algo.`
       : `El último brief es del ${t.toLocaleDateString("es-CO", { day: "2-digit", month: "2-digit" })}: genera el de hoy.`;
+    estadoTxt.textContent = ultimoAviso + (b && b.en_curso ? " Ahora corre el barrido de correo y Teams: si pulsas, el brief queda en cola y arranca al terminar." : "");
     if (!deHoy) barra.className = "obr-barra error";
   }).catch(() => { /* el pie de la consola ya avisa si el servidor no responde */ });
 

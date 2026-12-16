@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.1.1 · El botón «Generar brief» responde y la Corteza se ve con color
+
+- **«Generar brief» ya no se queda mudo:** mientras corría el barrido de correo y Teams el botón se deshabilitaba en silencio y el clic no hacía nada. Ahora tiene su propio candado contra el doble disparo y responde al instante («Comprobando…», «Lanzando…», «Generando… m:ss»). Si ya hay un brief en curso se engancha a él; si corre el barrido, el brief queda en cola y se lanza solo al terminar (el mismo botón cancela la espera); si falla, muestra el error real del servidor. Al terminar recarga la consola y el aviso se recalcula.
+- **Corteza con color:** las líneas entre neuronas toman el color de su lóbulo (en degradado si unen dos lóbulos) en vez de un gris casi invisible, y el contorno exterior da la vuelta con el color de cada lóbulo. Las circunvoluciones internas ganan contraste.
+
 ## 6.1.0 · Telegram responde al instante y el celular queda solo en Telegram
 
 Desde el celular, Korteza se usa con el bot de Telegram. La página «Mi cerebro» y su conexión por enlace y QR se retiran.

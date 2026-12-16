@@ -2543,9 +2543,21 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
       const t=ts*.001,dt=Math.min(.05,(ts-last)/1000||0);last=ts;
       c2.clearRect(0,0,W,H);chips2=[];
       const {cx:X,cy:Y,rx,ry}=G;
-      // silueta: dos hemisferios + circunvoluciones, en líneas finas del color del texto (sin halo)
-      c2.strokeStyle=COL.ink+'29';c2.lineWidth=1.2;c2.beginPath();c2.ellipse(X,Y,rx,ry,0,0,7);c2.stroke();
-      c2.strokeStyle=COL.ink+'0F';c2.lineWidth=1;
+      // silueta: el contorno toma el color de cada lóbulo según su lado (degradado cónico); las circunvoluciones,
+      // líneas finas del color del texto (sin halo)
+      if(!G.borde){
+        let g=null;
+        if(c2.createConicGradient){
+          const paradas=Object.values(TEMAS).filter(tm=>Math.hypot(tm.x,tm.y)>.2)
+            .map(tm=>({a:((Math.atan2(tm.y*ry,tm.x*rx)/(Math.PI*2))+1)%1,col:tm.col})).sort((p,q)=>p.a-q.a);
+          // el degradado arranca en el primer lóbulo y cierra en él, para que no haya salto al dar la vuelta
+          if(paradas.length>1){const a0=paradas[0].a;g=c2.createConicGradient(a0*Math.PI*2,X,Y);
+            paradas.forEach(p=>g.addColorStop(p.a-a0,p.col));g.addColorStop(1,paradas[0].col);}
+        }
+        G.borde=g||COL.core;
+      }
+      c2.globalAlpha=.6;c2.strokeStyle=G.borde;c2.lineWidth=1.6;c2.beginPath();c2.ellipse(X,Y,rx,ry,0,0,7);c2.stroke();c2.globalAlpha=1;
+      c2.strokeStyle=COL.ink+'1C';c2.lineWidth=1;
       for(let k=1;k<=4;k++){c2.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.05){const w=1+Math.sin(a*9+k*1.7)*.035;const px=X+Math.cos(a)*rx*(k/5)*w,py=Y+Math.sin(a)*ry*(k/5)*w;a===0?c2.moveTo(px,py):c2.lineTo(px,py);}c2.stroke();}
       c2.strokeStyle=COL.ink+'1A';c2.beginPath();c2.moveTo(X,Y-ry);c2.bezierCurveTo(X-8,Y-ry*.3,X+8,Y+ry*.3,X,Y+ry);c2.stroke();
       // onda al cambiar de ámbito
@@ -2566,8 +2578,11 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
         const va=visible(e.a),vb=visible(e.b);const conFoco=foco&&(e.a===foco||e.b===foco);
         const mx=(e.a.bx+e.b.bx)/2+(Y-(e.a.by+e.b.by)/2)*.12,my=(e.a.by+e.b.by)/2+((e.a.bx+e.b.bx)/2-X)*.12;
         const prop=e.a.estado==='propuesta'||e.b.estado==='propuesta';
-        c2.globalAlpha=conFoco?.75:(va&&vb?(prop?.07:.14):.03);
-        c2.strokeStyle=conFoco?COL.core:COL.personal;c2.lineWidth=conFoco?1.4:1;
+        // cada sinapsis lleva el color de sus lóbulos (degradado si une dos); con foco, cian
+        if(!e.g||e.gG!==G){const ca=TEMAS[temaDe(e.a)].col,cb=TEMAS[temaDe(e.b)].col;
+          if(ca===cb)e.g=ca;else{e.g=c2.createLinearGradient(e.a.bx,e.a.by,e.b.bx,e.b.by);e.g.addColorStop(0,ca);e.g.addColorStop(1,cb);}e.gG=G;}
+        c2.globalAlpha=conFoco?.9:(va&&vb?(prop?.2:.38):.05);
+        c2.strokeStyle=conFoco?COL.core:e.g;c2.lineWidth=conFoco?1.6:1.1;
         if(prop)c2.setLineDash([2,4]);c2.beginPath();c2.moveTo(e.a.bx,e.a.by);c2.quadraticCurveTo(mx,my,e.b.bx,e.b.by);c2.stroke();c2.setLineDash([]);
         if(e.hot>0&&!reduce){e.p+=dt*.9;if(e.p>1){e.hot-=.5;e.p=0;const dest=e.dir>0?e.b:e.a;dest.glow=Math.max(dest.glow||0,.7);}
           const p=e.dir>0?e.p:1-e.p,q=1-p;const px=q*q*e.a.bx+2*q*p*mx+p*p*e.b.bx,py=q*q*e.a.by+2*q*p*my+p*p*e.b.by;
