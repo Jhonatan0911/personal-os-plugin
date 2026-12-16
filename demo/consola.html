@@ -1005,10 +1005,11 @@ details.kz-code .kz-code__copy { top: 52px; }
   .legend{left:14px;bottom:14px;display:flex;gap:13px;flex-wrap:wrap;padding:9px 14px;font:var(--kz-text-caption);color:var(--kz-c-text-2)}
   .legend span{display:inline-flex;align-items:center;gap:7px}
   .dot{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:none}
-  .map-prio{right:14px;bottom:14px;padding:10px 14px;max-width:320px}
+  /* en el mapa la prioridad va resumida (2 + 2 líneas) para no tapar nodos; el texto entero está en Inicio y en el title */
+  .map-prio{right:14px;bottom:14px;padding:10px 14px;max-width:300px}
   .map-prio .k{font:var(--kz-text-body-s);color:var(--kz-c-text-2)}
-  .map-prio .v{font:600 var(--kz-fs-s)/1.35 var(--kz-font-ui);margin-top:4px}
-  .map-prio .note{font-size:var(--kz-fs-xs);color:var(--kz-c-warning-text);margin-top:3px}
+  .map-prio .v{font:600 var(--kz-fs-s)/1.35 var(--kz-font-ui);margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .map-prio .note{font-size:var(--kz-fs-xs);color:var(--kz-c-warning-text);margin-top:3px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .map-scope{left:14px;top:14px;padding:7px 12px;font:var(--kz-text-caption);color:var(--kz-c-text-2)}
   .map-empty{left:50%;top:14px;transform:translateX(-50%);padding:8px 14px;font:var(--kz-text-caption);color:var(--kz-c-text-2);display:none;text-align:center;max-width:min(560px,80vw)}
 
@@ -2022,6 +2023,7 @@ document.getElementById('kz-saltar').addEventListener('click',function(e){e.prev
     document.getElementById('hoy-prio').classList.toggle('vieja',!!p.vieja||p.v==='sin fijar');
     set('map-prio-v',pT); document.getElementById('map-prio-note').textContent=pN;
     for(const id of ['hoy-prio-v','map-prio-v']){const x=document.getElementById(id); if(pm) x.title='Código '+pm[1]; else x.removeAttribute('title');}
+    { const caja=document.querySelector('.map-prio'); if(caja) caja.title=[pm?pm[1]+' · '+pT:pT,pN].filter(Boolean).join('\n\n'); }
     document.getElementById('graph-scope').textContent='ámbito · '+scope;
     document.getElementById('map-empty').style.display=its.length?'none':'block';
     document.getElementById('stream-count').textContent=st.length+' hoy'+(E.generado?' · hasta las '+new Date(E.generado).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'');

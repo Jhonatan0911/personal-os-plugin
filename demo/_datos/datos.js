@@ -3,7 +3,7 @@
 // Si algo está mal aquí, se corrige en la nota o en el layout y se vuelve a correr el build.
 // DEMOSTRACIÓN con datos ficticios: se publica en la landing.
 window.ESTADO = {
- "generado": "2026-12-16T21:35:33.973Z",
+ "generado": "2026-12-16T22:38:54.133Z",
  "fecha": "2026-12-16",
  "hito": {
   "etiqueta": "Entrega Cliente A",
@@ -203,27 +203,27 @@ window.ESTADO = {
  ],
  "SINAPSIS": [
   {
-   "t": "08:34",
+   "t": "08:38",
    "scope": "laboral",
    "label": "Brief del día: #1 = entrega de reportes de Cliente A"
   },
   {
-   "t": "10:33",
+   "t": "10:52",
    "scope": "laboral",
    "label": "Reporte de pagos: el total pasó a una función; el modelo solo redacta"
   },
   {
-   "t": "12:15",
+   "t": "12:47",
    "scope": "personal",
    "label": "Curso: repaso del módulo 2 con ejercicios"
   },
   {
-   "t": "14:14",
+   "t": "15:00",
    "scope": "laboral",
    "label": "Revisión de PR contra sus criterios de aceptación"
   },
   {
-   "t": "16:13",
+   "t": "17:14",
    "scope": "laboral",
    "label": "El repaso semanal propuso 3 lecciones nuevas"
   }

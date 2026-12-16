@@ -1,5 +1,9 @@
 # Changelog
 
+## 6.2.1 · El mapa vuelve a verse completo
+
+- **La Prioridad #1 ya no tapa el mapa:** en Operación · Mapa la tarjeta muestra solo dos líneas del título y dos de la nota; el texto completo sale al pasar el mouse y sigue entero en Inicio. Con una prioridad larga, la tarjeta medía unos 320 px y escondía los proyectos de la esquina derecha.
+
 ## 6.2.0 · Landing nueva y la consola con la paleta de la landing
 
 - **Landing de una sola página:** al cargar, las neuronas se juntan en un cerebro que se abre en sus nueve lóbulos mientras bajas. Debajo vienen la Corteza real con lecciones de ejemplo, la lección para responder con flechas o arrastrando y los seis Kores animados. Ya no tiene videos.
