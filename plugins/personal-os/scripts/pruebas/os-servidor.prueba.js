@@ -324,7 +324,13 @@ const credBorrar = (cuenta) => require('child_process').spawnSync(process.platfo
       ver('salud: el brief en curso se ve en curso', !!br && br.en_curso === true);
       const b1 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/barrido-ahora', cab: T2(), cuerpo: '{}' })).d);
       const b2 = JSON.parse((await pedir2({ metodo: 'POST', ruta: '/api/accion/barrido', cab: T2(), cuerpo: '{}' })).d);
-      ver('candado: «Barrer ahora» lanza y la acción directa no lanza otro', b1.en_curso === true && /ya está corriendo/.test(b2.mensaje || ''), `${b1.mensaje} · ${b2.mensaje}`);
+      // Dos resultados correctos según la carrera con el brief de prueba (en el CI suele seguir corriendo):
+      // o el brief aún corre y el candado brief/barrido rechaza los dos, o ya terminó, el barrido arranca y el segundo no.
+      const briefSigue = /brief está corriendo/.test(b1.mensaje || '');
+      ver('candado: «Barrer ahora» lanza y la acción directa no lanza otro',
+        briefSigue ? (b1.en_curso !== true && /brief está corriendo/.test(b2.mensaje || ''))
+                   : (b1.en_curso === true && /ya está corriendo/.test(b2.mensaje || '')),
+        `${b1.mensaje} · ${b2.mensaje}`);
       const t1 = await pedir2({ metodo: 'POST', ruta: '/api/config/telegram/activo', cab: T2(), cuerpo: '{"activo":true}' });
       const cfg1 = JSON.parse(fs.readFileSync(path.join(HOME2, 'config.json'), 'utf8'));
       const tg1 = JSON.parse((await pedir2({ ruta: '/api/salud/sistema' })).d).componentes.find((c) => c.id === 'telegram');
