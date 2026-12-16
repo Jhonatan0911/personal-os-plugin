@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.1.2 · El brief y el barrido nunca corren a la vez, y la Prioridad #1 con letra a su medida
+
+- **Candado en el servidor:** el brief no se lanza mientras corre el barrido de correo y Teams, ni el barrido mientras corre el brief, tampoco por la acción directa de la API. La respuesta dice qué está corriendo y desde qué hora (`ocupado` en el JSON). Antes solo lo frenaba el botón.
+- **Prioridad #1 en Inicio:** el texto pasa del tamaño de cifra grande (28-40 px) al de título de tarjeta (20 px); una frase larga ya no ocupa media pantalla.
+
 ## 6.1.1 · El botón «Generar brief» responde y la Corteza se ve con color
 
 - **«Generar brief» ya no se queda mudo:** mientras corría el barrido de correo y Teams el botón se deshabilitaba en silencio y el clic no hacía nada. Ahora tiene su propio candado contra el doble disparo y responde al instante («Comprobando…», «Lanzando…», «Generando… m:ss»). Si ya hay un brief en curso se engancha a él; si corre el barrido, el brief queda en cola y se lanza solo al terminar (el mismo botón cancela la espera); si falla, muestra el error real del servidor. Al terminar recarga la consola y el aviso se recalcula.

@@ -1234,6 +1234,10 @@ function abrirEnSistema(ruta) {
 // consultable. Al terminar bien se reconstruye la consola.
 const TRABAJOS = {};
 const trabajo = (id) => TRABAJOS[id] || (TRABAJOS[id] = { en_curso: false, desde: null, termino: null, ok: null, mensaje: '' });
+// Trabajos que no pueden correr al mismo tiempo que otro, y cómo se nombran en los mensajes.
+const EXCLUYENTES = { brief: ['barrido'], barrido: ['brief'] };
+const NOMBRE_TRABAJO = { brief: 'el brief', barrido: 'el barrido de correo y Teams' };
+const horaLocal = (iso) => { try { return C.ahora(new Date(iso)).hm; } catch (e) { return '?'; } };
 function lanzarTrabajo(id, o) {
   // `o.cmd`: comando propio del plugin (no depende de servidor.acciones del usuario), como el destilado nocturno.
   const def = o.cmd ? { cmd: o.cmd } : accionesConfig()[id];
@@ -1241,6 +1245,12 @@ function lanzarTrabajo(id, o) {
   const T = trabajo(id);
   // El estado va primero y el resultado encima: T.ok es el del trabajo ANTERIOR (null o false) y no debe pisar este ok.
   if (T.en_curso) return Object.assign({}, T, { ok: true, mensaje: `${o.nombre} ya está corriendo` });
+  // El brief y el barrido leen las mismas fuentes y escriben el mismo estado: nunca corren a la vez.
+  const choca = EXCLUYENTES[id] && EXCLUYENTES[id].find((x) => trabajo(x).en_curso);
+  if (choca) {
+    anotarLog(`${id}: no se lanza, ${choca} en curso (${o.origen || 'consola'})`);
+    return Object.assign({}, T, { ok: false, ocupado: choca, mensaje: `${o.nombre} no se lanza: ${NOMBRE_TRABAJO[choca]} está corriendo desde las ${horaLocal(trabajo(choca).desde)}. Vuelve a intentarlo cuando termine.` });
+  }
   Object.assign(T, { en_curso: true, desde: new Date().toISOString(), termino: null, ok: null, mensaje: o.trabajando });
   anotarLog(`${id}: lanzado (${o.origen || 'consola'})`);
   (async () => {
@@ -1436,6 +1446,8 @@ async function ejecutar(id, cuerpo) {
   if ((id === 'brief' || id === 'barrido') && trabajo(id).en_curso) {
     return Object.assign({}, trabajo(id), { ok: true, mensaje: `${id === 'brief' ? 'el brief' : 'el barrido'} ya está corriendo` });
   }
+  const choca = EXCLUYENTES[id] && EXCLUYENTES[id].find((x) => trabajo(x).en_curso);
+  if (choca) return { ok: false, ocupado: choca, mensaje: `${NOMBRE_TRABAJO[id]} no se lanza: ${NOMBRE_TRABAJO[choca]} está corriendo desde las ${horaLocal(trabajo(choca).desde)}.` };
   return correr(def.cmd, def.esperar !== false);
 }
 
