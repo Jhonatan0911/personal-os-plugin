@@ -1,5 +1,10 @@
 # Changelog
 
+## 6.3.0 · La terminal te avisa cuando te espera
+
+- **Rojo cuando te espera:** si usas el tema de la terminal y Claude Code necesita un permiso o te hace una pregunta, el ícono de la pestaña de Windows Terminal pasa a un anillo rojo, el botón de la barra de tareas se pone rojo y la franja de la marca dice «TE ESPERA». Al responder vuelve a la normalidad.
+- **Notificación de Windows:** si esa pestaña no tiene el foco, sale un aviso con el logo de tu marca en rojo, el nombre que le pusiste a la pestaña y lo que te pide: la pregunta o el permiso. Al hacerle clic te lleva a esa pestaña.
+
 ## 6.2.1 · El mapa vuelve a verse completo
 
 - **La Prioridad #1 ya no tapa el mapa:** en Operación · Mapa la tarjeta muestra solo dos líneas del título y dos de la nota; el texto completo sale al pasar el mouse y sigue entero en Inicio. Con una prioridad larga, la tarjeta medía unos 320 px y escondía los proyectos de la esquina derecha.

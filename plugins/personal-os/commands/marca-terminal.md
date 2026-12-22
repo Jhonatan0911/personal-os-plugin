@@ -10,7 +10,7 @@ Tema de la terminal con una marca del registro del usuario. Las marcas (colores,
 4. Con su OK, córrelo con **`--aplicar`**. Deja un respaldo `.respaldo-AAAA-MM-DD` de cada archivo que toca, una vez por día.
 5. Dile que abra una consola nueva (Claude Code carga el mod al iniciar sesión) y, si el fondo es claro, que ponga Claude Code en tema claro con `/theme`.
 
-Qué toca: imágenes en `~/.claude/marca-terminal/`, el mod en `~/.claude/marca-terminal/mod/` (línea de estado en el color principal, barra en las respuestas, mensajes del usuario sin fondo gris, marca sobre la bienvenida), `CLAUDE_CODE_PLUGIN_DIRS` en `~/.claude/settings.json`, Windows Terminal (esquema, tema, ícono y marca de agua en todos los perfiles), el bloque entre marcadores de `$PROFILE` y la variable `PROMPT` de CMD.
+Qué toca: imágenes en `~/.claude/marca-terminal/`, el mod en `~/.claude/marca-terminal/mod/` (línea de estado en el color principal, barra en las respuestas, mensajes del usuario sin fondo gris, marca sobre la bienvenida, y aviso en rojo con notificación de Windows cuando la sesión espera una respuesta), `CLAUDE_CODE_PLUGIN_DIRS` en `~/.claude/settings.json`, Windows Terminal (esquema, tema, ícono y marca de agua en todos los perfiles), el bloque entre marcadores de `$PROFILE` y la variable `PROMPT` de CMD.
 
 Para repartir una marca propia con código: `marcas.js --empaquetar <id> --salida <raíz del plugin>/plantillas/marcas-protegidas/<id>.marca` (el código por stdin; mínimo 6 letras o números).
 

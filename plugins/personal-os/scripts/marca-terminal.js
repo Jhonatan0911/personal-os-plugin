@@ -123,7 +123,7 @@ function copiarArbol(origen, destino) {
   }
 }
 
-function mod(m) {
+function mod(m, icono) {
   plan.push(`mod: ${PLANTILLA_MOD} -> ${MOD}`);
   const datos = { nombre: m.nombre, corto: m.corto, lema: m.lema, colores: m.colores };
   const ts = '// GENERADO por scripts/marca-terminal.js desde config/marca/terminal.json.\n'
@@ -131,6 +131,8 @@ function mod(m) {
     + `export const MARCA = ${JSON.stringify(datos, null, 2)} as const\n`;
   if (APLICAR) copiarArbol(PLANTILLA_MOD, MOD);
   escribir(path.join(MOD, 'hooks', 'marca.ts'), ts);
+  // Para hooks/aviso.js (notificación de Windows cuando la sesión espera).
+  escribir(path.join(MOD, 'hooks', 'aviso.json'), JSON.stringify({ icono: icono || '', color: m.colores.error }, null, 2) + '\n');
 }
 
 // 3. settings.json de Claude Code ----------------------------------------------
@@ -332,7 +334,7 @@ function main() {
   plan.push(`marca: ${m.id} (${m.nombre}), color principal ${m.colores.principal}; tema ${m.encendido ? 'encendido' : 'apagado'}, restaurar pestañas ${m.restaurar ? 'sí' : 'no'}`);
   const agua = m.encendido ? copiarImagen(m.id, 'marca-agua', m.agua) : null;
   const icono = m.encendido ? copiarImagen(m.id, 'icono', m.icono) : null;
-  if (m.encendido) mod(m);
+  if (m.encendido) mod(m, icono);
   settingsClaude(m.encendido);
   windowsTerminal(m, agua, icono);
   promptPowerShell(m);

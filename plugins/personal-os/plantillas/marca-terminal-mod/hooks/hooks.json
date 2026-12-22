@@ -1,1 +1,11 @@
-{ "modules": ["./register.tsx"] }
+{
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "Notification": [
+      {
+        "matcher": "plugin_notification",
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aviso.js"], "timeout": 20 }]
+      }
+    ]
+  }
+}

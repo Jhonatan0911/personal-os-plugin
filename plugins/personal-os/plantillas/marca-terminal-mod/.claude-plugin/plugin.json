@@ -1,1 +1,1 @@
-{ "name": "marca-terminal", "version": "1.0.0", "description": "Tema de la terminal segun la marca activa del Personal OS" }
+{ "name": "marca-terminal", "version": "1.1.0", "description": "Tema de la terminal segun la marca activa del Personal OS, con aviso en rojo cuando la sesion espera respuesta", "types": "./types/index.d.ts" }

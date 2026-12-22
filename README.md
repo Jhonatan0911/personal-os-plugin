@@ -17,7 +17,7 @@ Landing: <https://jhonatan0911.github.io/personal-os-plugin/>
 > brief
 ```
 
-**Versión <!--kz:version-->6.2.1<!--/kz:version-->** · [Novedades](CHANGELOG.md)
+**Versión <!--kz:version-->6.3.0<!--/kz:version-->** · [Novedades](CHANGELOG.md)
 
 ---
 
