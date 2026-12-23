@@ -204,7 +204,7 @@ Al terminar responde solo con la ruta del archivo y el conteo por severidad.
 
 
 def preparar(carpeta, rcfg):
-    carpeta = Path(carpeta)
+    carpeta = Path(carpeta).resolve()  # el revisor puede correr en otro directorio
     previas = rondas(carpeta)
     if previas:
         r, meta = previas[-1]
