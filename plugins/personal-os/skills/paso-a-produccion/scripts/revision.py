@@ -153,10 +153,38 @@ def manifiesto_resumen(carpeta):
     return "```json\n" + p.read_text(encoding="utf-8") + "\n```"
 
 
+def listar_agrupado(rels, carpeta=None):
+    """Lista cada archivo de texto (documentos, SQL, logs, trazas). Las capturas van por carpeta y un reporte de
+    cobertura HTML (carpeta con lcov.info o prettify.js) en una línea: el revisor las abre si las necesita."""
+    from collections import Counter, defaultdict
+    IMG = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    cob = {r.parent.as_posix() for r in rels if r.name in ("lcov.info", "prettify.js")}
+    imgs = defaultdict(int)
+    lineas, vistas = [], set()
+    for r in rels:
+        pos = r.as_posix()
+        c = next((d for d in sorted(cob, key=len) if pos.startswith(d + "/")), None)
+        if c:
+            if c not in vistas:
+                vistas.add(c)
+                n = sum(1 for x in rels if x.as_posix().startswith(c + "/"))
+                lineas.append(f"- {c}/ (reporte de cobertura HTML, {n} archivos)")
+            continue
+        if r.suffix.lower() in IMG and len(r.parts) > 1:
+            d = r.parent.as_posix()
+            if d not in vistas:
+                vistas.add(d)
+                n = sum(1 for x in rels if x.parent.as_posix() == d and x.suffix.lower() in IMG)
+                lineas.append(f"- {d}/ ({n} capturas; lista la carpeta para verlas)")
+            continue
+        lineas.append(f"- {pos}")
+    return "\n".join(lineas)
+
+
 def encargo(carpeta, n, lente, h):
     clave, titulo, foco = lente
     salida = (dir_rev(carpeta) / f"ronda-{n:02d}" / "hallazgos.json").as_posix()
-    lista = "\n".join(f"- {r.as_posix()}" for r in archivos_paquete(carpeta))
+    lista = listar_agrupado(archivos_paquete(carpeta))
     return f"""# Revisión adversarial del paquete de paso a producción — ronda {n} · lente «{titulo}»
 
 Eres un revisor independiente. **No tienes contexto previo y no debes buscarlo en conversaciones**: lo que sabes
