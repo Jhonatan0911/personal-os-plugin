@@ -5,6 +5,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "paquete.py"
 
 CONFIG = {"paso_produccion": {
     "normativa": "POL-1", "aprobador": "Arquitectura",
+    "controles": False,  # estas pruebas son de los entregables; los controles del cierre van en test_revision.py
     "entregables": [
         {"id": "funcional", "nombre": "Especificación funcional", "campos": ["historias"], "archivos": ["funcional.*"]},
         {"id": "tecnica", "nombre": "Especificación técnica", "campos": ["documentacion.tecnica"]},

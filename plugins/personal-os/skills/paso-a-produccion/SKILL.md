@@ -1,6 +1,6 @@
 ---
 name: paso-a-produccion
-description: Arma y verifica el paquete que exige la organización antes de desplegar un requerimiento a producción — cruza la lista de entregables y aprobaciones configurada (especificaciones, análisis de impacto, diagramas, flujograma de carriles, evidencias de pruebas, plan de despliegue, manual, guías, comunicado con video tutorial, certificación de QA, aprobación del cliente y de Arquitectura) contra el expediente y la carpeta del paquete, dice qué falta y quién lo debe, produce los faltantes desde el código y la pantalla real y deja en borrador el correo de solicitud de aprobación. Úsala cuando digan "paso a producción", "vamos a publicar X en producción", "arma el paquete para Arquitectura", "¿qué falta para desplegar X?", "pide la aprobación de despliegue", "haz el comunicado y el video de X", "haz el flujograma de X" o se planee una publicación nocturna. No es para certificar las pruebas funcionales (certificar-funcional) ni para revisar el PR (revisar-pr), y nunca despliega ni envía nada.
+description: Arma y verifica el paquete que exige la organización antes de desplegar un requerimiento a producción — cruza la lista de entregables y aprobaciones configurada (especificaciones, impacto, diagramas, flujograma de carriles, pruebas, plan de despliegue, manual, guías, comunicado y video, aprobaciones) contra el expediente y la carpeta del paquete, dice qué falta y quién lo debe, produce los faltantes desde el código y la pantalla real, deja en borrador el correo de solicitud de aprobación y no lo da por listo sin seis rondas de revisión adversarial por agentes sin contexto, con todo lo hallado corregido. Úsala cuando digan "paso a producción", "vamos a publicar X en producción", "arma el paquete para Arquitectura", "¿qué falta para desplegar X?", "pide la aprobación de despliegue", "haz el comunicado y el video de X", "haz el flujograma" o se planee una publicación nocturna. No es para certificar las pruebas funcionales (certificar-funcional) ni para revisar el PR (revisar-pr), y nunca despliega ni envía.
 argument-hint: "<slug del requerimiento o CLAVE-JIRA> [verificar|armar|correo]"
 ---
 
@@ -10,6 +10,14 @@ Entrega el **estado del paquete** (cada entregable y cada aprobación: listo, fa
 con su evidencia), produce lo que falta y deja **en borrador** el correo que pide la aprobación. Ningún
 despliegue a producción se recomienda mientras falte un entregable o una aprobación: la política de la
 organización lo prohíbe y un despliegue sin paquete es un incumplimiento visible para Arquitectura y el cliente.
+
+**El paquete no está listo porque sus archivos existan, ni porque quien lo armó lo crea correcto.** Está listo
+cuando `paquete.py` sale con 0, y eso exige el cierre del paso 4: varios revisores sin contexto lo atacaron y
+todo lo que encontraron quedó corregido o refutado con evidencia. Nació de un caso real: un paquete «completo»
+llegó al aprobador con afirmaciones sin evidencia, pruebas unitarias de un commit viejo, errores vistos en las
+pruebas y descartados sin prueba, la lista de scripts equivocada, documentos que describían algo que no se
+publicaba y una comparación contra una rama que no era la que corría en producción. Un revisor sin contexto lo
+encontró en minutos y el despliegue se aplazó.
 
 ## Dónde está cada cosa
 
@@ -128,17 +136,78 @@ Sale `flujograma-interno` y `flujograma-cliente`, cada uno en HTML animado y PDF
      títulos legibles, primer fotograma con contenido), `REVIEW.md` en el proyecto y render. El sonido se mide, no
      se escucha: dilo.
 
+### El manifiesto: qué sube, qué corre hoy y qué se probó
+
+`<P>/despliegue.json` es obligatorio (control «manifiesto» de `paquete.py`):
+
+```json
+{"repos": [{"repo": "api-x", "ruta": "<clon local>", "rama": "feature/ABC-1-...", "commit": "856350cd",
+            "base": "<rama o commit contra el que se hizo el diff>",
+            "produccion": {"corre": "<rama, commit o artefacto que corre HOY en producción>",
+                           "evidencia": "evidencias/produccion-actual-api-x.md"},
+            "artefacto": {"publica": "<archivo o sha256 del compilado que se va a publicar>",
+                          "probado": "<el que se probó en el ambiente de pruebas>"},
+            "pruebas": true}],
+ "scripts_bd": ["sql/01-publicacion-....sql", "sql/01-rollback-....sql"]}
+```
+
+- **Lo que corre en producción se mira, no se supone** (CO-067). La base del diff no es «la rama de siempre»:
+  se inspecciona el artefacto desplegado (el bundle publicado, la versión del API, `git log` del despliegue) y se
+  comprueba con `git rev-list --count <commit>..<rama de producción>` que lo que sube **contiene** todo lo que hoy
+  corre. Si falta algo, es regresión: se integra antes de seguir. La evidencia va en `produccion.evidencia`.
+- **El artefacto probado es el que se publica.** Si se probó un compilado de otra persona o de otro commit, se
+  vuelve a probar el que sube; `paquete.py` lo exige igual.
+- **`scripts_bd` es la lista completa**: cada `.sql` del paquete está listado y cada listado existe. El plan de
+  despliegue y el correo salen de esta lista, no de memoria.
+- Los entregables con `requiere.commit_del_manifiesto: true` (pruebas unitarias, impacto, técnica) deben citar el
+  commit que se publica: una evidencia de otro commit no prueba lo que sube.
+- **Todo error visto en las pruebas** (consola, HTTP 4xx o 5xx, mensajes de la aplicación) va a una tabla en
+  `pruebas-funcionales` con su causa y su evidencia (archivo:línea o diff que muestra que ya existía en
+  producción). «No es de este cambio» sin esa evidencia no vale: es un hallazgo abierto.
+
 Lo que es de otros (certificación de QA, aprobación del cliente) no se produce: se pide a quien corresponde y se
 guarda su evidencia en `<P>/aprobaciones/`. Guarda cada entregable en `<P>/` con el prefijo de su `id` (p. ej.
 `<P>/impacto.md`) y vuelve a verificar.
 
-## 3. Pedir la aprobación
+## 3. Redactar el correo de aprobación (borrador, entra a la revisión)
 
-Con el paquete completo (salvo la aprobación que se va a pedir), redacta el correo a `paso_produccion.aprobador`
-con la lista de entregables y sus rutas, la fecha, hora y asistentes del despliegue y el responsable de la
-apertura. Usa la skill de voz del usuario si está instalada (`redactar`). Guárdalo en `<P>/correo-aprobacion.md`,
-muéstralo completo y cierra con el modal: ¿ajusto algo? · lo dejo listo para que lo envíes. Con
-`paquete.py … --escribir` el resultado queda en `paso_produccion` del expediente.
+Con los entregables listos, redacta el correo a `paso_produccion.aprobador` en `<P>/correo-aprobacion.md`: la
+lista de entregables y sus rutas, los repos y commits y los scripts **tal como están en `despliegue.json`**, la
+fecha, hora y asistentes del despliegue y el responsable de la apertura. El estado de cada aprobación se lee de
+`<P>/aprobaciones/` (y del buzón si hace falta), nunca se supone: si el cliente ya aprobó, se dice con la fecha
+y quién. Usa la skill de voz del usuario si está instalada (`redactar`). **No se muestra como listo todavía**:
+el correo es parte del paquete y lo atacan los revisores del paso 4.
+
+## 4. Cierre obligatorio: revisión adversarial por agentes sin contexto
+
+Ningún paquete se da por listo ni se ofrece enviar el correo sin este cierre. Lo exige `paquete.py` (control
+«revision»): mínimo **6 rondas** (una por lente: evidencia, código, producción, datos, aprobador, usuario), las
+**2 últimas sin hallazgos bloqueantes ni mayores**, hechas sobre el paquete **tal como está** (si algo cambia
+después, otra ronda) y **todo hallazgo con disposición**. Se ajusta en `paso_produccion.revision`
+(`min_rondas`, `rondas_limpias`); bajar esos números requiere que el líder lo pida por escrito.
+
+Cada ronda:
+
+1. `python -I "${CLAUDE_SKILL_DIR}/scripts/revision.py" preparar --carpeta <P> --config <fuentes.yaml>` escribe
+   `<P>/revision/ronda-NN/encargo.md` con la lente que toca.
+2. Lanza **un agente nuevo** (`general-purpose`; **nunca un fork**, que hereda la conversación y con ella las
+   conclusiones de quien armó el paquete) con el texto de `encargo.md` **tal cual**: sin resumen del caso, sin
+   «ya verificamos X», sin pedirle que confirme nada. Las rondas van en serie: cada una revisa lo ya corregido.
+3. El agente escribe `<P>/revision/ronda-NN/hallazgos.json`. **Léelo del archivo y muéstralo completo** (tabla
+   con id, severidad, archivo y problema); no lo resumas ni lo reclasifiques a favor.
+4. Corrige cada hallazgo en el paquete o en el código (si es código: rama, commit y nuevo compilado; el
+   manifiesto cambia y la revisión vuelve a empezar sobre lo nuevo). Lo que dependa de un tercero o de un ambiente
+   sin acceso **no se refuta: queda abierto** y el paquete sigue incompleto. Registra cada uno en
+   `<P>/revision/disposicion.json`: `corregido` o `refutado` con `evidencia` (archivo, línea o commit);
+   `riesgo_aceptado` solo para un mayor y con `acepta` = el nombre de quien lo acepta, que se le pregunta en el
+   modal; un bloqueante nunca se acepta como riesgo.
+5. `revision.py estado --carpeta <P>` y la siguiente ronda.
+
+Al cerrar: regenera los PDF (`pdf.py`; el control «pdf-al-dia» rechaza un PDF más viejo que su fuente), corre
+`paquete.py` y, **solo con código 0**, muestra el correo completo y la tabla de rondas y cierra con el modal:
+¿ajusto algo? · lo dejo listo para que lo envíes. Con `paquete.py … --escribir` el resultado queda en
+`paso_produccion` del expediente. Si el aprobador rechaza el paquete de todos modos, cada punto de su respuesta
+entra como hallazgo de una ronda nueva y se pregunta qué lente debió verlo, para mejorar el encargo.
 
 ## Reglas
 
@@ -146,6 +215,13 @@ muéstralo completo y cierra con el modal: ¿ajusto algo? · lo dejo listo para 
 - **El estado lo da el script**, no la conversación: un entregable «ya está» sin archivo ni campo en el
   expediente sigue faltando.
 - **Sin datos reales de personas** en el paquete (capturas, video y matrices con datos sintéticos).
+- **Ninguna afirmación sin su evidencia.** «OK», «misma matriz», «igual que producción», «no cambia», «ya
+  probado» se escriben con la ruta del archivo que lo prueba, de la fecha y el commit que se publican. Una
+  captura no prueba dos casos distintos.
+- **Quien armó el paquete no lo certifica.** La conclusión «está listo» la dan `paquete.py` y los revisores sin
+  contexto, no el resumen de la conversación. Si el líder pregunta «¿quedan riesgos?», se responde con lo que
+  dicen `hallazgos.json` y `disposicion.json`, incluidos los abiertos.
+- **Un cambio después de la revisión reabre el cierre**, también si es «solo un ajuste» del correo o del manual.
 
 ## Cuándo NO usarla
 
@@ -159,6 +235,7 @@ muéstralo completo y cierra con el modal: ¿ajusto algo? · lo dejo listo para 
 |---|---|
 | `config-ejemplo.yaml` | Para crear la sección `paso_produccion` completa (17 entregables, aprobaciones, marca, omitir, video) |
 | `scripts/carriles.py` | Diagrama de carriles interno y cliente (HTML animado y PDF A3) desde un spec JSON; formato en su docstring. Lo usa también `informe-desarrollo` |
+| `scripts/revision.py` | Cierre del paso 4: `preparar` (encargo de la ronda), `estado` (si el cierre se cumple), `huella` |
 | `scripts/paquete.py` | Se ejecuta. Pruebas: `python -I -m unittest discover -s "${CLAUDE_SKILL_DIR}/scripts/pruebas"` |
 | `scripts/capturas.py` | Capturas reales desde un guion JSON (Playwright). Formato de pasos en su docstring |
 | `scripts/pdf.py` | PDF con marca de los entregables que leen personas (Mermaid incluido) |

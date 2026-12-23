@@ -1,5 +1,12 @@
 # Changelog
 
+## 6.4.0 · El paquete de paso a producción no sale sin revisores sin contexto
+
+- **Cierre obligatorio en `paso-a-produccion`:** antes de dar el paquete por listo o de ofrecer el correo al aprobador, lo revisan al menos seis agentes nuevos, sin la conversación, uno por lente: afirmaciones contra evidencia, documentos contra el código, lo que corre hoy en producción contra lo que sube, scripts de base de datos y su reversa, el ojo de quien aprueba y lo que se le dice a usuarios y soporte. Las dos últimas rondas deben salir sin hallazgos bloqueantes ni mayores, sobre el paquete tal como está, y cada hallazgo queda corregido o refutado con evidencia. Lo hace `scripts/revision.py` y lo exige `paquete.py`.
+- **Manifiesto del despliegue (`despliegue.json`):** repos y commits que suben, qué corre hoy en producción y con qué evidencia se comparó, el artefacto probado frente al que se publica y la lista completa de scripts. `paquete.py` rechaza un artefacto probado distinto del publicado y un script que está en el paquete sin listar, o al revés.
+- **Pruebas del commit que sube:** con `requiere.commit_del_manifiesto`, las pruebas unitarias, el impacto y la técnica deben citar el commit que se publica.
+- **PDF al día:** un PDF más viejo que su `.md`, `.html` o `.json` deja el paquete incompleto.
+
 ## 6.3.0 · La terminal te avisa cuando te espera
 
 - **Rojo cuando te espera:** si usas el tema de la terminal y Claude Code necesita un permiso o te hace una pregunta, el ícono de la pestaña de Windows Terminal pasa a un anillo rojo, el botón de la barra de tareas se pone rojo y la franja de la marca dice «TE ESPERA». Al responder vuelve a la normalidad.

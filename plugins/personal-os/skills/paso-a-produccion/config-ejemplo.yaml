@@ -17,15 +17,18 @@ paso_produccion:
   # flujograma: el diagrama de carriles va en todo paquete; se genera con scripts/carriles.py en dos versiones.
   marca: { logo: "<ruta al logo en blanco (PNG)>", color: "#1F2B53", subtitulo: "<Organización> · paso a producción" }
   marcadores_borrador: ["[Captura", "por definir", "TODO", "PARCIAL", "POR CONFIRMAR", "pendiente:"]
+  # Cierre obligatorio (revision.py): rondas de revisión adversarial por agentes sin contexto.
+  # Bajar estos números solo si el líder lo pide por escrito. controles: false apaga manifiesto, PDF y revisión.
+  revision: { min_rondas: 6, rondas_limpias: 2 }
   # video: lo que no se muestra de cada captura (menú lateral a la izquierda, cabecera arriba) y videos anteriores de referencia
   video: { recorte: { x: 0, y: 0 }, min_s: 20, max_s: 90, ejemplos: [] }
   entregables:
     - { id: funcional,           nombre: "Historias de usuario o especificación funcional", corto: "Historias de usuario", campos: [historias, documentacion.funcional], archivos: ["funcional.*"], responsable: "líder técnico", requiere: { pdf: true } }
-    - { id: tecnica,             nombre: "Especificación técnica", corto: "Especificación técnica", campos: [documentacion.tecnica], archivos: ["tecnica.*"], responsable: "líder técnico", requiere: { pdf: true } }
-    - { id: impacto,             nombre: "Análisis de impacto (componentes modificados)", corto: "Análisis de impacto", archivos: ["impacto.*"], responsable: "líder técnico", requiere: { pdf: true } }
+    - { id: tecnica,             nombre: "Especificación técnica", corto: "Especificación técnica", campos: [documentacion.tecnica], archivos: ["tecnica.*"], responsable: "líder técnico", requiere: { commit_del_manifiesto: true, pdf: true } }
+    - { id: impacto,             nombre: "Análisis de impacto (componentes modificados)", corto: "Análisis de impacto", archivos: ["impacto.*"], responsable: "líder técnico", requiere: { commit_del_manifiesto: true, pdf: true } }
     - { id: diagrama-clases,     nombre: "Diagrama de clases", corto: "Diagrama de clases", archivos: ["diagrama-clases.*"], responsable: "líder técnico", requiere: { pdf: true } }
     - { id: modelo-er,           nombre: "Modelo entidad-relación", corto: "Modelo entidad-relación", campos: [documentacion.bd], archivos: ["modelo-er.*"], responsable: "líder técnico", requiere: { pdf: true } }
-    - { id: pruebas-unitarias,   nombre: "Evidencia de pruebas unitarias", corto: "Pruebas unitarias", archivos: ["pruebas-unitarias.*"], responsable: "desarrollador", requiere: { evidencia: ["pruebas-unitarias-*"] } }
+    - { id: pruebas-unitarias,   nombre: "Evidencia de pruebas unitarias", corto: "Pruebas unitarias", archivos: ["pruebas-unitarias.*"], responsable: "desarrollador", requiere: { commit_del_manifiesto: true, evidencia: ["pruebas-unitarias-*"] } }
     - { id: ruta-critica,        nombre: "Matriz y evidencia de pruebas de ruta crítica (lo que rodea al cambio)", corto: "Pruebas de ruta crítica", archivos: ["ruta-critica.*"], responsable: "desarrollador", requiere: { evidencia: ["ruta-critica-*"] } }
     - { id: pruebas-funcionales, nombre: "Matrices y resultados de pruebas funcionales", corto: "Pruebas funcionales", campos: [matriz_pruebas], archivos: ["pruebas-funcionales.*"], responsable: "desarrollador y líder técnico", requiere: { evidencia: ["pruebas-funcionales-*"] } }
     - { id: qa,                  nombre: "Evidencia de pruebas funcionales de QA", corto: "Evidencia de QA", archivos: ["qa.*"], responsable: "QA", requiere: { sin_marcadores: true } }

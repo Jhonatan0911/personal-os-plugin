@@ -6,8 +6,11 @@
 Sale con 0 si el paquete está completo, 1 si falta algo, 2 si no hay expediente o configuración.
 Escribe <P>/paquete.json y <P>/paquete.md. Con --escribir guarda el resultado en `paso_produccion` del expediente.
 """
-import argparse, datetime, fnmatch, json, os, re, sys
+import argparse, datetime, fnmatch, json, os, re, subprocess, sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I quita la carpeta del script del path
+import revision  # noqa: E402
 
 for _f in (sys.stdout, sys.stderr):
     try:
@@ -171,6 +174,8 @@ def revisar_calidad(e, carpeta, archivos, cfg):
       evidencia: [glob]  -> debe existir al menos un archivo en <P>/evidencias/ que case
       sin_marcadores     -> por defecto true: ningún archivo de texto lleva marcadores de borrador
       video: {min_s, max_s, ancho, alto, audio} -> un .mp4 renderizado que cumpla duración, tamaño y sonido
+      commit_del_manifiesto: true -> sus archivos o su evidencia citan el commit que se publica de cada repo
+                                     del manifiesto (pruebas de un commit viejo no prueban lo que sube)
     """
     req = e.get("requiere") or {}
     rutas = [carpeta / a for a in archivos]
@@ -191,6 +196,20 @@ def revisar_calidad(e, carpeta, archivos, cfg):
     globs = req.get("evidencia") or []
     if globs and not archivos_en(carpeta / "evidencias", globs):
         motivos.append(f"no hay evidencia en evidencias/ ({', '.join(globs)})")
+    if req.get("commit_del_manifiesto"):
+        man = leer_manifiesto(carpeta)
+        ev = [carpeta / "evidencias" / x for x in archivos_en(carpeta / "evidencias", globs)] if globs else []
+        if (carpeta / "evidencias").exists() and globs:
+            ev += [p for p in (carpeta / "evidencias").rglob("*") if p.is_file()
+                   and any(fnmatch.fnmatch(p.relative_to(carpeta / "evidencias").parts[0].lower(), g.lower()) for g in globs)]
+        bolsa = " ".join([t for _, t in textos] + [p.name for p in ev] +
+                         [_texto(p) for p in ev if p.suffix.lower() in TEXTO + (".log", ".trx", ".xml")])
+        for r in (man or {}).get("repos") or []:
+            c = str(r.get("commit") or "")[:7]
+            if r.get("pruebas", True) and c and c not in bolsa:
+                motivos.append(f"no cita el commit que se publica de {r.get('repo')} ({c})")
+        if man is None:
+            motivos.append("no hay manifiesto (despliegue.json) para saber qué commit se publica")
     if req.get("sin_marcadores", True):
         marcas = cfg.get("marcadores_borrador") or MARCADORES_DEFECTO
         for r, t in textos:
@@ -198,6 +217,91 @@ def revisar_calidad(e, carpeta, archivos, cfg):
             if hall:
                 motivos.append(f"{r.name} tiene marcadores de borrador: {', '.join(hall)}")
     return motivos
+
+
+def leer_manifiesto(carpeta):
+    p = Path(carpeta) / "despliegue.json"
+    if not p.exists():
+        return None
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except ValueError:
+        return {"_error": "despliegue.json no es JSON válido"}
+
+
+def revisar_manifiesto(carpeta):
+    """El manifiesto dice QUÉ se publica: repos con commit, lo que corre hoy en producción y su comparación,
+    el artefacto que se publica frente al que se probó, y la lista completa de scripts de BD."""
+    man = leer_manifiesto(carpeta)
+    if man is None:
+        return ["falta despliegue.json (repos, commits, artefactos y scripts que se publican)"]
+    if man.get("_error"):
+        return [man["_error"]]
+    motivos = []
+    repos = man.get("repos") or []
+    if not repos:
+        motivos.append("el manifiesto no lista repos")
+    for r in repos:
+        nom = r.get("repo") or "?"
+        if not r.get("commit"):
+            motivos.append(f"{nom}: sin commit")
+        prod = r.get("produccion") or {}
+        if not prod.get("evidencia"):
+            motivos.append(f"{nom}: no dice qué corre hoy en producción ni con qué evidencia se comparó")
+        elif not (carpeta / prod["evidencia"]).exists():
+            motivos.append(f"{nom}: no existe la evidencia de producción {prod['evidencia']}")
+        art = r.get("artefacto")
+        if art is None and not r.get("sin_artefacto"):
+            motivos.append(f"{nom}: declara el artefacto que se publica y el que se probó (o sin_artefacto con el motivo)")
+        elif art and str(art.get("publica") or "") != str(art.get("probado") or "_"):
+            motivos.append(f"{nom}: el artefacto probado ({art.get('probado') or '—'}) no es el que se publica "
+                           f"({art.get('publica') or '—'})")
+        ruta = r.get("ruta")
+        if ruta and r.get("commit") and Path(ruta).exists():
+            ok = subprocess.run(["git", "-C", ruta, "cat-file", "-e", f"{r['commit']}^{{commit}}"],
+                                capture_output=True).returncode == 0
+            if not ok:
+                motivos.append(f"{nom}: el commit {r['commit']} no existe en {ruta}")
+    listados = {str(x).replace("\\", "/") for x in man.get("scripts_bd") or []}
+    en_disco = {p.relative_to(carpeta).as_posix() for p in carpeta.rglob("*.sql")
+                if not set(p.relative_to(carpeta).parts[:-1]) & revision.EXCLUIR_DIRS}
+    for x in sorted(listados - en_disco):
+        motivos.append(f"el manifiesto lista {x} y no está en el paquete")
+    for x in sorted(en_disco - listados):
+        motivos.append(f"{x} está en el paquete y el manifiesto no lo lista")
+    return motivos
+
+
+def pdfs_desactualizados(carpeta):
+    motivos = []
+    for pdf in carpeta.glob("*.pdf"):
+        for ext in (".md", ".html", ".json"):
+            fuente = pdf.with_suffix(ext)
+            if fuente.exists() and fuente.stat().st_mtime > pdf.stat().st_mtime + 1:
+                motivos.append(f"{pdf.name} es anterior a {fuente.name}: regenera el PDF")
+    return motivos
+
+
+def controles(cfg, carpeta):
+    """Controles del paquete completo (no de un entregable). Se apagan solo con `controles: false`."""
+    if cfg.get("controles") is False:
+        return []
+    filas = []
+    def fila(i, nombre, motivos, resp="líder técnico"):
+        filas.append({"tipo": "control", "id": i, "nombre": nombre, "responsable": resp,
+                      "estado": "listo" if not motivos else "incompleto", "evidencia": [], "motivos": motivos})
+    fila("manifiesto", "Manifiesto: qué se publica, contra qué corre hoy y qué se probó", revisar_manifiesto(carpeta))
+    fila("pdf-al-dia", "PDF regenerados después de su fuente", pdfs_desactualizados(carpeta))
+    rcfg = cfg.get("revision") or {}
+    if rcfg.get("activa", True):
+        ok, motivos, rf = revision.estado(carpeta, rcfg)
+        f = {"tipo": "control", "id": "revision", "responsable": "líder técnico (orquesta) · revisores sin contexto",
+             "nombre": "Cierre: revisión adversarial por agentes sin contexto",
+             "estado": "listo" if ok else "incompleto", "motivos": motivos,
+             "evidencia": [f"revision/ronda-{x['ronda']:02d} ({x['lente']}: {x['bloqueante']}B {x['mayor']}M {x['menor']}m)"
+                           for x in rf]}
+        filas.append(f)
+    return filas
 
 
 def omitidos(cfg):
@@ -256,6 +360,7 @@ def evaluar(exp, cfg, carpeta):
         filas.append({"tipo": "aprobacion", "id": a["id"], "nombre": a.get("nombre", a["id"]),
                       "responsable": a.get("responsable"), "estado": "listo" if archivos else "falta",
                       "evidencia": [f"aprobaciones/{x}" for x in archivos]})
+    filas += controles(cfg, carpeta)
     return filas
 
 
@@ -271,7 +376,8 @@ def markdown(exp, cfg, filas, completo):
         ev = ", ".join(f["evidencia"]) or "—"
         if f.get("motivos"):
             ev += " · **" + "; ".join(f["motivos"]) + "**"
-        lin.append(f"| {'Aprobación' if f['tipo'] == 'aprobacion' else 'Entregable'} | {f['nombre']} | {marca} | "
+        tipo = {"aprobacion": "Aprobación", "control": "Control"}.get(f["tipo"], "Entregable")
+        lin.append(f"| {tipo} | {f['nombre']} | {marca} | "
                    f"{f['responsable'] or '—'} | {ev} |")
     return "\n".join(lin) + "\n"
 
